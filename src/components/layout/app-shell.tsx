@@ -120,6 +120,8 @@ function AppShellInner({
   });
   const [currentUser, setCurrentUser] = useState(CURRENT_USER);
   const [activeRole, setActiveRoleState] = useState<UserRole>("owner");
+  // Rôle réel de la session (jeton signé) : si ce n'est pas le propriétaire, le rôle est verrouillé
+  const [roleLocked, setRoleLocked] = useState(false);
   const [isUserVerified, setIsUserVerified] = useState(true);
 
   // Modales et panneaux
@@ -238,7 +240,7 @@ function AppShellInner({
 
       const savedRole = (localStorage.getItem("novika_active_role") || localStorage.getItem("afribuilder_active_role")) as UserRole | null;
       const urlRole = searchParams?.get("role") as UserRole | null;
-      const allowedRolesList: UserRole[] = ["owner", "closer", "rider", "agency"];
+      const allowedRolesList: UserRole[] = ["owner", "admin", "manager", "closer", "rider", "agency"];
       if (urlRole && allowedRolesList.includes(urlRole)) {
         setActiveRoleState(urlRole);
       } else if (savedRole && allowedRolesList.includes(savedRole)) {
@@ -306,7 +308,24 @@ function AppShellInner({
     }
   }, [activeStore?.slug]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (cancelled || !j?.success || !j.role) return;
+        if (j.role !== "owner") {
+          setActiveRoleState(j.role as UserRole);
+          setRoleLocked(true);
+          try { localStorage.setItem("novika_active_role", j.role); } catch {}
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
   const setActiveRole = (role: UserRole) => {
+    if (roleLocked) return;
     setActiveRoleState(role);
     if (typeof window !== "undefined") {
       localStorage.setItem("novika_active_role", role);
@@ -749,7 +768,8 @@ function AppShellInner({
                     )}
                   </div>
 
-                  {/* Switcher de rôle pour tests */}
+                  {/* Switcher de rôle pour tests (propriétaire uniquement) */}
+                  {!roleLocked && (
                   <div className="my-1.5 pt-1.5 border-t border-black/[0.08]">
                     <div className="flex items-center gap-1 px-1 mb-1 text-[9px] font-bold text-[#888880] uppercase tracking-wider">
                       <ShieldCheck className="h-3 w-3 text-[#111111]" />
@@ -779,6 +799,7 @@ function AppShellInner({
                       ))}
                     </div>
                   </div>
+                  )}
 
                   {/* Options de déconnexion (Prompt 06-L) */}
                   <div className="pt-1.5 border-t border-black/[0.08] space-y-0.5">

@@ -29,6 +29,13 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
       }
     }
+    if (auth.role !== "owner") {
+      const { teamRpc } = await import("@/server/auth/team-store");
+      const m = await teamRpc("team_login_get_server", { p_email: auth.email });
+      if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(storeSlug)) {
+        return NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 });
+      }
+    }
     const { data, error } = await (supabase as any).rpc("orders_list_server", { p_secret: secret, p_shop_slug: storeSlug });
     if (error || !data?.success) {
       return NextResponse.json({ success: false, error: "Lecture des commandes impossible." }, { status: 500 });

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDefaultSpaceForRole } from "@/config/spaces";
+import { getDefaultSpaceForRole, isApiAllowedForRole, isPathAllowedForRole } from "@/config/spaces";
 import { ROUTES } from "@/config/routes";
 import { resolveHostToShop } from "@/lib/domain-resolver";
 
@@ -175,6 +175,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // 2c. Rôles restreints (closer, livreur, agence) : liste blanche des API, vérifiée pour toute requête /api
+  if (pathname.startsWith("/api/") && hasValidSession && isSessionSigningEnabled() && !isApiAllowedForRole(pathname, request.method, sessionUserRole)) {
+    return NextResponse.json(
+      { error: "Accès refusé : cette action n'est pas autorisée pour votre rôle.", code: "FORBIDDEN_ROLE" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   // 3. Définition des routes privées (Dashboard et APIs d'administration)
   const isPrivatePage =
     pathname.startsWith("/app") ||
@@ -213,6 +221,19 @@ export async function middleware(request: NextRequest) {
         redirectRes.headers.set(k, v);
       });
       return redirectRes;
+    }
+
+    // Contrôle d'accès par rôle (appliqué côté serveur, impossible à contourner depuis le navigateur)
+    if (hasValidSession && isSessionSigningEnabled()) {
+      const slug = pathname.split("/")[2] || "";
+      const hasStoreSegment = pathname.startsWith("/app/") && Boolean(slug);
+      if (isPrivatePage && (hasStoreSegment || !pathname.startsWith("/app")) && !isPathAllowedForRole(pathname, sessionUserRole)) {
+        const safeSlug = hasStoreSegment && /^[a-z0-9-]+$/i.test(slug) ? slug : undefined;
+        const target = safeSlug ? getDefaultSpaceForRole(sessionUserRole, safeSlug) : "/app";
+        const res = NextResponse.redirect(new URL(target, request.url));
+        Object.entries(NO_STORE_HEADERS).forEach(([k, v]) => res.headers.set(k, v));
+        return res;
+      }
     }
 
     // Réponse autorisée avec en-têtes Cache-Control: no-store stricts

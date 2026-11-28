@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "./request-auth";
+import { teamRpc } from "./team-store";
 
 type Access =
   | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; secret: string; role: string; email: string }
@@ -18,6 +19,13 @@ export async function authorizeShop(req: NextRequest, store: string): Promise<Ac
     const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", slug).maybeSingle();
     if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
       return { ok: false, res: NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 }) };
+    }
+  }
+  if (auth.role !== "owner") {
+    // Membre d'équipe : il ne peut agir que sur les boutiques auxquelles il a été invité
+    const m = await teamRpc("team_login_get_server", { p_email: auth.email });
+    if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(slug)) {
+      return { ok: false, res: NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 }) };
     }
   }
   return { ok: true, supabase, secret, role: auth.role, email: auth.email };

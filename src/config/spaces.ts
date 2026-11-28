@@ -40,7 +40,7 @@ export const SPACES_CONFIG: Record<string, SpaceConfig> = {
     name: "Espace Closing",
     role: "closer",
     defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/commandes`,
-    allowedPrefixes: ["/app/:store/commandes", "/app/:store/clients", "/app/:store/tournee"],
+    allowedPrefixes: ["/app/:store/commandes", "/app/:store/clients"],
   },
   rider: {
     id: "rider",
@@ -98,57 +98,38 @@ export function isPathAllowedForRole(pathname: string, role?: string | null): bo
     return pathname.startsWith("/app") || pathname.startsWith("/demarrer");
   }
 
-  // Rôle Closeur
-  if (normalized === "closer") {
-    // Interdiction stricte des finances, sourcing, réglages et gestion boutique
-    if (
-      pathname.includes("/finances") ||
-      pathname.includes("/sourcing") ||
-      pathname.includes("/boutique-en-ligne") ||
-      pathname.includes("/reglages") ||
-      pathname.includes("/statistiques") ||
-      pathname.includes("/stats")
-    ) {
-      return false;
-    }
-    return (
-      pathname.includes("/commandes") ||
-      pathname.includes("/clients") ||
-      pathname.includes("/tournee")
-    );
-  }
+  // Rôles restreints : liste blanche stricte sur la section (/app/{boutique}/{section}/…)
+  const section = pathname.split("/")[3] || "";
+  if (!pathname.startsWith("/app/") || !section) return false;
+  const STAFF_SECTIONS: Record<string, string[]> = {
+    closer: ["commandes", "clients"],
+    rider: ["tournee", "livraisons"],
+    courier: ["tournee", "livraisons"],
+    agency: ["commandes", "tournee", "livraisons"],
+  };
+  const allowed = STAFF_SECTIONS[normalized];
+  return Boolean(allowed && allowed.includes(section));
+}
 
-  // Rôle Livreur / Coursier
-  if (normalized === "rider" || normalized === "courier") {
-    if (
-      pathname.includes("/finances") ||
-      pathname.includes("/sourcing") ||
-      pathname.includes("/produits") ||
-      pathname.includes("/reglages") ||
-      pathname.includes("/stats")
-    ) {
-      return false;
-    }
-    return pathname.includes("/tournee") || pathname.includes("/livraisons");
-  }
-
-  // Rôle Agence de livraison
-  if (normalized === "agency") {
-    if (
-      pathname.includes("/sourcing") ||
-      pathname.includes("/boutique-en-ligne") ||
-      pathname.includes("/produits")
-    ) {
-      return false;
-    }
-    return (
-      pathname.includes("/commandes") ||
-      pathname.includes("/tournee") ||
-      pathname.includes("/livraisons")
-    );
-  }
-
-  return pathname.startsWith("/app");
+/**
+ * Accès aux API pour les rôles restreints (closer, livreur, agence) : liste blanche.
+ * Les API d'administration (boutique, finances, produits en écriture, équipe, connecteur Claude, stock…) leur sont fermées.
+ * Propriétaire, admin et manager ne sont pas concernés.
+ */
+export function isApiAllowedForRole(pathname: string, method: string, role?: string | null): boolean {
+  const r = (role || "").toLowerCase();
+  if (!["closer", "rider", "courier", "agency"].includes(r)) return true;
+  const m = method.toUpperCase();
+  const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
+  const always = ["/api/auth", "/api/public", "/api/tracking", "/api/events", "/api/zone", "/api/orders", "/api/logs"];
+  if (always.some(under)) return true;
+  // Appels publics de la vitrine (visites, paniers) qui peuvent partir du même navigateur
+  if (m === "POST" && (under("/api/live") || under("/api/carts"))) return true;
+  const readOnly = ["/api/shop-brand", "/api/shop-home", "/api/theme", "/api/pages", "/api/shop", "/api/products", "/api/riders", "/api/closers", "/api/delivery-rates", "/api/corridors"];
+  if ((m === "GET" || m === "HEAD") && readOnly.some(under)) return true;
+  if ((r === "closer" || r === "agency") && under("/api/customers")) return true;
+  if (r === "closer" && (under("/api/followups") || under("/api/carts"))) return true;
+  return false;
 }
 
 /**

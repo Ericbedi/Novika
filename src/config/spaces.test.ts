@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   getDefaultSpaceForRole,
+  isApiAllowedForRole,
   isPathAllowedForRole,
   sanitizeInternalRedirect,
 } from "./spaces";
@@ -119,6 +120,48 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
     it("utilise l'espace par défaut quand aucun redirect n'est fourni", () => {
       expect(sanitizeInternalRedirect(null, "owner")).toBe(defaultOwnerSpace);
       expect(sanitizeInternalRedirect("", "owner")).toBe(defaultOwnerSpace);
+    });
+  });
+
+  describe("accès par rôle (admin, closer, livreur)", () => {
+    it("l'admin accède à toutes les sections de la boutique", () => {
+      for (const sec of ["finances", "reglages", "produits", "commandes", "tournee", "boutique-en-ligne"]) {
+        expect(isPathAllowedForRole(`/app/kelio/${sec}`, "admin")).toBe(true);
+      }
+    });
+    it("le closer n'accède qu'aux commandes et aux clients", () => {
+      expect(isPathAllowedForRole("/app/kelio/commandes/relances", "closer")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/clients", "closer")).toBe(true);
+      for (const sec of ["", "tournee", "livraisons", "produits", "finances", "reglages", "stock", "boutique-en-ligne"]) {
+        expect(isPathAllowedForRole(`/app/kelio/${sec}`, "closer")).toBe(false);
+      }
+      expect(isPathAllowedForRole("/app/kelio/produits/commandes", "closer")).toBe(false);
+    });
+    it("le livreur n'accède qu'à ses livraisons, jamais à l'espace closer ni admin", () => {
+      expect(isPathAllowedForRole("/app/kelio/livraisons", "rider")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/tournee", "rider")).toBe(true);
+      for (const sec of ["", "commandes", "clients", "produits", "finances", "reglages", "stock"]) {
+        expect(isPathAllowedForRole(`/app/kelio/${sec}`, "rider")).toBe(false);
+      }
+      expect(isPathAllowedForRole("/demarrer", "rider")).toBe(false);
+      expect(isPathAllowedForRole("/platform-admin", "closer")).toBe(false);
+    });
+    it("les API d'administration sont fermées aux closers et livreurs", () => {
+      for (const role of ["closer", "rider"]) {
+        for (const p of ["/api/stores/mcp", "/api/team/invitations", "/api/finance/summary", "/api/stock", "/api/products/sync", "/api/dashboard"]) {
+          expect(isApiAllowedForRole(p, "POST", role)).toBe(false);
+        }
+      }
+      expect(isApiAllowedForRole("/api/orders", "GET", "closer")).toBe(true);
+      expect(isApiAllowedForRole("/api/orders/update-status", "POST", "rider")).toBe(true);
+      expect(isApiAllowedForRole("/api/customers", "GET", "closer")).toBe(true);
+      expect(isApiAllowedForRole("/api/customers", "GET", "rider")).toBe(false);
+      expect(isApiAllowedForRole("/api/products/store", "GET", "closer")).toBe(true);
+      expect(isApiAllowedForRole("/api/products/delete", "POST", "closer")).toBe(false);
+    });
+    it("propriétaire et admin ne sont pas limités côté API", () => {
+      expect(isApiAllowedForRole("/api/stores/mcp", "POST", "owner")).toBe(true);
+      expect(isApiAllowedForRole("/api/team/invitations", "POST", "admin")).toBe(true);
     });
   });
 });
