@@ -159,6 +159,19 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
       expect(isApiAllowedForRole("/api/products/store", "GET", "closer")).toBe(true);
       expect(isApiAllowedForRole("/api/products/delete", "POST", "closer")).toBe(false);
     });
+    it("closeuse et livreur ne créent ni n'affectent de commande", () => {
+      for (const role of ["closer", "rider"]) {
+        expect(isApiAllowedForRole("/api/orders/manual", "POST", role)).toBe(false);
+        expect(isApiAllowedForRole("/api/orders/assign", "POST", role)).toBe(false);
+        expect(isApiAllowedForRole("/api/orders/assign-closer", "POST", role)).toBe(false);
+        expect(isApiAllowedForRole("/api/orders", "PATCH", role)).toBe(true);
+      }
+      expect(isApiAllowedForRole("/api/orders/manual", "POST", "admin")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/commandes/nouvelle", "closer")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/commandes/rapide", "closer")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/commandes/KE-1", "closer")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/commandes/nouvelle", "admin")).toBe(true);
+    });
     it("propriétaire et admin ne sont pas limités côté API", () => {
       expect(isApiAllowedForRole("/api/stores/mcp", "POST", "owner")).toBe(true);
       expect(isApiAllowedForRole("/api/team/invitations", "POST", "admin")).toBe(true);

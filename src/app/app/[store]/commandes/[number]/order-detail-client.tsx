@@ -1,5 +1,6 @@
 "use client";
 
+import { isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -392,6 +393,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
             <span>Lien de suivi client</span>
           </button>
+          {isStatusLockedForRole(activeRole, order.status) ? (
+            <span className="px-3.5 py-2 rounded-xl bg-black/[0.05] text-[#666660] text-xs font-bold">
+              Statut définitif (livrée)
+            </span>
+          ) : (
           <button
             type="button"
             onClick={() => {
@@ -405,6 +411,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           >
             Changer le statut
           </button>
+          )}
+          {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
           <button
             type="button"
             onClick={() => setIsDeleteModalOpen(true)}
@@ -413,6 +421,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           >
             <Trash2 className="h-4 w-4" />
           </button>
+          )}
         </div>
       </div>
 
@@ -549,10 +558,12 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             <textarea
               rows={3}
               value={internalNotes}
+              readOnly={activeRole === "closer" || activeRole === "rider" || activeRole === "agency"}
               onChange={(e) => setInternalNotes(e.target.value)}
               placeholder="Ajouter une consigne pour le livreur ou un retour de closing..."
               className="w-full p-3 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-black/[0.12]"
             />
+            {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
             <div className="flex justify-end">
               <button
                 type="button"
@@ -562,6 +573,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 Enregistrer la note
               </button>
             </div>
+            )}
           </div>
         </div>
 
@@ -897,9 +909,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                   className="w-full p-2.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] font-semibold focus:outline-none"
                 >
                   {ORDER_STATUSES.filter((st) => {
-                    if (activeRole === "closer") return st !== "delivered";
-                    if (activeRole === "rider") return st === "delivered" || st === "rejected";
-                    return true;
+                    return isStatusAllowedForRole(activeRole, st);
                   }).map((st) => (
                     <option key={st} value={st}>
                       {ORDER_STATUS_LABELS[st]}

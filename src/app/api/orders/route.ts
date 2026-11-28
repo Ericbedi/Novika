@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { riderIdsForMember } from "@/server/auth/rider-scope";
+import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import { assessOrderIp } from "@/server/robtex/client";
 import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
@@ -44,17 +46,9 @@ export async function GET(req: NextRequest) {
     }
     let orders: any[] = data.orders || [];
     if (riderMember) {
-      // Un livreur ne voit que les commandes qui lui sont assignées (fiche livreur reconnue par téléphone, sinon par nom).
-      const digits = (v?: string) => (v || "").replace(/\D/g, "").slice(-8);
-      const norm = (v?: string) => (v || "").trim().toLowerCase();
-      const { data: rl } = await (supabase as any).rpc("riders_list_server", { p_secret: secret, p_slug: storeSlug });
-      const mine = ((rl?.riders as any[]) || []).filter(
-        (r) =>
-          (digits(riderMember!.phone).length >= 6 && digits(r.phone) === digits(riderMember!.phone)) ||
-          (norm(riderMember!.name) && norm(r.name) === norm(riderMember!.name)),
-      );
-      const ids = new Set(mine.map((r) => r.id));
-      orders = orders.filter((o) => o.rider_id && ids.has(o.rider_id));
+      // Un livreur ne voit que les commandes qui lui sont assignées.
+      const ids = await riderIdsForMember(supabase as any, secret, storeSlug, riderMember);
+      orders = orders.filter((o) => o.rider_id && ids.has(String(o.rider_id)));
     }
     return NextResponse.json({ success: true, orders });
   } catch {
@@ -184,8 +178,11 @@ export async function PATCH(req: NextRequest) {
     if (!store || !orderNumber || !DB_STATUSES.includes(status)) {
       return NextResponse.json({ success: false, error: "Paramètres invalides." }, { status: 400 });
     }
-    if (auth.role === "closer" && status === "delivered") {
-      return NextResponse.json({ success: false, error: "Une closeuse ne peut pas marquer une commande Livrée." }, { status: 403 });
+    if (!isStatusAllowedForRole(auth.role, status)) {
+      return NextResponse.json(
+        { success: false, error: auth.role === "closer" || auth.role === "agency" ? "Une closeuse ne peut pas marquer une commande Livrée." : "Statut non autorisé pour votre rôle." },
+        { status: 403 }
+      );
     }
     const secret = process.env.PRODUCT_SYNC_SECRET;
     if (!secret) return NextResponse.json({ success: false, error: "Non configuré sur le serveur." }, { status: 500 });
@@ -195,6 +192,32 @@ export async function PATCH(req: NextRequest) {
       const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", store).maybeSingle();
       if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
+      }
+    }
+    if (auth.role !== "owner") {
+      // Membre d'équipe : accès à cette boutique obligatoire
+      const { teamRpc } = await import("@/server/auth/team-store");
+      const m = await teamRpc("team_login_get_server", { p_email: auth.email });
+      if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(store)) {
+        return NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 });
+      }
+      if (isStaffRole(auth.role)) {
+        const { data: ol } = await (supabase as any).rpc("orders_list_server", { p_secret: secret, p_shop_slug: store });
+        const target = ((ol?.orders as any[]) || []).find((o) => o.order_number === orderNumber);
+        if (!target) {
+          return NextResponse.json({ success: false, error: "Commande introuvable." }, { status: 404 });
+        }
+        // Une commande livrée est définitive (pas de passage en rejet, annulation, etc.)
+        if (isStatusLockedForRole(auth.role, target.status)) {
+          return NextResponse.json({ success: false, error: "Commande livrée : le statut est définitif et ne peut plus être modifié." }, { status: 409 });
+        }
+        if (auth.role === "rider" || auth.role === "courier") {
+          // Un livreur ne change que ses propres commandes.
+          const ids = await riderIdsForMember(supabase as any, secret, store, { name: m.name, phone: m.phone });
+          if (!target.rider_id || !ids.has(String(target.rider_id))) {
+            return NextResponse.json({ success: false, error: "Cette commande ne vous est pas assignée." }, { status: 403 });
+          }
+        }
       }
     }
     const { data, error } = await (supabase as any).rpc("order_set_status_server", {

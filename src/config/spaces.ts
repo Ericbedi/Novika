@@ -108,7 +108,11 @@ export function isPathAllowedForRole(pathname: string, role?: string | null): bo
     agency: ["commandes", "tournee", "livraisons"],
   };
   const allowed = STAFF_SECTIONS[normalized];
-  return Boolean(allowed && allowed.includes(section));
+  if (!(allowed && allowed.includes(section))) return false;
+  // Closeuses et livreurs ne créent pas de commande : ils ne font que changer les statuts.
+  const sub = pathname.split("/")[4] || "";
+  if (section === "commandes" && ["nouvelle", "rapide"].includes(sub)) return false;
+  return true;
 }
 
 /**
@@ -121,6 +125,8 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
   if (!["closer", "rider", "courier", "agency"].includes(r)) return true;
   const m = method.toUpperCase();
   const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
+  // Création manuelle et affectation (livreur / closeuse) : réservées à la direction
+  if (under("/api/orders/manual") || under("/api/orders/assign") || under("/api/orders/assign-closer")) return false;
   const always = ["/api/auth", "/api/public", "/api/tracking", "/api/events", "/api/zone", "/api/orders", "/api/logs"];
   if (always.some(under)) return true;
   // Appels publics de la vitrine (visites, paniers) qui peuvent partir du même navigateur
