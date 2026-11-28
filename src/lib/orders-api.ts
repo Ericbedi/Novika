@@ -85,6 +85,7 @@ export interface RiderRow {
   city: string | null;
   default_fee: number;
   active: boolean;
+  member_email?: string | null;
   active_count: number;
   delivered_count: number;
   failed_count: number;

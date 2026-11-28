@@ -12,14 +12,24 @@ interface Draft {
   phone: string;
   city: string;
   default_fee: string;
+  member_email: string;
 }
-const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1000" };
+const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1000", member_email: "" };
 
 export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [accounts, setAccounts] = useState<{ email: string; name?: string }[]>([]);
+
+  useEffect(() => {
+    // Comptes d'équipe au rôle livreur, proposés pour lier la fiche à un compte de connexion
+    fetch(`/api/team/invitations?store=${encodeURIComponent(storeSlug)}`)
+      .then((r) => r.json())
+      .then((d) => setAccounts((d.members || []).filter((m: { role: string }) => m.role === "rider" || m.role === "courier")))
+      .catch(() => setAccounts([]));
+  }, [storeSlug]);
 
   const load = useCallback(async () => {
     try {
@@ -47,7 +57,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         store: storeSlug,
-        rider: { id: draft.id, name: draft.name, phone: draft.phone, city: draft.city, default_fee: Number(draft.default_fee) || 0 },
+        rider: { id: draft.id, name: draft.name, phone: draft.phone, city: draft.city, default_fee: Number(draft.default_fee) || 0, member_email: draft.member_email },
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -101,6 +111,12 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
             <input className={input} placeholder="Nom *" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
             <input className={input} placeholder="Téléphone avec indicatif * (+22890…)" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} required inputMode="tel" />
             <input className={input} placeholder="Ville / zone" value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} />
+            <select className={input} value={draft.member_email} onChange={(e) => setDraft({ ...draft, member_email: e.target.value })} aria-label="Compte de connexion">
+              <option value="">Compte de connexion : non lié</option>
+              {accounts.map((a) => (
+                <option key={a.email} value={a.email}>{a.name ? `${a.name} · ` : ""}{a.email}</option>
+              ))}
+            </select>
             <input className={input} placeholder="Frais par course (FCFA)" value={draft.default_fee} onChange={(e) => setDraft({ ...draft, default_fee: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
           </div>
           <div className="flex gap-2 justify-end">
@@ -131,7 +147,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   <div className="font-bold text-[#111111] truncate">{r.name}</div>
                   <div className="text-xs text-[#666660] font-mono">{r.phone}</div>
                   <div className="text-xs text-[#666660] mt-0.5">
-                    {r.city || "Ville non précisée"} · {formatFcfa(r.default_fee)} par course
+                    {r.city || "Ville non précisée"} · {formatFcfa(r.default_fee)} par course{r.member_email ? ` · compte : ${r.member_email}` : ""}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -144,7 +160,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   >
                     <MessageCircle className="w-4 h-4" />
                   </a>
-                  <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: r.id, name: r.name, phone: r.phone, city: r.city || "", default_fee: String(r.default_fee) })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer">
+                  <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: r.id, name: r.name, phone: r.phone, city: r.city || "", default_fee: String(r.default_fee), member_email: r.member_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer">
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button type="button" aria-label="Supprimer" onClick={() => remove(r)} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">

@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const { data, error } = await (a.supabase as any).rpc("rider_save_server", {
     p_secret: a.secret,
     p_slug: body.store,
-    p_rider: { id: r.id, name: r.name, phone: r.phone, city: r.city, default_fee: r.default_fee, active: r.active },
+    p_rider: { id: r.id, name: r.name, phone: r.phone, city: r.city, default_fee: r.default_fee, active: r.active, ...(r.member_email !== undefined ? { member_email: r.member_email } : {}) },
   });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Enregistrement impossible." }, { status: error ? 500 : 422 });
   return NextResponse.json({ success: true, id: data.id });

@@ -31,14 +31,14 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
       }
     }
-    let riderMember: { name?: string; phone?: string } | null = null;
+    let riderMember: { email?: string; name?: string; phone?: string } | null = null;
     if (auth.role !== "owner") {
       const { teamRpc } = await import("@/server/auth/team-store");
       const m = await teamRpc("team_login_get_server", { p_email: auth.email });
       if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(storeSlug)) {
         return NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 });
       }
-      if (auth.role === "rider" || auth.role === "courier") riderMember = { name: m.name, phone: m.phone };
+      if (auth.role === "rider" || auth.role === "courier") riderMember = { email: auth.email, name: m.name, phone: m.phone };
     }
     const { data, error } = await (supabase as any).rpc("orders_list_server", { p_secret: secret, p_shop_slug: storeSlug });
     if (error || !data?.success) {
@@ -213,7 +213,7 @@ export async function PATCH(req: NextRequest) {
         }
         if (auth.role === "rider" || auth.role === "courier") {
           // Un livreur ne change que ses propres commandes.
-          const ids = await riderIdsForMember(supabase as any, secret, store, { name: m.name, phone: m.phone });
+          const ids = await riderIdsForMember(supabase as any, secret, store, { email: auth.email, name: m.name, phone: m.phone });
           if (!target.rider_id || !ids.has(String(target.rider_id))) {
             return NextResponse.json({ success: false, error: "Cette commande ne vous est pas assignée." }, { status: 403 });
           }
