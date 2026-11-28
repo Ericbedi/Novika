@@ -233,41 +233,41 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8 animate-in fade-in duration-300">
-        <div className="p-8 sm:p-10 rounded-3xl bg-white border border-black/[0.08] text-center space-y-6 shadow-sm">
+        <div className="p-8 sm:p-10 rounded-lg bg-white border border-black/[0.08] text-center space-y-6">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
             <CheckCircle2 className="w-10 h-10" />
           </div>
 
           <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
               Commande Enregistrée avec Succès
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
               Merci pour votre commande !
             </h1>
             <p className="text-xs sm:text-sm text-[#666660] max-w-md mx-auto">
-              Votre commande <span className="font-bold text-[#111111]">{completedOrder.orderNumber}</span> est bien transmise. Notre service de livraison va vous joindre au{" "}
-              <span className="font-bold text-[#111111]">{completedOrder.phone}</span> pour convenir de l&apos;heure exacte de passage.
+              Votre commande <span className="font-bold text-[#121212]">{completedOrder.orderNumber}</span> est bien transmise. Notre service de livraison va vous joindre au{" "}
+              <span className="font-bold text-[#121212]">{completedOrder.phone}</span> pour convenir de l&apos;heure exacte de passage.
             </p>
           </div>
 
           {/* Récapitulatif rapide */}
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-black/[0.06] text-left max-w-md mx-auto space-y-3">
+          <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.06] text-left max-w-md mx-auto space-y-3">
             <div className="flex justify-between items-center text-xs pb-2 border-b border-black/[0.06]">
               <span className="font-bold text-[#666660]">Numéro :</span>
-              <span className="font-black text-[#111111]">{completedOrder.orderNumber}</span>
+              <span className="font-semibold text-[#121212]">{completedOrder.orderNumber}</span>
             </div>
             <div className="flex justify-between items-center text-xs pb-2 border-b border-black/[0.06]">
               <span className="font-bold text-[#666660]">Destination :</span>
-              <span className="font-bold text-[#111111]">{completedOrder.city}</span>
+              <span className="font-bold text-[#121212]">{completedOrder.city}</span>
             </div>
             <div className="flex justify-between items-center text-xs pb-2 border-b border-black/[0.06]">
               <span className="font-bold text-[#666660]">Mode de règlement :</span>
               <span className="font-bold text-emerald-700">100% Cash / Mobile Money à livraison</span>
             </div>
             <div className="flex justify-between items-center text-sm pt-1">
-              <span className="font-black text-[#111111]">Montant à payer au livreur :</span>
-              <span className="font-black text-[#C2410C]">
+              <span className="font-semibold text-[#121212]">Montant à payer au livreur :</span>
+              <span className="font-semibold text-[#C2410C]">
                 {formatFcfa(completedOrder.totalAmount)}
               </span>
             </div>
@@ -277,7 +277,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href={`/suivi/${completedOrder.trackingToken}`}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#111111] text-white text-xs font-black hover:bg-black transition-all flex items-center justify-center gap-2 shadow-xs"
+              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#121212] text-white text-xs font-semibold hover:bg-black transition-all flex items-center justify-center gap-2"
             >
               <Truck className="w-4 h-4" />
               <span>Suivre ma commande en direct</span>
@@ -287,7 +287,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
               href={`https://wa.me/${rawWaNumber}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#25D366] text-white text-xs font-black hover:bg-[#20bd5a] transition-all flex items-center justify-center gap-2 shadow-xs"
+              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#25D366] text-white text-xs font-semibold hover:bg-[#20bd5a] transition-all flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Confirmer sur WhatsApp</span>
@@ -297,7 +297,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="pt-4">
             <Link
               href={`/boutique/${storeSlug}`}
-              className="text-xs font-bold text-[#666660] hover:text-[#111111] hover:underline"
+              className="text-xs font-bold text-[#666660] hover:text-[#121212] hover:underline"
             >
               ← Retour à l&apos;accueil de la boutique
             </Link>
@@ -316,16 +316,16 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             Accueil
           </Link>
           <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-          <span className="font-bold text-[#111111]">Panier</span>
+          <span className="font-bold text-[#121212]">Panier</span>
         </nav>
 
-        <div className="p-10 sm:p-16 rounded-3xl bg-white border border-black/[0.08] text-center space-y-5 shadow-2xs">
+        <div className="p-10 sm:p-16 rounded-lg bg-white border border-black/[0.08] text-center space-y-5">
           <div className="w-20 h-20 rounded-full bg-[#FAF8F5] border border-black/[0.06] flex items-center justify-center mx-auto text-[#888880]">
             <ShoppingBag className="w-10 h-10 opacity-50" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="text-xl sm:text-2xl font-black text-[#111111]">
+            <h1 className="text-xl sm:text-2xl font-semibold text-[#121212]">
               Votre panier est vide
             </h1>
             <p className="text-xs sm:text-sm text-[#666660] max-w-sm mx-auto">
@@ -336,7 +336,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="pt-2">
             <Link
               href={`/boutique/${storeSlug}/catalogue`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#111111] text-white text-xs font-black hover:bg-black transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#121212] text-white text-xs font-semibold hover:bg-black transition-all"
             >
               <span>Découvrir le catalogue</span>
               <ArrowRight className="w-4 h-4" />
@@ -356,11 +356,11 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           Accueil
         </Link>
         <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-        <span className="font-bold text-[#111111]">Panier & Commande COD</span>
+        <span className="font-bold text-[#121212]">Panier & Commande COD</span>
       </nav>
 
       <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
           Finaliser votre commande
         </h1>
         <p className="text-xs sm:text-sm text-[#666660]">
@@ -371,9 +371,9 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* COLONNE GAUCHE (7 colonnes) : Récapitulatif des articles */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-3xl bg-white border border-black/[0.08] space-y-4 shadow-2xs">
+          <div className="p-6 rounded-lg bg-white border border-black/[0.08] space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-black/[0.08]">
-              <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[#121212] uppercase tracking-wide">
                 Articles commandés ({totalCount})
               </h2>
               <button
@@ -388,7 +388,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             <div className="divide-y divide-black/[0.06] space-y-3">
               {cartItems.map((item) => (
                 <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3.5">
-                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#FAF8F5] border border-black/[0.06] shrink-0">
+                  <div className="w-16 h-16 rounded-md overflow-hidden bg-[#FAF8F5] border border-black/[0.06] shrink-0">
                     <ProductImage
                       src={item.image}
                       alt={item.name}
@@ -399,7 +399,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1">
-                    <p className="text-xs sm:text-sm font-black text-[#111111] truncate" title={item.name}>
+                    <p className="text-xs sm:text-sm font-semibold text-[#121212] truncate" title={item.name}>
                       {item.name}
                     </p>
                     {item.variantName && (
@@ -409,7 +409,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     )}
                     <p className="text-xs font-bold text-[#666660]">
                       {formatFcfa(item.unitPrice)} × {item.quantity} ={" "}
-                      <span className="text-[#C2410C] font-black">
+                      <span className="text-[#C2410C] font-semibold">
                         {formatFcfa(item.unitPrice * item.quantity)}
                       </span>
                     </p>
@@ -417,7 +417,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
                   {/* Boutons de quantité */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <div className="flex items-center border border-black/[0.12] rounded-lg bg-white overflow-hidden shadow-2xs">
+                    <div className="flex items-center border border-black/[0.12] rounded-lg bg-white overflow-hidden">
                       <button
                         type="button"
                         onClick={() =>
@@ -428,7 +428,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                       >
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="px-2 text-xs font-black text-[#111111] min-w-[20px] text-center">
+                      <span className="px-2 text-xs font-semibold text-[#121212] min-w-[20px] text-center">
                         {item.quantity}
                       </span>
                       <button
@@ -462,7 +462,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             <div className="pt-4 border-t border-black/[0.08] space-y-2 text-xs">
               <div className="flex justify-between text-[#666660]">
                 <span>Sous-total des articles</span>
-                <span className="font-bold text-[#111111]">{formatFcfa(subtotal)}</span>
+                <span className="font-bold text-[#121212]">{formatFcfa(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#666660]">
                 <span className="flex items-center gap-1.5">
@@ -472,10 +472,10 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                 <span className="font-bold text-emerald-700">0 FCFA (Offerte)</span>
               </div>
               <div className="pt-2 border-t border-black/[0.08] flex justify-between items-baseline">
-                <span className="text-sm font-black text-[#111111]">
+                <span className="text-sm font-semibold text-[#121212]">
                   Total à régler à la livraison
                 </span>
-                <span className="text-xl font-black text-[#C2410C]">
+                <span className="text-xl font-semibold text-[#C2410C]">
                   {formatFcfa(subtotal)}
                 </span>
               </div>
@@ -484,22 +484,22 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           {/* Garanties Kelio COD */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-black/[0.08] flex items-center gap-3 shadow-2xs">
-              <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-md bg-white border border-black/[0.08] flex items-center gap-3">
+              <div className="h-9 w-9 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <p className="font-black text-[#111111]">Paiement après vérification</p>
+                <p className="font-semibold text-[#121212]">Paiement après vérification</p>
                 <p className="text-[11px] text-[#666660]">Vérifiez le contenu avant de payer.</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-black/[0.08] flex items-center gap-3 shadow-2xs">
-              <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-md bg-white border border-black/[0.08] flex items-center gap-3">
+              <div className="h-9 w-9 rounded-md bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <Truck className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <p className="font-black text-[#111111]">Expédition Express 24h-48h</p>
+                <p className="font-semibold text-[#121212]">Expédition Express 24h-48h</p>
                 <p className="text-[11px] text-[#666660]">Livraison à domicile ou au bureau.</p>
               </div>
             </div>
@@ -508,12 +508,12 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
         {/* COLONNE DROITE (5 colonnes) : Formulaire COD unique */}
         <div className="lg:col-span-5">
-          <div className="p-6 sm:p-7 rounded-3xl bg-white border border-black/[0.08] space-y-5 shadow-sm sticky top-24">
+          <div className="p-6 sm:p-7 rounded-lg bg-white border border-black/[0.08] space-y-5 sticky top-24">
             <div className="space-y-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10px] font-black uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10px] font-semibold uppercase tracking-wider">
                 Paiement Cash / Mobile Money
               </span>
-              <h2 className="text-base font-black text-[#111111] tracking-tight">
+              <h2 className="text-base font-semibold text-[#121212] tracking-tight">
                 Adresse de livraison COD
               </h2>
               <p className="text-[11px] text-[#666660]">
@@ -522,7 +522,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             </div>
 
             {errorMsg && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-800">
+              <div className="p-3.5 rounded-md bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-xs text-rose-800">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
@@ -531,7 +531,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             <form onSubmit={handleSubmitOrder} noValidate className="space-y-4 text-xs">
               {/* Nom & Prénom */}
               <div className="space-y-1">
-                <label className="font-bold text-[#111111] flex items-center gap-1.5">
+                <label className="font-bold text-[#121212] flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-[#666660]" />
                   <span>Votre Nom complet *</span>
                 </label>
@@ -542,13 +542,13 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Koffi Mensah"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 bg-white text-xs font-medium text-[#111111] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
               {/* Téléphone / WhatsApp */}
               <div className="space-y-1">
-                <label className="font-bold text-[#111111] flex items-center gap-1.5">
+                <label className="font-bold text-[#121212] flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-[#666660]" />
                   <span>Numéro de Téléphone (WhatsApp) *</span>
                 </label>
@@ -557,7 +557,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     <select
                       value={selectedCountryCode}
                       onChange={(e) => setSelectedCountryCode(e.target.value)}
-                      className="w-full pl-8 pr-2 py-2.5 rounded-xl border border-black/15 bg-[#FAF8F5] text-xs font-bold text-[#111111] focus:outline-hidden"
+                      className="w-full pl-8 pr-2 py-2.5 rounded-md border border-black/15 bg-[#FAF8F5] text-xs font-bold text-[#121212] focus:outline-hidden"
                     >
                       {africanCountries.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -577,14 +577,14 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     placeholder="Ex : 90 12 34 56"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-black/15 bg-white text-xs font-medium text-[#111111] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                    className="flex-1 px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
                   />
                 </div>
               </div>
 
               {/* Ville / Quartier */}
               <div className="space-y-1">
-                <label className="font-bold text-[#111111] flex items-center gap-1.5">
+                <label className="font-bold text-[#121212] flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#666660]" />
                   <span>Ville, Commune ou Quartier *</span>
                 </label>
@@ -595,13 +595,13 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Lomé - Agbalépédogan, Abidjan - Cocody..."
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 bg-white text-xs font-medium text-[#111111] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
               {/* Adresse et repères précis */}
               <div className="space-y-1">
-                <label className="font-bold text-[#111111] flex items-center gap-1.5">
+                <label className="font-bold text-[#121212] flex items-center gap-1.5">
                   <Home className="w-3.5 h-3.5 text-[#666660]" />
                   <span>Repère précis ou adresse</span>
                 </label>
@@ -611,13 +611,13 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Face à la pharmacie de la Paix, maison clôturée bleue"
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 bg-white text-xs font-medium text-[#111111] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
               {/* Note pour le coursier */}
               <div className="space-y-1">
-                <label className="font-bold text-[#111111] flex items-center gap-1.5">
+                <label className="font-bold text-[#121212] flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#666660]" />
                   <span>Créneau souhaité ou consigne (optionnel)</span>
                 </label>
@@ -627,7 +627,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Livrer après 14h, appeler 30min avant..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 bg-white text-xs font-medium text-[#111111] focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden"
                 />
               </div>
 
@@ -637,7 +637,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   type="submit"
                   disabled={isSubmitting}
                   data-testid="btn-submit-cart-order"
-                  className="w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-[#C2410C] hover:bg-[#a83609] disabled:bg-gray-400 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full min-h-[48px] py-3.5 px-4 rounded-md bg-[#C2410C] hover:bg-[#a83609] disabled:bg-gray-400 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">

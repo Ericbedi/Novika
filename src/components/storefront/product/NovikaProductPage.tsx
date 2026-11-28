@@ -176,7 +176,7 @@ export function NovikaProductPage({
           Catalogue
         </Link>
         <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-        <span className="font-bold text-[#111111] truncate max-w-[200px]">
+        <span className="font-bold text-[#121212] truncate max-w-[200px]">
           {product.title || product.name}
         </span>
       </nav>
@@ -199,13 +199,13 @@ export function NovikaProductPage({
           {/* En-tête : Titre, Étoiles réelles & Partage */}
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-4">
-              <h1 className="text-xl sm:text-3xl font-black text-[#111111] tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-3xl font-semibold text-[#121212] tracking-tight leading-tight">
                 {product.title || product.name}
               </h1>
               <button
                 type="button"
                 onClick={handleShare}
-                className="p-2.5 rounded-xl border border-black/[0.08] hover:bg-black/[0.04] transition-colors text-[#666660] shrink-0"
+                className="p-2.5 rounded-md border border-black/[0.08] hover:bg-black/[0.04] transition-colors text-[#666660] shrink-0"
                 title="Partager ce produit"
               >
                 <Share2 className="w-4 h-4" />
@@ -233,20 +233,20 @@ export function NovikaProductPage({
                   />
                 ))}
               </div>
-              <span className="font-black text-[#111111]">{averageRating}</span>
+              <span className="font-semibold text-[#121212]">{averageRating}</span>
               <span className="text-[#888880]">·</span>
               <span className="text-[#666660] font-semibold">{reviewCount} avis clients réels</span>
             </div>
           </div>
 
           {/* Bloc Prix & Économies (Strictement authentiques) */}
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-black/[0.06] flex items-center justify-between">
+          <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.06] flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
                 Prix spécial COD
               </span>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl font-black text-[#C2410C]">
+                <span className="text-2xl sm:text-3xl font-semibold text-[#C2410C]">
                   {formatFcfa(effectivePrice)}
                 </span>
                 {compareAtPrice > basePrice && (
@@ -266,7 +266,7 @@ export function NovikaProductPage({
           {/* Variantes du produit si existantes */}
           {product.variants && product.variants.length > 1 && (
             <div className="space-y-2">
-              <label className="text-xs font-black text-[#111111]">
+              <label className="text-xs font-semibold text-[#121212]">
                 Options disponibles ({product.variants.length}) :
               </label>
               <div className="flex flex-wrap gap-2">
@@ -279,11 +279,11 @@ export function NovikaProductPage({
                       disabled={isVariantOutOfStock}
                       onClick={() => !isVariantOutOfStock && setSelectedVariantId(variant.id)}
                       className={cn(
-                        "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all min-h-[44px]",
+                        "px-3.5 py-2 rounded-md text-xs font-bold border transition-all min-h-[44px]",
                         isVariantOutOfStock
                           ? "opacity-50 line-through cursor-not-allowed bg-black/[0.04] text-gray-400 border-dashed border-gray-300"
                           : selectedVariantId === variant.id
-                          ? "bg-[#111111] text-white border-[#111111] shadow-xs cursor-pointer"
+                          ? "bg-[#121212] text-white border-[#121212] cursor-pointer"
                           : "bg-white text-[#222220] border-black/[0.1] hover:border-black/30 cursor-pointer"
                       )}
                     >
@@ -308,13 +308,13 @@ export function NovikaProductPage({
             product.benefits.items.some((b) => b.title && b.title.trim()) && (
               <div
                 data-testid="product-benefits-block"
-                className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 space-y-3.5 shadow-2xs"
+                className="rounded-lg border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 space-y-3.5"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-orange-100 text-[#C2410C] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-md bg-orange-100 text-[#C2410C] flex items-center justify-center shrink-0">
                     <Sparkles className="w-4 h-4" />
                   </div>
-                  <h3 className="text-sm sm:text-base font-black text-[#111111]">
+                  <h3 className="text-sm sm:text-base font-semibold text-[#121212]">
                     {product.benefits.title || "Pourquoi vous allez l'aimer"}
                   </h3>
                 </div>
@@ -328,7 +328,7 @@ export function NovikaProductPage({
                           <BenefitIcon icon={b.icon} className="w-3.5 h-3.5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1">
-                          <h4 className="text-xs sm:text-sm font-black text-[#111111] leading-snug">
+                          <h4 className="text-xs sm:text-sm font-semibold text-[#121212] leading-snug">
                             {b.title}
                           </h4>
                           {b.description && (
@@ -352,7 +352,7 @@ export function NovikaProductPage({
           {/* Offres de formules groupées (uniquement si activées et configurées par l'admin, Prompt 17-L) */}
           {product.showQuantityOffers && quantityOffers.length > 0 ? (
             <div className="space-y-2.5">
-              <label className="text-xs font-black text-[#111111] flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-[#121212] flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5 text-[#C2410C]" />
                 <span>Sélectionnez votre formule :</span>
               </label>
@@ -365,9 +365,9 @@ export function NovikaProductPage({
                       key={offer.id}
                       onClick={() => setSelectedPackQuantity(offer.quantity)}
                       className={cn(
-                        "p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer transition-all",
+                        "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-all",
                         isSelected
-                          ? "border-[#C2410C] bg-[#FFFBF7] shadow-xs"
+                          ? "border-[#C2410C] bg-[#FFFBF7]"
                           : "border-black/[0.08] bg-white hover:border-black/20"
                       )}
                     >
@@ -382,11 +382,11 @@ export function NovikaProductPage({
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-black text-[#111111]">
+                            <span className="text-xs font-semibold text-[#121212]">
                               {offer.label}
                             </span>
                             {offer.badge && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white text-[9px] font-black uppercase tracking-wider">
+                              <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white text-[9px] font-semibold uppercase tracking-wider">
                                 {offer.badge}
                               </span>
                             )}
@@ -400,7 +400,7 @@ export function NovikaProductPage({
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs font-black text-[#111111]">
+                        <span className="text-xs font-semibold text-[#121212]">
                           {formatFcfa(offer.totalPrice)}
                         </span>
                       </div>
@@ -412,27 +412,27 @@ export function NovikaProductPage({
           ) : (
             /* Sélecteur de quantité simple (− 1 +) si aucune formule (Prompt 17-L) */
             <div className={cn("space-y-1.5", !SHOW_QUICK_BUY_ACTIONS && "hidden")}>
-              <label className="text-xs font-black text-[#111111] block">
+              <label className="text-xs font-semibold text-[#121212] block">
                 Quantité :
               </label>
-              <div className="inline-flex items-center rounded-2xl border-2 border-black/[0.1] bg-white p-1 shadow-2xs">
+              <div className="inline-flex items-center rounded-md border-2 border-black/[0.1] bg-white p-1">
                 <button
                   type="button"
                   onClick={() => setSelectedPackQuantity((prev) => Math.max(1, prev - 1))}
                   disabled={selectedPackQuantity <= 1 || isOutOfStock}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-[#111111] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[#121212] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Diminuer la quantité"
                 >
                   −
                 </button>
-                <span className="w-10 text-center text-xs font-black text-[#111111]">
+                <span className="w-10 text-center text-xs font-semibold text-[#121212]">
                   {selectedPackQuantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedPackQuantity((prev) => prev + 1)}
                   disabled={false}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-[#111111] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[#121212] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Augmenter la quantité"
                 >
                   +
@@ -448,7 +448,7 @@ export function NovikaProductPage({
                 type="button"
                 disabled
                 data-testid="btn-out-of-stock-single"
-                className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-gray-200 text-gray-500 text-xs font-black flex items-center justify-center gap-2 cursor-not-allowed"
+                className="w-full min-h-[48px] px-6 py-3 rounded-md bg-gray-200 text-gray-500 text-xs font-semibold flex items-center justify-center gap-2 cursor-not-allowed"
               >
                 <span>Rupture de stock</span>
               </button>
@@ -458,7 +458,7 @@ export function NovikaProductPage({
                   type="button"
                   onClick={handleAddToCart}
                   data-testid="btn-add-to-cart"
-                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-2xl border-2 border-[#111111] bg-white hover:bg-[#FAF8F5] text-[#111111] text-xs font-black flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer active:scale-98"
+                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md border-2 border-[#121212] bg-white hover:bg-[#FAF8F5] text-[#121212] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                 >
                   {addedToCartAnim ? (
                     <>
@@ -476,7 +476,7 @@ export function NovikaProductPage({
                 <a
                   href="#cod-order-form"
                   data-testid="btn-buy-now"
-                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#C2410C] hover:bg-[#a83609] text-white text-xs font-black flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer text-center"
+                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md bg-[#C2410C] hover:bg-[#a83609] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
                 >
                   <span>Je commande</span>
                 </a>
@@ -504,7 +504,7 @@ export function NovikaProductPage({
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
             <div className="pt-6 border-t border-black/[0.08] space-y-3">
-              <h3 className="text-sm font-black text-[#111111] uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-[#121212] uppercase tracking-wider">
                 Description du produit
               </h3>
               <ProductDescription
@@ -522,26 +522,26 @@ export function NovikaProductPage({
         <div className="pt-12 border-t border-black/[0.08] space-y-12">
           {/* Bloc de réassurance */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-2 text-center shadow-2xs">
-              <Truck className="w-6 h-6 text-[#111111] mx-auto" />
-              <h4 className="text-xs font-black uppercase tracking-wider">Livraison Express Gratuite</h4>
+            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+              <Truck className="w-6 h-6 text-[#121212] mx-auto" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider">Livraison Express Gratuite</h4>
               <p className="text-[11px] text-[#666660]">Livré en 24h à 48h directement à votre domicile ou bureau.</p>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-2 text-center shadow-2xs">
-              <ShieldCheck className="w-6 h-6 text-[#111111] mx-auto" />
-              <h4 className="text-xs font-black uppercase tracking-wider">Paiement après vérification</h4>
+            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+              <ShieldCheck className="w-6 h-6 text-[#121212] mx-auto" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider">Paiement après vérification</h4>
               <p className="text-[11px] text-[#666660]">Ouvrez le colis, inspectez votre commande, puis payez le livreur.</p>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-2 text-center shadow-2xs">
-              <CheckCircle2 className="w-6 h-6 text-[#111111] mx-auto" />
-              <h4 className="text-xs font-black uppercase tracking-wider">Garantie 100% Satisfait</h4>
+            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+              <CheckCircle2 className="w-6 h-6 text-[#121212] mx-auto" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider">Garantie 100% Satisfait</h4>
               <p className="text-[11px] text-[#666660]">Échange immédiat sans frais si le produit ne correspond pas.</p>
             </div>
           </div>
 
           {/* Tableau comparatif honnête */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-black/[0.08] space-y-6 shadow-2xs">
-            <h3 className="text-lg sm:text-xl font-black text-center text-[#111111] tracking-tight">
+          <div className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-6">
+            <h3 className="text-lg sm:text-xl font-semibold text-center text-[#121212] tracking-tight">
               Pourquoi choisir notre produit authentique ?
             </h3>
             <div className="overflow-x-auto">
@@ -549,7 +549,7 @@ export function NovikaProductPage({
                 <thead>
                   <tr className="border-b border-black/[0.08]">
                     <th className="py-3 px-3 font-bold text-[#888880]">Critère de comparaison</th>
-                    <th className="py-3 px-3 font-black text-[#111111] bg-emerald-50 rounded-t-xl text-center">
+                    <th className="py-3 px-3 font-semibold text-[#121212] bg-emerald-50 rounded-t-xl text-center">
                       Notre produit Kelio
                     </th>
                     <th className="py-3 px-3 font-bold text-[#888880] text-center">Autres boutiques</th>
@@ -558,21 +558,21 @@ export function NovikaProductPage({
                 <tbody className="divide-y divide-black/[0.04]">
                   <tr>
                     <td className="py-3 px-3 font-semibold text-[#333330]">Qualité certifiée & traçabilité</td>
-                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-black text-emerald-800">
+                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-semibold text-emerald-800">
                       ✓ Oui (Certifié d'origine)
                     </td>
                     <td className="py-3 px-3 text-center text-[#888880]">✗ Imitation non garantie</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-3 font-semibold text-[#333330]">Paiement à la réception</td>
-                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-black text-emerald-800">
+                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-semibold text-emerald-800">
                       ✓ Espèces ou Mobile Money
                     </td>
                     <td className="py-3 px-3 text-center text-[#888880]">✓ Espèces</td>
                   </tr>
                   <tr>
                     <td className="py-3 px-3 font-semibold text-[#333330]">Assistance WhatsApp locale</td>
-                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-black text-emerald-800">
+                    <td className="py-3 px-3 text-center bg-emerald-50/50 font-semibold text-emerald-800">
                       ✓ Réponse en 15 minutes
                     </td>
                     <td className="py-3 px-3 text-center text-[#888880]">✗ Sans suivi après-vente</td>
@@ -583,19 +583,19 @@ export function NovikaProductPage({
           </div>
 
           {/* FAQ Accordion */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-black/[0.08] space-y-4 shadow-2xs">
-            <h3 className="text-lg sm:text-xl font-black text-[#111111] tracking-tight">
+          <div className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
+            <h3 className="text-lg sm:text-xl font-semibold text-[#121212] tracking-tight">
               Questions fréquentes
             </h3>
             <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-xs font-black text-[#111111]">Comment fonctionne le paiement à la livraison ?</h4>
+              <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
+                <h4 className="text-xs font-semibold text-[#121212]">Comment fonctionne le paiement à la livraison ?</h4>
                 <p className="text-[11px] text-[#666660] leading-relaxed">
                   Vous passez commande via le formulaire sans payer d'avance. Notre livreur vous contacte avant son passage. Vous vérifiez le produit et vous payez en espèces ou par Mobile Money.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-xs font-black text-[#111111]">Puis-je changer d'avis ?</h4>
+              <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
+                <h4 className="text-xs font-semibold text-[#121212]">Puis-je changer d'avis ?</h4>
                 <p className="text-[11px] text-[#666660] leading-relaxed">
                   Oui, notre équipe de suivi vous appelle pour valider vos disponibilités et votre adresse. Vous pouvez confirmer ou annuler sans aucun frais.
                 </p>
