@@ -3,7 +3,7 @@
 import { useShopBrand } from "@/lib/use-shop-brand";
 import React, { useState, useId, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import {
   ShieldCheck,
   Truck,
@@ -14,7 +14,7 @@ import {
   Clock,
   Sparkles,
   MessageCircle,
-  ExternalLink,
+  X,
   ShoppingBag,
   Info,
   Building,
@@ -236,8 +236,9 @@ export function StandardOrderForm({
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [confirmedDuplicateBypass, setConfirmedDuplicateBypass] = useState(false);
   const [successOrder, setSuccessOrder] = useState<
-    (OrderFormRecalculatedOrder & { zoneType?: string; paymentMode?: string }) | null
+    (OrderFormRecalculatedOrder & { zoneType?: string; paymentMode?: string; whatsAppUrl?: string | null }) | null
   >(null);
+  const [whatsAppDismissed, setWhatsAppDismissed] = useState(false);
 
   // Soumission de preuve de paiement (pour commandes prépayées)
   const [proofSubmitted, setProofSubmitted] = useState(false);
@@ -403,6 +404,7 @@ export function StandardOrderForm({
         .join("");
 
       // Enregistrement RÉEL de la commande dans la base : la confirmation n'est affichée que si elle est bien reçue
+      let closerWhatsapp: string | null = null;
       try {
         const saveRes = await fetch("/api/orders", {
           method: "POST",
@@ -418,6 +420,7 @@ export function StandardOrderForm({
             customerEmail: email.trim() || extraFields.filter((f) => f.kind === "email").map((f) => (extras[f.id] || "").trim()).find(Boolean) || undefined,
             productId: product.id,
             quantity: activeOffer.quantity || 1,
+            country: countryCode || undefined,
           }),
         });
         const saveData = await saveRes.json().catch(() => ({}));
@@ -428,6 +431,7 @@ export function StandardOrderForm({
           setIsSubmitting(false);
           return;
         }
+        closerWhatsapp = typeof saveData.closerWhatsapp === "string" ? saveData.closerWhatsapp : null;
       } catch {
         setErrorMessage("Votre commande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.");
         setIsSubmitting(false);
@@ -476,8 +480,15 @@ export function StandardOrderForm({
         }
       }
 
+      // Numéro WhatsApp : closeuse du pays de commande, sinon numéro de la boutique, sinon aucun bouton
+      const waDigits =
+        closerWhatsapp ||
+        normalizeWhatsAppNumber(shopBrand.whatsapp, getCountryByCode(countryCode || "")?.dialCode) ||
+        null;
+      setWhatsAppDismissed(false);
       setSuccessOrder({
         ...result.recalculatedOrder,
+        whatsAppUrl: waDigits ? `https://wa.me/${waDigits}?text=${result.recalculatedOrder.whatsAppMessage}` : null,
         zoneType: cityZone.zoneType,
         paymentMode: cityZone.paymentMode,
       });
@@ -666,27 +677,28 @@ export function StandardOrderForm({
           </div>
         </div>
 
-        {/* Boutons d'action : WhatsApp et Suivi en direct */}
-        <div className="space-y-3 pt-2">
-          <a
-            href={successOrder.whatsAppConfirmationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full min-h-[48px] py-3 px-4 rounded-md bg-[#25D366] text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1EBE5D] transition-all cursor-pointer"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Confirmer instantanément sur WhatsApp</span>
-          </a>
-
-          <Link
-            href={successOrder.trackingUrl}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-md border border-black/[0.1] bg-[#FAF8F5] text-[#121212] font-bold text-xs flex items-center justify-center gap-2 hover:bg-white transition-all"
-          >
-            <Truck className="h-4 w-4 text-emerald-600" />
-            <span>Suivre l'acheminement de mon colis en direct</span>
-            <ExternalLink className="h-3.5 w-3.5 text-[#888880]" />
-          </Link>
-        </div>
+        {/* Confirmation WhatsApp avec la closeuse du pays — fermable si le client préfère attendre l'appel */}
+        {successOrder.whatsAppUrl && !whatsAppDismissed && (
+          <div className="relative pt-2">
+            <a
+              href={successOrder.whatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[48px] py-3 pl-4 pr-12 rounded-md bg-[#25D366] text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1EBE5D] transition-all cursor-pointer"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Confirmer instantanément sur WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setWhatsAppDismissed(true)}
+              aria-label="Fermer, je confirmerai plus tard"
+              className="absolute right-1 top-1/2 mt-1 -translate-y-1/2 h-10 w-10 rounded-md flex items-center justify-center text-white/90 hover:bg-black/10 transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
     );
   }

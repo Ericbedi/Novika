@@ -170,6 +170,7 @@ export interface OrderFormRecalculatedOrder {
   address: string;
   trackingToken: string;
   trackingUrl: string;
-  whatsAppConfirmationUrl: string;
+  /** Message WhatsApp pré-rempli (déjà encodé pour une URL). Le numéro est celui de la closeuse du pays. */
+  whatsAppMessage: string;
   createdAt: string;
 }

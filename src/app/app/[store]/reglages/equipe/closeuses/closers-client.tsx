@@ -138,7 +138,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
           <h2 className="text-sm font-bold">{draft.id ? "Modifier la closeuse" : "Nouvelle closeuse"}</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             <input className={input} placeholder="Nom *" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
-            <input className={input} placeholder="Téléphone (+22890…)" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} inputMode="tel" />
+            <input className={input} placeholder="N° WhatsApp (+22890…) — affiché aux clients de son pays" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} inputMode="tel" />
             <select className={input} value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value })}>
               <option value="TG">Togo</option>
               <option value="CI">Côte d'Ivoire</option>

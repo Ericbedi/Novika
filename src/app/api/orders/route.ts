@@ -4,6 +4,8 @@ import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
 import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import { assessOrderIp } from "@/server/robtex/client";
+import { getCountryByCode } from "@/config/countries";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
 
@@ -78,7 +80,9 @@ export async function POST(req: NextRequest) {
       storeSlug,
       items,
       customerEmail,
+      country,
     } = body;
+    const orderCountry = /^[A-Za-z]{2}$/.test(String(country ?? "")) ? String(country).toUpperCase() : undefined;
 
     if (!orderNumber || !customerName || !customerPhone || !city || !storeSlug) {
       return NextResponse.json(
@@ -119,6 +123,7 @@ export async function POST(req: NextRequest) {
         subtotal,
         productId: targetProductId,
         quantity: orderQty,
+        country: orderCountry,
         ipInfo,
       },
     });
@@ -131,13 +136,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Dispatch automatique vers la closeuse active la moins chargée — jamais bloquant
+    // Dispatch automatique vers la closeuse active la moins chargée (de préférence du même pays) — jamais bloquant
+    let closerWhatsapp: string | null = null;
     try {
-      await (supabase as any).rpc("order_auto_assign_closer_server", {
+      const { data: assigned } = await (supabase as any).rpc("order_auto_assign_closer_server", {
         p_secret: secret,
         p_slug: storeSlug,
         p_order_number: data.order_number || orderNumber,
       });
+      if (assigned?.success && assigned.closerPhone) {
+        const dial = getCountryByCode(String(assigned.closerCountry || orderCountry || shopRow?.country_code || ""))?.dialCode;
+        closerWhatsapp = normalizeWhatsAppNumber(assigned.closerPhone, dial);
+      }
     } catch {
       /* ignoré */
     }
@@ -174,6 +184,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       order: { order_number: data.order_number, total_amount: data.total_amount, status: "pending" },
+      closerWhatsapp,
     });
   } catch (err: unknown) {
     console.error("[Orders API] erreur:", err instanceof Error ? err.message : err);

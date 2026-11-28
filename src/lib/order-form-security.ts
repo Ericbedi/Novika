@@ -168,7 +168,8 @@ export function recalculateOrderOnServer(
   const waText = encodeURIComponent(
     `Bonjour ! Je viens de commander ${quantity}x "${prodTitle}" sur votre boutique (Commande #${orderNumber}). Montant : ${totalAmount.toLocaleString("fr-FR")} FCFA (Livraison Gratuite). Ville : ${payload.city}, ${payload.address}. Mode : ${paymentNotice}.`
   );
-  const whatsAppConfirmationUrl = `https://wa.me/22890123456?text=${waText}`;
+  // Le numéro est celui de la closeuse du pays de commande : il est ajouté côté formulaire après l'enregistrement.
+  const whatsAppMessage = waText;
 
   return {
     success: true,
@@ -188,7 +189,7 @@ export function recalculateOrderOnServer(
       address: payload.address.trim(),
       trackingToken: tracking.rawToken,
       trackingUrl: `/suivi/${tracking.rawToken}`,
-      whatsAppConfirmationUrl,
+      whatsAppMessage,
       createdAt: "À l'instant",
       zoneType: zone?.zoneType || "local",
       paymentMode,
