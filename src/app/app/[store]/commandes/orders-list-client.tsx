@@ -27,7 +27,6 @@ import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/server/data/types";
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { mapApiOrder, persistOrderStatus } from "@/lib/orders-api";
-import { notificationSound } from "@/lib/notification-sound";
 import { MOCK_RIDERS } from "@/mock-data/deliveries";
 import { MOCK_RECEIPTS_DATA } from "@/mock-data/receipts";
 import { PageHeader } from "@/components/app/page-header";

@@ -55,7 +55,6 @@ import { CreateStoreModal } from "@/components/app/create-store-modal";
 import { PWAInstallProvider, usePWAInstall } from "@/lib/pwa-install-context";
 import { brandConfig } from "@/config/brand";
 import { Logo } from "@/components/brand/logo";
-import { createClient } from "@/lib/supabase/client";
 import { notificationSound } from "@/lib/notification-sound";
 
 interface AppContextType {
