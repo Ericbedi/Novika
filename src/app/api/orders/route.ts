@@ -29,18 +29,34 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
       }
     }
+    let riderMember: { name?: string; phone?: string } | null = null;
     if (auth.role !== "owner") {
       const { teamRpc } = await import("@/server/auth/team-store");
       const m = await teamRpc("team_login_get_server", { p_email: auth.email });
       if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(storeSlug)) {
         return NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 });
       }
+      if (auth.role === "rider" || auth.role === "courier") riderMember = { name: m.name, phone: m.phone };
     }
     const { data, error } = await (supabase as any).rpc("orders_list_server", { p_secret: secret, p_shop_slug: storeSlug });
     if (error || !data?.success) {
       return NextResponse.json({ success: false, error: "Lecture des commandes impossible." }, { status: 500 });
     }
-    return NextResponse.json({ success: true, orders: data.orders || [] });
+    let orders: any[] = data.orders || [];
+    if (riderMember) {
+      // Un livreur ne voit que les commandes qui lui sont assignées (fiche livreur reconnue par téléphone, sinon par nom).
+      const digits = (v?: string) => (v || "").replace(/\D/g, "").slice(-8);
+      const norm = (v?: string) => (v || "").trim().toLowerCase();
+      const { data: rl } = await (supabase as any).rpc("riders_list_server", { p_secret: secret, p_slug: storeSlug });
+      const mine = ((rl?.riders as any[]) || []).filter(
+        (r) =>
+          (digits(riderMember!.phone).length >= 6 && digits(r.phone) === digits(riderMember!.phone)) ||
+          (norm(riderMember!.name) && norm(r.name) === norm(riderMember!.name)),
+      );
+      const ids = new Set(mine.map((r) => r.id));
+      orders = orders.filter((o) => o.rider_id && ids.has(o.rider_id));
+    }
+    return NextResponse.json({ success: true, orders });
   } catch {
     return NextResponse.json({ success: false, error: "Erreur interne" }, { status: 500 });
   }
