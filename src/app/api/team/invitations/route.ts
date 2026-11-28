@@ -51,3 +51,14 @@ export async function DELETE(req: NextRequest) {
   const data = await teamRpc("team_invite_cancel_server", { p_slug: store, p_id: id });
   return NextResponse.json({ success: !!data?.success }, { headers: noStore });
 }
+
+/** Suspend ou réactive un membre (il ne peut plus se connecter tant qu'il est suspendu). */
+export async function PATCH(req: NextRequest) {
+  const body = await req.json().catch(() => ({}));
+  const store = String(body.store || "");
+  const a = await authorizeShop(req, store);
+  if (!a.ok) return a.res;
+  if (!MANAGERS.includes(a.role)) return NextResponse.json({ success: false, error: "Accès réservé à la direction." }, { status: 403 });
+  const data = await teamRpc("team_member_set_active_server", { p_slug: store, p_email: String(body.email || ""), p_active: !!body.active });
+  return NextResponse.json({ success: !!data?.success }, { headers: noStore });
+}

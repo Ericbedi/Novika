@@ -235,6 +235,27 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     }
   }, []);
 
+  // Équipe réelle : membres ayant activé leur compte + invitations en attente (lus en base)
+  const loadServerTeam = React.useCallback(async () => {
+    try {
+      const r = await fetch(`/api/team/invitations?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" });
+      const j = await r.json();
+      if (!j.success) return;
+      const fromServer: TeamMember[] = [
+        ...(j.members || []).map((m: any) => ({
+          id: `srv_m_${m.email}`, name: m.name, email: m.email, phone: m.phone || "", role: m.role, country: m.country || undefined,
+          active: !!m.active, joinedAt: new Date(m.joined_at).toLocaleDateString("fr-FR"),
+        })),
+        ...(j.invitations || []).filter((i: any) => i.status === "pending").map((i: any) => ({
+          id: `srv_i_${i.id}`, name: `Invitation en attente`, email: i.email, phone: "", role: i.role, country: i.country || undefined,
+          active: false, joinedAt: `expire le ${new Date(i.expires_at).toLocaleDateString("fr-FR")}`,
+        })),
+      ];
+      setTeam((prev) => [...prev.filter((m) => m.role === "owner" || isOwnerEmail(m.email)), ...fromServer]);
+    } catch {}
+  }, [storeSlug]);
+  useEffect(() => { loadServerTeam(); }, [loadServerTeam]);
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -577,8 +598,16 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     setNewMemberAgency("");
   };
 
-  const handleToggleMemberActive = (id: string) => {
+  const handleToggleMemberActive = async (id: string) => {
     const target = team.find((m) => m.id === id);
+    if (id.startsWith("srv_m_") && target) {
+      const r = await fetch("/api/team/invitations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ store: storeSlug, email: target.email, active: !target.active }) });
+      const j = await r.json().catch(() => ({}));
+      showToast(j.success ? (target.active ? `${target.name} suspendu : il ne peut plus se connecter.` : `${target.name} réactivé.`) : "Action impossible.");
+      await loadServerTeam();
+      return;
+    }
+    if (id.startsWith("srv_i_")) return;
     if (target?.role === "owner" || isOwnerEmail(target?.email)) {
       showToast("Action refusée : Le propriétaire ne peut pas être suspendu.");
       return;
@@ -634,14 +663,29 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
   const handleCopyInviteLink = (member: TeamMember) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://novika.africa";
-    const link = member.inviteLink || `${origin}/rejoindre?token=inv_${member.id}`;
+    if (!member.inviteLink) {
+      showToast("Le lien n'est affiché qu'à la création. Annulez cette invitation puis recréez-la pour obtenir un nouveau lien.");
+      return;
+    }
+    const link = member.inviteLink;
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(link);
     }
     showToast(`Lien d'invitation copié (valable 7 jours) ! Prêt pour WhatsApp ou e-mail.`);
   };
 
-  const handleDeleteMember = (id: string) => {
+  const handleDeleteMember = async (id: string) => {
+    if (id.startsWith("srv_i_")) {
+      if (!confirm("Annuler cette invitation ? Le lien ne fonctionnera plus.")) return;
+      await fetch(`/api/team/invitations?store=${encodeURIComponent(storeSlug)}&id=${id.slice(6)}`, { method: "DELETE" });
+      showToast("Invitation annulée.");
+      await loadServerTeam();
+      return;
+    }
+    if (id.startsWith("srv_m_")) {
+      showToast("Pour retirer l'accès d'un membre, utilisez « Suspendre » : son historique est conservé.");
+      return;
+    }
     const target = team.find((m) => m.id === id);
     if (target?.role === "owner" || isOwnerEmail(target?.email)) {
       showToast("Action refusée : Le propriétaire ne peut pas être retiré de l'équipe.");
@@ -2493,6 +2537,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                   {/* Actions Membre : Copier invitation, Changer de rôle, Activer/Désactiver */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-black/[0.06]">
                     {/* Bouton Copier le lien d'invitation */}
+                    {!member.id.startsWith("srv_m_") && member.role !== "owner" && (
                     <button
                       type="button"
                       onClick={() => handleCopyInviteLink(member)}
@@ -2502,9 +2547,10 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                       <Copy className="h-3.5 w-3.5 text-[#666660]" />
                       <span>Lien d'invitation</span>
                     </button>
+                    )}
 
                     {/* Sélecteur Changement de Rôle */}
-                    {member.role !== "owner" && (
+                    {member.role !== "owner" && !member.id.startsWith("srv_") && (
                       <select
                         value={member.role}
                         onChange={(e) => handleChangeMemberRole(member.id, e.target.value as UserRole)}
