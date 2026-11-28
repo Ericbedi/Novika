@@ -151,7 +151,7 @@ export function AnnouncementBanner({
       {activeItems.map((item, idx) => (
         <span
           key={`banner-item-${idx}`}
-          className="inline-flex items-center text-xs font-medium"
+          className="inline-flex items-center text-sm sm:text-base font-medium"
         >
           {item.type === "guarantee" && (
             <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -205,7 +205,7 @@ export function AnnouncementBanner({
       onMouseLeave={() => setIsHoveredOrFocused(false)}
       onTouchStart={() => setIsHoveredOrFocused(true)}
       onTouchEnd={() => setIsHoveredOrFocused(false)}
-      className="relative z-40 h-10 sm:h-11 overflow-hidden select-none flex items-center border-b border-black/[0.08]"
+      className="relative z-40 h-12 sm:h-14 overflow-hidden select-none flex items-center border-b border-black/[0.08]"
     >
       {/* Zone défilante avec masque de dégradé sur les bords (24px) */}
       <div
@@ -231,39 +231,6 @@ export function AnnouncementBanner({
         </div>
       </div>
 
-      {/* Zone de contrôles fixe à droite avec fond plein assorti */}
-      <div
-        style={{ backgroundColor: themePrimary }}
-        className="relative z-10 shrink-0 pl-2 pr-3 flex items-center gap-1 shadow-[-8px_0_12px_rgba(0,0,0,0.15)]"
-      >
-        {/* Bouton Pause / Lecture */}
-        <button
-          type="button"
-          onClick={handleTogglePlayPause}
-          aria-label={isManuallyPaused ? "Reprendre le défilement du bandeau" : "Mettre en pause le défilement du bandeau"}
-          title={isManuallyPaused ? "Lecture" : "Pause"}
-          className="h-8 w-8 min-w-[32px] rounded-lg flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-white/10 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
-        >
-          {isManuallyPaused ? (
-            <Play className="h-3.5 w-3.5 fill-current" />
-          ) : (
-            <Pause className="h-3.5 w-3.5 fill-current" />
-          )}
-        </button>
-
-        {/* Bouton Fermer */}
-        {isDismissible && (
-          <button
-            type="button"
-            onClick={handleDismiss}
-            aria-label="Fermer le bandeau d'annonces"
-            title="Fermer"
-            className="h-8 w-8 min-w-[32px] rounded-lg flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-white/10 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
     </aside>
   );
 }
