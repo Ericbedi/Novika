@@ -5,7 +5,7 @@ export type McpRpc = (fn: string, args: Record<string, unknown>) => Promise<{ da
 
 export type McpContext = { slug: string; mode: "read" | "write"; rpc: McpRpc; storeName?: string };
 
-const SUPPORTED = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_TEXT = 60000;
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: any };

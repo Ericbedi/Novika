@@ -5,20 +5,22 @@ import { hashMcpKey, looksLikeMcpKey } from "./keys";
 
 export const MCP_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
-const unauthorized = () =>
-  NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Clé d'accès invalide ou révoquée." } }, { status: 401, headers: MCP_HEADERS });
+const unauthorized = (why = "clé") => {
+  console.log(`[mcp] 401 (${why})`);
+  return NextResponse.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Clé d'accès invalide ou révoquée." } }, { status: 401, headers: MCP_HEADERS });
+};
 
 /** Point d'entrée commun : vérifie la clé de la boutique puis traite la requête MCP. */
 export async function serveMcp(req: NextRequest, store: string, key: string): Promise<NextResponse> {
   const slug = (store || "").replace(/[^a-z0-9-]/gi, "");
   const secret = process.env.PRODUCT_SYNC_SECRET;
-  if (!slug || !secret || !looksLikeMcpKey(key)) return unauthorized();
+  if (!slug || !secret || !looksLikeMcpKey(key)) return unauthorized(!secret ? "secret absent" : !slug ? "boutique" : "format de clé");
 
   const supabase = (await createClient()) as any;
   const call = (fn: string, args: Record<string, unknown>) => supabase.rpc(fn, { p_secret: secret, ...args });
 
   const { data: v } = await call("mcp_key_verify_server", { p_slug: slug, p_hash: hashMcpKey(key) });
-  if (!v?.success) return unauthorized();
+  if (!v?.success) return unauthorized("clé inconnue");
 
   let body: any;
   try {
@@ -32,6 +34,7 @@ export async function serveMcp(req: NextRequest, store: string, key: string): Pr
 
   const messages: any[] = Array.isArray(body) ? body : [body];
   if (messages.length > 20) return NextResponse.json(rpcError(null, -32600, "Trop de messages"), { status: 400, headers: MCP_HEADERS });
+  console.log(`[mcp] ${slug} ${messages.map((m) => m?.method).join(",")}`);
   const out: object[] = [];
   for (const m of messages) {
     const r = await handleMcpMessage(m, ctx);
