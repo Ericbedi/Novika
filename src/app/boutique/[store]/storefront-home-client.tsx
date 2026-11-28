@@ -22,7 +22,7 @@ import { StorefrontAdminBar } from "@/components/storefront/storefront-admin-bar
 import { SectionEditorDrawer } from "@/components/storefront/storefront-section-editor-drawer";
 import { PageSection } from "@/server/data/storefront-types";
 import { formatFcfa } from "@/lib/money";
-import { ProductImage } from "@/components/ui/ProductImage";
+import { StorefrontProductCard } from "@/components/storefront/product-card";
 import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { cn } from "@/lib/utils";
 import { applyHomeConfig } from "@/lib/storefront-home-config";
@@ -251,7 +251,7 @@ export function StorefrontHomeClient({
 
             {heroHeadline ? (
               <div className="space-y-5 animate-in fade-in duration-300">
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#111111] tracking-tight leading-[1.18]">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-[#121212] tracking-tight leading-[1.12]">
                   {heroHeadline}
                 </h1>
                 {heroSubheadline && (
@@ -262,7 +262,7 @@ export function StorefrontHomeClient({
                 <div className="pt-3">
                   <Link
                     href={heroCtaUrl}
-                    className="inline-flex items-center justify-center px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold text-white shadow-sm hover:opacity-90 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                    className="inline-flex h-12 items-center justify-center px-8 rounded-md text-sm font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                     style={{ backgroundColor: themePrimary }}
                   >
                     {heroCtaText}
@@ -305,7 +305,7 @@ export function StorefrontHomeClient({
             )}
 
             <div className="text-center max-w-2xl mx-auto space-y-2.5">
-              <h2 className="text-2xl sm:text-4xl font-black text-[#111111] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
                 {benefitsTitle}
               </h2>
               {benefitsSubtitle && (
@@ -331,10 +331,10 @@ export function StorefrontHomeClient({
                   return (
                     <div
                       key={idx}
-                      className="flex flex-col items-center text-center space-y-3 p-4 rounded-3xl bg-white border border-black/[0.04] shadow-2xs hover:shadow-xs transition-shadow"
+                      className="flex flex-col items-center text-center space-y-2 p-2"
                     >
-                      <div className="h-16 w-16 rounded-full border border-black/10 flex items-center justify-center text-[#111111] bg-[#FAF8F5]">
-                        <IconComponent className="h-7 w-7 stroke-[1.5]" />
+                      <div className="h-12 w-12 flex items-center justify-center text-[#121212]">
+                        <IconComponent className="h-8 w-8 stroke-[1.5]" />
                       </div>
                       <h3 className="text-sm sm:text-base font-bold text-[#111111]">
                         {item.title}
@@ -367,19 +367,19 @@ export function StorefrontHomeClient({
       {/* ========================================================================= */}
       {(featuredSection?.isVisible ?? true) && (
       <section style={ord("sec_featured_products")} className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-black/[0.08] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
               {featuredSection?.content?.title ?? "Nos Coups de Cœur"}
             </h2>
-            <p className="text-xs text-[#666660] mt-0.5">
+            <p className="text-sm text-[#121212]/60 mt-1">
               {featuredSection?.content?.subtitle ?? "Découvrez notre sélection : commandez en ligne et payez à la livraison."}
             </p>
           </div>
           {activeProducts.length > 0 && (
             <Link
               href={`/boutique/${storeSlug}/catalogue`}
-              className="text-xs font-bold text-[#111111] hover:underline inline-flex items-center gap-1"
+              className="text-sm font-medium text-[#121212] underline underline-offset-4 inline-flex items-center gap-1"
             >
               <span>Découvrir tout le catalogue ({activeProducts.length})</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -388,100 +388,20 @@ export function StorefrontHomeClient({
         </div>
 
         {activeProducts.length > 0 ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
-            {activeProducts.slice(0, Math.min(24, Math.max(1, Number(featuredSection?.content?.maxProducts) || 8))).map((prod) => {
-              const isOutOfStock = false;
-              const threshold = prod.lowStockThreshold ?? 5;
-              const isLowStock = prod.stock > 0 && prod.stock <= threshold;
-              const prodUrl = getProductPublicUrl(prod, storeSlug);
-              const prodImageSrc =
-                (prod.images && prod.images[0]) || (prod as any).image || "";
-
-              return (
-                <div
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-10">
+            {activeProducts
+              .slice(0, Math.min(24, Math.max(1, Number(featuredSection?.content?.maxProducts) || 8)))
+              .map((prod) => (
+                <StorefrontProductCard
                   key={prod.id}
-                  className="group rounded-3xl border border-black/[0.08] bg-white p-3 sm:p-4 space-y-3 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-                >
-                  <div className="space-y-3">
-                    <Link
-                      href={prodUrl}
-                      className="relative block h-44 sm:h-52 rounded-2xl bg-[#FAF8F5] overflow-hidden border border-black/[0.04]"
-                    >
-                      <ProductImage
-                        src={prodImageSrc}
-                        alt={prod.name}
-                        fill
-                        fallbackLabel={prod.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-
-                      {Number(prod.compareAtPrice) > 0 && (
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-xs z-10">
-                          Promo
-                        </span>
-                      )}
-
-                      {isLowStock && (
-                        <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black shadow-xs z-10">
-                          Stock Bas ({prod.stock})
-                        </span>
-                      )}
-
-                      {isOutOfStock && (
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-2xs flex items-center justify-center z-10">
-                          <span className="px-3 py-1 rounded-full bg-[#111111] text-white text-xs font-black">
-                            Épuisé
-                          </span>
-                        </div>
-                      )}
-                    </Link>
-
-                    <div>
-                      <span className="text-[10px] font-bold uppercase text-[#888880] block">
-                        {prod.category}
-                      </span>
-                      <Link
-                        href={prodUrl}
-                        className="text-xs sm:text-sm font-black text-[#111111] hover:text-emerald-700 transition-colors line-clamp-2 mt-0.5"
-                      >
-                        {prod.name}
-                      </Link>
-                    </div>
-
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-base font-black text-[#111111]">
-                        {formatFcfa(prod.salePrice)}
-                      </span>
-                      {Number(prod.compareAtPrice) > 0 && (
-                        <span className="text-xs text-[#888880] line-through font-semibold">
-                          {formatFcfa(prod.compareAtPrice as number)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {isOutOfStock ? (
-                    <button
-                      disabled
-                      className="w-full py-2.5 px-3 rounded-xl bg-black/5 text-[#888880] text-xs font-bold cursor-not-allowed text-center block"
-                    >
-                      Victime de son succès
-                    </button>
-                  ) : (
-                    <Link
-                      href={prodUrl}
-                      className="w-full py-2.5 px-3 rounded-xl bg-[#111111] text-white text-xs font-bold hover:bg-black transition-all text-center block shadow-2xs cursor-pointer"
-                      style={{ backgroundColor: themePrimary }}
-                    >
-                      Commander en Paiement Cash
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
+                  product={prod}
+                  storeSlug={storeSlug}
+                  themePrimary={themePrimary}
+                />
+              ))}
           </div>
         ) : (
-          <div className="py-12 px-6 rounded-3xl border border-black/[0.06] bg-[#FAF8F5] text-center max-w-md mx-auto space-y-2">
+          <div className="py-12 px-6 rounded-md border border-[#121212]/10 bg-[#F3F3F3] text-center max-w-md mx-auto space-y-2">
             <p className="text-xs font-semibold text-[#666660]">
               Aucun produit n'est actuellement publié sur cette boutique.
             </p>
@@ -509,7 +429,7 @@ export function StorefrontHomeClient({
             )}
 
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <h2 className="text-2xl sm:text-4xl font-black text-[#111111] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
                 {reviewsTitle}
               </h2>
             </div>
@@ -519,7 +439,7 @@ export function StorefrontHomeClient({
                 {reviewsList.map((rev) => (
                   <div
                     key={rev.id}
-                    className="p-6 sm:p-7 rounded-3xl border border-black/10 bg-white shadow-2xs space-y-4 flex flex-col justify-between"
+                    className="p-6 rounded-md border border-[#121212]/10 bg-white space-y-4 flex flex-col justify-between"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center gap-1 text-amber-400">
@@ -530,7 +450,7 @@ export function StorefrontHomeClient({
                           />
                         ))}
                       </div>
-                      <p className="text-xs sm:text-sm italic text-[#333330] leading-relaxed">
+                      <p className="text-sm text-[#121212]/80 leading-relaxed">
                         {rev.comment}
                       </p>
                     </div>
@@ -582,7 +502,7 @@ export function StorefrontHomeClient({
             )}
 
             <div className="space-y-2.5">
-              <h2 className="text-2xl sm:text-4xl font-black text-[#111111] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
                 {newsletterTitle}
               </h2>
               {newsletterSubtitle && (
@@ -618,11 +538,11 @@ export function StorefrontHomeClient({
                     newsletterSection?.content?.placeholder ||
                     "Votre adresse e-mail"
                   }
-                  className="w-full px-4 py-3 rounded-xl border border-black/15 bg-white text-xs sm:text-sm font-medium text-[#111111] focus:outline-hidden focus:border-black shadow-2xs"
+                  className="w-full h-12 px-4 rounded-md border border-[#121212]/20 bg-white text-sm text-[#121212] focus:outline-hidden focus:border-[#121212]"
                 />
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-xs sm:text-sm text-white shadow-sm hover:opacity-90 transition-all cursor-pointer shrink-0"
+                  className="w-full sm:w-auto h-12 px-7 rounded-md font-semibold text-sm text-white hover:opacity-90 transition-opacity cursor-pointer shrink-0"
                   style={{ backgroundColor: themePrimary }}
                 >
                   {newsletterSection?.content?.buttonText || "S'abonner"}
@@ -656,7 +576,7 @@ export function StorefrontHomeClient({
             <div className={cn("grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center", !storyImageUrl && "max-w-3xl mx-auto text-center")}>
               {/* Photo d'illustration à gauche (masquée si aucune image) */}
               <div className={cn("lg:col-span-6", !storyImageUrl && "hidden")}>
-                <div className="relative aspect-4/3 w-full rounded-3xl overflow-hidden shadow-sm border border-black/[0.06] bg-stone-100">
+                <div className="relative aspect-4/3 w-full rounded-md overflow-hidden bg-[#F3F3F3]">
                   <img
                     src={storyImageUrl}
                     alt={storyTitle}
@@ -667,16 +587,16 @@ export function StorefrontHomeClient({
 
               {/* Texte à droite */}
               <div className={cn("space-y-6", storyImageUrl ? "lg:col-span-6" : "lg:col-span-12")}>
-                <h2 className="text-2xl sm:text-4xl font-black text-[#111111] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
                   {storyTitle}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#444440] font-normal leading-relaxed whitespace-pre-line">
+                <p className="text-sm sm:text-base text-[#121212]/75 leading-relaxed whitespace-pre-line">
                   {storyText}
                 </p>
                 <div>
                   <Link
                     href={storyCtaUrl}
-                    className="inline-flex items-center justify-center px-6 py-3 rounded-lg border-2 border-[#111111] text-[#111111] text-xs sm:text-sm font-bold hover:bg-[#111111] hover:text-white transition-all cursor-pointer"
+                    className="inline-flex h-12 items-center justify-center px-7 rounded-md border border-[#121212] text-[#121212] text-sm font-semibold hover:bg-[#121212] hover:text-white transition-colors cursor-pointer"
                   >
                     {storyCtaText}
                   </Link>

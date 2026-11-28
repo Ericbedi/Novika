@@ -9,11 +9,9 @@ import {
   AlertCircle,
   Lock,
 } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
 import { Product } from "@/server/data/types";
-import { ProductImage } from "@/components/ui/ProductImage";
+import { StorefrontProductCard } from "@/components/storefront/product-card";
 import { isProductVisibleOnStorefront } from "@/lib/stock-settings-store";
-import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { ResolvedStorefront } from "@/lib/storefront-resolver";
 
 interface CatalogueClientProps {
@@ -124,102 +122,73 @@ export function CatalogueClient({
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Fil d'Ariane */}
-      <div className="flex items-center gap-2 text-xs text-[#666660]">
-        <Link href={`/boutique/${storeSlug}`} className="hover:text-[#111111]">
-          Accueil
-        </Link>
-        <ChevronRight className="h-3 w-3" />
-        <span className="font-bold text-[#111111]">Catalogue complet</span>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#121212] sm:text-3xl">
+          Tous les produits
+        </h1>
+        <p className="text-sm text-[#121212]/60">
+          {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""}
+        </p>
       </div>
 
-      {/* En-tête du Catalogue */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-black/[0.08] pb-6">
-        <div>
-          <h1 className="text-2xl sm:text-4xl font-black text-[#111111] tracking-tight">
-            Catalogue Produits
-          </h1>
-          <p className="text-xs sm:text-sm text-[#666660] mt-1">
-            Découvrez nos articles certifiés en stock et commandez en paiement en espèces à la livraison.
-          </p>
-        </div>
-
-        <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-black/[0.05] text-[#111111] self-start sm:self-auto">
-          {filteredProducts.length} produit{filteredProducts.length > 1 ? "s" : ""} disponible{filteredProducts.length > 1 ? "s" : ""}
-        </span>
-      </div>
-
-      {/* BARRE DE RECHERCHE, FILTRES & TRI */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Recherche */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#888880]" />
+      {/* Filtres et tri */}
+      <div className="flex flex-col gap-3 border-y border-[#121212]/10 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#121212]/50" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Rechercher par nom, ingrédient ou besoin..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-black/15 bg-white text-xs font-semibold text-[#111111] placeholder:text-[#888880] focus:outline-hidden focus:border-black shadow-2xs"
+            placeholder="Rechercher un produit"
+            className="h-10 w-full rounded-md border border-[#121212]/20 bg-white pl-9 pr-9 text-sm text-[#121212] placeholder:text-[#121212]/45 focus:border-[#121212] focus:outline-hidden"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#888880] hover:text-[#111111]"
+              aria-label="Effacer la recherche"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#121212]/50 hover:text-[#121212]"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        {/* Collections, Tri et Stock */}
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          {/* Sélecteur de Collection */}
-          <select
-            value={selectedCollection}
-            onChange={(e) => setSelectedCollection(e.target.value)}
-            className="px-3.5 py-2.5 rounded-2xl border border-black/15 bg-white font-bold text-[#111111] focus:outline-hidden shadow-2xs"
-          >
-            <option value="all">Toutes les collections</option>
-            {collections
-              .filter((c) => c !== "all")
-              .map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-          </select>
-
-          {/* Sélecteur de Tri */}
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {collections.length > 2 && (
+            <select
+              value={selectedCollection}
+              onChange={(e) => setSelectedCollection(e.target.value)}
+              className="h-10 rounded-md border border-[#121212]/20 bg-white px-3 text-[#121212] focus:border-[#121212] focus:outline-hidden"
+            >
+              <option value="all">Toutes les collections</option>
+              {collections
+                .filter((c) => c !== "all")
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+            </select>
+          )}
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-3.5 py-2.5 rounded-2xl border border-black/15 bg-white font-bold text-[#111111] focus:outline-hidden shadow-2xs"
+            className="h-10 rounded-md border border-[#121212]/20 bg-white px-3 text-[#121212] focus:border-[#121212] focus:outline-hidden"
+            aria-label="Trier par"
           >
             <option value="sales">Meilleures ventes</option>
             <option value="newest">Nouveautés</option>
             <option value="price_asc">Prix croissant</option>
             <option value="price_desc">Prix décroissant</option>
           </select>
-
-          {/* Filtre En stock uniquement */}
-          <button
-            type="button"
-            onClick={() => setInStockOnly(!inStockOnly)}
-            className={`px-3 py-2.5 rounded-2xl border font-bold transition-all shadow-2xs cursor-pointer ${
-              inStockOnly
-                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                : "border-black/15 bg-white text-[#666660] hover:text-[#111111]"
-            }`}
-          >
-            En stock uniquement
-          </button>
         </div>
       </div>
 
       {/* GRILLE DES PRODUITS (2 COLONNES SUR SMARTPHONE) */}
       {filteredProducts.length === 0 ? (
-        <div className="p-8 sm:p-12 text-center rounded-3xl border border-black/10 bg-white space-y-4 max-w-xl mx-auto shadow-sm">
+        <div className="p-8 sm:p-12 text-center rounded-md border border-[#121212]/10 bg-white space-y-4 max-w-xl mx-auto">
           <div className="h-12 w-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
             <AlertCircle className="h-6 w-6" />
           </div>
@@ -254,103 +223,15 @@ export function CatalogueClient({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          {filteredProducts.map((prod) => {
-            const isOutOfStock = false;
-            const threshold = prod.lowStockThreshold ?? 5;
-            const isLowStock = prod.stock > 0 && prod.stock <= threshold;
-
-            const prodImageSrc = (prod.images && prod.images[0]) || (prod as any).image || "";
-            const prodUrl = getProductPublicUrl(prod, storeSlug);
-
-            return (
-              <div
-                key={prod.id}
-                className="group rounded-3xl border border-black/[0.08] bg-white p-3 sm:p-4 space-y-3 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  {/* Photo Produit & Badges */}
-                  <Link
-                    href={prodUrl}
-                    className="relative block h-52 rounded-2xl bg-[#FAF8F5] overflow-hidden border border-black/[0.04]"
-                  >
-                    <ProductImage
-                      src={prodImageSrc}
-                      alt={prod.name}
-                      fill
-                      fallbackLabel={prod.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-
-                    {/* Badge Promo */}
-                    {Number(prod.compareAtPrice) > 0 && (
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black shadow-xs z-10">
-                        Promo
-                      </span>
-                    )}
-
-                    {/* Badge Stock Bas (basé sur le stock réel) */}
-                    {isLowStock && (
-                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black shadow-xs z-10">
-                        Stock Bas ({prod.stock} restant{prod.stock > 1 ? "s" : ""})
-                      </span>
-                    )}
-
-                    {/* Badge Épuisé si rupture */}
-                    {isOutOfStock && (
-                      <div className="absolute inset-0 bg-black/40 backdrop-blur-2xs flex items-center justify-center z-10">
-                        <span className="px-3 py-1 rounded-full bg-[#111111] text-white text-xs font-black">
-                          Épuisé
-                        </span>
-                      </div>
-                    )}
-                  </Link>
-
-                  {/* Catégorie & Titre */}
-                  <div>
-                    <span className="text-[10px] font-bold uppercase text-[#888880] block">
-                      {prod.category}
-                    </span>
-                    <Link
-                      href={prodUrl}
-                      className="text-xs sm:text-sm font-black text-[#111111] hover:text-emerald-700 transition-colors line-clamp-2 mt-0.5"
-                    >
-                      {prod.name}
-                    </Link>
-                  </div>
-
-                  {/* Prix réel et comparé */}
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-base font-black text-[#111111]">
-                      {formatFcfa(prod.salePrice)}
-                    </span>
-                    {Number(prod.compareAtPrice) > 0 && (
-                      <span className="text-xs text-[#888880] line-through font-semibold">
-                        {formatFcfa(prod.compareAtPrice as number)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bouton Action */}
-                {isOutOfStock ? (
-                  <button
-                    disabled
-                    className="w-full py-2.5 px-3 rounded-xl bg-black/5 text-[#888880] text-xs font-bold cursor-not-allowed text-center block"
-                  >
-                    Victime de son succès
-                  </button>
-                ) : (
-                  <Link
-                    href={prodUrl}
-                    className="w-full py-2.5 px-3 rounded-xl bg-[#111111] text-white text-xs font-bold hover:bg-black transition-all text-center block shadow-2xs group-hover:bg-emerald-700 cursor-pointer"
-                  >
-                    Commander en Paiement Cash
-                  </Link>
-                )}
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-10">
+          {filteredProducts.map((prod) => (
+            <StorefrontProductCard
+              key={prod.id}
+              product={prod}
+              storeSlug={storeSlug}
+              themePrimary={initialResolved.storefront.activeTheme?.colors?.primary}
+            />
+          ))}
         </div>
       )}
     </div>

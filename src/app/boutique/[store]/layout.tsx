@@ -206,8 +206,8 @@ export default function StorefrontLayout({
       />
 
       {/* EN-TÊTE DE LA VITRINE (MODÈLE KAELIS) */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/[0.08] shadow-2xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <header className="sticky top-0 z-40 bg-white border-b border-[#121212]/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex items-center justify-start">
           {/* Mobile : Menu Hamburger */}
           <div className="hidden">
@@ -254,8 +254,8 @@ export default function StorefrontLayout({
                 className="h-8 sm:h-9 w-auto object-contain max-w-[160px]"
               />
             ) : (
-              <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-[#111111] lowercase">
-                {store.name.toLowerCase()}
+              <span className="font-semibold text-xl sm:text-2xl tracking-tight text-[#121212]">
+                {store.name}
               </span>
             )}
           </Link>
@@ -324,7 +324,7 @@ export default function StorefrontLayout({
       <main className="flex-1">{children}</main>
 
       {/* PIED DE PAGE DE LA VITRINE (MODÈLE KAELIS) */}
-      <footer className="bg-white border-t border-black/[0.08] pt-14 pb-10 mt-16">
+      <footer className="bg-[#F3F3F3] pt-12 pb-8 mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             {/* Colonne 1 (Gauche) : Logo & Slogan Kaelis */}
@@ -337,12 +337,12 @@ export default function StorefrontLayout({
                     className="h-8 w-auto object-contain"
                   />
                 ) : (
-                  <span className="font-extrabold text-xl tracking-tight text-[#111111] lowercase block">
+                  <span className="font-semibold text-xl tracking-tight text-[#121212] block">
                     {store.name.toLowerCase()}
                   </span>
                 )}
               </Link>
-              <p className="text-xs sm:text-sm text-[#666660] leading-relaxed max-w-sm">
+              <p className="text-sm text-[#121212]/65 leading-relaxed max-w-sm">
                 {storefront.footer?.tagline || `${store.name} — La mode qui vous ressemble, chaque jour.`}
               </p>
             </div>
@@ -351,8 +351,8 @@ export default function StorefrontLayout({
             <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs">
               {/* Liens Rapides */}
               <div className="space-y-3">
-                <p className="font-bold text-sm text-[#111111]">Liens Rapides</p>
-                <ul className="space-y-2 text-[#666660]">
+                <p className="font-semibold text-sm text-[#121212]">Liens Rapides</p>
+                <ul className="space-y-2 text-[#121212]/65">
                   <li>
                     <Link href={`/boutique/${storeSlug}#notre-histoire`} className="hover:text-[#111111] transition-colors">
                       Notre Histoire
@@ -368,8 +368,8 @@ export default function StorefrontLayout({
 
               {/* Service Client */}
               <div className="space-y-3">
-                <p className="font-bold text-sm text-[#111111]">Service Client</p>
-                <ul className="space-y-2 text-[#666660]">
+                <p className="font-semibold text-sm text-[#121212]">Service Client</p>
+                <ul className="space-y-2 text-[#121212]/65">
                   <li>
                     <Link href={`/boutique/${storeSlug}/contact`} className="hover:text-[#111111] transition-colors">
                       Questions Fréquentes
@@ -385,16 +385,16 @@ export default function StorefrontLayout({
 
               {/* Suivez-Nous */}
               <div className="space-y-3">
-                <p className="font-bold text-sm text-[#111111]">Suivez-Nous</p>
-                <ul className="space-y-2 text-[#666660]">
+                <p className="font-semibold text-sm text-[#121212]">Boutique</p>
+                <ul className="space-y-2 text-[#121212]/65">
                   <li>
                     <Link href={`/boutique/${storeSlug}/catalogue`} className="hover:text-[#111111] transition-colors">
-                      Products
+                      Tous les produits
                     </Link>
                   </li>
                   <li>
                     <Link href={`/boutique/${storeSlug}/contact`} className="hover:text-[#111111] transition-colors">
-                      FAQ
+                      Questions fréquentes
                     </Link>
                   </li>
                 </ul>
@@ -403,7 +403,7 @@ export default function StorefrontLayout({
           </div>
 
           {/* Ligne inférieure : Divider & Copyright Kaelis */}
-          <div className="pt-8 border-t border-black/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#888880]">
+          <div className="pt-6 border-t border-[#121212]/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#888880]">
             <p>
               {storefront.footer?.copyright || `© 2026 ${store.name.toLowerCase()}. All rights reserved.`}
             </p>
