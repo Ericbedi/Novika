@@ -271,7 +271,6 @@ export default function StorefrontLayout({
                 <Search className="h-5 w-5" />
               </Link>
             )}
-            <HeaderCartButton storeSlug={storeSlug} />
           </div>
 
           {/* Raccourcis cachés : Pays & WhatsApp */}

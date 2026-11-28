@@ -188,21 +188,7 @@ export function NovikaProductPage({
               <h1 className="text-xl sm:text-3xl font-semibold text-[#121212] tracking-tight leading-tight">
                 {product.title || product.name}
               </h1>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="p-2.5 rounded-md border border-black/[0.08] hover:bg-black/[0.04] transition-colors text-[#666660] shrink-0"
-                title="Partager ce produit"
-              >
-                <Share2 className="w-4 h-4" />
-              </button>
             </div>
-
-            {copiedLink && (
-              <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg inline-block">
-                ✓ Lien du produit copié dans le presse-papier !
-              </div>
-            )}
 
             {/* Note et avis réels */}
             <div className="flex items-center gap-2 text-xs">
