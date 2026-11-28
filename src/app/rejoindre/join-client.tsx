@@ -16,6 +16,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { InstallAppCard } from "@/components/pwa/install-app-card";
 
 export function JoinClient() {
   const router = useRouter();
@@ -241,6 +242,7 @@ export function JoinClient() {
             </button>
           </form>
         )}
+        <div className="mt-4"><InstallAppCard /></div>
       </div>
     </div>
   );

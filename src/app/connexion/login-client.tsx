@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { InstallAppCard } from "@/components/pwa/install-app-card";
 import {
   Mail,
   Lock,
@@ -398,6 +399,8 @@ export function LoginClient() {
             </button>
           </form>
         )}
+
+        <InstallAppCard />
 
         {/* Accès direct à la vitrine publique */}
         <div className="pt-3 border-t border-black/[0.06] text-center">

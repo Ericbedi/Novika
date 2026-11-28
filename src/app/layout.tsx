@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   icons: {
     icon: brandConfig.paths.favicon,
     shortcut: brandConfig.paths.favicon,
-    apple: brandConfig.paths.icon,
+    apple: "/icons/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
 };
