@@ -9,6 +9,7 @@ import { logAuthAudit } from "@/lib/audit-auth";
 import { createClient } from "@/lib/supabase/server";
 import { verifyPasswordWithSupabase } from "@/server/auth/password-verify";
 import { SESSION_COOKIE, signSessionToken } from "@/lib/session-token";
+import { teamRpc, verifyPassword } from "@/server/auth/team-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -53,8 +54,15 @@ export async function POST(req: NextRequest) {
       normalizedEmail.includes("rider") ||
       normalizedEmail.includes("agency");
 
+    // Membre d'équipe invité (compte enregistré en base après activation de son invitation)
+    let dbMember: { name: string; role: string; active: boolean; store_slugs: string[]; password_hash: string } | null = null;
+    if (!isOwner) {
+      const m = await teamRpc("team_login_get_server", { p_email: normalizedEmail });
+      if (m?.success) dbMember = m;
+    }
+
     // Si l'adresse n'est ni propriétaire, ni membre autorisé de l'équipe, ni compte de démo approuvé
-    if (!isOwner && !allowlistCheck.allowed && !isLegacyDemo) {
+    if (!isOwner && !dbMember && !allowlistCheck.allowed && !isLegacyDemo) {
       const failResult = recordLoginFailure(normalizedEmail, clientIp);
       logAuthAudit({
         event: "login_failure",
@@ -73,7 +81,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Si le compte est expressément suspendu
-    if (allowlistCheck.reason === "suspended") {
+    if (allowlistCheck.reason === "suspended" || (dbMember && !dbMember.active)) {
       logAuthAudit({
         event: "unauthorized_access",
         userEmailMasked: normalizedEmail,
@@ -91,7 +99,9 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Contrôle du mot de passe
-    const passwordOk = password !== "wrongpass" && password.length >= 6 && (await verifyPasswordWithSupabase(normalizedEmail, password));
+    const passwordOk = dbMember
+      ? verifyPassword(password, dbMember.password_hash)
+      : password !== "wrongpass" && password.length >= 6 && (await verifyPasswordWithSupabase(normalizedEmail, password));
     if (!passwordOk) {
       const failResult = recordLoginFailure(normalizedEmail, clientIp);
       logAuthAudit({
@@ -114,6 +124,8 @@ export async function POST(req: NextRequest) {
     let userRole = "owner";
     if (isOwner) {
       userRole = "owner";
+    } else if (dbMember) {
+      userRole = dbMember.role;
     } else if (allowlistCheck.member) {
       userRole = allowlistCheck.member.role;
     } else if (normalizedEmail.includes("closer")) {
@@ -179,15 +191,23 @@ export async function POST(req: NextRequest) {
       details: "Connexion réussie.",
     });
 
+    // Boutiques réelles d'un membre invité (au lieu de la boutique de démonstration)
+    let memberStores: { id: string; name: string; slug: string; country: string; currency: string }[] | null = null;
+    if (dbMember && dbMember.store_slugs?.length) {
+      const supabase = await createClient();
+      const { data: rows } = await (supabase as any).from("shops").select("id,name,slug,country_code,primary_currency").in("slug", dbMember.store_slugs);
+      memberStores = (rows || []).map((r: any) => ({ id: r.id, name: r.name, slug: r.slug, country: r.country_code, currency: r.primary_currency }));
+    }
+
     const response = NextResponse.json({
       success: true,
       user: {
         id: session.id,
         email: normalizedEmail,
-        fullName: normalizedEmail === getOwnerEmail() ? "Promises Bedi (Propriétaire)" : normalizedEmail.split("@")[0],
+        fullName: normalizedEmail === getOwnerEmail() ? "Promises Bedi (Propriétaire)" : dbMember?.name || normalizedEmail.split("@")[0],
         role: userRole,
         hasStores: true,
-        stores: [
+        stores: memberStores ?? [
           {
             id: "store_tg_01",
             name: "Lomé Glow Cosmétiques",

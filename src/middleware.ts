@@ -187,7 +187,7 @@ export async function middleware(request: NextRequest) {
     (pathname.startsWith("/api/orders") && request.method !== "POST") ||
     pathname.startsWith("/api/stores") ||
     pathname.startsWith("/api/scaling") ||
-    pathname.startsWith("/api/team") ||
+    (pathname.startsWith("/api/team") && !pathname.startsWith("/api/team/invitations/accept")) ||
     (pathname.startsWith("/api/live") && request.method !== "POST");
 
   // 4. Si la route est privée : authentification obligatoire (promisesbedi@gmail.com ou membre invité)

@@ -185,6 +185,8 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [newMemberRole, setNewMemberRole] = useState<UserRole>("closer");
   const [newMemberCountry, setNewMemberCountry] = useState<string>("TG");
   const [newMemberAgency, setNewMemberAgency] = useState("");
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [inviteResult, setInviteResult] = useState<{ link: string; email: string; name: string; phone: string; emailSent: boolean } | null>(null);
 
   // Synchronisation stricte de l'équipe du marchand connecté (AUCUNE donnée du fondateur démo)
   useEffect(() => {
@@ -513,45 +515,66 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     showToast("Préférences de notifications enregistrées !");
   };
 
-  const handleAddTeamMember = (e: React.FormEvent) => {
+  const handleAddTeamMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMemberName.trim()) {
       showToast("Veuillez renseigner le nom du collaborateur.");
       return;
     }
-
-    const token = `inv_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://novika.africa";
-    const newMember: TeamMember = {
-      id: `tm_${Date.now()}`,
-      name: newMemberName,
-      email: newMemberEmail || `${newMemberName.toLowerCase().replace(/\s+/g, ".")}@${storeSlug}.com`,
-      phone: newMemberPhone || "+22890000000",
-      role: newMemberRole,
-      country: newMemberCountry,
-      agencyName: newMemberAgency || (newMemberRole === "agency" ? newMemberName : undefined),
-      active: true,
-      joinedAt: new Date().toLocaleDateString("fr-FR"),
-      inviteLink: `${origin}/rejoindre?token=${token}`,
-    };
-
-    setTeam((prev) => {
-      const updated = [...prev, newMember];
-      if (typeof window !== "undefined") {
-        const userEmail = localStorage.getItem("novika_user_email");
-        if (userEmail && userEmail !== "demo@novika.com") {
-          localStorage.setItem(`novika_custom_team_${userEmail}`, JSON.stringify(updated));
-        }
+    if (!newMemberEmail.trim()) {
+      showToast("L'adresse e-mail est obligatoire pour envoyer l'invitation.");
+      return;
+    }
+    setInviteBusy(true);
+    try {
+      const r = await fetch("/api/team/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store: storeSlug, email: newMemberEmail.trim(), role: newMemberRole, country: newMemberCountry }),
+      });
+      const j = await r.json();
+      if (!j.success) {
+        showToast(j.error || "Création de l'invitation impossible.");
+        return;
       }
-      return updated;
-    });
+      const newMember: TeamMember = {
+        id: `tm_${Date.now()}`,
+        name: newMemberName,
+        email: j.email,
+        phone: newMemberPhone || "",
+        role: newMemberRole,
+        country: newMemberCountry,
+        agencyName: newMemberAgency || (newMemberRole === "agency" ? newMemberName : undefined),
+        active: true,
+        joinedAt: new Date().toLocaleDateString("fr-FR"),
+        inviteLink: j.link,
+      };
+      setTeam((prev) => {
+        const updated = [...prev, newMember];
+        if (typeof window !== "undefined") {
+          const userEmail = localStorage.getItem("novika_user_email");
+          if (userEmail && userEmail !== "demo@novika.com") {
+            localStorage.setItem(`novika_custom_team_${userEmail}`, JSON.stringify(updated));
+          }
+        }
+        return updated;
+      });
+      setInviteResult({ link: j.link, email: j.email, name: newMemberName, phone: newMemberPhone, emailSent: !!j.emailSent });
+      showToast(j.emailSent ? `Invitation envoyée par e-mail à ${j.email}.` : "Invitation créée : envoyez le lien par e-mail ou WhatsApp.");
+    } catch {
+      showToast("Erreur réseau : invitation non créée.");
+    } finally {
+      setInviteBusy(false);
+    }
+  };
 
+  const closeInviteModal = () => {
     setShowAddMemberModal(false);
+    setInviteResult(null);
     setNewMemberName("");
     setNewMemberEmail("");
     setNewMemberPhone("");
     setNewMemberAgency("");
-    showToast(`Invitation créée pour ${newMember.name} (valable 7 jours) !`);
   };
 
   const handleToggleMemberActive = (id: string) => {
@@ -2266,6 +2289,31 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                     Inviter un nouveau collaborateur par lien
                   </h3>
 
+                  {inviteResult ? (
+                    <div className="space-y-3 text-xs">
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-800 font-semibold">
+                        {inviteResult.emailSent
+                          ? `Invitation envoyée par e-mail à ${inviteResult.email}.`
+                          : "Invitation créée. Envoyez-lui le lien ci-dessous (valable 7 jours, à usage unique)."}
+                      </div>
+                      <input readOnly value={inviteResult.link} onFocus={(e) => e.currentTarget.select()} className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[11px] font-mono text-[#111111]" />
+                      <div className="grid grid-cols-3 gap-2">
+                        <button type="button" onClick={() => { navigator.clipboard?.writeText(inviteResult.link); showToast("Lien copié."); }} className="px-3 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] font-bold">Copier</button>
+                        <a
+                          href={`mailto:${encodeURIComponent(inviteResult.email)}?subject=${encodeURIComponent("Invitation à rejoindre l'équipe")}&body=${encodeURIComponent(`Bonjour ${inviteResult.name},\n\nVoici votre lien pour activer votre accès (valable 7 jours) :\n${inviteResult.link}`)}`}
+                          className="px-3 py-2 rounded-xl border border-black/[0.08] bg-white font-bold text-center text-[#111111]"
+                        >E-mail</a>
+                        <a
+                          href={`https://wa.me/${inviteResult.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`Bonjour ${inviteResult.name}, voici votre lien pour rejoindre l'équipe (valable 7 jours) : ${inviteResult.link}`)}`}
+                          target="_blank" rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-xl border border-black/[0.08] bg-white font-bold text-center text-[#111111]"
+                        >WhatsApp</a>
+                      </div>
+                      <div className="pt-3 border-t border-black/[0.08] flex justify-end">
+                        <button type="button" onClick={closeInviteModal} className="px-4 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold">Terminé</button>
+                      </div>
+                    </div>
+                  ) : (
                   <form onSubmit={handleAddTeamMember} className="space-y-3 text-xs">
                     <div>
                       <label className="block font-semibold text-[#111111] mb-1">
@@ -2331,10 +2379,11 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
                     <div>
                       <label className="block font-semibold text-[#111111] mb-1">
-                        Email professionnel
+                        Email du collaborateur <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="email"
+                        required
                         value={newMemberEmail}
                         onChange={(e) => setNewMemberEmail(e.target.value)}
                         placeholder="collaborateur@gmail.com"
@@ -2360,19 +2409,21 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                     <div className="pt-3 border-t border-black/[0.08] flex items-center justify-end gap-2">
                       <button
                         type="button"
-                        onClick={() => setShowAddMemberModal(false)}
+                        onClick={closeInviteModal}
                         className="px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5]"
                       >
                         Annuler
                       </button>
                       <button
                         type="submit"
-                        className="px-4 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C]"
+                        disabled={inviteBusy}
+                        className="px-4 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] disabled:opacity-60"
                       >
-                        Générer l'invitation
+                        {inviteBusy ? "Envoi…" : "Envoyer l'invitation"}
                       </button>
                     </div>
                   </form>
+                  )}
                 </div>
               </div>
             )}

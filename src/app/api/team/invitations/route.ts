@@ -1,103 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  createInvitation,
-  listAllInvitations,
-  cancelInvitation,
-} from "@/server/auth/team-invitations";
-import { isOwnerEmail } from "@/config/owner";
+import { authorizeShop } from "@/server/auth/shop-access";
+import { hashInviteToken, newInviteToken, sendInvitationEmail, teamRpc } from "@/server/auth/team-store";
 
+export const dynamic = "force-dynamic";
+const MANAGERS = ["owner", "admin", "manager"];
+const noStore = { "Cache-Control": "no-store" };
+const ROLES = ["admin", "manager", "closer", "rider", "agency"];
+
+/** Membres et invitations en attente de la boutique. */
 export async function GET(req: NextRequest) {
-  try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
-
-    const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { error: "Accès refusé. Droits insuffisants pour consulter les invitations." },
-        { status: 403 }
-      );
-    }
-
-    const invitations = listAllInvitations();
-    return NextResponse.json({ success: true, invitations });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  const store = req.nextUrl.searchParams.get("store") || "";
+  const a = await authorizeShop(req, store);
+  if (!a.ok) return a.res;
+  if (!MANAGERS.includes(a.role)) return NextResponse.json({ success: false, error: "Accès réservé à la direction." }, { status: 403 });
+  const data = await teamRpc("team_list_server", { p_slug: store });
+  return NextResponse.json({ success: !!data?.success, members: data?.members || [], invitations: data?.invitations || [] }, { headers: noStore });
 }
 
+/** Crée une invitation réelle, enregistrée en base, et l'envoie par e-mail si l'envoi est configuré. */
 export async function POST(req: NextRequest) {
-  try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+  const body = await req.json().catch(() => ({}));
+  const store = String(body.store || "");
+  const a = await authorizeShop(req, store);
+  if (!a.ok) return a.res;
+  if (!MANAGERS.includes(a.role)) return NextResponse.json({ success: false, error: "Seule la direction peut inviter un membre." }, { status: 403 });
 
-    const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { error: "Accès refusé. Seul le propriétaire ou un co-administrateur peut inviter un membre." },
-        { status: 403 }
-      );
-    }
+  const email = String(body.email || "").trim().toLowerCase();
+  const role = body.role === "owner" ? "admin" : String(body.role || "");
+  if (!ROLES.includes(role)) return NextResponse.json({ success: false, error: "Rôle invalide." }, { status: 400 });
+  if (!email) return NextResponse.json({ success: false, error: "L'adresse e-mail est obligatoire pour envoyer l'invitation." }, { status: 400 });
 
-    const body = await req.json();
-    const { email, role, storeSlugs, country } = body;
+  const token = newInviteToken();
+  const res = await teamRpc("team_invite_create_server", {
+    p_slug: store, p_email: email, p_role: role, p_country: body.country || "", p_invited_by: a.email, p_token_hash: hashInviteToken(token),
+  });
+  if (!res?.success) return NextResponse.json({ success: false, error: res?.error || "Création de l'invitation impossible." }, { status: 400 });
 
-    if (!email || !role) {
-      return NextResponse.json(
-        { error: "L'adresse e-mail et le rôle sont obligatoires." },
-        { status: 400 }
-      );
-    }
-
-    const result = createInvitation({
-      email,
-      role,
-      storeSlugs,
-      country,
-      invitedBy: callerEmail || "Propriétaire",
-    });
-
-    if (!result.success) {
-      return NextResponse.json({ error: result.error }, { status: 400 });
-    }
-
-    return NextResponse.json({
-      success: true,
-      invitation: result.invitation,
-      message: `Invitation créée avec succès pour ${email}. Lien valable 7 jours.`,
-    });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  const link = `${req.nextUrl.origin}/rejoindre?token=${token}`;
+  const { data: shop } = await (a.supabase as any).from("shops").select("name").eq("slug", store).maybeSingle();
+  const emailSent = await sendInvitationEmail({ to: email, shopName: shop?.name || store, role, link, invitedBy: a.email });
+  return NextResponse.json({ success: true, id: res.id, link, emailSent, email, role }, { headers: noStore });
 }
 
 export async function DELETE(req: NextRequest) {
-  try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
-
-    const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
-    if (!isAuthorized) {
-      return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
-    }
-
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
-      return NextResponse.json({ error: "Identifiant d'invitation manquant." }, { status: 400 });
-    }
-
-    const canceled = cancelInvitation(id, callerEmail || "Admin");
-    if (!canceled) {
-      return NextResponse.json({ error: "Invitation introuvable." }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, message: "Invitation annulée." });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Erreur serveur";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+  const store = req.nextUrl.searchParams.get("store") || "";
+  const id = req.nextUrl.searchParams.get("id") || "";
+  const a = await authorizeShop(req, store);
+  if (!a.ok) return a.res;
+  if (!MANAGERS.includes(a.role)) return NextResponse.json({ success: false, error: "Accès réservé à la direction." }, { status: 403 });
+  const data = await teamRpc("team_invite_cancel_server", { p_slug: store, p_id: id });
+  return NextResponse.json({ success: !!data?.success }, { headers: noStore });
 }
