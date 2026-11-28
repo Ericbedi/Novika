@@ -22,6 +22,9 @@ import {
   Upload,
   Check,
   ChevronDown,
+  User,
+  FileText,
+  Lock,
 } from "lucide-react";
 import { Product } from "@/server/data/types";
 import {
@@ -92,14 +95,14 @@ export function StandardOrderForm({
   const fAddress = primaryOf("address");
   const primaryIds = new Set([fName?.id, fPhone?.id, fCity?.id, fAddress?.id]);
   const extraFields = fcFields.filter((f) => !primaryIds.has(f.id));
-  const showAddress = !fc || !!fAddress;
+  const showAddress = !!fAddress;
   const ALL_COUNTRIES_LIST = fc && fc.countries.length ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code)) : ALL_COUNTRIES_LIST_FULL;
   const ordOf = (id: string | undefined, fallback: number) => {
     const i = id ? fcFields.findIndex((f) => f.id === id) : -1;
     return i >= 0 ? (i + 1) * 10 : fallback;
   };
   const [extras, setExtras] = useState<Record<string, string>>({});
-  const orderButtonLabel = fc?.buttonText || shopBrand.formButton || "Je commande";
+  const orderButtonLabel = fc?.buttonText || shopBrand.formButton || "Je commande cet article";
   // Les commandes restent toujours possibles, même sans stock (décision de la boutique)
   const effectiveOutOfStock = false;
   void isOutOfStock;
@@ -672,21 +675,44 @@ export function StandardOrderForm({
   // ========================================================
   // FORMULAIRE DE COMMANDE
   // ========================================================
+  const GREEN = "#0B4A14";
+  const fieldCls =
+    "w-full h-[52px] pl-12 pr-4 rounded-full bg-[#E4F1E7] text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40";
+  const selectedVariantName = product.variants?.find((v) => v.id === selectedVariantId)?.name;
+  const summaryName = selectedVariantName && selectedVariantName !== "Standard" ? `${product.name} — ${selectedVariantName}` : product.name;
+  const summaryQty = activeOffer.quantity || 1;
+
   return (
+    <div className="space-y-4">
+      {/* Résumé de la commande */}
+      {!compact && (
+        <div className="rounded-3xl border-2 border-dashed border-[#B9D6BE] bg-[#E9F4EC] px-5 py-4 text-[#12301A]">
+          <p className="text-sm font-semibold">Résumé de la commande</p>
+          <div className="mt-2 flex items-start justify-between gap-4 border-b border-[#B9D6BE] pb-3 text-sm">
+            <span className="min-w-0 flex-1 break-words text-[#12301A]/80">{summaryName}</span>
+            <span className="shrink-0 text-[#12301A]/80">
+              {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString("fr-FR")} F CFA
+            </span>
+          </div>
+          <div className="mt-3 flex items-center justify-between font-semibold" style={{ color: GREEN }}>
+            <span className="text-base">Total</span>
+            <span className="text-lg">{estimatedTotal.toLocaleString("fr-FR")} F CFA</span>
+          </div>
+        </div>
+      )}
     <div
       id={formId}
       className={cn(
-        "bg-white text-[#121212]",
+        "text-[#12301A]",
         compact
-          ? "p-1 space-y-4"
-          : "rounded-lg border border-black/[0.08] p-5 sm:p-7 shadow-xl space-y-6"
+          ? "p-1 space-y-4 bg-white"
+          : "rounded-3xl border-2 border-dashed border-[#B9D6BE] bg-[#F3F9F4] p-5 sm:p-6 space-y-5"
       )}
-      style={compact ? undefined : { borderColor: themePalette?.border || "rgba(0,0,0,0.08)" }}
     >
       {/* 1. Titre & Avertissement optionnel */}
-      <div className={cn("space-y-1.5 border-b border-black/[0.06] pb-4", compact && "hidden")}>
-        <h3 className="text-base sm:text-lg font-semibold text-[#121212]">
-          {settings.title}
+      <div className={cn("space-y-1.5", compact && "hidden")}>
+        <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[#0A1F10]">
+          👇 Confirmez votre commande ci-dessous.
         </h3>
         {settings.isWarningEnabled && settings.warningText && (
           <div className="p-3 rounded-md bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
@@ -850,28 +876,31 @@ export function StandardOrderForm({
 
         {/* Nom & Prénom */}
         <div style={{ order: ordOf(fName?.id, 10) }}>
-          <label className="block text-xs font-bold text-[#121212] mb-1">
-            {fName?.label || "Nom et prénom"} <span className="text-rose-600">*</span>
+          <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">
+            {fName?.label || "Nom Complet"} <span className="text-rose-600">*</span>
           </label>
-          <input
-            type="text"
-            required
-            autoComplete="name"
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder={fName?.placeholder || "Ex: Prénom Nom"}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-xs rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
-          />
+          <div className="relative">
+            <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: GREEN }} />
+            <input
+              type="text"
+              required
+              autoComplete="name"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder={fName?.placeholder || "Ex. : Awa Koné"}
+              className={fieldCls}
+            />
+          </div>
         </div>
 
         {/* Téléphone avec indicatif pays dans un conteneur unique arrondi (Prompt 05-F) */}
         <div className="space-y-1.5" style={{ order: ordOf(fPhone?.id, 20) }}>
-          <label className="block text-xs font-bold text-[#121212]">
-            {fPhone?.label || "Numéro de téléphone joignable"} <span className="text-rose-600">*</span>
+          <label className="block text-sm font-semibold text-[#0A1F10]">
+            {fPhone?.label || "Téléphone"} <span className="text-rose-600">*</span>
           </label>
-          <div className="flex items-center rounded-md border border-black/[0.1] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-black/[0.15] focus-within:border-transparent min-h-[44px]">
+          <div className="flex items-center rounded-full bg-[#E4F1E7] overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4A14]/40 h-[52px]">
             {/* Sélecteur de pays compact ~96px avec drapeau SVG + indicatif */}
-            <div className="relative flex items-center shrink-0 w-[96px] bg-[#FAF8F5] border-r border-black/[0.08] px-2.5 h-[44px]">
+            <div className="relative flex items-center shrink-0 w-[104px] bg-[#D5E8D9] pl-4 pr-2.5 h-[52px]">
               <CountryFlag code={countryCode} width={18} height={12} className="shrink-0" />
               <span className="text-xs font-mono font-bold text-[#121212] ml-1.5">{phonePrefix}</span>
               <ChevronDown className="h-3 w-3 text-[#888880] ml-auto shrink-0 pointer-events-none" />
@@ -897,8 +926,8 @@ export function StandardOrderForm({
               autoComplete="tel"
               value={phoneLocal}
               onChange={(e) => setPhoneLocal(e.target.value)}
-              placeholder={fPhone?.placeholder || "Ex: 07 48 29 11 02"}
-              className="flex-1 min-w-0 h-[44px] px-3 text-base sm:text-sm font-mono text-[#121212] placeholder:text-[#888880] focus:outline-none bg-transparent"
+              placeholder={fPhone?.placeholder || "Ex. : 90 12 34 56"}
+              className="flex-1 min-w-0 h-[52px] px-4 text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none bg-transparent"
             />
           </div>
 
@@ -966,10 +995,11 @@ export function StandardOrderForm({
 
         {/* Ville ou quartier saisie librement avec détection de zone par signaux */}
         <div className="space-y-1.5" style={{ order: ordOf(fCity?.id, 30) }}>
-          <label className="block text-xs font-bold text-[#121212]">
-            {fCity?.label || "Ville ou quartier"} <span className="text-rose-600">*</span>
+          <label className="block text-sm font-semibold text-[#0A1F10]">
+            {fCity?.label || "Ville de livraison"} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
+            <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: GREEN }} />
             <input
               type="text"
               required
@@ -977,11 +1007,11 @@ export function StandardOrderForm({
               autoComplete="address-level2"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder={fCity?.placeholder || "Ex. Lomé, Agoè, Kara, Abidjan..."}
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-xs rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
+              placeholder={fCity?.placeholder || "Votre ville de livraison"}
+              className={fieldCls}
             />
             {isCheckingZone && (
-              <span className="absolute right-3 top-3 text-[10px] text-[#888880]">
+              <span className="absolute right-4 top-4 text-[10px] text-[#12301A]/50">
                 Vérification...
               </span>
             )}
@@ -1115,22 +1145,20 @@ export function StandardOrderForm({
           );
         })}
 
-        {/* Précision pour la livraison */}
-        {(settings.showDeliveryInstructions || settings.showDeliveryPrecision) && (
-          <div style={{ order: 70 }}>
-            <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
-              Précision pour le livreur (Facultatif)
-            </label>
-            <input
-              type="text"
+        {/* Note */}
+        <div style={{ order: 70 }}>
+          <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">Note</label>
+          <div className="relative">
+            <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4" style={{ color: GREEN }} />
+            <textarea
+              rows={3}
               value={deliveryPrecision}
               onChange={(e) => setDeliveryPrecision(e.target.value)}
-              placeholder="Ex: Appeler avant de venir, livrer après 14h..."
-              className="w-full min-h-[40px] px-3 py-2 text-base sm:text-xs rounded-md border border-black/[0.08] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none"
+              placeholder="Informations complémentaires"
+              className="w-full min-h-[88px] pl-12 pr-4 py-3.5 rounded-3xl bg-[#E4F1E7] text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40"
             />
           </div>
-        )}
-
+        </div>
         {/* E-mail optionnel */}
         {settings.showEmailField && (
           <div style={{ order: 80 }}>
@@ -1165,45 +1193,6 @@ export function StandardOrderForm({
           </label>
         )}
 
-        {/* Récapitulatif financier interactif (LIVRAISON GRATUITE ABSOLUE) */}
-        <div style={{ order: 910 }} className="rounded-md border border-black/[0.08] bg-[#FAF8F5] p-4 space-y-2 text-xs">
-          <div className="flex justify-between text-[#666660]">
-            <span>Sous-total articles :</span>
-            <span className="font-semibold text-[#121212]">
-              {(activeOffer.totalPrice || product.price || product.salePrice || 0).toLocaleString("fr-FR")} FCFA
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-emerald-800 font-bold">
-            <span className="flex items-center gap-1">
-              <Truck className="h-3.5 w-3.5" />
-              Livraison ({city}) :
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[11px] font-semibold">
-              GRATUITE
-            </span>
-          </div>
-          {activeOffer.savingsAmount > 0 && (
-            <div className="flex justify-between text-emerald-700 font-bold">
-              <span>Réduction formule :</span>
-              <span>-{activeOffer.savingsAmount.toLocaleString("fr-FR")} FCFA</span>
-            </div>
-          )}
-          <div className="pt-2 border-t border-black/[0.08] flex justify-between items-center text-sm font-semibold text-[#121212]">
-            <span>TOTAL À PAYER :</span>
-            <span className="text-base font-semibold text-emerald-700">
-              {estimatedTotal.toLocaleString("fr-FR")} FCFA
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 pt-1 text-[10px] font-bold text-emerald-800">
-            <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />
-            <span>
-              {isExpedition
-                ? "Expédition sécurisée en point relais · Retrait sur présentation de pièce d'identité"
-                : "Livraison gratuite garantie · Paiement à la réception du colis"}
-            </span>
-          </div>
-        </div>
-
         {/* Message d'erreur serveur */}
         {errorMessage && (
           <div style={{ order: 920 }} className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
@@ -1217,42 +1206,30 @@ export function StandardOrderForm({
           disabled={isSubmitting || isNotServed || effectiveOutOfStock}
           style={{
             order: 930,
-            backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : primaryColor,
-            color: contrastTextColor,
+            backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : fc?.buttonColor || GREEN,
+            color: fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF",
           }}
-          className="w-full min-h-[52px] py-3.5 px-6 rounded-md font-semibold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full min-h-[56px] py-3.5 px-6 rounded-full font-semibold text-base uppercase tracking-wide flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
               <span className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
               Validation en cours...
             </span>
-          ) : effectiveOutOfStock ? (
-            <span>Rupture de stock — Commandes désactivées</span>
           ) : isNotServed ? (
             <span>Livraison indisponible dans cette ville</span>
           ) : (
-            <span className="flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" />
-              <span>
-                {isExpedition ? "Commander (Paiement avant expédition)" : orderButtonLabel} — {estimatedTotal.toLocaleString("fr-FR")} FCFA
-              </span>
-            </span>
+            <span>{isExpedition ? "Commander (paiement avant expédition)" : orderButtonLabel}</span>
           )}
         </button>
 
-        {/* Microtextes de réassurance */}
-        <div style={{ order: 940 }} className="space-y-1 text-center pt-1">
-          <p className="text-[11px] text-[#666660] flex items-center justify-center gap-1.5">
-            <Truck className="h-3 w-3 text-emerald-600 shrink-0" />
-            <span>Livraison gratuite partout · Aucun frais caché</span>
-          </p>
-          <p className="text-[11px] text-[#666660] flex items-center justify-center gap-1.5">
-            <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />
-            <span>Vérification du colis avant paiement (en livraison locale)</span>
-          </p>
-        </div>
+        {/* Réassurance */}
+        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-xs text-[#12301A]/70">
+          <Lock className="h-3.5 w-3.5 shrink-0" />
+          <span>Vos informations servent uniquement à livrer votre commande.</span>
+        </p>
       </form>
+    </div>
     </div>
   );
 }
