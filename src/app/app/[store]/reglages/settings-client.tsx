@@ -734,6 +734,14 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       isExternalRoute: true,
     },
     {
+      id: "claude" as const,
+      label: "Connecter à Claude",
+      description: "Interroger la boutique depuis Claude",
+      icon: Sparkles,
+      href: `/app/${storeSlug}/reglages/claude`,
+      isExternalRoute: true,
+    },
+    {
       id: "mobile" as const,
       label: "Mobile & PWA",
       description: "Installation et hors-ligne",
