@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, ImagePlus, Trash2 } from "lucide-react";
 import { ImagePicker } from "@/components/media/ImagePicker";
+import { SUGGESTED_PRIMARIES, storefrontPaletteVars, readableOn } from "@/lib/storefront-palette";
 import { HOME_FONTS, storefrontFontStack, type HomeConfig } from "@/lib/storefront-home-config";
 
 const FONT_LABELS: Record<string, string> = {
@@ -188,18 +189,44 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Couleurs</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="text-xs font-bold space-y-1 block">
-            Couleur des boutons
-            <input type="color" value={primary} onChange={(e) => set({ colors: { ...cfg.colors, primary: e.target.value } })} className="block h-12 w-full rounded-xl border border-black/[0.1] bg-white p-1 cursor-pointer" />
-          </label>
-          <label className="text-xs font-bold space-y-1 block">
-            Fond de la page
-            <input type="color" value={background} onChange={(e) => set({ colors: { ...cfg.colors, background: e.target.value } })} className="block h-12 w-full rounded-xl border border-black/[0.1] bg-white p-1 cursor-pointer" />
-          </label>
+      <div className="space-y-3">
+        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Couleur principale de la boutique</h2>
+        <p className="text-[11px] text-[#666660]">Choisissez la couleur de votre marque : elle s&apos;applique à la bannière défilante, aux boutons, aux choix de variantes et au formulaire de commande, sur mobile et ordinateur.</p>
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          {SUGGESTED_PRIMARIES.map((c) => {
+            const active = (cfg.colors?.primary || "").toLowerCase() === c.hex.toLowerCase();
+            return (
+              <button
+                key={c.hex}
+                type="button"
+                onClick={() => set({ colors: { ...cfg.colors, primary: c.hex } })}
+                aria-pressed={active}
+                className={`rounded-2xl border p-2.5 text-left cursor-pointer ${active ? "border-[#111111] ring-2 ring-[#111111]/20 bg-white" : "border-black/[0.1] bg-white hover:border-black/30"}`}
+              >
+                <span className="block h-8 w-full rounded-lg" style={{ backgroundColor: c.hex }} />
+                <span className="block text-[11px] font-bold mt-1.5">{c.name}</span>
+              </button>
+            );
+          })}
         </div>
+        <label className="text-xs font-bold flex items-center gap-3">
+          <span>Ou une couleur de votre choix</span>
+          <input type="color" value={primary} onChange={(e) => set({ colors: { ...cfg.colors, primary: e.target.value } })} className="h-11 w-16 rounded-xl border border-black/[0.1] bg-white p-1 cursor-pointer" />
+        </label>
+        <div className="rounded-2xl border border-black/[0.08] bg-white p-3 space-y-2" style={storefrontPaletteVars(primary) as React.CSSProperties}>
+          <p className="text-[11px] font-bold text-[#666660]">Aperçu</p>
+          <div className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: primary, color: readableOn(primary) }}>Bannière défilante de la boutique</div>
+          <div className="rounded-full h-10 px-4 flex items-center text-sm" style={{ backgroundColor: "var(--sf-soft)", color: "var(--sf-ink)" }}>Nom et prénom</div>
+          <div className="flex gap-2">
+            <span className="rounded-xl border px-3 py-1.5 text-sm" style={{ borderColor: primary, backgroundColor: "var(--sf-soft)", color: "var(--sf-ink)" }}>Taille M</span>
+            <span className="rounded-xl border px-3 py-1.5 text-sm" style={{ borderColor: "var(--sf-line)" }}>Taille L</span>
+          </div>
+          <div className="rounded-full h-11 flex items-center justify-center text-sm font-semibold" style={{ backgroundColor: primary, color: readableOn(primary) }}>Je commande cet article</div>
+        </div>
+        <label className="text-xs font-bold space-y-1 block">
+          Fond de la page
+          <input type="color" value={background} onChange={(e) => set({ colors: { ...cfg.colors, background: e.target.value } })} className="block h-11 w-full rounded-xl border border-black/[0.1] bg-white p-1 cursor-pointer" />
+        </label>
       </div>
 
       <div className="space-y-2">

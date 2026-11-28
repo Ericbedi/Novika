@@ -445,7 +445,7 @@ export function ProductGallery({
                 handlePrev();
               }}
               aria-label="Image précédente"
-              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[#121212]/70 text-white hover:bg-[#121212] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[var(--sf-primary,#121212)]/80 text-[var(--sf-on-primary,#fff)] hover:bg-[var(--sf-primary,#121212)] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -456,7 +456,7 @@ export function ProductGallery({
                 handleNext();
               }}
               aria-label="Image suivante"
-              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[#121212]/70 text-white hover:bg-[#121212] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[var(--sf-primary,#121212)]/80 text-[var(--sf-on-primary,#fff)] hover:bg-[var(--sf-primary,#121212)] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -489,7 +489,7 @@ export function ProductGallery({
                   onClick={() => handleSelectIndex(idx)}
                   className={cn(
                     "relative shrink-0 self-start snap-start w-[calc((100%-2rem)/5)] aspect-[4/5] rounded-md overflow-hidden border-2 transition-all cursor-pointer bg-[#F7F5F0]",
-                    isSelected ? "border-[#121212]" : "border-transparent opacity-80 hover:opacity-100"
+                    isSelected ? "border-[var(--sf-primary,#121212)]" : "border-transparent opacity-80 hover:opacity-100"
                   )}
                 >
                   {isItemVideo ? (

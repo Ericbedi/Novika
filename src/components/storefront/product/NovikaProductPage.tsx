@@ -228,7 +228,7 @@ export function NovikaProductPage({
                 className="rounded-lg border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 space-y-3.5"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-md bg-orange-100 text-[#C2410C] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-md bg-orange-100 text-[var(--sf-primary,#C2410C)] flex items-center justify-center shrink-0">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm sm:text-base font-semibold text-[#121212]">
@@ -259,7 +259,7 @@ export function NovikaProductPage({
                 </div>
 
                 {product.benefits.footerNote && (
-                  <p className="text-[11px] sm:text-xs font-bold text-[#C2410C] pt-2.5 border-t border-black/[0.06] italic">
+                  <p className="text-[11px] sm:text-xs font-bold text-[var(--sf-primary,#C2410C)] pt-2.5 border-t border-black/[0.06] italic">
                     {product.benefits.footerNote}
                   </p>
                 )}
@@ -270,7 +270,7 @@ export function NovikaProductPage({
           {product.showQuantityOffers && quantityOffers.length > 0 ? (
             <div className="space-y-2.5">
               <label className="text-xs font-semibold text-[#121212] flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5 text-[#C2410C]" />
+                <Package className="w-3.5 h-3.5 text-[var(--sf-primary,#C2410C)]" />
                 <span>Sélectionnez votre formule :</span>
               </label>
               <div className="space-y-2">
@@ -284,7 +284,7 @@ export function NovikaProductPage({
                       className={cn(
                         "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-all",
                         isSelected
-                          ? "border-[#C2410C] bg-[#FFFBF7]"
+                          ? "border-[var(--sf-primary,#C2410C)] bg-[#FFFBF7]"
                           : "border-black/[0.08] bg-white hover:border-black/20"
                       )}
                     >
@@ -292,10 +292,10 @@ export function NovikaProductPage({
                         <div
                           className={cn(
                             "w-5 h-5 rounded-full border-2 flex items-center justify-center",
-                            isSelected ? "border-[#C2410C]" : "border-gray-300"
+                            isSelected ? "border-[var(--sf-primary,#C2410C)]" : "border-gray-300"
                           )}
                         >
-                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#C2410C]" />}
+                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-primary,#C2410C)]" />}
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
@@ -303,7 +303,7 @@ export function NovikaProductPage({
                               {offer.label}
                             </span>
                             {offer.badge && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#C2410C] text-white text-[9px] font-semibold uppercase tracking-wider">
+                              <span className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-[9px] font-semibold uppercase tracking-wider">
                                 {offer.badge}
                               </span>
                             )}
@@ -375,7 +375,7 @@ export function NovikaProductPage({
                   type="button"
                   onClick={handleAddToCart}
                   data-testid="btn-add-to-cart"
-                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md border-2 border-[#121212] bg-white hover:bg-[#FAF8F5] text-[#121212] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md border-2 border-[var(--sf-primary,#121212)] bg-white hover:bg-[#FAF8F5] text-[var(--sf-primary,#121212)] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
                 >
                   {addedToCartAnim ? (
                     <>
@@ -393,7 +393,7 @@ export function NovikaProductPage({
                 <a
                   href="#cod-order-form"
                   data-testid="btn-buy-now"
-                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md bg-[#C2410C] hover:bg-[#a83609] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
+                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
                 >
                   <span>Je commande</span>
                 </a>

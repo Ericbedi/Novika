@@ -79,7 +79,7 @@ export function VariantPicker({
     <div className="space-y-4">
       {groups.map((g) => (
         <div key={g.name} className="space-y-2">
-          <p className="text-sm font-semibold text-[#0A1F10]">{g.name === "Variante" ? "Choisir" : g.name}</p>
+          <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">{g.name === "Variante" ? "Choisir" : g.name}</p>
           <div className="flex flex-wrap gap-2">
             {g.values.map((val) => {
               const active = selectedMap.get(g.name) === val;
@@ -92,8 +92,8 @@ export function VariantPicker({
                   className={cn(
                     "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border px-4 text-base transition-colors",
                     active
-                      ? "border-[#0B4A14] bg-[#E9F4EC] text-[#0A1F10]"
-                      : "border-[#B9D6BE] bg-white text-[#12301A] hover:border-[#0B4A14]/60",
+                      ? "border-[var(--sf-primary,#0B4A14)] bg-[var(--sf-soft,#E9F4EC)] text-[var(--sf-ink,#0A1F10)]"
+                      : "border-[var(--sf-line,#B9D6BE)] bg-white text-[var(--sf-ink,#12301A)] hover:border-[var(--sf-primary,#0B4A14)]",
                   )}
                 >
                   {val}

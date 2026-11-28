@@ -58,7 +58,7 @@ export function StickyMobileCta({
           <button
             type="button"
             onClick={handleScrollToForm}
-            className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-[#C2410C] text-white text-xs font-black shadow-md flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-xs font-black shadow-md flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition-transform cursor-pointer"
           >
             <span>Commander · {formatFcfa(price)}</span>
             <ArrowRight className="w-3.5 h-3.5" />

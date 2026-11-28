@@ -44,7 +44,7 @@ export function StorefrontProductCard({
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
         />
         {hasDiscount && discountPercent > 0 && (
-          <span className="absolute left-2 top-2 rounded-full bg-[#121212] px-2.5 py-1 text-[11px] font-semibold leading-none text-white">
+          <span className="absolute left-2 top-2 rounded-full bg-[var(--sf-primary,#121212)] px-2.5 py-1 text-[11px] font-semibold leading-none text-[var(--sf-on-primary,#fff)]">
             -{discountPercent} %
           </span>
         )}
@@ -67,8 +67,7 @@ export function StorefrontProductCard({
 
       <Link
         href={url}
-        className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-md border border-[#121212] text-[13px] font-semibold text-[#121212] transition-colors hover:bg-[#121212] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121212]"
-        style={{ borderColor: themePrimary }}
+        className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-md border border-[var(--sf-primary,#121212)] text-[13px] font-semibold text-[var(--sf-primary,#121212)] transition-colors hover:bg-[var(--sf-primary,#121212)] hover:text-[var(--sf-on-primary,#fff)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121212]"
       >
         Commander
       </Link>

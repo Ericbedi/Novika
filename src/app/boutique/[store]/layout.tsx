@@ -1,5 +1,6 @@
 "use client";
 
+import { storefrontPaletteVars, readableOn } from "@/lib/storefront-palette";
 import React, { useState, use, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -171,6 +172,7 @@ export default function StorefrontLayout({
         backgroundColor: storefront.activeTheme?.colors?.background || "#FFFFFF",
         color: storefront.activeTheme?.colors?.text || "#111111",
         fontFamily: storefrontFontStack(storefront.activeTheme?.typography?.fontFamily),
+        ...storefrontPaletteVars((studioDraft.draft.config ?? homeConfig).colors?.primary),
         ["--sf-heading-font" as string]: storefrontFontStack(
           storefront.activeTheme?.typography?.headingFont || storefront.activeTheme?.typography?.fontFamily,
         ),
@@ -202,7 +204,7 @@ export default function StorefrontLayout({
         storeSlug={storeSlug}
         isDismissible={true}
         themePrimary={storefront.activeTheme?.colors?.primary || "#111111"}
-        themeContrastText={storefront.activeTheme?.colors?.buttonText || "#FAF8F5"}
+        themeContrastText={readableOn(storefront.activeTheme?.colors?.primary || "#111111")}
       />
 
       {/* EN-TÊTE DE LA VITRINE (MODÈLE KAELIS) */}

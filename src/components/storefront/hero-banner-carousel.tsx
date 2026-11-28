@@ -185,8 +185,8 @@ export function HeroBannerCarousel({
                     {targetUrl.startsWith("/") ? (
                       <Link
                         href={targetUrl}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-black text-white transition-transform hover:scale-105 shadow-lg active:scale-95"
-                        style={{ backgroundColor: primaryColor }}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-black text-[var(--sf-on-primary,#fff)] transition-transform hover:scale-105 shadow-lg active:scale-95"
+                        style={{ backgroundColor: `var(--sf-primary, ${primaryColor})` }}
                       >
                         <span>{slide.buttonText}</span>
                         <ArrowRight className="h-4 w-4" />
@@ -196,8 +196,8 @@ export function HeroBannerCarousel({
                         href={targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-black text-white transition-transform hover:scale-105 shadow-lg active:scale-95"
-                        style={{ backgroundColor: primaryColor }}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-black text-[var(--sf-on-primary,#fff)] transition-transform hover:scale-105 shadow-lg active:scale-95"
+                        style={{ backgroundColor: `var(--sf-primary, ${primaryColor})` }}
                       >
                         <span>{slide.buttonText}</span>
                         <ArrowRight className="h-4 w-4" />

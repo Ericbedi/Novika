@@ -694,9 +694,9 @@ export function StandardOrderForm({
   // ========================================================
   // FORMULAIRE DE COMMANDE
   // ========================================================
-  const GREEN = "#0B4A14";
+  const GREEN = "var(--sf-primary, #0B4A14)";
   const fieldCls =
-    "w-full h-[52px] pl-12 pr-4 rounded-full bg-[#E4F1E7] text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40";
+    "w-full h-[52px] pl-12 pr-4 rounded-full bg-[var(--sf-soft,#E4F1E7)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40";
   const selectedVariantName = product.variants?.find((v) => v.id === selectedVariantId)?.name;
   const summaryName = selectedVariantName && selectedVariantName !== "Standard" ? `${product.name} — ${selectedVariantName}` : product.name;
   const summaryQty = activeOffer.quantity || 1;
@@ -705,11 +705,11 @@ export function StandardOrderForm({
     <div className="space-y-4">
       {/* Résumé de la commande */}
       {!compact && (
-        <div className="rounded-3xl border-2 border-dashed border-[#B9D6BE] bg-[#E9F4EC] px-5 py-4 text-[#12301A]">
+        <div className="rounded-3xl border-2 border-dashed border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft,#E9F4EC)] px-5 py-4 text-[var(--sf-ink,#12301A)]">
           <p className="text-sm font-semibold">Résumé de la commande</p>
-          <div className="mt-2 flex items-start justify-between gap-4 border-b border-[#B9D6BE] pb-3 text-sm">
-            <span className="min-w-0 flex-1 break-words text-[#12301A]/80">{summaryName}</span>
-            <span className="shrink-0 text-[#12301A]/80">
+          <div className="mt-2 flex items-start justify-between gap-4 border-b border-[var(--sf-line,#B9D6BE)] pb-3 text-sm">
+            <span className="min-w-0 flex-1 break-words text-[var(--sf-ink,#12301A)]/80">{summaryName}</span>
+            <span className="shrink-0 text-[var(--sf-ink,#12301A)]/80">
               {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString("fr-FR")} F CFA
             </span>
           </div>
@@ -722,15 +722,15 @@ export function StandardOrderForm({
     <div
       id={formId}
       className={cn(
-        "text-[#12301A]",
+        "text-[var(--sf-ink,#12301A)]",
         compact
           ? "p-1 space-y-4 bg-white"
-          : "rounded-3xl border-2 border-dashed border-[#B9D6BE] bg-[#F3F9F4] p-5 sm:p-6 space-y-5"
+          : "rounded-3xl border-2 border-dashed border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F3F9F4)] p-5 sm:p-6 space-y-5"
       )}
     >
       {/* 1. Titre & Avertissement optionnel */}
       <div className={cn("space-y-1.5", compact && "hidden")}>
-        <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[#0A1F10]">
+        <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[var(--sf-ink,#0A1F10)]">
           👇 Confirmez votre commande ci-dessous.
         </h3>
         {settings.isWarningEnabled && settings.warningText && (
@@ -895,7 +895,7 @@ export function StandardOrderForm({
 
         {/* Nom & Prénom */}
         <div style={{ order: ordOf(fName?.id, 10) }}>
-          <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">
+          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">
             {fName?.label || "Nom Complet"} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
@@ -914,10 +914,10 @@ export function StandardOrderForm({
 
         {/* Téléphone avec indicatif pays dans un conteneur unique arrondi (Prompt 05-F) */}
         <div className="space-y-1.5" style={{ order: ordOf(fPhone?.id, 20) }}>
-          <label className="block text-sm font-semibold text-[#0A1F10]">
+          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">
             {fPhone?.label || "Téléphone"} <span className="text-rose-600">*</span>
           </label>
-          <div className="flex items-center rounded-full bg-[#E4F1E7] overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4A14]/40 h-[52px]">
+          <div className="flex items-center rounded-full bg-[var(--sf-soft,#E4F1E7)] overflow-hidden focus-within:ring-2 focus-within:ring-[var(--sf-primary,#0B4A14)]/40 h-[52px]">
             {/* Sélecteur de pays compact ~96px avec drapeau SVG + indicatif */}
             <div className="relative flex items-center shrink-0 w-[104px] bg-[#D5E8D9] pl-4 pr-2.5 h-[52px]">
               <CountryFlag code={countryCode} width={18} height={12} className="shrink-0" />
@@ -946,7 +946,7 @@ export function StandardOrderForm({
               value={phoneLocal}
               onChange={(e) => setPhoneLocal(e.target.value)}
               placeholder={fPhone?.placeholder || "Ex. : 90 12 34 56"}
-              className="flex-1 min-w-0 h-[52px] px-4 text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none bg-transparent"
+              className="flex-1 min-w-0 h-[52px] px-4 text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none bg-transparent"
             />
           </div>
 
@@ -976,7 +976,7 @@ export function StandardOrderForm({
 
         {/* Ville ou quartier saisie librement avec détection de zone par signaux */}
         <div className="space-y-1.5" style={{ order: ordOf(fCity?.id, 30) }}>
-          <label className="block text-sm font-semibold text-[#0A1F10]">
+          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">
             {fCity?.label || "Ville de livraison"} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
@@ -992,7 +992,7 @@ export function StandardOrderForm({
               className={fieldCls}
             />
             {isCheckingZone && (
-              <span className="absolute right-4 top-4 text-[10px] text-[#12301A]/50">
+              <span className="absolute right-4 top-4 text-[10px] text-[var(--sf-ink,#12301A)]/50">
                 Vérification...
               </span>
             )}
@@ -1043,12 +1043,12 @@ export function StandardOrderForm({
 
         {/* Champs ajoutés par le vendeur (Formulaire de commande) */}
         {extraFields.map((f) => {
-          const common = "w-full px-4 text-base rounded-full bg-[#E4F1E7] text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40 focus:ring-2 focus:ring-black/[0.15]";
+          const common = "w-full px-4 text-base rounded-full bg-[var(--sf-soft,#E4F1E7)] text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40 focus:ring-2 focus:ring-black/[0.15]";
           const val = extras[f.id] || "";
           const set = (v: string) => setExtras((x) => ({ ...x, [f.id]: v }));
           return (
             <div key={f.id} style={{ order: ordOf(f.id, 60) }}>
-              <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">
+              <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">
                 {f.label} {f.required && <span className="text-rose-600">*</span>}
               </label>
               {f.kind === "textarea" ? (
@@ -1078,7 +1078,7 @@ export function StandardOrderForm({
         {/* Note */}
         {!hasNoteExtra && (
         <div style={{ order: 70 }}>
-          <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">Note</label>
+          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">Note</label>
           <div className="relative">
             <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4" style={{ color: GREEN }} />
             <textarea
@@ -1086,7 +1086,7 @@ export function StandardOrderForm({
               value={deliveryPrecision}
               onChange={(e) => setDeliveryPrecision(e.target.value)}
               placeholder="Informations complémentaires"
-              className="w-full min-h-[88px] pl-12 pr-4 py-3.5 rounded-3xl bg-[#E4F1E7] text-base text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40"
+              className="w-full min-h-[88px] pl-12 pr-4 py-3.5 rounded-3xl bg-[var(--sf-soft,#E4F1E7)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40"
             />
           </div>
         </div>
@@ -1139,7 +1139,7 @@ export function StandardOrderForm({
           style={{
             order: 930,
             backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : fc?.buttonColor || GREEN,
-            color: fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF",
+            color: fc?.buttonColor ? readableTextColor(fc.buttonColor) : "var(--sf-on-primary, #FFFFFF)",
           }}
           className="w-full min-h-[56px] py-3.5 px-6 rounded-full font-semibold text-base uppercase tracking-wide flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
@@ -1156,7 +1156,7 @@ export function StandardOrderForm({
         </button>
 
         {/* Réassurance */}
-        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-xs text-[#12301A]/70">
+        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--sf-ink,#12301A)]/70">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>Vos informations servent uniquement à livrer votre commande.</span>
         </p>
