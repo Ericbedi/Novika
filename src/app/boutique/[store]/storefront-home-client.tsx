@@ -616,7 +616,7 @@ export function StorefrontHomeClient({
       />
 
       {/* BARRE D'ADMINISTRATION FLOTTANTE */}
-      {isOwner && (
+      {false && isOwner && (
         <StorefrontAdminBar
           storeSlug={storeSlug}
           isPublished={storefront.isPublished}
