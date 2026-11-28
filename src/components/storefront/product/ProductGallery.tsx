@@ -141,6 +141,16 @@ export function ProductGallery({
   }, [activeVariantImage, selectedVariantId, normalizedMedia, onImageChange]);
 
 
+  // La miniature active reste visible dans le bandeau
+  useEffect(() => {
+    const el = thumbnailsRef.current?.querySelector<HTMLElement>(`[data-thumb="${selectedIndex}"]`);
+    const box = thumbnailsRef.current;
+    if (!el || !box) return;
+    if (el.offsetLeft < box.scrollLeft || el.offsetLeft + el.offsetWidth > box.scrollLeft + box.clientWidth) {
+      box.scrollTo({ left: el.offsetLeft - 4, behavior: "smooth" });
+    }
+  }, [selectedIndex]);
+
   // Changement d'index avec notification
   const handleSelectIndex = useCallback(
     (index: number) => {
@@ -363,7 +373,7 @@ export function ProductGallery({
         onMouseEnter={() => enableZoomHover && setIsHoverZoomActive(true)}
         onMouseLeave={() => enableZoomHover && setIsHoverZoomActive(false)}
         className={cn(
-          "relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F7F5F0] border border-black/[0.08] shadow-2xs group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
+          "relative w-full rounded-md overflow-hidden bg-[#F7F5F0] group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
           aspectClass
         )}
       >
@@ -425,43 +435,9 @@ export function ProductGallery({
           </div>
         )}
 
-        {/* Badge "Image principale" si premier élément */}
-        {selectedIndex === 0 && (
-          <span className="absolute top-3 left-3 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold tracking-wide uppercase z-10 pointer-events-none">
-            Principale
-          </span>
-        )}
-
-        {/* Compteur "2 / 5" */}
-        {normalizedMedia.length > 1 && (
-          <span
-            data-testid="gallery-counter"
-            className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-xs text-white text-xs font-semibold z-10 pointer-events-none"
-          >
-            {selectedIndex + 1} / {normalizedMedia.length}
-          </span>
-        )}
-
-        {/* Bouton Agrandir / Zoom en bas à droite */}
-        {!isVideo && currentMedia?.url && (
-          <button
-            ref={zoomTriggerBtnRef}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openLightbox();
-            }}
-            aria-label="Agrandir l'image"
-            className="absolute bottom-3 right-3 p-2.5 rounded-xl bg-white/90 hover:bg-white text-[#111111] shadow-md backdrop-blur-xs transition-transform active:scale-95 cursor-pointer z-10"
-            title="Agrandir en plein écran"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-        )}
-
         {/* Flèches Précédent / Suivant Desktop */}
         {normalizedMedia.length > 1 && (
-          <div className="absolute inset-y-0 inset-x-2 flex items-center justify-between pointer-events-none z-10">
+          <div className="absolute inset-y-0 inset-x-3 flex items-center justify-between pointer-events-none z-10">
             <button
               type="button"
               onClick={(e) => {
@@ -469,9 +445,9 @@ export function ProductGallery({
                 handlePrev();
               }}
               aria-label="Image précédente"
-              className="p-2 sm:p-2.5 rounded-full bg-white/90 shadow-md text-[#111111] hover:bg-white pointer-events-auto transition-all active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[#121212]/70 text-white hover:bg-[#121212] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               type="button"
@@ -480,82 +456,82 @@ export function ProductGallery({
                 handleNext();
               }}
               aria-label="Image suivante"
-              className="p-2 sm:p-2.5 rounded-full bg-white/90 shadow-md text-[#111111] hover:bg-white pointer-events-auto transition-all active:scale-90 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-[#121212]/70 text-white hover:bg-[#121212] pointer-events-auto transition-colors active:scale-95 cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ChevronRight className="w-5 h-5" />
             </button>
           </div>
         )}
 
-        {/* Points de pagination (Dots) */}
-        {normalizedMedia.length > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 pointer-events-none">
-            {normalizedMedia.map((_, idx) => (
-              <span
-                key={idx}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  selectedIndex === idx
-                    ? "w-5 bg-white shadow-xs"
-                    : "w-1.5 bg-white/50"
-                )}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       {/* 2. Miniatures horizontales (5 visibles sans scroll horizontal de la page entière) */}
       {normalizedMedia.length > 1 && (
-        <div
-          ref={thumbnailsRef}
-          role="tablist"
-          aria-label="Miniatures des images du produit"
-          className="grid grid-cols-5 gap-2 w-full focus:outline-none"
-        >
-          {normalizedMedia.map((item, idx) => {
-            const isItemVideo = item.type === "video";
-            const isSelected = selectedIndex === idx;
+        <div className="relative w-full">
+          <div
+            ref={thumbnailsRef}
+            role="tablist"
+            aria-label="Miniatures des images du produit"
+            className="flex gap-2 w-full overflow-x-auto scroll-smooth snap-x no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none"
+          >
+            {normalizedMedia.map((item, idx) => {
+              const isItemVideo = item.type === "video";
+              const isSelected = selectedIndex === idx;
 
-            return (
+              return (
+                <button
+                  key={item.id || idx}
+                  data-thumb={idx}
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-label={`Afficher ${isItemVideo ? "la vidéo" : `l'image ${idx + 1}`}`}
+                  type="button"
+                  onClick={() => handleSelectIndex(idx)}
+                  className={cn(
+                    "relative shrink-0 snap-start basis-[calc((100%-2rem)/5)] aspect-[4/5] rounded-md overflow-hidden border-2 transition-all cursor-pointer bg-[#F7F5F0]",
+                    isSelected ? "border-[#121212]" : "border-transparent opacity-80 hover:opacity-100"
+                  )}
+                >
+                  {isItemVideo ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-[#111111] text-white">
+                      <Play className="w-5 h-5 fill-white text-white" />
+                      <span className="text-[8px] font-bold mt-0.5 uppercase tracking-wider">Vidéo</span>
+                    </div>
+                  ) : item.url ? (
+                    <ProductImage
+                      src={item.url}
+                      alt={item.alt || `${productTitle} - Miniature ${idx + 1}`}
+                      fill
+                      fallbackLabel={`#${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <NeutralProductPlaceholder label={`#${idx + 1}`} className="w-full h-full" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {normalizedMedia.length > 5 && (
+            <>
               <button
-                key={item.id || idx}
-                role="tab"
-                aria-selected={isSelected}
-                aria-label={`Afficher ${isItemVideo ? "la vidéo" : `l'image ${idx + 1}`}`}
                 type="button"
-                onClick={() => handleSelectIndex(idx)}
-                className={cn(
-                  "relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-[#F7F5F0]",
-                  isSelected
-                    ? "border-[#111111] ring-1 ring-[#111111] shadow-xs"
-                    : "border-black/[0.08] opacity-70 hover:opacity-100"
-                )}
+                aria-label="Miniatures précédentes"
+                onClick={() => thumbnailsRef.current?.scrollBy({ left: -thumbnailsRef.current.clientWidth, behavior: "smooth" })}
+                className="absolute left-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded-full bg-white text-[#121212] shadow-md cursor-pointer"
               >
-                {isItemVideo ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#111111] text-white">
-                    <Play className="w-5 h-5 fill-white text-white" />
-                    <span className="text-[8px] font-bold mt-0.5 uppercase tracking-wider">
-                      Vidéo
-                    </span>
-                  </div>
-                ) : item.url ? (
-                  <ProductImage
-                    src={item.url}
-                    alt={item.alt || `${productTitle} - Miniature ${idx + 1}`}
-                    fill
-                    fallbackLabel={`#${idx + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <NeutralProductPlaceholder
-                    label={`#${idx + 1}`}
-                    className="w-full h-full"
-                  />
-                )}
+                <ChevronLeft className="w-4 h-4" />
               </button>
-            );
-          })}
+              <button
+                type="button"
+                aria-label="Miniatures suivantes"
+                onClick={() => thumbnailsRef.current?.scrollBy({ left: thumbnailsRef.current.clientWidth, behavior: "smooth" })}
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center rounded-full bg-white text-[#121212] shadow-md cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
         </div>
       )}
 
