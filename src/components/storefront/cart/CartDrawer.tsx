@@ -120,7 +120,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
         {/* En-tête du tiroir */}
         <div className="px-5 py-4 border-b border-black/[0.08] flex items-center justify-between bg-[#FAF8F5]">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-md bg-[#121212] text-white flex items-center justify-center">
+            <div className="h-8 w-8 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div>
@@ -137,7 +137,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
             type="button"
             onClick={() => setIsOpen(false)}
             aria-label="Fermer le panier"
-            className="p-2 rounded-md text-[#666660] hover:text-[#121212] hover:bg-black/[0.05] transition-colors cursor-pointer"
+            className="p-2 rounded-md text-[#666660] hover:text-[#121212] hover:opacity-90/[0.05] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -161,7 +161,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
               <Link
                 href={`/boutique/${storeSlug}/catalogue`}
                 onClick={() => setIsOpen(false)}
-                className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#121212] text-white text-xs font-bold hover:bg-black transition-all cursor-pointer"
+                className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
               >
                 <span>Explorer le catalogue</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
                         {item.variantName}
                       </span>
                     )}
-                    <p className="text-xs font-semibold text-[#C2410C]">
+                    <p className="text-xs font-semibold text-[var(--sf-primary,#C2410C)]">
                       {formatFcfa(item.unitPrice * item.quantity)}
                     </p>
                   </div>
@@ -218,7 +218,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
                         onClick={() =>
                           updateCartItemQuantity(storeSlug, item.id, item.quantity - 1)
                         }
-                        className="px-2 py-1 text-[#444440] hover:bg-black/[0.05] transition-colors"
+                        className="px-2 py-1 text-[#444440] hover:opacity-90/[0.05] transition-colors"
                         aria-label="Diminuer la quantité"
                       >
                         <Minus className="w-3 h-3" />
@@ -232,7 +232,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
                           updateCartItemQuantity(storeSlug, item.id, item.quantity + 1)
                         }
                         disabled={item.quantity >= item.stock}
-                        className="px-2 py-1 text-[#444440] hover:bg-black/[0.05] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+                        className="px-2 py-1 text-[#444440] hover:opacity-90/[0.05] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
                         aria-label="Augmenter la quantité"
                       >
                         <Plus className="w-3 h-3" />
@@ -263,7 +263,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
               </div>
               <div className="pt-2 border-t border-black/[0.06] flex justify-between items-baseline">
                 <span className="text-sm font-semibold text-[#121212]">Total à la livraison</span>
-                <span className="text-base font-semibold text-[#C2410C]">
+                <span className="text-base font-semibold text-[var(--sf-primary,#C2410C)]">
                   {formatFcfa(subtotal)}
                 </span>
               </div>
@@ -280,7 +280,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
               <Link
                 href={`/boutique/${storeSlug}/panier`}
                 onClick={() => setIsOpen(false)}
-                className="w-full min-h-[44px] py-3 px-4 rounded-md bg-[#C2410C] hover:bg-[#a83609] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full min-h-[44px] py-3 px-4 rounded-md bg-[var(--sf-primary,#C2410C)] hover:opacity-90 text-[var(--sf-on-primary,#fff)] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <span>Commander maintenant (Paiement à la livraison)</span>
                 <ArrowRight className="w-4 h-4" />

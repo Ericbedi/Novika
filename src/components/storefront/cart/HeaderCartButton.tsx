@@ -38,14 +38,14 @@ export function HeaderCartButton({ storeSlug }: HeaderCartButtonProps) {
       type="button"
       onClick={() => openCartDrawer(storeSlug)}
       aria-label={`Panier (${count} articles)`}
-      className="relative p-1.5 sm:p-2 rounded-xl text-[#666660] hover:text-[#111111] hover:bg-black/[0.04] transition-colors shrink-0 cursor-pointer"
+      className="relative p-1.5 sm:p-2 rounded-xl text-[#666660] hover:text-[#111111] hover:opacity-90/[0.04] transition-colors shrink-0 cursor-pointer"
       title="Mon Panier"
     >
       <ShoppingBag className="h-4 w-4" />
       {count > 0 && (
         <span
           data-testid="header-cart-badge"
-          className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#C2410C] text-white text-[10px] font-black flex items-center justify-center shadow-xs animate-in zoom-in"
+          className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-[10px] font-black flex items-center justify-center shadow-xs animate-in zoom-in"
         >
           {count > 99 ? "99+" : count}
         </span>

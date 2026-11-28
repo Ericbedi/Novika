@@ -264,7 +264,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-md bg-[#121212] text-white text-xs font-bold hover:bg-black transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] text-xs font-bold hover:opacity-90 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Send className="h-4 w-4" />
                 <span>Envoyer mon message</span>
@@ -296,7 +296,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
             </thead>
             <tbody className="divide-y divide-black/[0.06] text-[#444440]">
               {(storefront.contact?.deliveryZones || []).map((z, idx) => (
-                <tr key={idx} className="hover:bg-black/[0.02] transition-colors">
+                <tr key={idx} className="hover:opacity-90/[0.02] transition-colors">
                   <td className="p-4 font-bold text-[#121212]">{z.country}</td>
                   <td className="p-4">{z.city}</td>
                   <td className="p-4 font-semibold text-emerald-800">{z.delayDays}</td>

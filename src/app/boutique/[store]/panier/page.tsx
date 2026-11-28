@@ -267,7 +267,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             </div>
             <div className="flex justify-between items-center text-sm pt-1">
               <span className="font-semibold text-[#121212]">Montant à payer au livreur :</span>
-              <span className="font-semibold text-[#C2410C]">
+              <span className="font-semibold text-[var(--sf-primary,#C2410C)]">
                 {formatFcfa(completedOrder.totalAmount)}
               </span>
             </div>
@@ -277,7 +277,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href={`/suivi/${completedOrder.trackingToken}`}
-              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#121212] text-white text-xs font-semibold hover:bg-black transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] text-xs font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-2"
             >
               <Truck className="w-4 h-4" />
               <span>Suivre ma commande en direct</span>
@@ -336,7 +336,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="pt-2">
             <Link
               href={`/boutique/${storeSlug}/catalogue`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#121212] text-white text-xs font-semibold hover:bg-black transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] text-xs font-semibold hover:opacity-90 transition-all"
             >
               <span>Découvrir le catalogue</span>
               <ArrowRight className="w-4 h-4" />
@@ -409,7 +409,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     )}
                     <p className="text-xs font-bold text-[#666660]">
                       {formatFcfa(item.unitPrice)} × {item.quantity} ={" "}
-                      <span className="text-[#C2410C] font-semibold">
+                      <span className="text-[var(--sf-primary,#C2410C)] font-semibold">
                         {formatFcfa(item.unitPrice * item.quantity)}
                       </span>
                     </p>
@@ -423,7 +423,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                         onClick={() =>
                           updateCartItemQuantity(storeSlug, item.id, item.quantity - 1)
                         }
-                        className="px-2 py-1 text-[#444440] hover:bg-black/[0.05] transition-colors"
+                        className="px-2 py-1 text-[#444440] hover:opacity-90/[0.05] transition-colors"
                         aria-label="Diminuer la quantité"
                       >
                         <Minus className="w-3 h-3" />
@@ -437,7 +437,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                           updateCartItemQuantity(storeSlug, item.id, item.quantity + 1)
                         }
                         disabled={item.quantity >= item.stock}
-                        className="px-2 py-1 text-[#444440] hover:bg-black/[0.05] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+                        className="px-2 py-1 text-[#444440] hover:opacity-90/[0.05] disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
                         aria-label="Augmenter la quantité"
                       >
                         <Plus className="w-3 h-3" />
@@ -475,7 +475,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                 <span className="text-sm font-semibold text-[#121212]">
                   Total à régler à la livraison
                 </span>
-                <span className="text-xl font-semibold text-[#C2410C]">
+                <span className="text-xl font-semibold text-[var(--sf-primary,#C2410C)]">
                   {formatFcfa(subtotal)}
                 </span>
               </div>
@@ -510,7 +510,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
         <div className="lg:col-span-5">
           <div className="p-6 sm:p-7 rounded-lg bg-white border border-black/[0.08] space-y-5 sticky top-24">
             <div className="space-y-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10px] font-semibold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[var(--sf-primary,#C2410C)] text-[10px] font-semibold uppercase tracking-wider">
                 Paiement Cash / Mobile Money
               </span>
               <h2 className="text-base font-semibold text-[#121212] tracking-tight">
@@ -542,7 +542,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Koffi Mensah"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[var(--sf-primary,#C2410C)] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
@@ -577,7 +577,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     placeholder="Ex : 90 12 34 56"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="flex-1 px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                    className="flex-1 px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[var(--sf-primary,#C2410C)] focus:ring-1 focus:ring-[#C2410C]"
                   />
                 </div>
               </div>
@@ -595,7 +595,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Lomé - Agbalépédogan, Abidjan - Cocody..."
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[var(--sf-primary,#C2410C)] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
@@ -611,7 +611,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   placeholder="Ex : Face à la pharmacie de la Paix, maison clôturée bleue"
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[#C2410C] focus:ring-1 focus:ring-[#C2410C]"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[var(--sf-primary,#C2410C)] focus:ring-1 focus:ring-[#C2410C]"
                 />
               </div>
 
@@ -637,7 +637,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                   type="submit"
                   disabled={isSubmitting}
                   data-testid="btn-submit-cart-order"
-                  className="w-full min-h-[48px] py-3.5 px-4 rounded-md bg-[#C2410C] hover:bg-[#a83609] disabled:bg-gray-400 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full min-h-[48px] py-3.5 px-4 rounded-md bg-[var(--sf-primary,#C2410C)] hover:opacity-90 disabled:bg-gray-400 text-[var(--sf-on-primary,#fff)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
