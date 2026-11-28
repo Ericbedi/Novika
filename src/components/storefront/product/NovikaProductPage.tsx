@@ -29,6 +29,7 @@ import { ProductGallery } from "./ProductGallery";
 import { ScarcityStockBadge } from "./ScarcityStockBadge";
 import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
+import { VariantPicker } from "@/components/storefront/product/variant-picker";
 import { ProductDescription } from "@/components/products/product-description";
 import { formatFcfa } from "@/lib/money";
 import { ProductPageTemplateType } from "@/lib/theme-engine/types";
@@ -263,44 +264,13 @@ export function NovikaProductPage({
             </div>
           </div>
 
-          {/* Variantes du produit si existantes */}
+          {/* Variantes du produit : un groupe de boutons par option (Couleur, Taille…) */}
           {product.variants && product.variants.length > 1 && (
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#121212]">
-                Options disponibles ({product.variants.length}) :
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {product.variants.map((variant) => {
-                  const isVariantOutOfStock = false;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      disabled={isVariantOutOfStock}
-                      onClick={() => !isVariantOutOfStock && setSelectedVariantId(variant.id)}
-                      className={cn(
-                        "px-3.5 py-2 rounded-md text-xs font-bold border transition-all min-h-[44px]",
-                        isVariantOutOfStock
-                          ? "opacity-50 line-through cursor-not-allowed bg-black/[0.04] text-gray-400 border-dashed border-gray-300"
-                          : selectedVariantId === variant.id
-                          ? "bg-[#121212] text-white border-[#121212] cursor-pointer"
-                          : "bg-white text-[#222220] border-black/[0.1] hover:border-black/30 cursor-pointer"
-                      )}
-                    >
-                      <span>{variant.title || variant.name}</span>
-                      {variant.price && (
-                        <span className="ml-1.5 opacity-70 text-[10px]">
-                          ({formatFcfa(variant.price)})
-                        </span>
-                      )}
-                      {isVariantOutOfStock && (
-                        <span className="ml-1 text-[9px] font-normal not-italic">(Épuisé)</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <VariantPicker
+              variants={product.variants}
+              selectedVariantId={selectedVariantId}
+              onChange={setSelectedVariantId}
+            />
           )}
 
           {/* Nouveau bloc Bénéfices du produit (Prompt 17-L) */}
@@ -498,6 +468,8 @@ export function NovikaProductPage({
                 quantityOffers={quantityOffers}
                 storeSlug={storeSlug}
                 isOutOfStock={isOutOfStock}
+                selectedVariantId={selectedVariantId}
+                onVariantChange={setSelectedVariantId}
               />
             </div>
 

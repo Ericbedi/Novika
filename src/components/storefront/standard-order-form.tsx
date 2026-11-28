@@ -48,6 +48,9 @@ import { readableTextColor, type FormFieldDef } from "@/lib/order-form-config";
 import { isCountryEnabledForShop, getEnabledCountriesForShop } from "@/server/data/shop-countries";
 
 interface StandardOrderFormProps {
+  /** Variante choisie sur la page produit (le sélecteur est alors affiché par la page). */
+  selectedVariantId?: string;
+  onVariantChange?: (variantId: string) => void;
   product: Product;
   settings: OrderFormSettings;
   quantityOffers: QuantityOffer[];
@@ -73,6 +76,8 @@ export function StandardOrderForm({
   isOutOfStock,
   compact = false,
   onOrderSuccess,
+  selectedVariantId: controlledVariantId,
+  onVariantChange,
 }: StandardOrderFormProps) {
   const shopBrand = useShopBrand(storeSlug);
   // Réglages « Formulaire de commande » du vendeur (champs, textes, bouton)
@@ -125,9 +130,15 @@ export function StandardOrderForm({
   const [selectedOfferId, setSelectedOfferId] = useState<string>(
     quantityOffers.find((q) => q.isDefault)?.id || quantityOffers[0]?.id || "default_qty_1"
   );
-  const [selectedVariantId, setSelectedVariantId] = useState<string>(
+  const [localVariantId, setLocalVariantId] = useState<string>(
     product.variants && product.variants.length > 0 ? product.variants[0].id : ""
   );
+  const isVariantControlled = controlledVariantId !== undefined;
+  const selectedVariantId = isVariantControlled ? controlledVariantId : localVariantId;
+  const setSelectedVariantId = (id: string) => {
+    setLocalVariantId(id);
+    onVariantChange?.(id);
+  };
 
   // Champs de saisie
   const [customerName, setCustomerName] = useState("");
@@ -731,7 +742,7 @@ export function StandardOrderForm({
       </div>
 
       {/* 2. Variantes du produit (Prompt 05-V : Taille, Couleur, Pointure, etc.) */}
-      {product.variants && product.variants.length > 0 && (
+      {!isVariantControlled && product.variants && product.variants.length > 0 && (
         <div className="space-y-2">
           <label className="block text-xs font-bold text-[#121212] uppercase tracking-wider">
             Sélectionnez votre variante :
