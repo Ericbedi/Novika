@@ -1138,8 +1138,9 @@ export function StandardOrderForm({
           disabled={isSubmitting || isNotServed || effectiveOutOfStock}
           style={{
             order: 930,
-            backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : fc?.buttonColor || GREEN,
-            color: fc?.buttonColor ? readableTextColor(fc.buttonColor) : "var(--sf-on-primary, #FFFFFF)",
+            // La couleur principale de la boutique prime sur la couleur du bouton du modèle de formulaire
+            backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : `var(--sf-primary, ${fc?.buttonColor || "#0B4A14"})`,
+            color: `var(--sf-on-primary, ${fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF"})`,
           }}
           className="w-full min-h-[56px] py-3.5 px-6 rounded-full font-semibold text-base uppercase tracking-wide flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
@@ -1200,8 +1201,8 @@ export function StickyMobileOrderBar({
         type="button"
         onClick={handleScrollToForm}
         style={{
-          backgroundColor: primaryColor,
-          color: contrastTextColor,
+          backgroundColor: `var(--sf-primary, ${primaryColor})`,
+          color: `var(--sf-on-primary, ${contrastTextColor})`,
         }}
         className="min-h-[46px] px-6 py-2.5 rounded-md font-semibold text-xs tracking-wide flex items-center gap-2 cursor-pointer"
       >
