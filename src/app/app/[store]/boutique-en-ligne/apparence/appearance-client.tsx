@@ -245,7 +245,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       <p className="text-[11px] text-[#666660]">Les textes de la page d&apos;accueil (titre, avantages, histoire, newsletter) se modifient directement sur la vitrine avec « Modifier », ou dans l&apos;éditeur.</p>
 
       {msg && <p className={`text-xs font-bold ${msg.ok ? "text-emerald-700" : "text-rose-600"}`}>{msg.text}</p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap gap-2 border-t border-black/10 bg-white/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:rounded-2xl sm:border">
         <button type="button" disabled={saving} onClick={save} className="min-h-[48px] px-6 rounded-xl bg-emerald-600 text-white text-sm font-bold disabled:opacity-60 cursor-pointer">
           {saving ? "Enregistrement…" : "Enregistrer"}
         </button>

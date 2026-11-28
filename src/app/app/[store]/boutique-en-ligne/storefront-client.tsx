@@ -72,7 +72,6 @@ import {
   getEffectiveDimensions,
   openInNewWindowAtSize,
 } from "@/lib/preview-device";
-import { PreviewDeviceSelector } from "@/components/preview/PreviewDeviceSelector";
 import { DeviceFrame } from "@/components/preview/DeviceFrame";
 import { ClientPreviewModal } from "@/components/preview/ClientPreviewModal";
 
@@ -625,20 +624,6 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
 
         {/* Contrôles Topbar : Sélecteur d'appareil, Aperçu Privé, Publier (Prompt 17-M) */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Sélecteur d'appareil (Prompt 17-M : iPhone 15 Pro Max par défaut) */}
-          <PreviewDeviceSelector
-            selectedDeviceId={previewDevice}
-            onSelectDevice={handleSelectDevice}
-            orientation={previewOrientation}
-            onToggleOrientation={handleToggleOrientation}
-            previewUrl={`/boutique/${storeSlug}`}
-            onOpenNewTab={() => {
-              const dev = PREVIEW_DEVICES[previewDevice] || PREVIEW_DEVICES["iphone-15-pro-max"];
-              const dims = getEffectiveDimensions(dev, previewOrientation);
-              openInNewWindowAtSize(`/boutique/${storeSlug}`, dims.width, dims.height);
-            }}
-          />
-
           {/* Bouton Aperçu Privé (Modale) */}
           <button
             type="button"
@@ -688,6 +673,29 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
           </button>
         </div>
       </div>
+
+      {/* Barre d'enregistrement : visible partout dès qu'une modification est faite */}
+      {hasUnpublishedChanges && (
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-black/10 bg-white/95 backdrop-blur-sm px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+            <span className="text-xs font-bold text-amber-800">Modifications non enregistrées</span>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={handleRevert} className="min-h-[44px] px-4 rounded-xl border border-rose-200 bg-rose-50 text-xs font-bold text-rose-700 cursor-pointer">
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={!publishCheck.allowed}
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-sm font-bold disabled:opacity-50 cursor-pointer"
+              >
+                <Save className="h-4 w-4" />
+                <span>Enregistrer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ZONE DE TRAVAIL PRINCIPALE (SIDEBAR ÉDITION + CANVAS LIVE PREVIEW) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
