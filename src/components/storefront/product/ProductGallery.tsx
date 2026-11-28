@@ -472,7 +472,7 @@ export function ProductGallery({
             ref={thumbnailsRef}
             role="tablist"
             aria-label="Miniatures des images du produit"
-            className="flex gap-2 w-full overflow-x-auto scroll-smooth snap-x no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none"
+            className="flex items-start gap-2 w-full overflow-x-auto scroll-smooth snap-x no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none"
           >
             {normalizedMedia.map((item, idx) => {
               const isItemVideo = item.type === "video";
@@ -488,7 +488,7 @@ export function ProductGallery({
                   type="button"
                   onClick={() => handleSelectIndex(idx)}
                   className={cn(
-                    "relative shrink-0 snap-start basis-[calc((100%-2rem)/5)] aspect-[4/5] rounded-md overflow-hidden border-2 transition-all cursor-pointer bg-[#F7F5F0]",
+                    "relative shrink-0 self-start snap-start w-[calc((100%-2rem)/5)] aspect-[4/5] rounded-md overflow-hidden border-2 transition-all cursor-pointer bg-[#F7F5F0]",
                     isSelected ? "border-[#121212]" : "border-transparent opacity-80 hover:opacity-100"
                   )}
                 >
