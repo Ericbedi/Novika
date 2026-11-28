@@ -167,21 +167,6 @@ export function NovikaProductPage({
 
   return (
     <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10 space-y-12 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:pb-12 overflow-x-hidden w-full safe-area-top">
-      {/* Fil d'ariane minimaliste */}
-      <nav className="flex items-center gap-1.5 text-xs text-[#666660]">
-        <Link href={`/boutique/${storeSlug}`} className="hover:underline">
-          Accueil
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-        <Link href={`/boutique/${storeSlug}/catalogue`} className="hover:underline">
-          Catalogue
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 opacity-50" />
-        <span className="font-bold text-[#121212] truncate max-w-[200px]">
-          {product.title || product.name}
-        </span>
-      </nav>
-
       {/* Grille principale : Galerie (gauche) & Fiche d'achat COD (droite) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
         {/* Colonne Galerie (6 colonnes sur grand écran) */}
@@ -237,30 +222,6 @@ export function NovikaProductPage({
               <span className="font-semibold text-[#121212]">{averageRating}</span>
               <span className="text-[#888880]">·</span>
               <span className="text-[#666660] font-semibold">{reviewCount} avis clients réels</span>
-            </div>
-          </div>
-
-          {/* Bloc Prix & Économies (Strictement authentiques) */}
-          <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.06] flex items-center justify-between">
-            <div className="space-y-0.5">
-              <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
-                Prix spécial COD
-              </span>
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl sm:text-3xl font-semibold text-[#C2410C]">
-                  {formatFcfa(effectivePrice)}
-                </span>
-                {compareAtPrice > basePrice && (
-                  <span className="text-sm line-through text-[#888880] font-semibold">
-                    {formatFcfa(compareAtPrice * selectedPackQuantity)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Badge de stock réel (Prompt 12 : aucun compte à rebours inventé) */}
-            <div>
-              <ScarcityStockBadge realStock={realStock} />
             </div>
           </div>
 
