@@ -96,6 +96,7 @@ export function StandardOrderForm({
   const primaryIds = new Set([fName?.id, fPhone?.id, fCity?.id, fAddress?.id]);
   const extraFields = fcFields.filter((f) => !primaryIds.has(f.id));
   const showAddress = !!fAddress;
+  const hasNoteExtra = extraFields.some((f) => f.kind === "textarea" || /note/i.test(f.label || ""));
   const ALL_COUNTRIES_LIST = fc && fc.countries.length ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code)) : ALL_COUNTRIES_LIST_FULL;
   const ordOf = (id: string | undefined, fallback: number) => {
     const i = id ? fcFields.findIndex((f) => f.id === id) : -1;
@@ -953,44 +954,6 @@ export function StandardOrderForm({
             </div>
           )}
 
-          {/* Règle Prompt 05-F : Lien discret "Ce n'est pas mon WhatsApp" */}
-          <div className="pt-0.5">
-            {!showAlternateWhatsApp ? (
-              <button
-                type="button"
-                onClick={() => setShowAlternateWhatsApp(true)}
-                className="text-[11px] text-[#666660] hover:text-[#121212] underline cursor-pointer"
-              >
-                Ce n'est pas mon numéro WhatsApp ?
-              </button>
-            ) : (
-              <div className="space-y-1 pt-1 animate-in fade-in">
-                <label className="block text-[11px] font-bold text-[#666660]">
-                  Numéro WhatsApp pour le suivi (optionnel)
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    value={alternateWhatsApp}
-                    onChange={(e) => setAlternateWhatsApp(e.target.value)}
-                    placeholder="Ex: +228 90 12 34 56"
-                    className="flex-1 min-h-[40px] px-3 text-base sm:text-xs font-mono rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAlternateWhatsApp(false);
-                      setAlternateWhatsApp("");
-                    }}
-                    className="text-[11px] text-[#888880] hover:text-[#121212] px-2 py-1"
-                  >
-                    Annuler
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Ville ou quartier saisie librement avec détection de zone par signaux */}
@@ -1017,58 +980,7 @@ export function StandardOrderForm({
             )}
           </div>
 
-          {/* Ligne d'état de zone sous le champ */}
-          <div className="flex flex-wrap items-center gap-2 pt-0.5" role="status" aria-live="polite">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold",
-                zoneStatus.status === "local"
-                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                  : zoneStatus.status === "shipping"
-                    ? "bg-amber-50 text-amber-900 border border-amber-200"
-                    : zoneStatus.status === "unserved"
-                      ? "bg-rose-50 text-rose-800 border border-rose-200"
-                      : "bg-black/[0.04] text-[#555550] border border-black/[0.08]"
-              )}
-            >
-              {zoneStatus.status === "local" && <Truck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
-              {zoneStatus.status === "shipping" && <Truck className="h-3.5 w-3.5 text-amber-600 shrink-0" />}
-              {zoneStatus.status === "unserved" && <AlertTriangle className="h-3.5 w-3.5 text-rose-600 shrink-0" />}
-              <span>{zoneStatus.message}</span>
-            </span>
-
-            {/* Pastille de correction si faute de frappe détectée */}
-            {zoneStatus.suggestion && zoneStatus.suggestion.toLowerCase() !== city.toLowerCase() && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCity(zoneStatus.suggestion!);
-                  checkZone(zoneStatus.suggestion!);
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#D35400]/10 text-[#D35400] border border-[#D35400]/20 hover:bg-[#D35400]/20 cursor-pointer transition-colors"
-              >
-                <span>Vous vouliez dire {zoneStatus.suggestion} ? Oui</span>
-              </button>
-            )}
-          </div>
-
-          {/* Règle Prompt 05-F : Lien discret "Préciser ma position (optionnel)" */}
-          <div className="pt-0.5 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={handleGeolocation}
-              disabled={isLocating}
-              className="inline-flex items-center gap-1 text-[11px] text-[#666660] hover:text-[#121212] underline cursor-pointer"
-            >
-              <MapPin className="h-3 w-3 text-[#C2410C]" />
-              <span>{isLocating ? "Détection en cours..." : "Préciser ma position (optionnel)"}</span>
-            </button>
-            {isLocating && (
-              <span className="text-[10px] text-[#888880]">Localisation en cours...</span>
-            )}
-          </div>
         </div>
-
         {/* Bannière informative spécifique selon la zone de livraison */}
         {isExpedition && (
           <div style={{ order: ordOf(fCity?.id, 30) + 1 }} className="p-3.5 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
@@ -1113,16 +1025,16 @@ export function StandardOrderForm({
 
         {/* Champs ajoutés par le vendeur (Formulaire de commande) */}
         {extraFields.map((f) => {
-          const common = "w-full px-3.5 text-base sm:text-sm rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.15]";
+          const common = "w-full px-4 text-base rounded-full bg-[#E4F1E7] text-[#12301A] placeholder:text-[#12301A]/45 focus:outline-none focus:ring-2 focus:ring-[#0B4A14]/40 focus:ring-2 focus:ring-black/[0.15]";
           const val = extras[f.id] || "";
           const set = (v: string) => setExtras((x) => ({ ...x, [f.id]: v }));
           return (
             <div key={f.id} style={{ order: ordOf(f.id, 60) }}>
-              <label className="block text-xs font-bold text-[#121212] mb-1">
+              <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">
                 {f.label} {f.required && <span className="text-rose-600">*</span>}
               </label>
               {f.kind === "textarea" ? (
-                <textarea rows={3} required={f.required} value={val} onChange={(e) => set(e.target.value)} placeholder={f.placeholder} className={`${common} py-2.5`} />
+                <textarea rows={3} required={f.required} value={val} onChange={(e) => set(e.target.value)} placeholder={f.placeholder || "Informations complémentaires"} className={`${common} rounded-3xl min-h-[88px] py-3.5`} />
               ) : f.kind === "select" || f.kind === "country" ? (
                 <select required={f.required} value={val} onChange={(e) => set(e.target.value)} className={`${common} min-h-[44px]`}>
                   <option value="">{f.placeholder || "Choisissez…"}</option>
@@ -1146,6 +1058,7 @@ export function StandardOrderForm({
         })}
 
         {/* Note */}
+        {!hasNoteExtra && (
         <div style={{ order: 70 }}>
           <label className="block text-sm font-semibold text-[#0A1F10] mb-1.5">Note</label>
           <div className="relative">
@@ -1159,6 +1072,7 @@ export function StandardOrderForm({
             />
           </div>
         </div>
+        )}
         {/* E-mail optionnel */}
         {settings.showEmailField && (
           <div style={{ order: 80 }}>
