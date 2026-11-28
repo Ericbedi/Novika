@@ -1,3 +1,4 @@
+import { groupAvailabilityRows } from "@/lib/variant-rows";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getShopProducts, getShopProductsRaw, saveShopProductsList } from "@/lib/products-store";
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
           imagesByProduct.set(m.product_id, list);
         }
 
-        const mappedProducts: Product[] = dbRows.map((r: any) => {
+        const mappedProducts: Product[] = groupAvailabilityRows(dbRows).map(({ row: r, variants: gv }): any => {
         // Stock jamais saisi = ventes illimitées (le produit n'est pas en rupture à tort)
         const tracked = r.stock_tracked === true;
         const qty = tracked ? Number(r.available_stock) || 0 : 9999;
@@ -75,19 +76,7 @@ export async function GET(req: NextRequest) {
           availableStock: qty,
           published_to_storefront: Boolean(r.published_to_storefront),
           sku: r.variant_title || "DEFAULT-SKU",
-          variants: r.variant_id
-            ? [
-                {
-                  id: r.variant_id,
-                  name: r.variant_title || "Standard",
-                  price: Number(r.sale_price) || 0,
-                  costPrice: 0,
-                  stock: qty,
-                  sku: r.variant_title || "DEFAULT-SKU",
-                  image: r.image_url || "/products/serum-eclat.png",
-                },
-              ]
-            : [],
+          variants: gv.map((v: any) => ({ ...v, stock: qty })),
         };
         });
 

@@ -1,3 +1,4 @@
+import { groupAvailabilityRows } from "@/lib/variant-rows";
 import { Store, Product } from "@/server/data/types";
 import { StorefrontData } from "@/server/data/storefront-types";
 import { formatStoreSlugToName, createEmptyStorefront, ResolvedStorefront, setMemoryStore, setMemoryStorefront } from "./storefront-resolver";
@@ -51,14 +52,8 @@ export async function resolveStorefrontDataAsync(storeSlug: string): Promise<Res
       .eq("shop_slug", storeSlug);
 
     if (dbProducts && dbProducts.length > 0) {
-      // La vue renvoie une ligne par variante : on garde un seul exemplaire par produit
-      const seenIds = new Set<string>();
-      const uniqueRows = (dbProducts as any[]).filter((r) => {
-        if (seenIds.has(r.product_id)) return false;
-        seenIds.add(r.product_id);
-        return true;
-      });
-      products = uniqueRows.map((r: any): any => ({
+      const grouped = groupAvailabilityRows(dbProducts as any[]);
+      products = grouped.map(({ row: r, variants: gv }): any => ({
         id: r.product_id,
         legacy_id: r.legacy_id || undefined,
         name: r.name,
@@ -82,19 +77,7 @@ export async function resolveStorefrontDataAsync(storeSlug: string): Promise<Res
         availableStock: r.stock_tracked === false || Number(r.available_stock) <= 0 ? 9999 : Number(r.available_stock),
         published_to_storefront: Boolean(r.published_to_storefront),
         sku: r.variant_title || "DEFAULT-SKU",
-        variants: r.variant_id
-          ? [
-              {
-                id: r.variant_id,
-                name: r.variant_title || "Standard",
-                price: Number(r.sale_price) || 0,
-                costPrice: 0,
-                stock: 9999,
-                sku: r.variant_title || "DEFAULT-SKU",
-                image: r.image_url || "/products/serum-eclat.png",
-              },
-            ]
-          : [],
+        variants: gv,
       }));
 
       // Enregistrement en mémoire pour que les routes enfants et fonctions synchrones aient accès aux produits
