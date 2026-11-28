@@ -267,7 +267,8 @@ export function DashboardClient({ storeSlug }: { storeSlug: string }) {
         </ScrollReveal>
       )}
 
-      {/* 4. Raccourcis Rapides (Quick Actions Bar) */}
+      {/* 4. Raccourcis Rapides (Quick Actions Bar) — masqués sur demande du propriétaire */}
+      {false && (
       <ScrollReveal delay={150}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {/* Raccourci 1 : Traiter les commandes */}
@@ -353,6 +354,7 @@ export function DashboardClient({ storeSlug }: { storeSlug: string }) {
           </Link>
         </div>
       </ScrollReveal>
+      )}
 
       {/* 5. Graphique Principal : Visiteurs / Ventes / Commandes / Livrées avec onglets */}
       <ScrollReveal delay={200}>
