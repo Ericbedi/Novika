@@ -9,15 +9,27 @@ export interface VariantOptionGroup {
   values: string[];
 }
 
-/** Valeurs d'options d'une variante : champ optionValues, sinon nom découpé (« Noir / 41 »). */
-function variantOptions(v: ProductVariant, groupCount?: number): { optionName: string; value: string }[] {
+const SIZE_RE = /^(xxs|xs|s|m|l|xl|xxl|xxxl|\d{1,2}xl|sm|ml|\d{2}(\.\d)?|\d+\s?(cm|ml|g|kg|l))$/i;
+const isSize = (v: string) => SIZE_RE.test(v.trim());
+
+/** Valeurs d'options d'une variante : champ optionValues, sinon nom découpé (« Noir / 41 ») avec titres déduits (Taille, Couleur). */
+function variantOptions(v: ProductVariant): { optionName: string; value: string }[] {
   if (v.optionValues && v.optionValues.length > 0) return v.optionValues;
   const label = (v.title || v.name || "").trim();
   const parts = label.split(/\s+\/\s+|\s+-\s+/).map((p) => p.trim()).filter(Boolean);
-  if (parts.length > 1 && (!groupCount || parts.length === groupCount)) {
-    return parts.map((value, i) => ({ optionName: `Option ${i + 1}`, value }));
+  if (parts.length > 1) {
+    return parts.map((value, i) => ({
+      optionName: isSize(value) ? "Taille" : parts.some((p, j) => j !== i && isSize(p)) ? "Couleur" : `Option ${i + 1}`,
+      value,
+    }));
   }
-  return [{ optionName: "Variante", value: label || "Standard" }];
+  const pref = label.match(/^(taille|couleur|pointure|size|color)\s+(.+)$/i);
+  if (pref) {
+    const n = pref[1].toLowerCase();
+    const name = n === "size" ? "Taille" : n === "color" ? "Couleur" : n[0].toUpperCase() + n.slice(1);
+    return [{ optionName: name, value: pref[2].trim() }];
+  }
+  return [{ optionName: isSize(label) ? "Taille" : "Variante", value: label || "Standard" }];
 }
 
 export function getVariantOptionGroups(variants: ProductVariant[]): VariantOptionGroup[] {
