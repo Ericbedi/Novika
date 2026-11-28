@@ -1079,7 +1079,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
               <button
                 type="submit"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
@@ -1340,7 +1340,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             )}
           </div>
 
-          <div className="flex justify-end">
+          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
@@ -1616,7 +1616,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
@@ -1992,7 +1992,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
@@ -2106,7 +2106,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
