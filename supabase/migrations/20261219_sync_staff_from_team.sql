@@ -1,0 +1,3 @@
+-- Appliquée via la migration « sync_closers_riders_from_team » : les comptes d'équipe closeuse / livreur deviennent
+-- automatiquement des fiches (liées par e-mail), le dispatch automatique les utilise, et les commandes en attente
+-- de la boutique kelio ont été réparties.
