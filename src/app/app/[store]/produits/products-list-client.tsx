@@ -1546,7 +1546,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
         /* VUE TABLEAU (Desktop) & CARTES RESPONSIVES (Mobile iPhone 13) */
         <div className="rounded-3xl border border-[#E6E0D4] bg-white overflow-hidden shadow-2xs">
           {/* Version Desktop : TABLEAU */}
-          <div className="hidden sm:block overflow-x-auto">
+          <div className="hidden sm:block overflow-x-hidden">
             <table className="w-full text-left border-collapse" id="table-products-list">
               <thead>
                 <tr className="border-b border-[#E6E0D4] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-wider text-[#7A7A7A]">
@@ -1718,12 +1718,12 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                       </td>
 
                       {/* Catégorie */}
-                      <td className="py-3.5 px-3 whitespace-nowrap text-[#4A4A4A]">
-                        {product.category || "—"}
+                      <td className="py-3.5 px-3 max-w-[200px] text-xs leading-snug break-words text-[#4A4A4A]" title={product.category || undefined}>
+                        <span className="line-clamp-2">{product.category || "—"}</span>
                       </td>
 
                       {/* Type de produit */}
-                      <td className="py-3.5 px-3 whitespace-nowrap text-[#666660]">
+                      <td className="py-3.5 px-3 max-w-[120px] text-xs leading-snug break-words text-[#666660]">
                         {product.productType || product.type || "Standard"}
                       </td>
 
@@ -1745,14 +1745,14 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
 
                       {/* Colonne optionnelle : Fournisseur */}
                       {visibleColumns.supplier && (
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#666660]">
+                        <td className="py-3.5 px-3 max-w-[140px] text-xs break-words text-[#666660]">
                           {product.supplierName || "—"}
                         </td>
                       )}
 
                       {/* Colonne optionnelle : Collections */}
                       {visibleColumns.collections && (
-                        <td className="py-3.5 px-3 whitespace-nowrap text-[#666660]">
+                        <td className="py-3.5 px-3 max-w-[160px] text-xs break-words text-[#666660]">
                           {product.collection || (product.collections || []).join(", ") || "—"}
                         </td>
                       )}
