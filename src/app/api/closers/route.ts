@@ -25,11 +25,17 @@ export async function POST(req: NextRequest) {
   const a = await authorizeShop(req, body.store || "");
   if (!a.ok) return a.res;
   if (!MANAGERS.includes(a.role)) return NextResponse.json({ success: false, error: "Accès réservé à la direction." }, { status: 403 });
+  if (body.action === "dispatch") {
+    // Répartit les commandes encore sans closeuse
+    const { data, error } = await (a.supabase as any).rpc("orders_dispatch_unassigned_server", { p_secret: a.secret, p_slug: body.store });
+    if (error || !data?.success) return NextResponse.json({ success: false, error: "Répartition impossible." }, { status: 500 });
+    return NextResponse.json({ success: true, assigned: data.assigned, total: data.total });
+  }
   const c = body.closer || {};
   const { data, error } = await (a.supabase as any).rpc("closer_save_server", {
     p_secret: a.secret,
     p_slug: body.store,
-    p_closer: { id: c.id, name: c.name, phone: c.phone, country: c.country, commission: Math.round(Number(c.commission) || 0), active: c.active },
+    p_closer: { id: c.id, name: c.name, phone: c.phone, country: c.country, commission: Math.round(Number(c.commission) || 0), active: c.active, ...(c.member_email !== undefined ? { member_email: c.member_email } : {}) },
   });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Enregistrement impossible." }, { status: error ? 500 : 422 });
   return NextResponse.json({ success: true, id: data.id });

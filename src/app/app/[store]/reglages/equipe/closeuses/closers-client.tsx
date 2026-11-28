@@ -12,8 +12,9 @@ interface Draft {
   phone: string;
   country: string;
   commission: string;
+  member_email: string;
 }
-const EMPTY: Draft = { name: "", phone: "", country: "TG", commission: "500" };
+const EMPTY: Draft = { name: "", phone: "", country: "TG", commission: "500", member_email: "" };
 const PERIODS = [
   { id: "7", label: "7 jours" },
   { id: "30", label: "30 jours" },
@@ -36,6 +37,8 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState("");
+  const [accounts, setAccounts] = useState<{ email: string; name?: string }[]>([]);
   const r = useMemo(() => range(period), [period]);
 
   const load = useCallback(async () => {
@@ -55,6 +58,26 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    // Comptes d'équipe au rôle closeuse, proposés pour lier la fiche à un compte de connexion
+    fetch(`/api/team/invitations?store=${encodeURIComponent(storeSlug)}`)
+      .then((x) => x.json())
+      .then((d) => setAccounts((d.members || []).filter((m: { role: string }) => m.role === "closer")))
+      .catch(() => setAccounts([]));
+  }, [storeSlug]);
+
+  const dispatch = async () => {
+    setBusy(true);
+    setInfo("");
+    const d = await fetch("/api/closers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ store: storeSlug, action: "dispatch" }) })
+      .then((x) => x.json().catch(() => ({})));
+    setBusy(false);
+    if (!d.success) return setError(d.error || "Répartition impossible.");
+    setError("");
+    setInfo(d.total === 0 ? "Aucune commande en attente de closeuse." : `${d.assigned} commande(s) répartie(s) sur ${d.total} en attente.`);
+    void load();
+  };
+
   const post = (closer: Record<string, unknown>) =>
     fetch("/api/closers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ store: storeSlug, closer }) }).then((x) => x.json().catch(() => ({})));
 
@@ -62,7 +85,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
     e.preventDefault();
     if (!draft) return;
     setBusy(true);
-    const d = await post({ id: draft.id, name: draft.name, phone: draft.phone, country: draft.country, commission: Number(draft.commission) || 0 });
+    const d = await post({ id: draft.id, name: draft.name, phone: draft.phone, country: draft.country, commission: Number(draft.commission) || 0, member_email: draft.member_email });
     setBusy(false);
     if (!d.success) return setError(d.error || "Enregistrement impossible.");
     setDraft(null);
@@ -89,10 +112,16 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
           <h1 className="text-xl font-extrabold text-[#111111] flex items-center gap-2"><Users className="w-5 h-5" /> Closeuses</h1>
           <p className="text-xs text-[#666660] mt-0.5">Qui confirme les commandes, leurs résultats et la commission due par livraison réussie.</p>
         </div>
+        <div className="flex gap-2">
+        <button type="button" onClick={() => void dispatch()} disabled={busy} className="h-10 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold cursor-pointer disabled:opacity-50">
+          Répartir les commandes en attente
+        </button>
         <button type="button" onClick={() => setDraft({ ...EMPTY })} className="h-10 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
           <Plus className="w-4 h-4" /> Ajouter
         </button>
+        </div>
       </div>
+      {info && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">{info}</div>}
 
       <div className="flex gap-1.5 overflow-x-auto">
         {PERIODS.map((p) => (
@@ -115,6 +144,12 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
               <option value="CI">Côte d'Ivoire</option>
               <option value="SN">Sénégal</option>
               <option value="BJ">Bénin</option>
+            </select>
+            <select className={input} value={draft.member_email} onChange={(e) => setDraft({ ...draft, member_email: e.target.value })} aria-label="Compte de connexion">
+              <option value="">Compte de connexion : non lié</option>
+              {accounts.map((a) => (
+                <option key={a.email} value={a.email}>{a.name ? `${a.name} · ` : ""}{a.email}</option>
+              ))}
             </select>
             <input className={input} placeholder="Commission par livraison (FCFA)" value={draft.commission} onChange={(e) => setDraft({ ...draft, commission: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
           </div>
@@ -150,7 +185,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
                       {c.phone && (
                         <a href={whatsappLink(c.phone, `Bonjour ${c.name},`)} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label="WhatsApp"><MessageCircle className="w-4 h-4" /></a>
                       )}
-                      <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: c.id, name: c.name, phone: c.phone || "", country: c.country || "TG", commission: String(c.commission) })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer"><Pencil className="w-4 h-4" /></button>
+                      <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: c.id, name: c.name, phone: c.phone || "", country: c.country || "TG", commission: String(c.commission), member_email: c.member_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer"><Pencil className="w-4 h-4" /></button>
                       <button type="button" aria-label="Supprimer" onClick={() => remove(c)} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </div>

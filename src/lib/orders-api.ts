@@ -114,6 +114,7 @@ export interface CloserRow {
   country: string | null;
   commission: number;
   active: boolean;
+  member_email?: string | null;
   assigned: number;
   delivered: number;
   failed: number;

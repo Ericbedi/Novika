@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
-import { riderIdsForMember } from "@/server/auth/rider-scope";
+import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
 import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import { assessOrderIp } from "@/server/robtex/client";
 import { notifyNewOrder } from "@/server/notify/new-order";
@@ -32,12 +32,14 @@ export async function GET(req: NextRequest) {
       }
     }
     let riderMember: { email?: string; name?: string; phone?: string } | null = null;
+    let closerMember: { email?: string; name?: string; phone?: string } | null = null;
     if (auth.role !== "owner") {
       const { teamRpc } = await import("@/server/auth/team-store");
       const m = await teamRpc("team_login_get_server", { p_email: auth.email });
       if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(storeSlug)) {
         return NextResponse.json({ success: false, error: "Vous n'avez pas accès à cette boutique." }, { status: 403 });
       }
+      if (auth.role === "closer") closerMember = { email: auth.email, name: m.name, phone: m.phone };
       if (auth.role === "rider" || auth.role === "courier") riderMember = { email: auth.email, name: m.name, phone: m.phone };
     }
     const { data, error } = await (supabase as any).rpc("orders_list_server", { p_secret: secret, p_shop_slug: storeSlug });
@@ -49,6 +51,11 @@ export async function GET(req: NextRequest) {
       // Un livreur ne voit que les commandes qui lui sont assignées.
       const ids = await riderIdsForMember(supabase as any, secret, storeSlug, riderMember);
       orders = orders.filter((o) => o.rider_id && ids.has(String(o.rider_id)));
+    }
+    if (closerMember) {
+      // Une closeuse ne voit que les commandes qui lui sont confiées.
+      const ids = await closerIdsForMember(supabase as any, secret, storeSlug, closerMember);
+      orders = orders.filter((o) => o.closer_id && ids.has(String(o.closer_id)));
     }
     return NextResponse.json({ success: true, orders });
   } catch {
@@ -221,6 +228,13 @@ export async function PATCH(req: NextRequest) {
         // Une commande livrée est définitive (pas de passage en rejet, annulation, etc.)
         if (isStatusLockedForRole(auth.role, target.status)) {
           return NextResponse.json({ success: false, error: "Commande livrée : le statut est définitif et ne peut plus être modifié." }, { status: 409 });
+        }
+        if (auth.role === "closer") {
+          // Une closeuse ne change que les commandes qui lui sont confiées.
+          const ids = await closerIdsForMember(supabase as any, secret, store, { email: auth.email, name: m.name, phone: m.phone });
+          if (!target.closer_id || !ids.has(String(target.closer_id))) {
+            return NextResponse.json({ success: false, error: "Cette commande ne vous est pas confiée." }, { status: 403 });
+          }
         }
         if (auth.role === "rider" || auth.role === "courier") {
           // Un livreur ne change que ses propres commandes.
