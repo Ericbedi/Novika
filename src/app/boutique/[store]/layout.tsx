@@ -347,7 +347,7 @@ export default function StorefrontLayout({
             </div>
 
             {/* Colonnes de liens Kaelis (Droite) : 7 colonnes */}
-            <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs">
+            <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs">
               {/* Liens Rapides */}
               <div className="space-y-3">
                 <p className="font-semibold text-sm text-[#121212]">Liens Rapides</p>
@@ -377,23 +377,6 @@ export default function StorefrontLayout({
                   <li>
                     <Link href={`/boutique/${storeSlug}/pages/livraison-retours`} className="hover:text-[#111111] transition-colors">
                       Livraison et Retours
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Suivez-Nous */}
-              <div className="space-y-3">
-                <p className="font-semibold text-sm text-[#121212]">Boutique</p>
-                <ul className="space-y-2 text-[#121212]/65">
-                  <li>
-                    <Link href={`/boutique/${storeSlug}/catalogue`} className="hover:text-[#111111] transition-colors">
-                      Tous les produits
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/boutique/${storeSlug}/contact`} className="hover:text-[#111111] transition-colors">
-                      Questions fréquentes
                     </Link>
                   </li>
                 </ul>
