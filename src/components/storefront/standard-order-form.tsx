@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { getSortedAfricanCountries, getCountryByCode, AfricanCountryConfig } from "@/config/countries";
 import { readableTextColor, type FormFieldDef } from "@/lib/order-form-config";
-import { isCountryEnabledForShop } from "@/server/data/shop-countries";
+import { isCountryEnabledForShop, getEnabledCountriesForShop } from "@/server/data/shop-countries";
 
 interface StandardOrderFormProps {
   product: Product;
@@ -97,7 +97,14 @@ export function StandardOrderForm({
   const extraFields = fcFields.filter((f) => !primaryIds.has(f.id));
   const showAddress = !!fAddress;
   const hasNoteExtra = extraFields.some((f) => f.kind === "textarea" || /note/i.test(f.label || ""));
-  const ALL_COUNTRIES_LIST = fc && fc.countries.length ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code)) : ALL_COUNTRIES_LIST_FULL;
+  // Pays proposés : ceux choisis par le vendeur (page Formulaire), sinon les pays activés de la boutique
+  const shopEnabledCountries = getEnabledCountriesForShop(storeSlug);
+  const ALL_COUNTRIES_LIST =
+    fc && fc.countries.length
+      ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code))
+      : shopEnabledCountries.length
+        ? shopEnabledCountries
+        : ALL_COUNTRIES_LIST_FULL;
   const ordOf = (id: string | undefined, fallback: number) => {
     const i = id ? fcFields.findIndex((f) => f.id === id) : -1;
     return i >= 0 ? (i + 1) * 10 : fallback;
