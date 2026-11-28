@@ -124,6 +124,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Dispatch automatique vers la closeuse active la moins chargée — jamais bloquant
+    try {
+      await (supabase as any).rpc("order_auto_assign_closer_server", {
+        p_secret: secret,
+        p_slug: storeSlug,
+        p_order_number: data.order_number || orderNumber,
+      });
+    } catch {
+      /* ignoré */
+    }
+
     // Alerte au propriétaire (Telegram / e-mail si configurés) — jamais bloquante
     try {
       const { data: shopInfo } = await supabase.from("shops").select("name, owner_email").eq("slug", storeSlug).maybeSingle();

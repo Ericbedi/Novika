@@ -1,0 +1,1 @@
+-- Dispatch automatique des nouvelles commandes vers la closeuse active la moins chargée (voir migration appliquée « auto_assign_closer »).

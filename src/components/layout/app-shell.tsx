@@ -278,34 +278,51 @@ function AppShellInner({
     };
   }, []);
 
-  // Supabase Realtime: Écoute des nouvelles commandes COD pour notification sonore instantanée
+  // Son de nouvelle commande, sur toutes les pages : on interroge les commandes toutes les 15 s
+  // (le temps réel Supabase n'est pas utilisable ici : la session est un cookie signé, pas Supabase Auth).
   useEffect(() => {
-    if (!activeStore?.slug) return;
-    try {
-      const supabase = createClient();
-      const channel = supabase
-        .channel(`novika-orders-${activeStore.slug}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "orders",
-          },
-          (payload) => {
-            // Déclenche le son distinctif Kelio (ordre d'encaissement COD)
-            notificationSound.playOrderSound();
-            console.log("[Supabase Realtime] Nouvelle commande reçue:", payload.new);
-          }
-        )
-        .subscribe();
+    // Les navigateurs bloquent le son tant que l'utilisateur n'a pas touché la page : on le déverrouille au premier geste.
+    const unlock = () => {
+      void notificationSound.unlockAudio();
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
-      return () => {
-        supabase.removeChannel(channel);
-      };
-    } catch (err) {
-      console.warn("[Supabase Realtime] Erreur souscription commandes:", err);
-    }
+  useEffect(() => {
+    const slug = activeStore?.slug;
+    if (!slug) return;
+    let cancelled = false;
+    let known: Set<string> | null = null;
+    const check = async () => {
+      try {
+        const res = await fetch(`/api/orders?store=${encodeURIComponent(slug)}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !data?.success || !Array.isArray(data.orders)) return;
+        const ids = new Set<string>(data.orders.map((o: { order_number: string }) => o.order_number));
+        if (known) {
+          let fresh = 0;
+          ids.forEach((n) => { if (!known!.has(n)) fresh++; });
+          if (fresh > 0) void notificationSound.playOrderSound();
+        }
+        known = ids;
+      } catch {
+        /* réseau indisponible : on réessaiera */
+      }
+    };
+    void check();
+    const timer = setInterval(check, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, [activeStore?.slug]);
 
   useEffect(() => {

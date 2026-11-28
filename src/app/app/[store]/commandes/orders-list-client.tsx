@@ -96,7 +96,6 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
             const mapped: Order[] = data.orders.map(mapApiOrder);
             setOrders((prev) => {
               if (notify && mapped.length > prev.length) {
-                notificationSound.playOrderSound();
                 showToast(`Nouvelle commande reçue (${mapped.length - prev.length})`);
               }
               return mapped;
