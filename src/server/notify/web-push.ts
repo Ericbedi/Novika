@@ -1,4 +1,3 @@
-import webpush from "web-push";
 
 /**
  * Notification push (téléphone / ordinateur) pour une nouvelle commande.
@@ -24,6 +23,9 @@ export async function sendOrderPush(
     });
     const subs: { endpoint: string; p256dh: string; auth: string }[] = data?.subs || [];
     if (!subs.length) return;
+    // web-push est un module CommonJS : on accepte les deux formes d'export selon le bundler
+    const mod: any = await import("web-push");
+    const webpush = mod.default ?? mod;
     webpush.setVapidDetails(
       process.env.VAPID_SUBJECT || "mailto:contact@novika.app",
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string,
