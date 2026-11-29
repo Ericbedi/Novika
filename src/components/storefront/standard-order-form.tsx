@@ -2,6 +2,7 @@
 
 import { useShopBrand } from "@/lib/use-shop-brand";
 import React, { useState, useId, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import {
@@ -239,6 +240,17 @@ export function StandardOrderForm({
     (OrderFormRecalculatedOrder & { zoneType?: string; paymentMode?: string; whatsAppUrl?: string | null }) | null
   >(null);
   const [whatsAppDismissed, setWhatsAppDismissed] = useState(false);
+
+  // Page de remerciement seule : la fiche produit derrière ne défile plus
+  useEffect(() => {
+    if (!successOrder || typeof document === "undefined") return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [successOrder]);
 
   // Soumission de preuve de paiement (pour commandes prépayées)
   const [proofSubmitted, setProofSubmitted] = useState(false);
@@ -539,7 +551,7 @@ export function StandardOrderForm({
   if (successOrder) {
     const isOrderPrepaid = successOrder.paymentMode === "prepaid" || successOrder.zoneType === "expedition";
 
-    return (
+    const thankYouCard = (
       <div
         id={formId}
         className="rounded-lg border border-black/[0.08] bg-white p-6 sm:p-8 shadow-xl text-center space-y-6 animate-in fade-in zoom-in-95 duration-200"
@@ -702,6 +714,16 @@ export function StandardOrderForm({
           </div>
         )}
       </div>
+    );
+    // Après la commande, le client ne voit QUE la page de remerciement (plein écran, au-dessus de la fiche produit)
+    if (typeof document === "undefined") return thankYouCard;
+    return createPortal(
+      <div className="fixed inset-0 z-[1000] overflow-y-auto bg-[#F6F5F2]" role="dialog" aria-modal="true" aria-label="Merci pour votre commande">
+        <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-8 sm:py-12">
+          <div className="w-full max-w-lg">{thankYouCard}</div>
+        </div>
+      </div>,
+      document.body
     );
   }
 

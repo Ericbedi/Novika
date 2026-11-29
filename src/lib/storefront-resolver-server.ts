@@ -5,6 +5,7 @@ import { formatStoreSlugToName, createEmptyStorefront, ResolvedStorefront, setMe
 import { saveShopProductsList } from "./products-store";
 import { createClient } from "./supabase/server";
 import { applyHomeConfig } from "./storefront-home-config";
+import { mergeStorefrontExtras } from "./storefront-extras";
 
 export async function resolveStorefrontDataAsync(storeSlug: string): Promise<ResolvedStorefront> {
   let store: Store = {
@@ -79,6 +80,8 @@ export async function resolveStorefrontDataAsync(storeSlug: string): Promise<Res
         sku: r.variant_title || "DEFAULT-SKU",
         variants: gv,
       }));
+
+      await mergeStorefrontExtras(supabase, storeSlug, products as any[]);
 
       // Enregistrement en mémoire pour que les routes enfants et fonctions synchrones aient accès aux produits
       saveShopProductsList(storeSlug, products);

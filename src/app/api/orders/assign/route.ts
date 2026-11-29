@@ -38,6 +38,24 @@ export async function POST(req: NextRequest) {
     p_rider_id: riderId,
   });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Affectation impossible." }, { status: error ? 500 : 422 });
+  // Une commande confiée à un livreur part en livraison : si elle est encore « nouvelle », elle passe en « confirmée »
+  // pour apparaître tout de suite dans « À livrer » chez le livreur (pas d'étape manuelle en plus).
+  if (riderId) {
+    try {
+      const { data: ol } = await (a.supabase as any).rpc("orders_list_server", { p_secret: a.secret, p_shop_slug: body.store });
+      const cur = ((ol?.orders as any[]) || []).find((o) => o.order_number === String(body.orderNumber));
+      if (cur && ["pending", "unreachable", "callback"].includes(String(cur.status))) {
+        await (a.supabase as any).rpc("order_set_status_server", {
+          p_secret: a.secret,
+          p_shop_slug: body.store,
+          p_order_number: String(body.orderNumber),
+          p_status: "confirmed",
+          p_note: "Confirmée automatiquement à l'affectation du livreur",
+          p_actor: a.email || a.role,
+        });
+      }
+    } catch { /* jamais bloquant */ }
+  }
   // Alerte immédiate sur l'appareil du livreur : une nouvelle livraison lui est confiée
   if (riderId) {
     try {

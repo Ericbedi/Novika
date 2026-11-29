@@ -54,23 +54,32 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
     return () => clearInterval(t);
   }, [load]);
 
+  // Le livreur voit aussi une commande qu'on lui a confiée avant confirmation (statut « nouvelle »)
+  const tabStatuses = useCallback(
+    (id: Tab) => {
+      const st = TABS.find((t) => t.id === id)!.statuses;
+      return isRider && id === "assign" ? [...st, "pending"] : st;
+    },
+    [isRider]
+  );
+
   const counts = useMemo(() => {
     const c: Record<Tab, number> = { assign: 0, active: 0, done: 0, failed: 0 };
     (orders || []).forEach((o) => {
-      const t = TABS.find((x) => x.statuses.includes(o.status));
+      const t = TABS.find((x) => tabStatuses(x.id).includes(o.status));
       if (t) c[t.id]++;
     });
     return c;
-  }, [orders]);
+  }, [orders, tabStatuses]);
 
   const list = useMemo(() => {
-    const statuses = TABS.find((t) => t.id === tab)!.statuses;
+    const statuses = tabStatuses(tab);
     const q = query.trim().toLowerCase();
     return (orders || [])
       .filter((o) => statuses.includes(o.status))
       .filter((o) => !q || `${o.orderNumber} ${o.customerName} ${o.customerPhone} ${o.city}`.toLowerCase().includes(q))
       .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
-  }, [orders, tab, query]);
+  }, [orders, tab, query, tabStatuses]);
 
   const run = async (o: Order, fn: () => Promise<string | null>) => {
     setBusyId(o.orderNumber);
