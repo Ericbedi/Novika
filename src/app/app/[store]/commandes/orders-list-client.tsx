@@ -627,9 +627,6 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               >
                 <ReceiptIcon className="h-3.5 w-3.5 text-emerald-600" />
                 <span>Reçus</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">
-                  2
-                </span>
               </Link>
               <Link
                 href={`/app/${storeSlug}/commandes/point-du-jour`}
