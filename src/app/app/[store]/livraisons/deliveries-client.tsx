@@ -96,10 +96,13 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
         <h1 className="text-xl font-extrabold text-[#111111] flex items-center gap-2">
           <Truck className="w-5 h-5" /> Livraisons
         </h1>
-        {!isRider && <div className="flex gap-2 text-xs font-bold">
+        <div className="flex gap-2 text-xs font-bold">
+          <Link href={`${base}/livraisons/point-du-jour`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Point du jour</Link>
+        {!isRider && <>
           <Link href={`${base}/livraisons/livreurs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Livreurs</Link>
           <Link href={`${base}/livraisons/tarifs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Tarifs</Link>
-        </div>}
+        </>}
+        </div>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1">

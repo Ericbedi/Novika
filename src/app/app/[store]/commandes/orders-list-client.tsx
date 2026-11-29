@@ -22,6 +22,7 @@ import {
   Receipt as ReceiptIcon,
   MessageCircle,
   AlertTriangle,
+  CalendarDays,
 } from "lucide-react";
 import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/server/data/types";
@@ -629,6 +630,13 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">
                   2
                 </span>
+              </Link>
+              <Link
+                href={`/app/${storeSlug}/commandes/point-du-jour`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer"
+              >
+                <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Point du jour</span>
               </Link>
               <button
                 type="button"

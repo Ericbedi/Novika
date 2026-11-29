@@ -180,3 +180,13 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
     });
   });
 });
+
+describe("accès aux fiches de point du jour", () => {
+  it("le closer accède à son point du jour, le livreur au sien, pas à celui de l'autre", () => {
+    expect(isPathAllowedForRole("/app/kelio/commandes/point-du-jour", "closer")).toBe(true);
+    expect(isPathAllowedForRole("/app/kelio/livraisons/point-du-jour", "rider")).toBe(true);
+    expect(isPathAllowedForRole("/app/kelio/livraisons/point-du-jour", "closer")).toBe(false);
+    expect(isPathAllowedForRole("/app/kelio/commandes/point-du-jour", "rider")).toBe(false);
+    expect(isPathAllowedForRole("/app/kelio/commandes/point-du-jour", "admin")).toBe(true);
+  });
+});
