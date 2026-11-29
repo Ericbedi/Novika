@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/server/data/types";
+
+// Statuts retirés du choix manuel (« En attente de stock » reste posé automatiquement par le système)
+const HIDDEN_MANUAL_STATUSES: OrderStatus[] = ["prepared", "pending_stock"];
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { mapApiOrder, persistOrderStatus } from "@/lib/orders-api";
 import { MOCK_RIDERS } from "@/mock-data/deliveries";
@@ -458,7 +461,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               className="opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer text-[10px] bg-white border border-black/10 rounded px-1 py-0.5 text-[#111111]"
               title="Changer rapidement de statut"
             >
-              {ORDER_STATUSES.filter((st) => activeRole !== "closer" || st !== "delivered").map((st) => (
+              {ORDER_STATUSES.filter((st) => (activeRole !== "closer" || st !== "delivered") && (!HIDDEN_MANUAL_STATUSES.includes(st) || st === order.status)).map((st) => (
                 <option key={st} value={st}>
                   {ORDER_STATUS_LABELS[st]}
                 </option>

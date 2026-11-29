@@ -912,7 +912,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                   className="w-full p-2.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] font-semibold focus:outline-none"
                 >
                   {ORDER_STATUSES.filter((st) => {
-                    return isStatusAllowedForRole(activeRole, st);
+                    return isStatusAllowedForRole(activeRole, st) && (!["prepared", "pending_stock"].includes(st) || st === order.status);
                   }).map((st) => (
                     <option key={st} value={st}>
                       {ORDER_STATUS_LABELS[st]}
