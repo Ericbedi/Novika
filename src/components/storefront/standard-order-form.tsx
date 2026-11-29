@@ -116,7 +116,6 @@ export function StandardOrderForm({
     return i >= 0 ? (i + 1) * 10 : fallback;
   };
   const [extras, setExtras] = useState<Record<string, string>>({});
-  const orderButtonLabel = fc?.buttonText || shopBrand.formButton || "Je commande cet article";
   // Les commandes restent toujours possibles, même sans stock (décision de la boutique)
   const effectiveOutOfStock = false;
   void isOutOfStock;
@@ -1167,7 +1166,7 @@ export function StandardOrderForm({
           ) : (
             <>
               <ShoppingCart className="h-5 w-5 shrink-0" />
-              <span>{isExpedition ? "Commander (paiement avant expédition)" : orderButtonLabel}</span>
+              <span>{isExpedition ? "Commander (paiement avant expédition)" : `Commandez & payez à la livraison - ${estimatedTotal.toLocaleString("fr-FR")} F CFA`}</span>
             </>
           )}
         </button>
