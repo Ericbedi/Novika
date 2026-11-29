@@ -25,6 +25,7 @@ import {
   User,
   FileText,
   Lock,
+  ShoppingCart,
 } from "lucide-react";
 import { Product } from "@/server/data/types";
 import {
@@ -708,7 +709,7 @@ export function StandardOrderForm({
   // ========================================================
   const GREEN = "var(--sf-primary, #0B4A14)";
   const fieldCls =
-    "w-full h-[52px] pl-12 pr-4 rounded-full bg-[var(--sf-soft,#E4F1E7)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40";
+    "w-full h-[52px] pl-12 pr-4 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
   const selectedVariantName = product.variants?.find((v) => v.id === selectedVariantId)?.name;
   const summaryName = selectedVariantName && selectedVariantName !== "Standard" ? `${product.name} — ${selectedVariantName}` : product.name;
   const summaryQty = activeOffer.quantity || 1;
@@ -717,7 +718,7 @@ export function StandardOrderForm({
     <div className="space-y-4">
       {/* Résumé de la commande */}
       {!compact && (
-        <div className="rounded-3xl border-2 border-dashed border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft,#E9F4EC)] px-5 py-4 text-[var(--sf-ink,#12301A)]">
+        <div className="sf-order-card overflow-hidden rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white px-5 py-4 text-[var(--sf-ink,#12301A)]">
           <p className="text-sm font-semibold">Résumé de la commande</p>
           <div className="mt-2 flex items-start justify-between gap-4 border-b border-[var(--sf-line,#B9D6BE)] pb-3 text-sm">
             <span className="min-w-0 flex-1 break-words text-[var(--sf-ink,#12301A)]/80">{summaryName}</span>
@@ -737,13 +738,13 @@ export function StandardOrderForm({
         "text-[var(--sf-ink,#12301A)]",
         compact
           ? "p-1 space-y-4 bg-white"
-          : "rounded-3xl border-2 border-dashed border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F3F9F4)] p-5 sm:p-6 space-y-5"
+          : "sf-order-card overflow-hidden rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white p-5 sm:p-6 space-y-5"
       )}
     >
       {/* 1. Titre & Avertissement optionnel */}
       <div className={cn("space-y-1.5", compact && "hidden")}>
         <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[var(--sf-ink,#0A1F10)]">
-          👇 Confirmez votre commande ci-dessous.
+          👇 Veuillez remplir le formulaire pour confirmer votre commande ci-dessous.
         </h3>
         {settings.isWarningEnabled && settings.warningText && (
           <div className="p-3 rounded-md bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
@@ -1154,7 +1155,7 @@ export function StandardOrderForm({
             backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : `var(--sf-primary, ${fc?.buttonColor || "#0B4A14"})`,
             color: `var(--sf-on-primary, ${fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF"})`,
           }}
-          className="w-full min-h-[56px] py-3.5 px-6 rounded-full font-semibold text-base uppercase tracking-wide flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          className={cn("sf-order-btn w-full min-h-[56px] py-3.5 px-6 rounded-xl font-extrabold text-base uppercase tracking-wide flex items-center justify-center gap-2.5 shadow-lg shadow-black/15 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
@@ -1164,14 +1165,17 @@ export function StandardOrderForm({
           ) : isNotServed ? (
             <span>Livraison indisponible dans cette ville</span>
           ) : (
-            <span>{isExpedition ? "Commander (paiement avant expédition)" : orderButtonLabel}</span>
+            <>
+              <ShoppingCart className="h-5 w-5 shrink-0" />
+              <span>{isExpedition ? "Commander (paiement avant expédition)" : orderButtonLabel}</span>
+            </>
           )}
         </button>
 
         {/* Réassurance */}
         <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--sf-ink,#12301A)]/70">
           <Lock className="h-3.5 w-3.5 shrink-0" />
-          <span>Vos informations servent uniquement à livrer votre commande.</span>
+          <span>Utilisées uniquement pour votre livraison.</span>
         </p>
       </form>
     </div>

@@ -436,8 +436,26 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
   animation: sf-shine 4.5s ease-in-out 1.5s infinite;
   pointer-events: none;
 }
+/* Cadre de commande : carte nette avec liseré de la couleur de la boutique */
+.sf-order-card { box-shadow: 0 8px 24px -12px rgba(0,0,0,.18); border-top: 4px solid var(--sf-primary, #0B4A14); }
+/* Bouton de commande : petit rebond puis secousse, en boucle (toutes les ~4 s) */
+@keyframes sf-btn-bounce-shake {
+  0%, 62%, 100% { transform: translateX(0) scale(1); }
+  66% { transform: translateY(-6px) scale(1.03); }
+  70% { transform: translateY(0) scale(1); }
+  74% { transform: translateY(-3px); }
+  78% { transform: translateY(0); }
+  82% { transform: translateX(-6px) rotate(-1deg); }
+  86% { transform: translateX(6px) rotate(1deg); }
+  90% { transform: translateX(-4px); }
+  94% { transform: translateX(4px); }
+  97% { transform: translateX(0); }
+}
+.sf-order-btn-anim { animation: sf-btn-bounce-shake 4s ease-in-out 1.5s infinite; }
+.sf-order-btn-anim:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .sf-reveal { opacity: 1; transform: none; transition: none; }
+  .sf-order-btn-anim { animation: none; }
   .sf-cta-shine::after { animation: none; display: none; }
 }
 
