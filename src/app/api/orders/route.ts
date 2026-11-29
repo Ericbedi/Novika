@@ -4,6 +4,7 @@ import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
 import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import { assessOrderIp } from "@/server/robtex/client";
+import { sendOrderPush } from "@/server/notify/web-push";
 import { getCountryByCode } from "@/config/countries";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
@@ -138,12 +139,14 @@ export async function POST(req: NextRequest) {
 
     // Dispatch automatique vers la closeuse active la moins chargée (de préférence du même pays) — jamais bloquant
     let closerWhatsapp: string | null = null;
+    let closerEmail: string | null = null;
     try {
       const { data: assigned } = await (supabase as any).rpc("order_auto_assign_closer_server", {
         p_secret: secret,
         p_slug: storeSlug,
         p_order_number: data.order_number || orderNumber,
       });
+      closerEmail = assigned?.closerEmail || null;
       if (assigned?.success && assigned.closerPhone) {
         const dial = getCountryByCode(String(assigned.closerCountry || orderCountry || shopRow?.country_code || ""))?.dialCode;
         closerWhatsapp = normalizeWhatsAppNumber(assigned.closerPhone, dial);
@@ -151,6 +154,13 @@ export async function POST(req: NextRequest) {
     } catch {
       /* ignoré */
     }
+
+    // Notification push sur les appareils de la closeuse assignée et du propriétaire — jamais bloquante
+    await sendOrderPush(supabase as any, secret, storeSlug, closerEmail, {
+      title: "Nouvelle commande",
+      body: `${String(customerName).slice(0, 40)} · ${city} · ${Number(data.total_amount) || Number(subtotal) || 0} FCFA`,
+      url: `/app/${storeSlug}/commandes`,
+    });
 
     // Alerte au propriétaire (Telegram / e-mail si configurés) — jamais bloquante
     try {

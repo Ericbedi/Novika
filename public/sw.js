@@ -34,14 +34,30 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || "AfriBuilder Notification";
+  const title = data.title || "Nouvelle commande";
   const options = {
     body: data.body || "Nouvelle mise à jour sur votre boutique COD",
-    icon: "/favicon.ico",
-    badge: "/favicon.ico",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: data.tag || "novika-order",
+    renotify: true,
+    vibrate: [200, 100, 200],
     data: data.url || "/app",
   };
   event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data || "/app";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });
 
 // Prompt 06-L : Vidage du cache du service worker pour les pages et données privées

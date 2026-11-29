@@ -56,6 +56,7 @@ import { PWAInstallProvider, usePWAInstall } from "@/lib/pwa-install-context";
 import { brandConfig } from "@/config/brand";
 import { Logo } from "@/components/brand/logo";
 import { notificationSound } from "@/lib/notification-sound";
+import { OrderAlertsBanner } from "@/components/layout/order-alerts-banner";
 
 interface AppContextType {
   activeStore: Store;
@@ -1004,6 +1005,8 @@ function AppShellInner({
                 </Link>
               </div>
             )}
+
+            {activeStore?.slug && <OrderAlertsBanner store={activeStore.slug} />}
 
             {storesList.length === 0 ? (
               <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-5">

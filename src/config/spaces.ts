@@ -127,7 +127,7 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
   const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
   // Création manuelle et affectation (livreur / closeuse) : réservées à la direction
   if (under("/api/orders/manual") || under("/api/orders/assign") || under("/api/orders/assign-closer")) return false;
-  const always = ["/api/auth", "/api/public", "/api/tracking", "/api/events", "/api/zone", "/api/orders", "/api/logs"];
+  const always = ["/api/auth", "/api/public", "/api/tracking", "/api/events", "/api/zone", "/api/orders", "/api/logs", "/api/push"];
   if (always.some(under)) return true;
   // Appels publics de la vitrine (visites, paniers) qui peuvent partir du même navigateur
   if (m === "POST" && (under("/api/live") || under("/api/carts"))) return true;
