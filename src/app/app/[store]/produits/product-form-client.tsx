@@ -808,14 +808,24 @@ export function ProductFormClient({
 
     const filesToProcess = fileArray.slice(0, availableSlots);
     for (const file of filesToProcess) {
-      const validation = validateProductImageFile(file);
+      // Les GIF animés sont acceptés (jusqu'à 8 Mo)
+      const validation = validateProductImageFile(file, { allowGif: true });
       if (!validation.valid) {
         setMediaErrorMessage(validation.error || "Fichier invalide.");
         continue;
       }
 
       try {
-        const processedDataUrl = await stripExifAndProcessImage(file);
+        // Un GIF passe tel quel : le retraiter le transformerait en image fixe (animation perdue)
+        const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
+        const processedDataUrl = isGif
+          ? await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result || ""));
+              reader.onerror = () => reject(new Error("Lecture du GIF impossible."));
+              reader.readAsDataURL(file);
+            })
+          : await stripExifAndProcessImage(file);
         // Envoi immédiat vers le stockage réel (adresse publique) ; à défaut, on garde l'image locale
         const cleanDataUrl =
           (await uploadDataImage(storeSlug, processedDataUrl, name.trim() || "Produit")) || processedDataUrl;

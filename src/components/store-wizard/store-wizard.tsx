@@ -108,7 +108,7 @@ export function StoreWizard() {
   }, []);
 
   const addFiles = useCallback((list: FileList | File[]) => {
-    const files = Array.from(list).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    const files = Array.from(list).filter((f) => /^image\/(jpeg|png|webp|gif)$/.test(f.type));
     setImages((prev) => {
       const room = MAX_IMAGES - prev.length;
       const picked = files.slice(0, Math.max(room, 0)).map((file) => ({
@@ -165,7 +165,8 @@ export function StoreWizard() {
       setCurrent("Envoi de vos photos…");
       const urls: string[] = [];
       for (const img of images) {
-        const small = await compressImage(img.file, 1600, 0.85);
+        // Un GIF animé est envoyé tel quel (le recompresser figerait l'animation)
+        const small = img.file.type === "image/gif" ? img.file : await compressImage(img.file, 1600, 0.85);
         const url = await uploadImageFile(slug, small, name.trim());
         if (url) urls.push(url);
       }
@@ -571,7 +572,7 @@ export function StoreWizard() {
                   className="rounded-2xl border-2 border-dashed p-4 text-center cursor-pointer transition-colors"
                   style={{ borderColor: dragOver ? color : "rgba(0,0,0,0.15)", background: dragOver ? `${color}0D` : "transparent" }}
                 >
-                  <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
+                  <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
                   {images.length === 0 ? (
                     <div className="py-6">
                       <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-[#F4F4F0] flex items-center justify-center">
