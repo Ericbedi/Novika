@@ -25,10 +25,12 @@ export async function GET(req: NextRequest) {
     const role = await getUserRole(req);
 
     if (!canViewPixels(role)) {
-      return NextResponse.json(
-        { error: "Accès refusé : Votre rôle n'est pas autorisé à consulter les pixels." },
-        { status: 403 }
-      );
+      // Vitrine publique : seuls les identifiants des pixels actifs (nécessaires au suivi des pubs), sans journal ni réglages internes
+      const publicPixels = metaPixelsStore
+        .getPixels(storeSlug, false)
+        .filter((p) => p.isActive)
+        .map((p) => ({ id: p.id, pixelId: p.pixelId, isActive: true, applyToAllProducts: p.applyToAllProducts, productIds: p.productIds }));
+      return NextResponse.json({ success: true, storeSlug, pixels: publicPixels, settings: metaPixelsStore.getSettings(storeSlug), canManage: false });
     }
 
     const pixels = metaPixelsStore.getPixels(storeSlug, true);

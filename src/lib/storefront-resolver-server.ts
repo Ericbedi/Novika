@@ -26,15 +26,21 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
 
   let products: Product[] = [];
 
-  try {
-    const supabase = await createClient();
+  // Toutes les lectures indépendantes partent en même temps (au lieu de l'une après l'autre)
+  const sb = await createClient();
+  const brandHomeP = Promise.all([
+    (sb as any).rpc("shop_brand_public", { p_slug: storeSlug }),
+    (sb as any).rpc("shop_home_public", { p_slug: storeSlug }),
+  ]).catch(() => [null, null]);
 
-    // 1. Boutique
-    const { data: dbShop } = await (supabase as any)
-      .from("shops")
-      .select("*")
-      .eq("slug", storeSlug)
-      .maybeSingle();
+  try {
+    const supabase = sb;
+
+    // 1. Boutique et produits (en parallèle)
+    const [{ data: dbShop }, availRes] = await Promise.all([
+      (supabase as any).from("shops").select("*").eq("slug", storeSlug).maybeSingle(),
+      (supabase as any).from("product_availability").select("*").eq("shop_slug", storeSlug),
+    ]);
 
     if (dbShop) {
       store = {
@@ -51,10 +57,7 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
     }
 
     // 2. Produits depuis product_availability
-    const { data: dbProducts } = await (supabase as any)
-      .from("product_availability")
-      .select("*")
-      .eq("shop_slug", storeSlug);
+    const dbProducts = availRes?.data;
 
     if (dbProducts && dbProducts.length > 0) {
       const grouped = groupAvailabilityRows(dbProducts as any[]);
@@ -85,6 +88,8 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
         variants: gv,
       }));
 
+      // Variantes/offres de l'admin et toutes les photos : chargées en parallèle
+      const extrasP = mergeStorefrontExtras(supabase, storeSlug, products as any[]);
       // Toutes les photos de chaque produit (la vue n'expose que la première) : miniatures sous l'image principale
       try {
         const ids = products.map((p: any) => p.id).filter(Boolean);
@@ -110,7 +115,7 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
         /* première image seulement */
       }
 
-      await mergeStorefrontExtras(supabase, storeSlug, products as any[]);
+      await extrasP;
 
       // Enregistrement en mémoire pour que les routes enfants et fonctions synchrones aient accès aux produits
       saveShopProductsList(storeSlug, products);
@@ -127,11 +132,7 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
   let brand: { tagline?: string; description?: string; whatsapp?: string } = {};
   let homeConfig: unknown = {};
   try {
-    const supabase = await createClient();
-    const [b, h] = await Promise.all([
-      (supabase as any).rpc("shop_brand_public", { p_slug: storeSlug }),
-      (supabase as any).rpc("shop_home_public", { p_slug: storeSlug }),
-    ]);
+    const [b, h] = (await brandHomeP) as any[];
     if (b?.data?.brand && typeof b.data.brand === "object") brand = b.data.brand;
     homeConfig = h?.data || {};
   } catch {
