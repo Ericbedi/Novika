@@ -929,7 +929,7 @@ export function StandardOrderForm({
           <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">
             {fPhone?.label || "Téléphone"} <span className="text-rose-600">*</span>
           </label>
-          <div className="flex items-center rounded-full bg-[var(--sf-soft,#E4F1E7)] overflow-hidden focus-within:ring-2 focus-within:ring-[var(--sf-primary,#0B4A14)]/40 h-[52px]">
+          <div className="flex items-center rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] overflow-hidden focus-within:border-[var(--sf-primary,#0B4A14)] focus-within:ring-2 focus-within:ring-[var(--sf-primary,#0B4A14)]/30 h-[52px]">
             {/* Sélecteur de pays compact ~96px avec drapeau SVG + indicatif */}
             <div className="relative flex items-center shrink-0 w-[104px] bg-[#D5E8D9] pl-4 pr-2.5 h-[52px]">
               <CountryFlag code={countryCode} width={18} height={12} className="shrink-0" />
@@ -1055,7 +1055,7 @@ export function StandardOrderForm({
 
         {/* Champs ajoutés par le vendeur (Formulaire de commande) */}
         {extraFields.map((f) => {
-          const common = "w-full px-4 text-base rounded-full bg-[var(--sf-soft,#E4F1E7)] text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40 focus:ring-2 focus:ring-black/[0.15]";
+          const common = "w-full px-4 text-base rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
           const val = extras[f.id] || "";
           const set = (v: string) => setExtras((x) => ({ ...x, [f.id]: v }));
           return (
@@ -1064,7 +1064,7 @@ export function StandardOrderForm({
                 {f.label} {f.required && <span className="text-rose-600">*</span>}
               </label>
               {f.kind === "textarea" ? (
-                <textarea rows={3} required={f.required} value={val} onChange={(e) => set(e.target.value)} placeholder={f.placeholder || "Informations complémentaires"} className={`${common} rounded-3xl min-h-[88px] py-3.5`} />
+                <textarea rows={2} required={f.required} value={val} onChange={(e) => set(e.target.value)} placeholder={f.placeholder || "Informations complémentaires"} className={`${common} min-h-[64px] py-3`} />
               ) : f.kind === "select" || f.kind === "country" ? (
                 <select required={f.required} value={val} onChange={(e) => set(e.target.value)} className={`${common} min-h-[44px]`}>
                   <option value="">{f.placeholder || "Choisissez…"}</option>
@@ -1094,11 +1094,11 @@ export function StandardOrderForm({
           <div className="relative">
             <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4" style={{ color: GREEN }} />
             <textarea
-              rows={3}
+              rows={2}
               value={deliveryPrecision}
               onChange={(e) => setDeliveryPrecision(e.target.value)}
               placeholder="Informations complémentaires"
-              className="w-full min-h-[88px] pl-12 pr-4 py-3.5 rounded-3xl bg-[var(--sf-soft,#E4F1E7)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/40"
+              className="w-full min-h-[64px] pl-12 pr-4 py-3 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[var(--sf-ink,#12301A)] placeholder:text-[var(--sf-ink,#12301A)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30"
             />
           </div>
         </div>
@@ -1154,7 +1154,7 @@ export function StandardOrderForm({
             backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : `var(--sf-primary, ${fc?.buttonColor || "#0B4A14"})`,
             color: `var(--sf-on-primary, ${fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF"})`,
           }}
-          className={cn("sf-order-btn w-full min-h-[56px] py-3.5 px-6 rounded-xl font-extrabold text-base uppercase tracking-wide flex items-center justify-center gap-2.5 shadow-lg shadow-black/15 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
+          className={cn("sf-order-btn w-full min-h-[46px] py-2.5 px-4 rounded-xl font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-md shadow-black/10 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
@@ -1165,7 +1165,7 @@ export function StandardOrderForm({
             <span>Livraison indisponible dans cette ville</span>
           ) : (
             <>
-              <ShoppingCart className="h-5 w-5 shrink-0" />
+              <ShoppingCart className="h-4 w-4 shrink-0" />
               <span>{isExpedition ? "Commander (paiement avant expédition)" : `Commandez & payez à la livraison - ${estimatedTotal.toLocaleString("fr-FR")} F CFA`}</span>
             </>
           )}
