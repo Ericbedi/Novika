@@ -33,6 +33,7 @@ import {
   Printer,
   Eye,
 } from "lucide-react";
+import { OrderProductBrief } from "@/components/app/order-product-brief";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS, StatusHistoryEntry } from "@/server/data/types";
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { MOCK_TRACKING_TOKENS, MOCK_MESSAGE_TEMPLATES } from "@/mock-data/vague1-data";
@@ -473,6 +474,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Colonne Gauche (8 cols) : Produits, Finances & Historique */}
         <div className="lg:col-span-8 space-y-6">
+          {/* 0. Fiche du produit commandé : pour présenter le produit et ses avantages au client */}
+          {activeRole !== "rider" && activeRole !== "courier" && order.items.length > 0 && (
+            <OrderProductBrief storeSlug={storeSlug} items={order.items} />
+          )}
+
           {/* 1. Lignes de commande & Total à encaisser */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider">

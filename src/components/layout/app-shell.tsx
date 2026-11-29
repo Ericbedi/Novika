@@ -31,6 +31,8 @@ import {
   TrendingUp,
   Users,
   Laptop,
+  Truck,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MOCK_STORES, CURRENT_USER } from "@/mock-data/stores";
@@ -351,6 +353,22 @@ function AppShellInner({
 
   const storeSlug = activeStore?.slug || "";
   const basePath = storeSlug ? `/app/${storeSlug}` : "/app";
+
+  // Barre du bas des rôles terrain : closer (commandes) et livreur (livraisons) ont leur propre menu
+  const isFieldRole = activeRole === "closer" || activeRole === "rider" || activeRole === "courier";
+  const fieldNav: { href: string; label: string; icon: React.ComponentType<{ className?: string }>; active: boolean }[] =
+    activeRole === "closer"
+      ? [
+          { href: `${basePath}/commandes`, label: "Commandes", icon: Package, active: pathname.includes("/commandes") && !/point-du-jour|statistiques|equipe/.test(pathname) },
+          { href: `${basePath}/commandes/point-du-jour`, label: "Point", icon: CalendarDays, active: pathname.includes("/point-du-jour") },
+          { href: `${basePath}/commandes/statistiques`, label: "Stats", icon: TrendingUp, active: pathname.includes("/statistiques") },
+          { href: `${basePath}/commandes/equipe`, label: "Équipe", icon: Users, active: pathname.includes("/commandes/equipe") },
+        ]
+      : [
+          { href: `${basePath}/livraisons`, label: "Livraisons", icon: Truck, active: pathname.includes("/livraisons") && !/point-du-jour|statistiques/.test(pathname) },
+          { href: `${basePath}/livraisons/point-du-jour`, label: "Point", icon: CalendarDays, active: pathname.includes("/point-du-jour") },
+          { href: `${basePath}/livraisons/statistiques`, label: "Stats", icon: TrendingUp, active: pathname.includes("/statistiques") },
+        ];
 
   // Permissions par rôle
   const isOwnerOrAdmin = activeRole === "owner" || activeRole === "admin";
@@ -1047,6 +1065,22 @@ function AppShellInner({
         aria-label="Navigation mobile principale"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-t border-black/[0.08] px-2 py-1.5 flex items-center justify-around shadow-2xl pb-[calc(6px+env(safe-area-inset-bottom))]"
       >
+        {isFieldRole ? (
+          fieldNav.map((it) => (
+            <Link
+              key={it.href}
+              href={it.href}
+              className={cn(
+                "flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-1.5 rounded-xl transition-colors",
+                it.active ? "text-[#111111] font-bold" : "text-[#666660] hover:text-[#111111]"
+              )}
+            >
+              <it.icon className="h-5 w-5" />
+              <span className="text-[10px] mt-0.5">{it.label}</span>
+            </Link>
+          ))
+        ) : (
+          <>
         <Link
           href={`${basePath}/commandes`}
           className={cn(
@@ -1098,6 +1132,8 @@ function AppShellInner({
           <Users className="h-5 w-5" />
           <span className="text-[10px] mt-0.5">Équipe</span>
         </Link>
+          </>
+        )}
 
         <button
           type="button"

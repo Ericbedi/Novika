@@ -190,3 +190,13 @@ describe("accès aux fiches de point du jour", () => {
     expect(isPathAllowedForRole("/app/kelio/commandes/point-du-jour", "admin")).toBe(true);
   });
 });
+
+describe("accès statistiques et équipe", () => {
+  it("closer : stats + équipe ; livreur : stats livraisons uniquement", () => {
+    expect(isPathAllowedForRole("/app/kelio/commandes/statistiques", "closer")).toBe(true);
+    expect(isPathAllowedForRole("/app/kelio/commandes/equipe", "closer")).toBe(true);
+    expect(isPathAllowedForRole("/app/kelio/livraisons/statistiques", "rider")).toBe(true);
+    expect(isPathAllowedForRole("/app/kelio/commandes/equipe", "rider")).toBe(false);
+    expect(isPathAllowedForRole("/app/kelio/livraisons/statistiques", "closer")).toBe(false);
+  });
+});

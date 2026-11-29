@@ -98,6 +98,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
         </h1>
         <div className="flex gap-2 text-xs font-bold">
           <Link href={`${base}/livraisons/point-du-jour`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Point du jour</Link>
+          <Link href={`${base}/livraisons/statistiques`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Statistiques</Link>
         {!isRider && <>
           <Link href={`${base}/livraisons/livreurs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Livreurs</Link>
           <Link href={`${base}/livraisons/tarifs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Tarifs</Link>

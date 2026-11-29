@@ -638,6 +638,12 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                 <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
                 <span>Point du jour</span>
               </Link>
+              <Link href={`/app/${storeSlug}/commandes/statistiques`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer">
+                <span>Statistiques</span>
+              </Link>
+              <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer">
+                <span>Équipe</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleExportCsv}
