@@ -14,6 +14,10 @@ export interface QuantityOffer {
   totalPrice: number; // en FCFA
   savingsAmount: number; // en FCFA
   isDefault?: boolean;
+  /** Texte libre du vendeur sous la formule (remplace « Économisez … ») */
+  savingsText?: string;
+  /** Couleur du badge choisie par le vendeur */
+  badgeColor?: string;
 }
 
 export interface OrderFormSettings {

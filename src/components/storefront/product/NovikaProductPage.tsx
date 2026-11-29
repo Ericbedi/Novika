@@ -31,6 +31,7 @@ import { CustomerReview } from "@/server/data/storefront-types";
 import { ProductGallery } from "./ProductGallery";
 import { ScarcityStockBadge } from "./ScarcityStockBadge";
 import { Reveal } from "./reveal";
+import { readableTextColor } from "@/lib/order-form-config";
 import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
 import { VariantPicker } from "@/components/storefront/product/variant-picker";
@@ -102,7 +103,10 @@ export function NovikaProductPage({
     product.variants && product.variants.length > 0 ? product.variants[0].id : ""
   );
 
-  const [selectedPackQuantity, setSelectedPackQuantity] = useState<number>(1);
+  // Formule présélectionnée par le vendeur (sinon 1 unité)
+  const [selectedPackQuantity, setSelectedPackQuantity] = useState<number>(
+    () => (product.showQuantityOffers ? quantityOffers.find((q) => q.isDefault)?.quantity : undefined) || 1
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const shopBrandForButton = useShopBrand(storeSlug);
   const [addedToCartAnim, setAddedToCartAnim] = useState(false);
@@ -307,16 +311,21 @@ export function NovikaProductPage({
                               {offer.label}
                             </span>
                             {offer.badge && (
-                              <span className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-[9px] font-semibold uppercase tracking-wider">
+                              <span
+                                className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-[9px] font-semibold uppercase tracking-wider"
+                                style={offer.badgeColor ? { backgroundColor: offer.badgeColor, color: readableTextColor(offer.badgeColor) } : undefined}
+                              >
                                 {offer.badge}
                               </span>
                             )}
                           </div>
-                          {offer.savingsAmount && offer.savingsAmount > 0 && (
+                          {offer.savingsText ? (
+                            <p className="text-[11px] font-bold text-emerald-700">{offer.savingsText}</p>
+                          ) : offer.savingsAmount && offer.savingsAmount > 0 ? (
                             <p className="text-[11px] font-bold text-emerald-700">
                               Économisez {formatFcfa(offer.savingsAmount)}
                             </p>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 

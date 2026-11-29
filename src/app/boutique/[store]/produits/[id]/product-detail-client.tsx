@@ -480,6 +480,9 @@ export function ProductCanonicalDetailPageClient({
             ? productPrice * qo.quantity - qo.totalPrice
             : 0,
         isPopular: Boolean(qo.badgeText?.toLowerCase().includes("populaire")),
+        isDefault: Boolean(qo.isDefault),
+        savingsText: qo.savingsText?.trim() || undefined,
+        badgeColor: qo.badgeColor || undefined,
       }))
       : [];
 

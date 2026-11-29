@@ -2116,75 +2116,103 @@ export function ProductFormClient({
               {quantityOffers.map((offer, idx) => {
                 const regularTotal = salePrice * offer.quantity;
                 const savings = regularTotal > offer.totalPrice ? regularTotal - offer.totalPrice : 0;
+                const update = (patch: Partial<QuantityOffer>) =>
+                  setQuantityOffers((prev) => prev.map((o, i) => (i === idx ? { ...o, ...patch } : o)));
                 return (
                   <div
                     key={offer.id}
-                    className="p-3.5 rounded-2xl border border-[#E6E0D4] bg-[#FAF8F5] grid grid-cols-1 sm:grid-cols-4 gap-3 items-center"
+                    className={cn(
+                      "p-3.5 rounded-2xl border bg-[#FAF8F5] space-y-3",
+                      offer.isDefault ? "border-[#1F3A26] ring-1 ring-[#1F3A26]/30" : "border-[#E6E0D4]"
+                    )}
                   >
-                    <div>
-                      <span className="text-[10px] text-[#7A7A7A] block font-bold">Quantité</span>
-                      <input
-                        type="number"
-                        min="1"
-                        value={offer.quantity}
-                        onChange={(e) => {
-                          const q = Number(e.target.value);
-                          setQuantityOffers((prev) =>
-                            prev.map((o, i) => (i === idx ? { ...o, quantity: q } : o))
-                          );
-                        }}
-                        className="w-full px-2 py-1 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white"
-                      />
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                      <div>
+                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Quantité</span>
+                        <input
+                          type="number"
+                          min="1"
+                          value={offer.quantity}
+                          onChange={(e) => update({ quantity: Number(e.target.value) })}
+                          className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Prix total du pack</span>
+                        <input
+                          type="number"
+                          step="1"
+                          value={offer.totalPrice}
+                          onChange={(e) => update({ totalPrice: Number(e.target.value) })}
+                          className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white text-emerald-700"
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Badge promotionnel</span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={offer.badgeText || ""}
+                            onChange={(e) => update({ badgeText: e.target.value })}
+                            placeholder="Ex : Le plus populaire"
+                            className="flex-1 min-w-0 px-2 py-1.5 text-xs rounded-lg border border-[#E6E0D4] bg-white"
+                          />
+                          <label className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-[#7A7A7A] cursor-pointer" title="Couleur du badge">
+                            <input
+                              type="color"
+                              value={offer.badgeColor || "#C2410C"}
+                              onChange={(e) => update({ badgeColor: e.target.value })}
+                              className="h-7 w-8 rounded-md border border-[#E6E0D4] bg-white p-0.5 cursor-pointer"
+                            />
+                            Couleur
+                          </label>
+                          {offer.badgeColor && (
+                            <button
+                              type="button"
+                              onClick={() => update({ badgeColor: undefined })}
+                              className="shrink-0 text-[10px] font-bold text-[#7A7A7A] underline"
+                              title="Revenir à la couleur de la boutique"
+                            >
+                              Auto
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    <div>
-                      <span className="text-[10px] text-[#7A7A7A] block font-bold">Prix total du pack</span>
-                      <input
-                        type="number"
-                        step="1"
-                        value={offer.totalPrice}
-                        onChange={(e) => {
-                          const p = Number(e.target.value);
-                          setQuantityOffers((prev) =>
-                            prev.map((o, i) => (i === idx ? { ...o, totalPrice: p } : o))
-                          );
-                        }}
-                        className="w-full px-2 py-1 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white text-emerald-700"
-                      />
-                    </div>
-
-                    <div>
-                      <span className="text-[10px] text-[#7A7A7A] block font-bold">Badge promotionnel</span>
-                      <input
-                        type="text"
-                        value={offer.badgeText || ""}
-                        onChange={(e) => {
-                          const t = e.target.value;
-                          setQuantityOffers((prev) =>
-                            prev.map((o, i) => (i === idx ? { ...o, badgeText: t } : o))
-                          );
-                        }}
-                        placeholder="Ex: Le plus populaire"
-                        className="w-full px-2 py-1 text-xs rounded-lg border border-[#E6E0D4] bg-white"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-4">
-                      {savings > 0 && (
-                        <span className="text-[11px] font-bold text-emerald-700">
-                          Éco. {formatFcfa(savings)}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setQuantityOffers((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="p-1 rounded-lg text-rose-600 hover:bg-rose-50"
-                        title="Supprimer cette offre"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                      <div className="sm:col-span-2">
+                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Texte sous la formule (vu par les clients)</span>
+                        <input
+                          type="text"
+                          value={offer.savingsText || ""}
+                          onChange={(e) => update({ savingsText: e.target.value })}
+                          placeholder={savings > 0 ? `Économisez ${formatFcfa(savings)}` : "Ex : Livraison offerte"}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-[#E6E0D4] bg-white"
+                        />
+                      </div>
+                      <label className="flex items-center gap-2 text-xs font-bold text-[#111111] cursor-pointer select-none">
+                        <input
+                          type="radio"
+                          name="preselected-offer"
+                          checked={Boolean(offer.isDefault)}
+                          onChange={() =>
+                            setQuantityOffers((prev) => prev.map((o, i) => ({ ...o, isDefault: i === idx })))
+                          }
+                          className="h-4 w-4 accent-[#1F3A26] cursor-pointer"
+                        />
+                        Présélectionnée
+                      </label>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setQuantityOffers((prev) => prev.filter((_, i) => i !== idx))}
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                          title="Supprimer cette offre"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );

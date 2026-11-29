@@ -175,6 +175,11 @@ export interface QuantityOffer {
   unitPrice: number;
   totalPrice: number;
   badgeText?: string;
+  /** Couleur du badge sur la vitrine (sinon couleur principale de la boutique) */
+  badgeColor?: string;
+  /** Texte libre affiché sous la formule (remplace « Économisez … ») */
+  savingsText?: string;
+  /** Formule présélectionnée quand le client arrive sur la page */
   isDefault?: boolean;
   savingsAmount?: number;
   label?: string;
