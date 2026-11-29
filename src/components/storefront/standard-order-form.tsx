@@ -108,7 +108,10 @@ export function StandardOrderForm({
   const showAddress = !!fAddress;
   const hasNoteExtra = extraFields.some((f) => f.kind === "textarea" || /note/i.test(f.label || ""));
   // Pays proposés : ceux choisis par le vendeur (page Formulaire), sinon les pays activés de la boutique
-  const shopEnabledCountries = getEnabledCountriesForShop(storeSlug);
+  const shopEnabledCountries =
+    Array.isArray(shopBrand.shippingCountries) && shopBrand.shippingCountries.length
+      ? ALL_COUNTRIES_LIST_FULL.filter((c) => shopBrand.shippingCountries!.includes(c.code))
+      : getEnabledCountriesForShop(storeSlug);
   const ALL_COUNTRIES_LIST =
     fc && fc.countries.length
       ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code))
@@ -1016,7 +1019,7 @@ export function StandardOrderForm({
           </div>
 
           {/* Règle Prompt 05-P #3 : Si pays désactivé pour la boutique */}
-          {!isCountryEnabledForShop(storeSlug, countryCode) && (
+          {!shopEnabledCountries.some((c) => c.code === countryCode) && (
             <div className="p-3 mt-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-amber-950 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />

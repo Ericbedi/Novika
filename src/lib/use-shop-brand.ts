@@ -17,6 +17,8 @@ export interface ShopBrand {
   formInstructions?: string;
   formCommitment?: string;
   formConfig?: OrderFormConfig;
+  /** Pays de livraison activés (page Réglages → Pays) */
+  shippingCountries?: string[];
 }
 
 const cache = new Map<string, Promise<ShopBrand>>();

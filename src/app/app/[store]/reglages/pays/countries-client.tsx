@@ -49,6 +49,20 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
 
   // Pays suggéré (ex: Togo pour boutique Lomé Lux)
   const suggestedCountryCode = "TG";
+
+  // Pays réellement enregistrés pour la boutique (communs à toutes les boutiques du propriétaire)
+  React.useEffect(() => {
+    let alive = true;
+    fetch(`/api/shop/countries?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (alive && Array.isArray(d?.enabled) && d.enabled.length) setEnabledCountryCodes(new Set(d.enabled));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [storeSlug]);
   const suggestedCountry = useMemo(() => {
     return ALL_54_AFRICAN_COUNTRIES.find((c) => c.code === suggestedCountryCode);
   }, []);
@@ -116,12 +130,7 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
         await fetch("/api/shop/countries", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            shopId: storeSlug,
-            countryCode: country.code,
-            enabled: !isCurrentlyEnabled,
-            userRole: currentUserRole,
-          }),
+          body: JSON.stringify({ store: storeSlug, enabled: Array.from(nextSet) }),
         });
       } catch {
         // En mode démo local
