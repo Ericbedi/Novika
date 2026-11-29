@@ -114,7 +114,7 @@ export function getProductPublicUrl(
   // Construction du chemin relatif
   const relativePath = customDomain
     ? `/produits/${identifier}`
-    : `/boutique/${shopSlug}/produits/${identifier}`;
+    : `/produits/${identifier}`;
 
   // Paramètres de prévisualisation
   const params = new URLSearchParams();

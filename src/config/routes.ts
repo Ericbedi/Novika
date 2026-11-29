@@ -34,7 +34,7 @@ export const ROUTES = {
 
   // Vitrines Publiques
   storefront: (store: string) => `/boutique/${store}`,
-  storefrontProduct: (store: string, productId: string) => `/boutique/${store}/produits/${productId}`,
+  storefrontProduct: (_store: string, productId: string) => `/produits/${productId}`,
 
   // Suivi Public
   tracking: (orderNumber: string) => `/suivi/${orderNumber}`,

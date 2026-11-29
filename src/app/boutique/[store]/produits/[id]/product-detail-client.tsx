@@ -169,7 +169,7 @@ export function ProductCanonicalDetailPageClient({
     ) {
       const canonicalSlug = product.slug;
       if (productId !== canonicalSlug) {
-        router.replace(`/boutique/${storeSlug}/produits/${canonicalSlug}`);
+        router.replace(`/produits/${canonicalSlug}`);
       }
     }
   }, [isLoaded, product, productId, isPreview, productData, router, storeSlug]);
@@ -338,7 +338,7 @@ export function ProductCanonicalDetailPageClient({
               </p>
               <div className="pt-1 flex items-center justify-between">
                 <Link
-                  href={`/boutique/${storeSlug}/produits/${product.slug || product.id}?preview=true`}
+                  href={`/produits/${product.slug || product.id}?preview=true`}
                   className="inline-flex items-center gap-1 text-[11px] font-black text-amber-900 bg-amber-200/70 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -433,7 +433,7 @@ export function ProductCanonicalDetailPageClient({
                 return (
                   <Link
                     key={sug.id}
-                    href={`/boutique/${storeSlug}/produits/${sug.slug || sug.id}`}
+                    href={`/produits/${sug.slug || sug.id}`}
                     className="group rounded-2xl border border-black/[0.08] bg-white p-3 space-y-2.5 hover:border-black/20 transition-all shadow-2xs flex flex-col justify-between"
                   >
                     <div className="aspect-square rounded-xl overflow-hidden bg-black/[0.03] relative">
@@ -539,7 +539,7 @@ export function ProductCanonicalDetailPageClient({
                     p.id === product.id ? ({ ...p, ...live } as Product) : p
                   );
                   saveShopProductsList(storeSlug, list);
-                  window.location.href = `/boutique/${storeSlug}/produits/${product.slug || product.id}`;
+                  window.location.href = `/produits/${product.slug || product.id}`;
                 } catch {
                   setPublishState("error");
                   setPublishMessage("Connexion impossible, réessayez.");

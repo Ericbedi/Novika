@@ -139,7 +139,7 @@ describe("Prompt 17-N : Affichage Catalogue et Fiche Produit Vitrine Kelio (Rôl
 
     const publicUrl = getProductPublicUrl(glycemie, "kelio");
     expect(publicUrl).toBe(
-      "/boutique/kelio/produits/accompagnez-votre-equilibre-glycemique"
+      "/produits/accompagnez-votre-equilibre-glycemique"
     );
   });
 

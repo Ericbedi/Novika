@@ -38,3 +38,35 @@ export async function resolveHostToShop(rawHost: string): Promise<HostMatch | nu
     return null;
   }
 }
+
+const productCache = new Map<string, { at: number; value: string | null }>();
+
+/**
+ * Retrouve la boutique d'un produit à partir de son slug (adresse courte /produits/<slug> sur le domaine de la plateforme).
+ * Renvoie null si le slug est inconnu ou partagé par plusieurs boutiques.
+ */
+export async function resolveProductShop(rawSlug: string): Promise<string | null> {
+  const slug = rawSlug.trim();
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(slug)) return null;
+  const hit = productCache.get(slug);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/product_shop_by_slug`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_slug: slug }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const value = typeof d === "string" && d ? d : null;
+    productCache.set(slug, { at: Date.now(), value });
+    if (productCache.size > 500) productCache.clear();
+    return value;
+  } catch {
+    return null;
+  }
+}

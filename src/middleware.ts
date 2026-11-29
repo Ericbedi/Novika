@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDefaultSpaceForRole, isApiAllowedForRole, isPathAllowedForRole } from "@/config/spaces";
 import { ROUTES } from "@/config/routes";
-import { resolveHostToShop } from "@/lib/domain-resolver";
+import { resolveHostToShop, resolveProductShop } from "@/lib/domain-resolver";
 
 export const config = {
   matcher: [
@@ -91,12 +91,32 @@ export async function middleware(request: NextRequest) {
     }
 
     // Réécriture transparente vers le contenu de la boutique
-    const rewritePath = `/boutique/${storeMatch.storeSlug}${pathname === "/" ? "" : pathname}${search}`;
+    const shopPath = pathname.replace(/^\/products(?=\/|$)/, "/produits");
+    const rewritePath = `/boutique/${storeMatch.storeSlug}${shopPath === "/" ? "" : shopPath}${search}`;
     const rewriteUrl = new URL(rewritePath, request.url);
     const response = NextResponse.rewrite(rewriteUrl);
     response.headers.set("x-shop-slug", storeMatch.storeSlug);
     response.headers.set("x-shop-domain", host);
     return response;
+  }
+
+  // Adresse courte des produits sur le domaine de la plateforme : /produits/<slug> (sans « boutique/<nom> »)
+  const shortProduct = pathname.match(/^\/(?:produits|products)\/([^/]+)\/?$/);
+  if (shortProduct) {
+    const shop = await resolveProductShop(decodeURIComponent(shortProduct[1]));
+    if (shop) {
+      const response = NextResponse.rewrite(new URL(`/boutique/${shop}/produits/${shortProduct[1]}${search}`, request.url));
+      response.headers.set("x-shop-slug", shop);
+      return response;
+    }
+  }
+  // Ancienne adresse /boutique/<nom>/produits/<slug> : redirigée (301) vers l'adresse courte quand elle est sans ambiguïté
+  const legacyProduct = pathname.match(/^\/boutique\/([^/]+)\/produits\/([^/]+)\/?$/);
+  if (legacyProduct) {
+    const shop = await resolveProductShop(decodeURIComponent(legacyProduct[2]));
+    if (shop && shop === decodeURIComponent(legacyProduct[1])) {
+      return NextResponse.redirect(new URL(`/produits/${legacyProduct[2]}${search}`, request.url), 301);
+    }
   }
 
   // Redirection 301 des routes supprimées sur l'adresse de secours (Prompt 21-b)

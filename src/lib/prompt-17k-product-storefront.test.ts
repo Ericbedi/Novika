@@ -44,9 +44,9 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
       createdAt: "2026-01-01T00:00:00Z",
     };
 
-    it("génère l'adresse de secours canonique (/boutique/{slug}/produits/{slug}) en l'absence de domaine personnalisé", () => {
+    it("génère l'adresse de secours canonique (/produits/{slug}) en l'absence de domaine personnalisé", () => {
       const url = getProductPublicUrl(mockProduct, "lome-prestige");
-      expect(url).toBe("/boutique/lome-prestige/produits/the-minceur-detox");
+      expect(url).toBe("/produits/the-minceur-detox");
     });
 
     it("génère l'adresse absolue sur le domaine personnalisé actif si présent", () => {
@@ -75,12 +75,12 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
 
     it("génère une URL de lien court avec shortLink: true", () => {
       const url = getProductPublicUrl(mockProduct, "lome-prestige", { shortLink: true });
-      expect(url).toBe("/boutique/lome-prestige/produits/m3k9x2");
+      expect(url).toBe("/produits/m3k9x2");
     });
 
     it("permet de générer une URL absolue vers novika-delta.vercel.app si option absolute demandée", () => {
       const url = getProductPublicUrl(mockProduct, "lome-prestige", { absolute: true });
-      expect(url).toBe("https://novika-delta.vercel.app/boutique/lome-prestige/produits/the-minceur-detox");
+      expect(url).toBe("https://novika-delta.vercel.app/produits/the-minceur-detox");
     });
   });
 
