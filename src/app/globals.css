@@ -440,3 +440,11 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
   .sf-reveal { opacity: 1; transform: none; transition: none; }
   .sf-cta-shine::after { animation: none; display: none; }
 }
+
+/* Impression / PDF des fiches : on ne garde que le contenu de la page */
+@media print {
+  aside, nav, header, .fixed, #sticky-mobile-cta, [data-print-hide] { display: none !important; }
+  [class*="md:pl-"] { padding-left: 0 !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  body { background: #fff !important; }
+}

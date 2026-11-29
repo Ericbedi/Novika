@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Copy, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, CalendarDays, Copy, Check, MessageCircle, Printer } from "lucide-react";
 import { useApp } from "@/components/layout/app-shell";
 import { mapApiOrder } from "@/lib/orders-api";
 import { formatFcfa } from "@/lib/money";
@@ -55,7 +55,8 @@ function Stat({ title, value, tone = "" }: { title: string; value: string | numb
 }
 
 export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode: Mode }) {
-  const { currentUser } = useApp();
+  const { currentUser, activeRole } = useApp();
+  const isAdmin = activeRole === "owner" || activeRole === "admin" || activeRole === "manager";
   const base = `/app/${storeSlug}`;
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState("");
@@ -106,6 +107,39 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
     return { received, handled, confirmed, unreachable, postponed, rejected, delivered, pending, amount, rate, rows: handled };
   }, [orders, day, mode]);
 
+  // Détail par personne (admin uniquement) : un closer par ligne, ou un livreur par ligne
+  const breakdown = useMemo(() => {
+    if (!isAdmin || orders === null) return [] as { name: string; cells: (string | number)[] }[];
+    const st = (o: Order) => String(o.status);
+    const fee = (o: Order) => Number((o as unknown as { riderFee?: number }).riderFee) || 0;
+    const key = (n?: string) => n || "Non assigné";
+    const groups = new Map<string, Order[]>();
+    for (const o of orders) {
+      const k = key(mode === "rider" ? o.assignedRider?.name : o.assignedCloser?.name);
+      groups.set(k, [...(groups.get(k) || []), o]);
+    }
+    return [...groups.entries()].map(([name, list]) => {
+      const today = list.filter((o) => dayKey(o.updatedAt) === day);
+      if (mode === "rider") {
+        const del = today.filter((o) => DELIVERED.includes(st(o)));
+        const fail = today.filter((o) => FAILED.includes(st(o)));
+        const coll = del.reduce((s, o) => s + o.totalAmount, 0);
+        const fees = del.reduce((s, o) => s + fee(o), 0);
+        const left = list.filter((o) => !DELIVERED.includes(st(o)) && !FAILED.includes(st(o))).length;
+        return { name, cells: [del.length, fail.length, formatFcfa(coll), formatFcfa(fees), formatFcfa(coll - fees), left] };
+      }
+      const rec = list.filter((o) => dayKey(o.createdAt) === day).length;
+      const handled = today.filter((o) => st(o) !== "pending");
+      const conf = handled.filter((o) => CONFIRMED.includes(st(o)));
+      const amt = conf.reduce((s, o) => s + o.totalAmount, 0);
+      const rate = handled.length ? Math.round((conf.length / handled.length) * 100) : 0;
+      return { name, cells: [rec, handled.length, conf.length, `${rate} %`, formatFcfa(amt), list.filter((o) => st(o) === "pending").length] };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }, [orders, day, mode, isAdmin]);
+  const breakdownHead = mode === "rider"
+    ? ["Livreur", "Livrées", "Échecs", "Encaissé", "Frais", "Net", "Reste"]
+    : ["Closer", "Reçues", "Traitées", "Confirmées", "Taux", "Montant", "À traiter"];
+
   const who = currentUser?.name || "";
   const summary = useMemo(() => {
     const head = `Point du ${prettyDay(day)}${who ? ` — ${who}` : ""}`;
@@ -127,14 +161,14 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
   return (
     <div className="max-w-3xl mx-auto space-y-5 pb-16">
       <div className="flex items-center gap-3">
-        <Link href={backHref} aria-label="Retour" className="h-10 w-10 rounded-xl border border-black/10 bg-white flex items-center justify-center shrink-0"><ArrowLeft className="w-4 h-4" /></Link>
+        <Link href={backHref} aria-label="Retour" className="print:hidden h-10 w-10 rounded-xl border border-black/10 bg-white flex items-center justify-center shrink-0"><ArrowLeft className="w-4 h-4" /></Link>
         <div className="min-w-0">
           <h1 className="text-lg font-black text-[#111111] leading-tight">Point du jour</h1>
           <p className="text-xs text-[#666660] capitalize truncate">{prettyDay(day)}{who ? ` · ${who}` : ""}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
         <label className="h-10 px-3 rounded-xl border border-black/10 bg-white flex items-center gap-2 text-xs font-semibold">
           <CalendarDays className="w-4 h-4 text-[#666660]" />
           <input type="date" value={day} max={dayKey(new Date())} onChange={(e) => e.target.value && setDay(e.target.value)} className="bg-transparent outline-none text-sm" />
@@ -209,10 +243,36 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
         </div>
       )}
 
+      {orders !== null && isAdmin && breakdown.length > 0 && (
+        <div className="space-y-2">
+          <h2 className="text-sm font-black text-[#111111]">{mode === "rider" ? "Détail par livreur" : "Détail par closer"}</h2>
+          <div className="overflow-x-auto rounded-xl border border-black/[0.08] bg-white">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-[#666660] border-b border-black/[0.06]">
+                  {breakdownHead.map((h) => <th key={h} className="px-3 py-2 font-bold whitespace-nowrap">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {breakdown.map((b) => (
+                  <tr key={b.name} className="border-b border-black/[0.04] last:border-0">
+                    <td className="px-3 py-2 font-bold text-[#111111] whitespace-nowrap">{b.name}</td>
+                    {b.cells.map((c, i) => <td key={i} className="px-3 py-2 tabular-nums whitespace-nowrap">{c}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {orders !== null && (
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1 print:hidden">
           <button type="button" onClick={copy} className="h-11 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? "Résumé copié" : "Copier le résumé"}
+          </button>
+          <button type="button" onClick={() => window.print()} className="h-11 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold flex items-center gap-2 cursor-pointer">
+            <Printer className="w-4 h-4" /> Télécharger en PDF
           </button>
           <a href={`https://wa.me/?text=${encodeURIComponent(summary)}`} target="_blank" rel="noopener noreferrer" className="h-11 px-4 rounded-xl border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
             <MessageCircle className="w-4 h-4" /> Envoyer sur WhatsApp
