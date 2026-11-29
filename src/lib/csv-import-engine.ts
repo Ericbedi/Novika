@@ -32,7 +32,8 @@ import {
   MappedProductDraft,
   DuplicateStrategy,
 } from "./shopify-csv-mapper";
-import { sanitizeHtml } from "./html-sanitizer";
+import { sanitizeHtml, cleanHtmlToPlainText } from "./html-sanitizer";
+import { sanitizeProductDescription } from "./server-html-sanitizer";
 import { getShopProductsRaw, saveShopProductsList } from "./products-store";
 
 export const NOVIKA_SAMPLE_TEMPLATE =
@@ -163,9 +164,9 @@ export function mapColumnName(rawHeader: string): string {
 
   if (["titre", "nom", "title", "name", "produit", "designation"].includes(h)) return "titre";
   if (["identifiant", "handle", "slug", "id"].includes(h)) return "identifiant";
-  if (["prix", "price", "tarif", "prix_vente", "sale_price", "variantprice"].includes(h)) return "prix";
+  if (["prix", "price", "tarif", "prix_vente", "sale_price", "variantprice", "prixventefcfa", "prixvente"].includes(h)) return "prix";
   if (["prix_barre", "compare_price", "ancien_prix", "compare_at_price", "variantcompareatprice"].includes(h)) return "prix_barre";
-  if (["cout", "cost", "prix_revient", "cout_achat", "cost_price", "costperitem"].includes(h)) return "cout";
+  if (["cout", "cost", "prix_revient", "cout_achat", "cost_price", "costperitem", "prixrevientfcfa", "prixrevient"].includes(h)) return "cout";
   if (["statut", "status", "etat", "published"].includes(h)) return "statut";
   if (["collections", "collection", "categories_multiples"].includes(h)) return "collections";
   if (["categorie", "category", "rayon", "productcategory"].includes(h)) return "categorie";
@@ -173,11 +174,13 @@ export function mapColumnName(rawHeader: string): string {
   if (["fournisseur", "supplier", "vendor", "marque", "brand"].includes(h)) return "fournisseur";
   if (["balises", "tags", "mots_cles"].includes(h)) return "balises";
   if (["sku", "reference", "ref", "variantsku"].includes(h)) return "sku";
-  if (["stock", "quantite", "qty", "quantity", "variantinventoryqty"].includes(h)) return "stock";
-  if (["suivre_stock", "track_stock", "gestion_stock"].includes(h)) return "suivre_stock";
+  if (["stock", "quantite", "qty", "quantity", "variantinventoryqty", "stockdisponible"].includes(h)) return "stock";
+  if (["suivre_stock", "track_stock", "gestion_stock", "suivistock"].includes(h)) return "suivre_stock";
   if (["seuil_stock_bas", "low_stock_threshold", "alerte_stock"].includes(h)) return "seuil_stock_bas";
   if (["pays_disponibles", "countries", "pays", "corridors"].includes(h)) return "pays_disponibles";
   if (["description", "details", "corps", "body", "bodyhtml"].includes(h)) return "description";
+  if (["variantes", "variants"].includes(h)) return "variantes_json";
+  if (["offres", "offres_quantite", "quantityoffers"].includes(h)) return "offres_json";
   if (h.startsWith("image") || h.startsWith("photo") || h === "imagesrc") return "image_1";
   if (h.startsWith("option")) return h;
 
@@ -557,48 +560,87 @@ export async function executeAutoCsvImport(params: {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
-      const rawPrice = rowObj["prix"];
-      const priceNum = parsePrice(rawPrice, currency) || 15000;
-      const rawImage = rowObj["image_1"];
-      const safeImg = isSafeImageUrl(rawImage);
+      const priceNum = parsePrice(rowObj["prix"], currency) || 0;
+      const costNum = parsePrice(rowObj["cout"], currency) || 0;
+      const stockNum = Math.max(0, parseInt(rowObj["stock"], 10) || 0);
 
-      const images = rawImage
-        ? [
-            {
-              src: rawImage,
-              position: 1,
-              isSafe: safeImg.isValid,
-              failReason: safeImg.reason,
-            },
-          ]
-        : [];
+      // Photos : une ou plusieurs adresses séparées par « | » (export de la plateforme)
+      const imageUrls = String(rowObj["image_1"] || "")
+        .split(/\s*\|\s*|\r?\n/)
+        .map((u) => u.trim())
+        .filter(Boolean)
+        .slice(0, 12);
+      const images = imageUrls.map((src, i) => {
+        const safe = isSafeImageUrl(src);
+        return { src, position: i + 1, isSafe: safe.isValid, failReason: safe.reason };
+      });
+      const imageWarnings = images.filter((im) => !im.isSafe).map((im, i) => `Image ${i + 1} refusée : ${im.failReason}`);
+
+      // Description : le HTML de la fiche est conservé (nettoyé), jamais remplacé par un texte inventé
+      const rawDescription = String(rowObj["description"] || "").trim();
+      const cleaned = rawDescription ? sanitizeProductDescription(rawDescription, { productTitle: title }) : null;
+      const descriptionHtml = cleaned
+        ? /<[a-z][\s\S]*>/i.test(cleaned.cleanedHtml) ? cleaned.cleanedHtml : `<p>${cleaned.cleanedHtml}</p>`
+        : "";
+      const descriptionPlain = cleaned ? cleanHtmlToPlainText(cleaned.cleanedHtml) : "";
+
+      // Variantes et offres de quantité (JSON de l'export) : copiées telles quelles si elles sont valides
+      const parseJsonList = (raw: string): any[] => {
+        if (!raw || !raw.trim()) return [];
+        try {
+          const v = JSON.parse(raw);
+          return Array.isArray(v) ? v.slice(0, 50) : [];
+        } catch {
+          return [];
+        }
+      };
+      const importedVariants = parseJsonList(rowObj["variantes_json"])
+        .filter((v) => v && typeof v === "object" && String(v.name || v.title || "").trim())
+        .map((v, i) => ({
+          id: String(v.id || `var_${handle}_${String(i + 1).padStart(2, "0")}`),
+          name: String(v.name || v.title).slice(0, 80),
+          price: Number(v.price) > 0 ? Number(v.price) : priceNum,
+          costPrice: Number(v.costPrice) || costNum,
+          stock: Math.max(0, Number(v.stock ?? v.stockCount) || 0),
+          sku: v.sku ? String(v.sku) : undefined,
+          barcode: v.barcode ? String(v.barcode) : undefined,
+          image: typeof v.image === "string" && /^https?:\/\//i.test(v.image) ? v.image : undefined,
+          options: Array.isArray(v.optionValues)
+            ? v.optionValues.map((o: any) => ({ name: String(o?.optionName || ""), value: String(o?.value || "") })).filter((o: any) => o.name && o.value)
+            : [],
+        }));
+      const importedOffers = parseJsonList(rowObj["offres_json"]).filter((o) => o && typeof o === "object");
 
       return {
         handle,
         title,
-        descriptionHtml: `<p>${rowObj["description"] || "Article importé par CSV."}</p>`,
-        descriptionPlain: rowObj["description"] || "Article importé par CSV.",
-        brand: rowObj["fournisseur"] || brandConfig.name,
-        category: rowObj["categorie"] || "Général",
+        descriptionHtml,
+        descriptionPlain,
+        brand: rowObj["fournisseur"] || "",
+        category: rowObj["categorie"] || "",
         productType: rowObj["type"] || "Standard",
         tags: (rowObj["collections"] || "").split("|").filter(Boolean),
         salePrice: priceNum,
         compareAtPrice: parsePrice(rowObj["prix_barre"], currency) || undefined,
-        costPrice: parsePrice(rowObj["cout"], currency) || Math.round(priceNum * 0.35),
-        stock: parseInt(rowObj["stock"], 10) || 20,
+        costPrice: costNum,
+        stock: stockNum,
         sku: rowObj["sku"] || undefined,
         images,
-        variants: [
-          {
-            id: `var_${handle}_01`,
-            name: "Standard",
-            price: priceNum,
-            costPrice: parsePrice(rowObj["cout"], currency) || Math.round(priceNum * 0.35),
-            stock: parseInt(rowObj["stock"], 10) || 20,
-            sku: rowObj["sku"] || undefined,
-            options: [],
-          },
-        ],
+        quantityOffers: importedOffers,
+        variants:
+          importedVariants.length > 0
+            ? importedVariants
+            : [
+                {
+                  id: `var_${handle}_01`,
+                  name: "Standard",
+                  price: priceNum,
+                  costPrice: costNum,
+                  stock: stockNum,
+                  sku: rowObj["sku"] || undefined,
+                  options: [],
+                },
+              ],
         seo: {
           title,
           description: rowObj["description"] || title,
@@ -606,7 +648,7 @@ export async function executeAutoCsvImport(params: {
         },
         originalPublished: false,
         unmappedData: {},
-        warnings: safeImg.isValid ? [] : [`Image 1 refusée : ${safeImg.reason}`],
+        warnings: imageWarnings,
       };
     });
 

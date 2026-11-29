@@ -62,6 +62,10 @@ export function ImportExportClient({ storeSlug }: ImportExportClientProps) {
       "SKU",
       "Balises",
       "Date Création",
+      "Description",
+      "Images",
+      "Variantes",
+      "Offres",
     ];
 
     const rows = products.map((p) => [
@@ -79,6 +83,26 @@ export function ImportExportClient({ storeSlug }: ImportExportClientProps) {
       sanitizeCellForCsv(p.sku || ""),
       sanitizeCellForCsv((p.tags || []).join("; ")),
       sanitizeCellForCsv(p.createdAt || ""),
+      sanitizeCellForCsv(p.description || ""),
+      sanitizeCellForCsv((Array.isArray(p.images) ? p.images : []).filter((u: string) => /^https?:\/\//i.test(u)).join(" | ")),
+      sanitizeCellForCsv(
+        Array.isArray(p.variants) && p.variants.length > 0
+          ? JSON.stringify(
+              p.variants.map((v: any) => ({
+                id: v.id,
+                name: v.name || v.title,
+                price: v.price,
+                costPrice: v.costPrice,
+                stock: v.stock ?? v.stockCount,
+                sku: v.sku,
+                barcode: v.barcode,
+                image: v.image,
+                optionValues: v.optionValues,
+              }))
+            )
+          : ""
+      ),
+      sanitizeCellForCsv(Array.isArray(p.quantityOffers) && p.quantityOffers.length > 0 ? JSON.stringify(p.quantityOffers) : ""),
     ]);
 
     const csvContent =

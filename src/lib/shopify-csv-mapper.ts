@@ -67,6 +67,7 @@ export interface MappedProductDraft {
     description: string;
     handle: string;
   };
+  quantityOffers?: unknown[];
   originalPublished: boolean;
   unmappedData: Record<string, string>;
   warnings: string[];
@@ -702,7 +703,7 @@ export function convertDraftToProduct(
     shortCode,
     short_code: shortCode,
     published_to_storefront: calculatedStatus === "active",
-    description: draft.descriptionHtml || draft.descriptionPlain || "Produit importé par fichier CSV.",
+    description: draft.descriptionHtml || draft.descriptionPlain || "",
     originalRawDescription: draft.rawBodyHtml,
     importedAt: new Date().toISOString(),
     missingFields: missingFields.length > 0 ? missingFields : undefined,
@@ -730,7 +731,7 @@ export function convertDraftToProduct(
     productStatus: calculatedStatus,
     supplierName: draft.brand || "",
     variants,
-    quantityOffers: [],
+    quantityOffers: (draft.quantityOffers as any[]) || [],
     badgesConfig: {
       hasCountdown: false,
       countdownMinutes: 15,
