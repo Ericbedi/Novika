@@ -8,6 +8,7 @@ import { AlertTriangle, Check, ImagePlus, Loader2, Sparkles, X, Zap } from "luci
 import {
   WIZARD_COLORS,
   WIZARD_COUNTRIES,
+  WIZARD_MAIN_COUNTRY_COUNT,
   WIZARD_STYLES,
   readableTextOn,
   slugifyShopName,
@@ -424,7 +425,7 @@ export function StoreWizard() {
                 <div>
                   <span className="block text-sm font-semibold text-[#111111] mb-1.5">Pays de vente</span>
                   <div className="grid grid-cols-2 gap-2">
-                    {WIZARD_COUNTRIES.map((c) => (
+                    {WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).map((c) => (
                       <button
                         key={c.code}
                         type="button"
@@ -440,6 +441,21 @@ export function StoreWizard() {
                       </button>
                     ))}
                   </div>
+                  {/* Tous les autres pays d'Afrique */}
+                  <select
+                    value={WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).some((c) => c.code === countryCode) ? "" : countryCode}
+                    onChange={(e) => e.target.value && setCountryCode(e.target.value)}
+                    className="mt-2 w-full h-11 px-3 rounded-xl border-2 border-black/[0.08] bg-white text-sm cursor-pointer"
+                    style={!WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).some((c) => c.code === countryCode) ? { borderColor: color, background: `${color}12` } : undefined}
+                    aria-label="Autre pays d'Afrique"
+                  >
+                    <option value="">Autre pays d'Afrique…</option>
+                    {WIZARD_COUNTRIES.slice(WIZARD_MAIN_COUNTRY_COUNT).map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name} ({c.dial} · {c.currency})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
