@@ -319,12 +319,15 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     showToast(`Statut mis à jour : ${ORDER_STATUS_LABELS[selectedNewStatus]}`);
   };
 
-  // Closeuses et livreurs réels de la boutique (réservés à la direction)
+  // Closeuses et livreurs réels de la boutique (direction : les deux ; closeuse : les livreurs seulement)
   const [teamClosers, setTeamClosers] = useState<CloserRow[]>([]);
   const [teamRiders, setTeamRiders] = useState<RiderRow[]>([]);
   useEffect(() => {
-    if (activeRole === "closer" || activeRole === "rider" || activeRole === "agency") return;
-    fetch(`/api/closers?store=${encodeURIComponent(storeSlug)}`).then((r) => r.json()).then((d) => d?.success && setTeamClosers(d.closers)).catch(() => {});
+    if (activeRole === "rider" || activeRole === "agency") return;
+    // La closeuse ne charge que la liste des livreurs (pour en affecter un à sa commande)
+    if (activeRole !== "closer") {
+      fetch(`/api/closers?store=${encodeURIComponent(storeSlug)}`).then((r) => r.json()).then((d) => d?.success && setTeamClosers(d.closers)).catch(() => {});
+    }
     fetch(`/api/riders?store=${encodeURIComponent(storeSlug)}`).then((r) => r.json()).then((d) => d?.success && setTeamRiders(d.riders)).catch(() => {});
   }, [storeSlug, activeRole]);
 

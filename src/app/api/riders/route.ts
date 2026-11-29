@@ -9,7 +9,11 @@ export async function GET(req: NextRequest) {
   if (!a.ok) return a.res;
   const { data, error } = await (a.supabase as any).rpc("riders_list_server", { p_secret: a.secret, p_slug: store });
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
-  return NextResponse.json({ success: true, riders: data.riders });
+  // La closeuse n'a besoin que de l'identité et du contact des livreurs, pas de leurs tarifs.
+  const riders = a.role === "closer"
+    ? (data.riders || []).map((r: any) => ({ id: r.id, name: r.name, phone: r.phone, city: r.city, active: r.active }))
+    : data.riders;
+  return NextResponse.json({ success: true, riders });
 }
 
 export async function POST(req: NextRequest) {
