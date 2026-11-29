@@ -677,7 +677,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
                 Livreur assigné
               </label>
-              {activeRole === "closer" || activeRole === "rider" ? (
+              {activeRole === "rider" ? (
                 <div className="p-2.5 text-xs rounded-xl border border-black/[0.08] bg-black/[0.03] text-[#333333] font-medium flex items-center justify-between">
                   <span>{order.assignedRider?.name || "Non assigné"}</span>
                   <span className="text-[10px] text-[#888880] italic">Verrouillé</span>

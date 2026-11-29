@@ -159,13 +159,15 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
       expect(isApiAllowedForRole("/api/products/store", "GET", "closer")).toBe(true);
       expect(isApiAllowedForRole("/api/products/delete", "POST", "closer")).toBe(false);
     });
-    it("closeuse et livreur ne créent ni n'affectent de commande", () => {
+    it("closeuse et livreur ne créent pas de commande ; seule la closeuse affecte un livreur", () => {
       for (const role of ["closer", "rider"]) {
         expect(isApiAllowedForRole("/api/orders/manual", "POST", role)).toBe(false);
-        expect(isApiAllowedForRole("/api/orders/assign", "POST", role)).toBe(false);
         expect(isApiAllowedForRole("/api/orders/assign-closer", "POST", role)).toBe(false);
         expect(isApiAllowedForRole("/api/orders", "PATCH", role)).toBe(true);
       }
+      // La closeuse peut affecter un livreur (contrôle de propriété côté API) ; le livreur non
+      expect(isApiAllowedForRole("/api/orders/assign", "POST", "closer")).toBe(true);
+      expect(isApiAllowedForRole("/api/orders/assign", "POST", "rider")).toBe(false);
       expect(isApiAllowedForRole("/api/orders/manual", "POST", "admin")).toBe(true);
       expect(isPathAllowedForRole("/app/kelio/commandes/nouvelle", "closer")).toBe(false);
       expect(isPathAllowedForRole("/app/kelio/commandes/rapide", "closer")).toBe(false);

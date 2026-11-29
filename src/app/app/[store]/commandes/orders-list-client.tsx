@@ -164,15 +164,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   // Filtrage combiné (Statut + Recherche + Pays + Closeuse + Livreur + Produit + Calendrier + RLS Rôle)
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
-      // 0. Politique RLS par rôle
-      if (activeRole === "closer") {
-        // La closeuse voit uniquement ses commandes assignées ou de son pays
-        const isAssigned = order.assignedCloser?.name?.includes("Aïcha") || order.country === "CI";
-        if (!isAssigned) return false;
-      } else if (activeRole === "rider") {
-        const isRiderOrder = order.assignedRider?.name?.includes("Mamadou");
-        if (!isRiderOrder) return false;
-      }
+      // Les closeuses et livreurs ne reçoivent du serveur que leurs propres commandes : aucun filtre local.
 
       // 1. Filtre par onglet statut
       if (activeTab === "rejected_cancelled") {

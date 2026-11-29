@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
+import { closerIdsForMember } from "@/server/auth/rider-scope";
+import { teamRpc } from "@/server/auth/team-store";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,22 @@ export async function POST(req: NextRequest) {
   const riderId = body.riderId ? String(body.riderId) : null;
   if (!body.orderNumber || (riderId && !/^[0-9a-f-]{36}$/i.test(riderId))) {
     return NextResponse.json({ success: false, error: "Paramètres invalides." }, { status: 400 });
+  }
+  if (a.role === "closer") {
+    // Une closeuse n'affecte un livreur que sur les commandes qui lui sont confiées, et pas sur une commande livrée.
+    const m = await teamRpc("team_login_get_server", { p_email: a.email });
+    const { data: ol } = await (a.supabase as any).rpc("orders_list_server", { p_secret: a.secret, p_shop_slug: body.store });
+    const target = ((ol?.orders as any[]) || []).find((o) => o.order_number === String(body.orderNumber));
+    if (!target) return NextResponse.json({ success: false, error: "Commande introuvable." }, { status: 404 });
+    const ids = await closerIdsForMember(a.supabase as any, a.secret, body.store, { email: a.email, name: m?.name, phone: m?.phone });
+    if (!target.closer_id || !ids.has(String(target.closer_id))) {
+      return NextResponse.json({ success: false, error: "Cette commande ne vous est pas confiée." }, { status: 403 });
+    }
+    if (target.status === "delivered") {
+      return NextResponse.json({ success: false, error: "Commande livrée : le livreur ne peut plus être changé." }, { status: 409 });
+    }
+  } else if (a.role !== "owner") {
+    return NextResponse.json({ success: false, error: "Action réservée à la direction ou à la closeuse." }, { status: 403 });
   }
   const { data, error } = await (a.supabase as any).rpc("order_assign_rider_server", {
     p_secret: a.secret,
