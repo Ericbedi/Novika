@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getMemoryFollowups } from "@/app/api/followups/outcome/route";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
     const closerId = searchParams.get("closerId");
-    const role = searchParams.get("role") || "admin";
+    const auth = await getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ success: false, error: "Session absente ou expirée." }, { status: 401 });
+    const role = auth.role;
 
     let list = getMemoryFollowups();
 

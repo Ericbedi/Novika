@@ -8,11 +8,13 @@ import {
   AllowedRole,
 } from "@/server/auth/team-invitations";
 import { isOwnerEmail } from "@/config/owner";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 export async function GET(req: NextRequest) {
   try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+    const auth = await getAuthFromRequest(req);
+    const callerEmail = auth?.email;
+    const callerRole = auth?.role;
 
     const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
     if (!isAuthorized) {
@@ -29,8 +31,9 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+    const auth = await getAuthFromRequest(req);
+    const callerEmail = auth?.email;
+    const callerRole = auth?.role;
 
     const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner";
     if (!isAuthorized) {
@@ -66,8 +69,9 @@ export async function PATCH(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+    const auth = await getAuthFromRequest(req);
+    const callerEmail = auth?.email;
+    const callerRole = auth?.role;
 
     const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
     if (!isAuthorized) {
@@ -103,8 +107,9 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+    const auth = await getAuthFromRequest(req);
+    const callerEmail = auth?.email;
+    const callerRole = auth?.role;
 
     const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner";
     if (!isAuthorized) {

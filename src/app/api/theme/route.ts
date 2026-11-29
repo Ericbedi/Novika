@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getShopTheme, saveDraftTheme, publishTheme, getThemeAuditHistory } from "@/lib/theme-engine/store";
 import { canEditStore } from "@/config/permissions";
 import { UserRole } from "@/server/data/types";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const shopId = searchParams.get("shopId") || searchParams.get("store") || "kelio";
+    const shopId = searchParams.get("shopId") || searchParams.get("store") || "";
+    const access = await authorizeShop(request, shopId);
+    if (!access.ok) return access.res;
     const draft = searchParams.get("draft") === "true";
 
     const theme = await getShopTheme(shopId, { draft });
@@ -28,7 +31,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { shopId, action = "save_draft", themeData, actorRole = "owner", actorId = "admin" } = body;
+    const { shopId, action = "save_draft", themeData } = body;
 
     if (!shopId) {
       return NextResponse.json(
@@ -36,6 +39,12 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // L'appelant doit avoir accès à CETTE boutique ; son rôle vient de la session signée
+    const access = await authorizeShop(request, String(shopId));
+    if (!access.ok) return access.res;
+    const actorRole = access.role;
+    const actorId = access.email;
 
     // Contrôle d'accès strict (Prompt 12) : Seul owner ou admin peut modifier le thème
     if (!canEditStore(actorRole as UserRole)) {

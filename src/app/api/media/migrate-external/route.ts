@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { migrateExternalImagesBatch } from "@/lib/media-storage";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { storeSlug = "kelio", urls = [] } = body;
+    const storeSlug = String(body.storeSlug || "");
+    const urls: unknown = body.urls ?? [];
+    const access = await authorizeShop(req, storeSlug);
+    if (!access.ok) return access.res;
 
     if (!Array.isArray(urls) || urls.length === 0) {
       return NextResponse.json(
@@ -13,7 +17,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const report = await migrateExternalImagesBatch(storeSlug, urls);
+    const report = await migrateExternalImagesBatch(storeSlug, urls.filter((u): u is string => typeof u === "string").slice(0, 30));
 
     return NextResponse.json({
       success: true,

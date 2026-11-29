@@ -8,17 +8,15 @@ import {
 } from "@/lib/media-storage";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/supabase/env";
-import { isSessionSigningEnabled } from "@/lib/session-token";
-import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 export async function POST(req: NextRequest) {
   try {
-    if (isSessionSigningEnabled() && !(await getAuthFromRequest(req))) {
-      return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
-    }
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const storeSlug = (formData.get("storeSlug") as string) || "kelio";
+    const storeSlug = String((formData.get("storeSlug") as string) || "");
+    const access = await authorizeShop(req, storeSlug);
+    if (!access.ok) return access.res;
     const altText = (formData.get("altText") as string) || "";
     const contextType = (formData.get("contextType") as string) || "product";
 

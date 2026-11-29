@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { restoreThemeVersion } from "@/lib/theme-engine/store";
 import { canEditStore } from "@/config/permissions";
 import { UserRole } from "@/server/data/types";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { shopId, targetVersion, actorRole = "owner", actorId = "admin" } = body;
+    const { shopId, targetVersion } = body;
 
     if (!shopId || targetVersion === undefined) {
       return NextResponse.json(
@@ -14,6 +15,11 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const access = await authorizeShop(request, String(shopId));
+    if (!access.ok) return access.res;
+    const actorRole = access.role;
+    const actorId = access.email;
 
     if (!canEditStore(actorRole as UserRole)) {
       return NextResponse.json(

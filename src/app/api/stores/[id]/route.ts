@@ -6,6 +6,8 @@ import {
   deleteStore,
 } from "@/server/data/store-repository";
 import { UserRole } from "@/server/data/types";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 const UpdateStoreSchema = z.object({
   userRole: z.enum(["owner", "admin", "manager", "closer", "rider", "courier", "agency"]),
@@ -36,6 +38,8 @@ export async function GET(
   if (!store) {
     return NextResponse.json({ error: "Boutique introuvable" }, { status: 404 });
   }
+  const access = await authorizeShop(req, store.slug);
+  if (!access.ok) return access.res;
 
   return NextResponse.json({ store });
 }
@@ -56,7 +60,19 @@ export async function PATCH(
       );
     }
 
-    const { userRole, userId, clientVersion, ...updates } = parsed.data;
+    const { clientVersion, ...updates } = parsed.data;
+    delete (updates as Record<string, unknown>).userRole;
+    delete (updates as Record<string, unknown>).userId;
+    // Identité et rôle viennent de la session signée, jamais du corps de la requête
+    const auth = await getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 });
+    const target = getStoreById(id);
+    if (target) {
+      const access = await authorizeShop(req, target.slug);
+      if (!access.ok) return access.res;
+    }
+    const userRole = auth.role;
+    const userId = auth.email;
 
     const result = updateStore({
       storeId: id,
@@ -102,7 +118,15 @@ export async function DELETE(
       );
     }
 
-    const { userRole, confirmName } = parsed.data;
+    const { confirmName } = parsed.data;
+    const auth = await getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 });
+    const target = getStoreById(id);
+    if (target) {
+      const access = await authorizeShop(req, target.slug);
+      if (!access.ok) return access.res;
+    }
+    const userRole = auth.role;
 
     const result = deleteStore({
       storeId: id,

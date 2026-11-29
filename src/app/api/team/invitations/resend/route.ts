@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resendInvitation } from "@/server/auth/team-invitations";
 import { isOwnerEmail } from "@/config/owner";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const callerEmail = req.cookies.get("novika_user_email")?.value;
-    const callerRole = req.cookies.get("novika_active_role")?.value;
+    const auth = await getAuthFromRequest(req);
+    const callerEmail = auth?.email;
+    const callerRole = auth?.role;
 
     const isAuthorized = isOwnerEmail(callerEmail) || callerRole === "owner" || callerRole === "admin";
     if (!isAuthorized) {

@@ -45,6 +45,7 @@ import { brandConfig } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import { DuplicateStrategy } from "@/lib/shopify-csv-mapper";
 import { cleanHtmlToPlainText } from "@/lib/html-sanitizer";
+import { sanitizeProductDescription } from "@/lib/server-html-sanitizer";
 
 interface CsvImportModalProps {
   isOpen: boolean;
@@ -881,7 +882,7 @@ export function CsvImportModal({
                                   ) : (
                                     <div
                                       dangerouslySetInnerHTML={{
-                                        __html: matchedProduct.description,
+                                        __html: sanitizeProductDescription(String(matchedProduct.description || "")).cleanedHtml,
                                       }}
                                     />
                                   )}

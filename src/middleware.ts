@@ -166,6 +166,9 @@ export async function middleware(request: NextRequest) {
     const verified = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
     hasValidSession = Boolean(verified);
     if (verified) sessionUserRole = verified.role;
+  } else if (process.env.NODE_ENV === "production" && process.env.E2E_PROD !== "1") {
+    // Sans clé de signature en production, aucune session n'est reconnue (jamais d'accès ouvert par défaut)
+    hasValidSession = false;
   } else if (novikaSessionCookie) {
     try {
       const parsed = JSON.parse(novikaSessionCookie);

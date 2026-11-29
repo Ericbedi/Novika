@@ -3,6 +3,7 @@ import { z } from "zod";
 import { updateOrderStatusWithAudit } from "@/server/data/tracking-store";
 import { ALL_TRACKING_STATUSES, TrackingStatus } from "@/server/data/tracking-types";
 import { UserRole } from "@/server/data/types";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 const UpdateOrderStatusSchema = z.object({
   tokenOrId: z.string().min(1, "Identifiant ou jeton requis"),
@@ -26,15 +27,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const {
-      tokenOrId,
-      targetStatus,
-      userRole,
-      userId,
-      userName,
-      proofCodeEntered,
-      reason,
-    } = parsed.data;
+    const { tokenOrId, targetStatus, proofCodeEntered, reason } = parsed.data;
+    // Identité et rôle viennent de la session signée, jamais du corps de la requête
+    const auth = await getAuthFromRequest(req);
+    if (!auth) return NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 });
+    const userRole = auth.role;
+    const userId = auth.email;
+    const userName = auth.email;
 
     const result = updateOrderStatusWithAudit({
       tokenOrId,

@@ -576,6 +576,7 @@ export function ProductCanonicalDetailPageClient({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
+          // « < » échappé : un texte contenant </script> ne peut pas sortir de la balise
           __html: JSON.stringify({
             "@context": "https://schema.org/",
             "@type": "Product",
@@ -589,12 +590,7 @@ export function ProductCanonicalDetailPageClient({
               availability: "https://schema.org/InStock",
               itemCondition: "https://schema.org/NewCondition",
             },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              reviewCount: "28",
-            },
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
 

@@ -163,6 +163,13 @@ export function validateSafePublicImageUrl(urlStr: string): {
 
     const hostname = parsed.hostname.toLowerCase();
 
+    if (parsed.username || parsed.password) {
+      return { safe: false, error: "Les adresses avec identifiants sont interdites." };
+    }
+    if (/^\[/.test(hostname) || hostname.endsWith(".local") || hostname.endsWith(".internal") || hostname.endsWith(".localhost")) {
+      return { safe: false, error: "Accès refusé : les adresses locales et de métadonnées sont interdites (SSRF)." };
+    }
+
     if (BLOCKED_HOSTS.has(hostname)) {
       return {
         safe: false,
@@ -177,6 +184,8 @@ export function validateSafePublicImageUrl(urlStr: string): {
       const b1 = parseInt(ipMatch[2], 10);
 
       // 10.0.0.0/8
+      if (b0 === 0 || b0 >= 224) return { safe: false, error: "Adresse IP réservée interdite." };
+      if (b0 === 100 && b1 >= 64 && b1 <= 127) return { safe: false, error: "Adresse IP privée interdite." };
       if (b0 === 10) return { safe: false, error: "Adresse IP privée interdite." };
       // 127.0.0.0/8
       if (b0 === 127) return { safe: false, error: "Adresse IP locale interdite." };
@@ -336,29 +345,16 @@ export async function migrateExternalImagesBatch(
     }
 
     try {
-      // Téléchargement sécurisé avec timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-      const fetchRes = await fetch(trimmed, {
-        signal: controller.signal,
-        headers: { "User-Agent": "Kelio-MediaMigrator/1.0" },
-      });
-      clearTimeout(timeoutId);
-
-      if (!fetchRes.ok) {
+      // Téléchargement sécurisé : adresses vérifiées (redirections comprises), taille plafonnée
+      const { fetchPublicImage } = await import("@/lib/safe-fetch-image");
+      const got = await fetchPublicImage(trimmed, { timeoutMs: 8000, maxBytes: MAX_GIF_FILE_SIZE_BYTES });
+      if (!got.ok) {
         report.failedCount += 1;
         report.brokenUrls.push(trimmed);
-        report.results.push({
-          originalUrl: trimmed,
-          success: false,
-          error: `Échec HTTP ${fetchRes.status}`,
-        });
+        report.results.push({ originalUrl: trimmed, success: false, error: got.error });
         continue;
       }
-
-      const arrayBuffer = await fetchRes.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      const buffer = got.buffer;
 
       // Vérification des magic bytes
       const magicCheck = detectImageMagicBytes(buffer);

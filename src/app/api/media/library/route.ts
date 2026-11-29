@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShopMediaItems, getShopStorageUsage } from "@/lib/media-storage";
+import { authorizeShop } from "@/server/auth/shop-access";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("storeSlug") || "kelio";
+    const storeSlug = searchParams.get("storeSlug") || "";
+    const access = await authorizeShop(req, storeSlug);
+    if (!access.ok) return access.res;
     const searchQuery = searchParams.get("search")?.toLowerCase().trim() || "";
     const filterUsage = searchParams.get("usage"); // "used", "unused", "all"
 

@@ -3,6 +3,10 @@ import { checkOverdueFollowups } from "@/lib/followups";
 import { getMemoryFollowups, setMemoryFollowups } from "@/app/api/followups/outcome/route";
 
 export async function GET(req: NextRequest) {
+  const cron = process.env.CRON_SECRET;
+  if (!cron || req.headers.get("authorization") !== `Bearer ${cron}`) {
+    return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
+  }
   try {
     const followups = getMemoryFollowups();
     const now = new Date();

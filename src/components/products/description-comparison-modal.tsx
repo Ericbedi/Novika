@@ -6,6 +6,7 @@ import { Product } from "@/server/data/types";
 import { ProductDescription } from "./product-description";
 import { HtmlSanitizeReport } from "@/lib/server-html-sanitizer";
 import { cn } from "@/lib/utils";
+import { sanitizeProductDescription } from "@/lib/server-html-sanitizer";
 
 interface DescriptionComparisonModalProps {
   isOpen: boolean;
@@ -147,7 +148,7 @@ export function DescriptionComparisonModal({
               ) : (
                 <div
                   className="prose prose-xs max-w-none text-[#4A4A4A] overflow-x-auto"
-                  dangerouslySetInnerHTML={{ __html: rawOriginal }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeProductDescription(rawOriginal).cleanedHtml }}
                 />
               )}
             </div>

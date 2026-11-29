@@ -5,8 +5,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { action, shopSlug, userRole, count, details, timestamp } = body || {};
 
+    const clean = (v: unknown) => String(v ?? "").replace(/[\r\n\u2028\u2029]+/g, " ").slice(0, 200);
     console.info(
-      `[AUDIT] [${timestamp || new Date().toISOString()}] shop=${shopSlug} role=${userRole} action=${action} count=${count} details="${details}"`
+      `[AUDIT] [${clean(timestamp) || new Date().toISOString()}] shop=${clean(shopSlug)} role=${clean(userRole)} action=${clean(action)} count=${clean(count)} details="${clean(details)}"`
     );
 
     return NextResponse.json({ success: true });

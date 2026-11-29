@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeShop } from "@/server/auth/shop-access";
+import { fetchPublicImage } from "@/lib/safe-fetch-image";
 import {
   validateSafePublicImageUrl,
   detectImageMagicBytes,
@@ -13,7 +15,10 @@ import {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { url, storeSlug = "kelio", altText = "", contextType = "product" } = body;
+    const { url, storeSlug: rawSlug, altText = "", contextType = "product" } = body;
+    const storeSlug = String(rawSlug || "");
+    const access = await authorizeShop(req, storeSlug);
+    if (!access.ok) return access.res;
 
     if (!url || typeof url !== "string") {
       return NextResponse.json({ error: "L'URL de l'image est obligatoire." }, { status: 400 });
@@ -31,25 +36,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Téléchargement côté serveur avec timeout
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-    const res = await fetch(url.trim(), {
-      signal: controller.signal,
-      headers: { "User-Agent": "Kelio-MediaDownloader/1.0" },
-    });
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: `Impossible de récupérer l'image distante (HTTP ${res.status}).` },
-        { status: 502 }
-      );
+    // 2. Téléchargement côté serveur : adresses vérifiées (redirections comprises), taille plafonnée
+    const got = await fetchPublicImage(url, { timeoutMs: 6000, maxBytes: MAX_GIF_FILE_SIZE_BYTES });
+    if (!got.ok) {
+      return NextResponse.json({ error: got.error, code: "FETCH_BLOCKED" }, { status: got.status && got.status >= 400 ? (got.status === 413 ? 413 : 502) : 400 });
     }
-
-    const arrayBuffer = await res.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const buffer = got.buffer;
 
     // 3. Vérification Magic Bytes
     const magicCheck = detectImageMagicBytes(buffer);

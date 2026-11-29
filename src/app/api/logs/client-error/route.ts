@@ -12,9 +12,10 @@ export async function POST(req: NextRequest) {
       timestamp = new Date().toISOString(),
     } = body;
 
-    // Journalisation sécurisée côté serveur avec contexte complet
-    console.error(`[NOVIKA INCIDENT LOG] Code: ${incidentId} | Route: ${route} | Boutique: ${store} | Utilisateur: ${userId} | Date: ${timestamp}`);
-    console.error(`[NOVIKA INCIDENT DETAILS] Message: ${String(message).slice(0, 300)}`);
+    // Journalisation sécurisée : texte nettoyé (pas de fausses lignes de journal) et borné
+    const clean = (v: unknown, n = 120) => String(v ?? "").replace(/[\r\n\u2028\u2029]+/g, " ").slice(0, n);
+    console.error(`[NOVIKA INCIDENT LOG] Code: ${clean(incidentId)} | Route: ${clean(route)} | Boutique: ${clean(store)} | Utilisateur: ${clean(userId)} | Date: ${clean(timestamp)}`);
+    console.error(`[NOVIKA INCIDENT DETAILS] Message: ${clean(message, 300)}`);
 
     return NextResponse.json({
       success: true,
