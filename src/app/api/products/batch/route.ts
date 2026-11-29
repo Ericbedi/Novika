@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { UserRole } from "@/server/data/types";
 import { canBatchManageProducts, canHardDeleteProduct } from "@/config/permissions";
 import { batchUpdateProductsStatus } from "@/lib/products-store";
@@ -6,7 +7,7 @@ import { batchUpdateProductsStatus } from "@/lib/products-store";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { shopSlug, productIds = [], action, role = "owner" } = body || {};
+    const { shopSlug, productIds = [], action } = body || {};
 
     if (!shopSlug || !Array.isArray(productIds) || productIds.length === 0) {
       return NextResponse.json(
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const userRole = (role || "owner") as UserRole;
+    const userRole = ((await getAuthFromRequest(req))?.role || "none") as UserRole;
 
     if (action === "hard_delete") {
       if (!canHardDeleteProduct(userRole)) {

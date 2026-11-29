@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isOwnerEmail, getOwnerEmail } from "@/config/owner";
 import { checkAllowlist, ensureOwnerInitialized } from "@/server/auth/team-invitations";
 import { checkLoginRateLimit, recordLoginFailure, recordLoginSuccess } from "@/server/auth/rate-limiter";
+import { allowRequest, clientIp as getClientIp } from "@/server/rate-limit";
 import { generate2FACode } from "@/server/auth/password-security";
 import { send2FAEmail } from "@/server/email/email-service";
 import { createServerSession } from "@/server/auth/session-manager";
@@ -28,6 +29,15 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // 0. Limiteur partagé entre instances (en plus du limiteur mémoire ci-dessous)
+    try {
+      const rl = await createClient();
+      if (!(await allowRequest(rl, `login:email:${normalizedEmail}`, 12, 900)) || !(await allowRequest(rl, `login:ip:${getClientIp(req)}`, 40, 900))) {
+        return NextResponse.json({ error: "Trop de tentatives. Patientez quelques minutes.", code: "RATE_LIMITED" }, { status: 429 });
+      }
+    } catch {
+      /* limiteur indisponible : on laisse le limiteur mémoire faire son travail */
+    }
     // 1. Vérification du limiteur de débit (Rate Limiting)
     const rateCheck = checkLoginRateLimit(normalizedEmail);
     if (!rateCheck.allowed) {

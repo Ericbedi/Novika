@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import {
   metaPixelsStore,
   validatePixelId,
@@ -8,20 +9,12 @@ import {
 import { canManagePixels, canViewPixels } from "@/config/permissions";
 import { UserRole } from "@/server/data/types";
 
-// Helper d'extraction du rôle utilisateur simulé ou session
-function getUserRole(req: NextRequest): UserRole {
-  const roleHeader = req.headers.get("x-user-role");
-  if (
-    roleHeader === "owner" ||
-    roleHeader === "admin" ||
-    roleHeader === "manager" ||
-    roleHeader === "closer" ||
-    roleHeader === "rider" ||
-    roleHeader === "agency"
-  ) {
-    return roleHeader as UserRole;
-  }
-  return "owner"; // Par défaut owner en session de test
+// Rôle lu depuis la session signée (jamais depuis un en-tête que le navigateur peut forger)
+async function getUserRole(req: NextRequest): Promise<UserRole> {
+  const auth = await getAuthFromRequest(req);
+  const r = auth?.role;
+  if (r === "owner" || r === "admin" || r === "manager" || r === "closer" || r === "rider" || r === "agency") return r as UserRole;
+  return "none" as UserRole;
 }
 
 // GET /api/pixels?store=<storeSlug>
@@ -29,7 +22,7 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const storeSlug = searchParams.get("store") || "lome-glow";
-    const role = getUserRole(req);
+    const role = await getUserRole(req);
 
     if (!canViewPixels(role)) {
       return NextResponse.json(
@@ -58,7 +51,7 @@ export async function GET(req: NextRequest) {
 // POST /api/pixels
 export async function POST(req: NextRequest) {
   try {
-    const role = getUserRole(req);
+    const role = await getUserRole(req);
     if (!canManagePixels(role)) {
       return NextResponse.json(
         { error: "Accès refusé : Seuls les administrateurs peuvent ajouter un pixel." },
@@ -133,7 +126,7 @@ export async function POST(req: NextRequest) {
 // PUT /api/pixels
 export async function PUT(req: NextRequest) {
   try {
-    const role = getUserRole(req);
+    const role = await getUserRole(req);
     if (!canManagePixels(role)) {
       return NextResponse.json(
         { error: "Accès refusé : Seuls les administrateurs peuvent modifier un pixel." },
@@ -176,7 +169,7 @@ export async function PUT(req: NextRequest) {
 // DELETE /api/pixels?id=<pixelIdInternal>&store=<storeSlug>
 export async function DELETE(req: NextRequest) {
   try {
-    const role = getUserRole(req);
+    const role = await getUserRole(req);
     if (!canManagePixels(role)) {
       return NextResponse.json(
         { error: "Accès refusé : Seuls les administrateurs peuvent supprimer un pixel." },

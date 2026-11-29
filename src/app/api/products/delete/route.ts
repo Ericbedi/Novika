@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { UserRole } from "@/server/data/types";
 import { canTrashProduct, canHardDeleteProduct } from "@/config/permissions";
 import {
@@ -17,7 +18,6 @@ export async function POST(req: NextRequest) {
       isHardDelete = false,
       confirmation = "",
       action = "trash",
-      role = "owner",
     } = body || {};
 
     if (!shopSlug || !productId) {
@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const userRole = (role || "owner") as UserRole;
+    // Le rôle vient de la session signée, jamais du corps de la requête
+    const userRole = ((await getAuthFromRequest(req))?.role || "none") as UserRole;
 
     if (action === "restore") {
       if (!canTrashProduct(userRole)) {

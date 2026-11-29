@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { canImportProducts } from "@/config/permissions";
 import { executeAutoCsvImport } from "@/lib/csv-import-engine";
 import { UserRole } from "@/server/data/types";
@@ -13,18 +14,17 @@ export async function POST(req: NextRequest) {
       fileName = "import.csv",
       fileSizeBytes = 0,
       storeSlug,
-      role = "owner",
       existingProducts = [],
       duplicateStrategy = "skip",
       currency = "XOF",
     } = body;
 
     // 1. Vérification stricte des permissions (Admin et Co-admin uniquement)
-    const userRole = role as UserRole;
+    const userRole = ((await getAuthFromRequest(req))?.role || "none") as UserRole;
     if (!canImportProducts(userRole)) {
       logAuthAudit({
         event: "unauthorized_access",
-        details: `Tentative non autorisée d'importation CSV par le rôle '${role}'`,
+        details: `Tentative non autorisée d'importation CSV par le rôle '${userRole}'`,
         ip: req.headers.get("x-forwarded-for") || undefined,
         userAgent: req.headers.get("user-agent") || undefined,
       });

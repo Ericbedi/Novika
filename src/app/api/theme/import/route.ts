@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { importThemeFromJson, duplicateThemeToShop } from "@/lib/theme-engine/store";
 import { canEditStore } from "@/config/permissions";
 import { UserRole } from "@/server/data/types";
@@ -6,7 +7,7 @@ import { UserRole } from "@/server/data/types";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const role = (request.headers.get("x-user-role") || body.actorRole || "owner") as UserRole;
+    const role = ((await getAuthFromRequest(request))?.role || "none") as UserRole;
 
     if (!canEditStore(role)) {
       return NextResponse.json({ error: "Autorisation refusée : Seul l'administrateur peut importer un thème." }, { status: 403 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { canImportProducts } from "@/config/permissions";
 import { rollbackImportBatch } from "@/lib/csv-import-engine";
 import { UserRole } from "@/server/data/types";
@@ -6,9 +7,9 @@ import { UserRole } from "@/server/data/types";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { batchId, storeSlug, role = "owner", currentProducts = [] } = body;
+    const { batchId, storeSlug, currentProducts = [] } = body;
 
-    const userRole = role as UserRole;
+    const userRole = ((await getAuthFromRequest(req))?.role || "none") as UserRole;
     if (!canImportProducts(userRole)) {
       return NextResponse.json(
         {
