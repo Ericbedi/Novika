@@ -18,11 +18,24 @@ export async function GET(req: NextRequest) {
   const { data, error } = await (a.supabase as any).rpc("admin_products_list_server", { p_secret: a.secret, p_shop_slug: store });
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const list: any[] = (data.products || []).filter((p: any) => !p?.deleted);
+  const list: any[] = (data.products || []).filter((p: any) => p && !p.deleted && !p.__deleted);
   const norm = (v: unknown) => String(v || "").trim().toLowerCase();
+
+  // Les articles d'une commande portent l'identifiant public (uuid) du produit ; la fiche admin porte l'ancien
+  // identifiant (« legacy_id »). On fait donc le pont par la table publique pour retrouver la bonne fiche.
+  let pubSlug = slug;
+  let pubLegacy = "";
+  if (/^[0-9a-f-]{36}$/i.test(ref)) {
+    const { data: pub } = await (a.supabase as any).from("products").select("slug,legacy_id,title").eq("id", ref).maybeSingle();
+    if (pub) {
+      pubSlug = pubSlug || norm(pub.slug);
+      pubLegacy = String(pub.legacy_id || "");
+    }
+  }
   const p =
     list.find((x) => ref && (x.id === ref || x.legacy_id === ref)) ||
-    list.find((x) => slug && norm(x.slug) === slug) ||
+    list.find((x) => pubLegacy && (x.id === pubLegacy || x.legacy_id === pubLegacy)) ||
+    list.find((x) => pubSlug && (norm(x.slug) === pubSlug || norm(x?.seo?.slug) === pubSlug)) ||
     list.find((x) => title && (norm(x.title) === title || norm(x.name) === title));
   if (!p) return NextResponse.json({ success: true, product: null });
   const images: string[] = (Array.isArray(p.images) ? p.images : []).filter((u: unknown) => typeof u === "string" && /^https?:\/\//i.test(u)).slice(0, 5);
