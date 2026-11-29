@@ -117,6 +117,14 @@ export async function pullAndMergeProducts(shopSlug: string): Promise<boolean> {
     saveShopProductsList(shopSlug, Array.from(byId.values()), { fromRemote: true });
   }
 
+  // Plus de corbeille : les produits encore marqués « supprimés » sur cet appareil sont effacés pour de bon
+  const trashedLocal = Array.from(byId.values()).filter((p) => p.deletedAt);
+  if (trashedLocal.length) {
+    for (const p of trashedLocal) byId.delete(p.id);
+    saveShopProductsList(shopSlug, Array.from(byId.values()));
+    changed = true;
+  }
+
   // Images encore en base64 (appareil qui a créé le produit avant le correctif) : envoi vers le stockage réel
   const rescue = await ensureListImagesRemote(shopSlug, Array.from(byId.values()), 3);
   if (rescue.changed) {

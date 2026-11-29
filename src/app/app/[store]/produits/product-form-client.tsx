@@ -955,17 +955,11 @@ export function ProductFormClient({
   };
 
   const handleDeleteProduct = () => {
-    if (productOrderCount > 0) {
-      alert(
-        `Suppression impossible : Ce produit a déjà ${productOrderCount} commande(s) enregistrée(s). Pour préserver l'historique comptable et les statistiques, vous devez l'archiver au lieu de le supprimer.`
-      );
-      return;
-    }
-
-    if (confirm("Déplacer ce produit dans la corbeille ? Il sera restaurable pendant 30 jours.")) {
+    // Suppression définitive (les commandes déjà passées gardent leur historique côté serveur)
+    if (confirm("Supprimer définitivement ce produit ? Cette action est irréversible.")) {
       if (initialProduct?.id) {
         softDeleteProduct(storeSlug, initialProduct.id);
-        showToast("Produit déplacé dans la corbeille.");
+        showToast("Produit supprimé.");
         router.push(`/app/${storeSlug}/produits`);
       }
     }

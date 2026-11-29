@@ -49,16 +49,13 @@ describe("Prompt 14-B : Gestion de la corbeille et suppression de produits", () 
     saveShopProduct(shopSlug, sampleProduct);
   });
 
-  it("1. Déplacer dans la corbeille (Soft Delete) : masqué du catalogue actif mais présent dans getTrashProducts", () => {
+  it("1. Supprimer = suppression définitive : plus de corbeille, le produit disparaît partout", () => {
     const res = softDeleteProduct(shopSlug, "prod_14b_001", "owner");
     expect(res.success).toBe(true);
 
-    const activeList = getShopProducts(shopSlug);
-    expect(activeList.some((p) => p.id === "prod_14b_001")).toBe(false);
-
-    const trashList = getTrashProducts(shopSlug);
-    expect(trashList.some((p) => p.id === "prod_14b_001")).toBe(true);
-    expect(trashList[0].deletedAt).toBeDefined();
+    expect(getShopProducts(shopSlug).some((p) => p.id === "prod_14b_001")).toBe(false);
+    expect(getShopProducts(shopSlug, true).some((p) => p.id === "prod_14b_001")).toBe(false);
+    expect(getTrashProducts(shopSlug).length).toBe(0);
   });
 
   it("2. Vitrine publique : getProductByShopAndSlugOrId retourne null pour un produit en corbeille (404 en français)", () => {
@@ -82,20 +79,13 @@ describe("Prompt 14-B : Gestion de la corbeille et suppression de produits", () 
     expect(draftProduct).toBeNull();
   });
 
-  it("3. Restaurer un produit : il réapparaît dans le catalogue actif et quitte la corbeille", () => {
+  it("3. Un produit supprimé ne peut plus être restauré (pas d'archives)", () => {
     softDeleteProduct(shopSlug, "prod_14b_001", "owner");
     expect(getShopProducts(shopSlug).length).toBe(0);
 
     const restoreRes = restoreProduct(shopSlug, "prod_14b_001", "owner");
-    expect(restoreRes.success).toBe(true);
-
-    const activeList = getShopProducts(shopSlug);
-    expect(activeList.length).toBe(1);
-    expect(activeList[0].id).toBe("prod_14b_001");
-    expect(activeList[0].deletedAt).toBeNull();
-
-    const trashList = getTrashProducts(shopSlug);
-    expect(trashList.length).toBe(0);
+    expect(restoreRes.success).toBe(false);
+    expect(getShopProducts(shopSlug, true).length).toBe(0);
   });
 
   it("4. Archiver un produit : statut archived sans le mettre à la corbeille", () => {
@@ -119,8 +109,6 @@ describe("Prompt 14-B : Gestion de la corbeille et suppression de produits", () 
   });
 
   it("6. Hard delete : validation stricte du texte de confirmation", () => {
-    softDeleteProduct(shopSlug, "prod_14b_001", "owner");
-
     const badConfirm = hardDeleteProduct(shopSlug, "prod_14b_001", "mauvais_texte", "owner");
     expect(badConfirm.success).toBe(false);
     expect(badConfirm.error).toContain("Confirmation invalide");
@@ -149,7 +137,7 @@ describe("Prompt 14-B : Gestion de la corbeille et suppression de produits", () 
     expect(newProduct.slug).toBe("savon-noir-afrique");
   });
 
-  it("8. Actions en lot (Batch actions) : suppression et restauration groupées", () => {
+  it("8. Actions en lot (Batch actions) : suppression groupée définitive", () => {
     saveShopProduct(shopSlug, {
       ...sampleProduct,
       id: "prod_14b_002",
@@ -165,19 +153,8 @@ describe("Prompt 14-B : Gestion de la corbeille et suppression de produits", () 
     );
     expect(batchTrash.success).toBe(true);
     expect(batchTrash.count).toBe(2);
-    expect(getTrashProducts(shopSlug).length).toBe(2);
-    expect(getShopProducts(shopSlug).length).toBe(0);
-
-    // Restauration en lot
-    const batchRestore = batchUpdateProductsStatus(
-      shopSlug,
-      ["prod_14b_001", "prod_14b_002"],
-      "restore",
-      "admin"
-    );
-    expect(batchRestore.success).toBe(true);
-    expect(batchRestore.count).toBe(2);
+    // Suppression définitive : rien dans une corbeille, rien à restaurer
     expect(getTrashProducts(shopSlug).length).toBe(0);
-    expect(getShopProducts(shopSlug).length).toBe(2);
+    expect(getShopProducts(shopSlug, true).length).toBe(0);
   });
 });

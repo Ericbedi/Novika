@@ -69,7 +69,9 @@ export async function POST(req: NextRequest) {
         return ok;
       });
       const slug = typeof p.slug === "string" && p.slug ? cleanSlug(p.slug) : p.slug;
-      return { ...p, slug, images: kept };
+      // La base limite la catégorie à 100 caractères (les catégories importées de Shopify sont souvent plus longues)
+      const category = typeof p.category === "string" ? p.category.slice(0, 100) : p.category;
+      return { ...p, slug, category, images: kept };
     });
 
     const { data, error } = await (supabase as any).rpc("sync_products_server", {

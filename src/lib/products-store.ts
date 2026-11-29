@@ -530,31 +530,24 @@ export function softDeleteProduct(
   }
 
   const products = getShopProductsRaw(shopSlug);
-  const index = products.findIndex((p) => p.id === productId);
-  if (index === -1) {
+  const target = products.find((p) => p.id === productId);
+  if (!target) {
     return { success: false, error: "Produit introuvable." };
   }
 
-  const target = products[index];
-  const updated: Product = {
-    ...target,
-    deletedAt: new Date().toISOString(),
-  };
-
-  const updatedList = [...products];
-  updatedList[index] = updated;
-  saveShopProductsList(shopSlug, updatedList);
+  // Suppression définitive : plus de corbeille ni d'archives (la base garde seulement l'historique des commandes)
+  saveShopProductsList(shopSlug, products.filter((p) => p.id !== productId));
 
   logProductAuditEvent(shopSlug, {
-    action: "trash",
+    action: "hard_delete",
     userRole: role,
     productIds: [productId],
     productNames: [target.name || target.title || "Produit"],
     count: 1,
-    details: `Produit "${target.name || target.title}" déplacé dans la corbeille`,
+    details: `Produit "${target.name || target.title}" supprimé définitivement`,
   });
 
-  return { success: true, product: updated };
+  return { success: true, product: target };
 }
 
 /**
@@ -802,6 +795,22 @@ export function batchUpdateProductsStatus(
   let modifiedCount = 0;
   let blockedCount = 0;
 
+  // « Supprimer » = suppression définitive (plus de corbeille)
+  if (action === "trash") {
+    const remaining = products.filter((prod) => !targetIds.has(prod.id));
+    const removed = products.filter((prod) => targetIds.has(prod.id));
+    saveShopProductsList(shopSlug, remaining);
+    logProductAuditEvent(shopSlug, {
+      action: "batch_update",
+      userRole: role,
+      productIds: removed.map((p) => p.id),
+      productNames: removed.map((p) => p.name || p.title || p.id),
+      count: removed.length,
+      details: `Suppression définitive en lot de ${removed.length} produit(s)`,
+    });
+    return { success: true, count: removed.length };
+  }
+
   if (action === "hard_delete") {
     const remainingProducts: Product[] = [];
     const deletedNames: string[] = [];
@@ -851,8 +860,6 @@ export function batchUpdateProductsStatus(
         return { ...prod, productStatus: "draft" as const };
       case "archive":
         return { ...prod, productStatus: "archived" as const, archivedAt: new Date().toISOString() };
-      case "trash":
-        return { ...prod, deletedAt: new Date().toISOString() };
       case "restore":
         return { ...prod, deletedAt: null };
       default:

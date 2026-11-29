@@ -544,21 +544,16 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   // ACTIONS INDIVIDUELLES
   // ==========================================
   const handleSoftDelete = (product: Product) => {
+    if (!window.confirm(`Supprimer définitivement « ${product.name || product.title} » ? Cette action est irréversible.`)) return;
     const res = softDeleteProduct(storeSlug, product.id, activeRole);
     if (!res.success) {
       showToast(res.error || "Erreur lors de la suppression.");
       return;
     }
 
-    setProducts((prev) =>
-      prev.map((p) => (p.id === product.id ? { ...p, deletedAt: new Date().toISOString() } : p))
-    );
+    setProducts((prev) => prev.filter((p) => p.id !== product.id));
     setSelectedProductIds((prev) => prev.filter((id) => id !== product.id));
-
-    setUndoToast({
-      productIds: [product.id],
-      message: `« ${product.name || product.title} » a été déplacé dans la corbeille.`,
-    });
+    showToast(`« ${product.name || product.title} » a été supprimé.`);
   };
 
   const handleRestore = (product: Product) => {
@@ -756,6 +751,10 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   ) => {
     if (selectedProductIds.length === 0) return;
 
+    if (action === "trash" && !window.confirm(`Supprimer définitivement ${selectedProductIds.length} produit(s) ? Cette action est irréversible.`)) {
+      return;
+    }
+
     if (action === "hard_delete") {
       const firstTarget = products.find((p) => p.id === selectedProductIds[0]);
       if (selectedProductIds.length === 1 && firstTarget) {
@@ -776,6 +775,9 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
     const nowIso = new Date().toISOString();
     setProducts((prev) => {
       const targetSet = new Set(selectedProductIds);
+      if (action === "trash") {
+        return prev.filter((p) => !targetSet.has(p.id));
+      }
       if (action === "hard_delete") {
         return prev.filter((p) => {
           if (!targetSet.has(p.id)) return true;
@@ -791,8 +793,6 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
             return { ...p, productStatus: "draft" as const };
           case "archive":
             return { ...p, productStatus: "archived" as const, archivedAt: nowIso };
-          case "trash":
-            return { ...p, deletedAt: nowIso };
           case "restore":
             return { ...p, deletedAt: null };
           default:
@@ -802,10 +802,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
     });
 
     if (action === "trash") {
-      setUndoToast({
-        productIds: [...selectedProductIds],
-        message: `${res.count} produit(s) déplacé(s) dans la corbeille.`,
-      });
+      showToast(`${res.count} produit(s) supprimé(s).`);
     } else {
       showToast(`${res.count} produit(s) mis à jour.`);
     }
@@ -1106,7 +1103,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-50 disabled:opacity-40 disabled:hover:bg-transparent text-xs font-semibold text-rose-700 flex items-center gap-2"
                     >
                       <Trash2 className="w-4 h-4 text-rose-600" />
-                      <span>Supprimer (Corbeille)</span>
+                      <span>Supprimer</span>
                     </button>
                   </div>
                 )}
@@ -1312,7 +1309,6 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
               { id: "archived", label: "Archivés", count: viewCounts.archived },
               { id: "out_of_stock", label: "En rupture", count: viewCounts.outOfStock },
               { id: "low_stock", label: "Stock bas", count: viewCounts.lowStock },
-              { id: "trash", label: "Corbeille", count: viewCounts.trash },
             ] as const
           ).map((v) => (
             <button
@@ -1326,7 +1322,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
               className={cn(
                 "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer",
                 quickView === v.id
-                  ? v.id === "trash"
+                  ? (v.id as string) === "trash"
                     ? "bg-rose-700 text-white shadow-xs"
                     : v.id === "out_of_stock"
                       ? "bg-red-700 text-white shadow-xs"
@@ -1842,7 +1838,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                                   <button
                                     type="button"
                                     onClick={() => handleSoftDelete(product)}
-                                    title="Mettre à la corbeille"
+                                    title="Supprimer définitivement"
                                     className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition-colors"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />

@@ -61,11 +61,18 @@ export async function PUT(req: NextRequest) {
     });
     if (error || !data?.success) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
 
+    // Suppression définitive : la page de la vitrine disparaît aussi (seul l'historique des commandes est conservé)
+    const all = (products as Array<Record<string, unknown>>).filter(Boolean);
+    const removedIds = all.filter((p) => p.__deleted || p.deletedAt).map((p) => String(p.id));
+    if (removedIds.length) {
+      try {
+        await supabase.rpc("products_purge_server", { p_secret: secret, p_shop_slug: storeSlug, p_ids: removedIds });
+      } catch {
+        /* best-effort */
+      }
+    }
     // Répercute les modifications sur les produits déjà publiés sur la vitrine (prix, texte, statut, images)
-    // Une suppression retire aussi le produit de la vitrine (archivé, non publié)
-    const live = (products as Array<Record<string, unknown>>)
-      .filter(Boolean)
-      .map((p) => (p.__deleted ? { id: p.id, productStatus: "archived", deletedAt: new Date().toISOString() } : p));
+    const live = all.filter((p) => !p.__deleted && !p.deletedAt);
     if (live.length) {
       try {
         await supabase.rpc("sync_products_update_server", { p_secret: secret, p_shop_slug: storeSlug, p_products: live });
