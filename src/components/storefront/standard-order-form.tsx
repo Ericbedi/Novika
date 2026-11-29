@@ -421,6 +421,7 @@ export function StandardOrderForm({
             productId: product.id,
             quantity: activeOffer.quantity || 1,
             country: countryCode || undefined,
+            hp: (typeof document !== "undefined" ? (document.getElementById(`${formId}-hp`) as HTMLInputElement | null)?.value : "") || undefined,
           }),
         });
         const saveData = await saveRes.json().catch(() => ({}));
@@ -893,6 +894,7 @@ export function StandardOrderForm({
 
       {/* Formulaire de coordonnées */}
       <form onSubmit={handleSubmit} onFocusCapture={notifyInitiateCheckout} className="flex flex-col gap-4">
+        <input id={`${formId}-hp`} name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue="" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
         {/* Champ anti-robot Honeypot invisible */}
         <input
           type="text"

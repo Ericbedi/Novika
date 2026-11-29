@@ -32,6 +32,25 @@ function isPlatformHost(host: string): boolean {
 
 import { SESSION_COOKIE, isSessionSigningEnabled, verifySessionToken } from "@/lib/session-token";
 
+/** Routes d'API accessibles sans connexion (vitrine, connexion, tâches planifiées, clés MCP propres). */
+function isPublicApi(pathname: string, method: string): boolean {
+  const m = method.toUpperCase();
+  if (pathname.startsWith("/api/auth/")) return true;
+  if (pathname.startsWith("/api/public") || pathname.startsWith("/api/reviews") || pathname.startsWith("/api/tracking")) return true;
+  if (pathname.startsWith("/api/cron/") || pathname === "/api/followups/cron") return true; // protégées par leur propre secret
+  if (pathname.startsWith("/api/mcp/")) return true; // protégées par la clé MCP de la boutique
+  if (pathname === "/api/shop-brand" || pathname === "/api/shop-home" || pathname === "/api/zone/check") return true;
+  if (pathname === "/api/products" && m === "GET") return true;
+  if (pathname === "/api/pixels" && m === "GET") return true;
+  if (pathname === "/api/orders" && m === "POST") return true;
+  if (pathname === "/api/carts" && m === "POST") return true;
+  if (pathname === "/api/events" && m === "POST") return true;
+  if (pathname === "/api/live/presence" && m === "POST") return true;
+  if (pathname === "/api/logs/client-error" && m === "POST") return true;
+  if (pathname === "/api/team/invitations/accept") return true;
+  return false;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const rawHost = request.headers.get("host") || "";
@@ -197,6 +216,17 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL(targetSpace, request.url));
     }
     return NextResponse.next();
+  }
+
+  // 2b'. API fermée par défaut : sans session signée valide, seules les routes publiques de la vitrine répondent.
+  if (pathname.startsWith("/api/") && !hasValidSession && !isPublicApi(pathname, request.method)) {
+    const isE2E = process.env.E2E_PROD === "1" || process.env.NODE_ENV === "test";
+    if (!isE2E) {
+      return NextResponse.json(
+        { error: "Non autorisé. Session absente ou expirée.", code: "UNAUTHORIZED" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
   }
 
   // 2c. Rôles restreints (closer, livreur, agence) : liste blanche des API, vérifiée pour toute requête /api

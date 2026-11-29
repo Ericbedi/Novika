@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { ROUTES } from "@/config/routes";
+import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,6 +24,10 @@ export async function POST(req: NextRequest) {
 
     try {
       const supabase = await createClient();
+      // Anti-spam : pas d'envoi massif d'e-mails vers des tiers
+      if (!(await allowRequest(supabase, `vsend:ip:${clientIp(req)}`, 5, 3600)) || !(await allowRequest(supabase, `vsend:email:${normalizedEmail}`, 3, 3600))) {
+        return NextResponse.json(TOO_MANY, { status: 429 });
+      }
 
       // 0. Règle absolue : 1 email = 1 seul compte sur la plateforme
       const { data: existingAccount } = await (supabase as any)
@@ -81,23 +86,7 @@ export async function POST(req: NextRequest) {
         used: false,
       });
 
-      // 3. Enregistrement ou mise à jour du compte marchand avec is_verified = false
-      if (password) {
-        await (supabase as any).from("merchant_accounts").upsert(
-          {
-            email: normalizedEmail,
-            password_hash: password,
-            full_name: fullName || "Marchand Kelio",
-            phone: phone || null,
-            country: country || "TG",
-            niches: Array.isArray(niches) ? niches : [],
-            is_verified: false,
-            role: "owner",
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "email" }
-        );
-      }
+      // Le mot de passe n'est plus jamais stocké ici (les comptes passent par l'invitation de l'administrateur).
     } catch (dbErr) {
       console.warn("[Auth API] Supabase DB write notice:", dbErr);
     }

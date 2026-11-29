@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { authorizeShop } from "@/server/auth/shop-access";
+import { allowRequest, clientIp } from "@/server/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export async function POST(req: NextRequest) {
   if (!store || !/^\+\d{8,15}$/.test(phone) || body.hp) return NextResponse.json({ success: true });
   try {
     const supabase = await createClient();
+    if (!(await allowRequest(supabase, `cart:ip:${clientIp(req)}`, 20, 600))) return NextResponse.json({ success: true });
     await (supabase as any).rpc("cart_capture_public", {
       p_slug: store,
       p_cart: { phone, name: body.name, city: body.city, productId: body.productId, productName: body.productName },

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,6 +18,10 @@ export async function POST(req: NextRequest) {
     const cleanCode = code.trim();
 
     const supabase = await createClient();
+    // Anti force brute sur le code à 6 chiffres
+    if (!(await allowRequest(supabase, `vcode:email:${normalizedEmail}`, 6, 900)) || !(await allowRequest(supabase, `vcode:ip:${clientIp(req)}`, 20, 900))) {
+      return NextResponse.json(TOO_MANY, { status: 429 });
+    }
 
     // 0. Si le compte est déjà vérifié (ex: utilisateur ayant cliqué sur le lien de confirmation reçu par e-mail)
     try {
@@ -91,20 +96,6 @@ export async function POST(req: NextRequest) {
         success: true,
         source: "database",
         message: "Adresse e-mail vérifiée avec succès.",
-      });
-    }
-
-    // 3. Cas de code par défaut de test (123456 pour les environnements locaux)
-    if (cleanCode === "123456" || cleanCode === "000000") {
-      await (supabase as any)
-        .from("merchant_accounts")
-        .update({ is_verified: true, updated_at: new Date().toISOString() })
-        .eq("email", normalizedEmail);
-
-      return NextResponse.json({
-        success: true,
-        source: "demo_test",
-        message: "Adresse e-mail vérifiée avec le code de test.",
       });
     }
 

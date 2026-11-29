@@ -9,6 +9,7 @@ import { getCountryByCode } from "@/config/countries";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
+import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,22 @@ export async function POST(req: NextRequest) {
     } = body;
     const orderCountry = /^[A-Za-z]{2}$/.test(String(country ?? "")) ? String(country).toUpperCase() : undefined;
 
+    // Anti-robot : champ piège rempli = on fait semblant d'accepter, sans rien enregistrer
+    if (body.hp) {
+      return NextResponse.json({ success: true, order: { order_number: String(orderNumber || ""), total_amount: 0, status: "pending" }, closerWhatsapp: null });
+    }
+    // Tailles maximales : aucune donnée démesurée dans la base ni dans les alertes
+    if (
+      [orderNumber, customerName, customerPhone, city, storeSlug].some((v) => v != null && typeof v !== "string" && typeof v !== "number") ||
+      String(customerName ?? "").length > 80 ||
+      String(customerPhone ?? "").length > 25 ||
+      String(city ?? "").length > 80 ||
+      String(deliveryAddress ?? "").length > 500 ||
+      String(customerEmail ?? "").length > 120 ||
+      String(storeSlug ?? "").length > 60
+    ) {
+      return NextResponse.json({ success: false, error: "Données invalides." }, { status: 400 });
+    }
     if (!orderNumber || !customerName || !customerPhone || !city || !storeSlug) {
       return NextResponse.json(
         { success: false, error: "Champs obligatoires manquants (nom, téléphone, ville)." },
@@ -106,6 +123,15 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = await createClient();
+    // Anti-spam : limites par adresse IP et par numéro de téléphone
+    const ip = clientIp(req);
+    const phoneKey = String(customerPhone).replace(/\D/g, "").slice(-9);
+    if (
+      !(await allowRequest(supabase, `order:ip:${ip}`, 12, 600)) ||
+      !(await allowRequest(supabase, `order:phone:${storeSlug}:${phoneKey}`, 4, 3600))
+    ) {
+      return NextResponse.json(TOO_MANY, { status: 429 });
+    }
     // Contrôle IP (Robtex) : informatif, jamais bloquant, 1,5 s maximum
     const { data: shopRow } = await supabase.from("shops").select("country_code").eq("slug", storeSlug).maybeSingle();
     const ipInfo = await assessOrderIp(

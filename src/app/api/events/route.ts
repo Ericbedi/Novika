@@ -37,7 +37,7 @@ const IN_MEMORY_EVENTS: AnonymousEventPayload[] = [];
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const events: AnonymousEventPayload[] = Array.isArray(body) ? body : [body];
+    const events: AnonymousEventPayload[] = (Array.isArray(body) ? body : [body]).slice(0, 50);
 
     const sanitizedEvents: AnonymousEventPayload[] = [];
 
