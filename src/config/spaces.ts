@@ -46,14 +46,14 @@ export const SPACES_CONFIG: Record<string, SpaceConfig> = {
     id: "rider",
     name: "Espace Livraison",
     role: "rider",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/tournee`,
+    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/livraisons`,
     allowedPrefixes: ["/app/:store/tournee", "/app/:store/livraisons"],
   },
   courier: {
     id: "courier",
     name: "Espace Coursier",
     role: "courier",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/tournee`,
+    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/livraisons`,
     allowedPrefixes: ["/app/:store/tournee", "/app/:store/livraisons"],
   },
   agency: {

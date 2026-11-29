@@ -12,7 +12,8 @@ export async function sendOrderPush(
   secret: string,
   slug: string,
   closerEmail: string | null | undefined,
-  payload: { title: string; body: string; url: string }
+  payload: { title: string; body: string; url: string },
+  includeOwner = true
 ): Promise<void> {
   if (!isPushConfigured()) return;
   try {
@@ -20,6 +21,7 @@ export async function sendOrderPush(
       p_secret: secret,
       p_slug: slug,
       p_emails: closerEmail ? [closerEmail.toLowerCase()] : [],
+      p_include_owner: includeOwner,
     });
     const subs: { endpoint: string; p256dh: string; auth: string }[] = data?.subs || [];
     if (!subs.length) return;

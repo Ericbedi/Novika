@@ -19,7 +19,7 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
     });
 
     it("renvoie l'espace tournée/livraison pour le rôle rider", () => {
-      expect(getDefaultSpaceForRole("rider", "lome-glow")).toBe("/app/lome-glow/tournee");
+      expect(getDefaultSpaceForRole("rider", "lome-glow")).toBe("/app/lome-glow/livraisons");
     });
 
     it("renvoie l'espace agence avec filtre dédié pour le rôle agency", () => {
@@ -58,7 +58,7 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
 
   describe("sanitizeInternalRedirect (Sécurité Open Redirect)", () => {
     const defaultOwnerSpace = "/app/lome-glow";
-    const defaultRiderSpace = "/app/lome-glow/tournee";
+    const defaultRiderSpace = "/app/lome-glow/livraisons";
 
     it("accepte les chemins internes valides pour le rôle", () => {
       expect(sanitizeInternalRedirect("/app/lome-glow/commandes", "owner")).toBe(

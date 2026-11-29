@@ -7,6 +7,7 @@ import { formatFcfa } from "@/lib/money";
 import { telLink, whatsappLink } from "@/lib/phone";
 import { assignOrderRider, mapApiOrder, persistOrderStatus, type RiderRow } from "@/lib/orders-api";
 import type { Order } from "@/server/data/types";
+import { useApp } from "@/components/layout/app-shell";
 
 type Tab = "assign" | "active" | "done" | "failed";
 
@@ -20,6 +21,9 @@ const TABS: { id: Tab; label: string; statuses: string[] }[] = [
 const FAIL_REASONS = ["Client injoignable", "Client absent", "Adresse introuvable", "Client a refusé le colis", "Reporté par le client", "Autre"];
 
 export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
+  const { activeRole } = useApp();
+  // Le livreur ne voit que ses livraisons : pas d'affectation, pas de liens Livreurs / Tarifs
+  const isRider = activeRole === "rider" || activeRole === "courier";
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [riders, setRiders] = useState<RiderRow[]>([]);
   const [tab, setTab] = useState<Tab>("assign");
@@ -92,10 +96,10 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
         <h1 className="text-xl font-extrabold text-[#111111] flex items-center gap-2">
           <Truck className="w-5 h-5" /> Livraisons
         </h1>
-        <div className="flex gap-2 text-xs font-bold">
+        {!isRider && <div className="flex gap-2 text-xs font-bold">
           <Link href={`${base}/livraisons/livreurs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Livreurs</Link>
           <Link href={`${base}/livraisons/tarifs`} className="px-3 h-9 rounded-xl border border-black/10 bg-white flex items-center">Tarifs</Link>
-        </div>
+        </div>}
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1">
@@ -106,7 +110,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
             onClick={() => setTab(t.id)}
             className={`shrink-0 h-10 px-4 rounded-xl text-xs font-bold cursor-pointer border ${tab === t.id ? "bg-[#1F3A26] text-white border-[#111111]" : "bg-white border-black/10 text-[#333330]"}`}
           >
-            {t.label} <span className="opacity-70">({counts[t.id]})</span>
+            {isRider && t.id === "assign" ? "À livrer" : t.label} <span className="opacity-70">({counts[t.id]})</span>
           </button>
         ))}
       </div>
@@ -118,7 +122,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
 
       {error && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">{error}</div>}
 
-      {tab === "assign" && activeRiders.length === 0 && orders !== null && (
+      {!isRider && tab === "assign" && activeRiders.length === 0 && orders !== null && (
         <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
           Aucun livreur actif. <Link className="underline font-bold" href={`${base}/livraisons/livreurs`}>Ajoutez-en un</Link> pour affecter les commandes.
         </div>
@@ -160,12 +164,12 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <a href={telLink(o.customerPhone)} className="h-9 px-3 rounded-lg border border-black/10 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Appeler</a>
                   <a href={whatsappLink(o.customerPhone, `Bonjour ${o.customerName}, c'est à propos de votre commande ${o.orderNumber}.`)} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5" /> Client</a>
-                  {o.assignedRider?.phone && (
+                  {!isRider && o.assignedRider?.phone && (
                     <a href={whatsappLink(o.assignedRider.phone, riderMessage(o))} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><Truck className="w-3.5 h-3.5" /> Envoyer au livreur</a>
                   )}
                 </div>
 
-                {(tab === "assign" || tab === "active") && (
+                {!isRider && (tab === "assign" || tab === "active") && (
                   <div className="flex items-center gap-2">
                     <UserCheck className="w-4 h-4 text-[#666660] shrink-0" />
                     <select
@@ -184,8 +188,8 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
 
                 <div className="flex flex-wrap gap-2">
                   {tab === "assign" && (
-                    <button type="button" disabled={busy || !o.assignedRider} onClick={() => setStatus(o, "shipped")} className="h-10 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold cursor-pointer disabled:opacity-40">
-                      {busy ? "…" : o.assignedRider ? "Expédier" : "Choisir un livreur d'abord"}
+                    <button type="button" disabled={busy || (!isRider && !o.assignedRider)} onClick={() => setStatus(o, "shipped")} className="h-10 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold cursor-pointer disabled:opacity-40">
+                      {busy ? "…" : isRider ? "Je pars livrer" : o.assignedRider ? "Expédier" : "Choisir un livreur d'abord"}
                     </button>
                   )}
                   {tab === "active" && (
@@ -198,7 +202,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                       </button>
                     </>
                   )}
-                  {tab === "failed" && (
+                  {tab === "failed" && !isRider && (
                     <button type="button" disabled={busy} onClick={() => setStatus(o, "confirmed", "Relancée après échec")} className="h-10 px-4 rounded-xl border border-black/10 text-xs font-bold cursor-pointer disabled:opacity-50">
                       Relancer la livraison
                     </button>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 import { closerIdsForMember } from "@/server/auth/rider-scope";
 import { teamRpc } from "@/server/auth/team-store";
+import { sendOrderPush } from "@/server/notify/web-push";
 
 export const dynamic = "force-dynamic";
 
@@ -37,5 +38,19 @@ export async function POST(req: NextRequest) {
     p_rider_id: riderId,
   });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Affectation impossible." }, { status: error ? 500 : 422 });
+  // Alerte immédiate sur l'appareil du livreur : une nouvelle livraison lui est confiée
+  if (riderId) {
+    try {
+      const { data: rl } = await (a.supabase as any).rpc("riders_list_server", { p_secret: a.secret, p_slug: body.store });
+      const rider = ((rl?.riders as any[]) || []).find((r) => String(r.id) === riderId);
+      if (rider?.member_email) {
+        await sendOrderPush(a.supabase, a.secret, body.store, rider.member_email, {
+          title: "Nouvelle livraison",
+          body: `Commande ${String(body.orderNumber)} confiée à vous`,
+          url: `/app/${body.store}/livraisons`,
+        }, false);
+      }
+    } catch { /* jamais bloquant */ }
+  }
   return NextResponse.json({ success: true, riderName: data.rider_name, riderFee: data.rider_fee });
 }
