@@ -77,7 +77,8 @@ export function LoginClient() {
       const userRole = localStorage.getItem("novika_active_role") || "owner";
       if (userEmail && userVerified === "true") {
         const rawRedirect = searchParams.get("redirect");
-        const target = sanitizeInternalRedirect(rawRedirect, userRole);
+        const savedStore = localStorage.getItem("novika_login_store") || undefined;
+        const target = sanitizeInternalRedirect(rawRedirect, userRole, savedStore);
         router.replace(target);
       }
     }
@@ -206,9 +207,15 @@ export function LoginClient() {
     localStorage.setItem("novika_user_email", user.email);
     localStorage.setItem("novika_active_role", user.role);
     localStorage.setItem("novika_user_verified", "true");
+    // Boutique réelle du membre (et non la boutique de démonstration par défaut)
+    const firstSlug: string | undefined = user.stores?.[0]?.slug;
+    if (firstSlug) {
+      localStorage.setItem("novika_login_store", firstSlug);
+      document.cookie = `novika_login_store=${encodeURIComponent(firstSlug)}; path=/; max-age=${60 * 60 * 24 * 7}; samesite=lax`;
+    }
 
     const rawRedirect = searchParams.get("redirect");
-    const target = sanitizeInternalRedirect(rawRedirect, user.role);
+    const target = sanitizeInternalRedirect(rawRedirect, user.role, firstSlug);
     router.replace(target);
   };
 

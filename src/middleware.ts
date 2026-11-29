@@ -169,7 +169,11 @@ export async function middleware(request: NextRequest) {
     const hasMessageParam = request.nextUrl.searchParams.has("message");
     // Si l'utilisateur a déjà une session valide ET qu'il ne vient pas d'effectuer une déconnexion
     if (hasValidSession && !hasMessageParam) {
-      const targetSpace = getDefaultSpaceForRole(sessionUserRole);
+      // Boutique réelle du membre (cookie posé à la connexion), sinon /app choisit la première boutique
+      const savedStore = request.cookies.get("novika_login_store")?.value || "";
+      const targetSpace = /^[a-z0-9-]+$/i.test(savedStore)
+        ? getDefaultSpaceForRole(sessionUserRole, savedStore)
+        : "/app";
       return NextResponse.redirect(new URL(targetSpace, request.url));
     }
     return NextResponse.next();
