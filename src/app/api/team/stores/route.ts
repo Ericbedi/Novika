@@ -1,3 +1,4 @@
+import { listOwnerShops } from "@/server/auth/shop-owner";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
@@ -11,8 +12,8 @@ export async function GET(req: NextRequest) {
   if (!auth) return NextResponse.json({ success: false, error: "Session absente ou expirée." }, { status: 401 });
   const supabase = (await createClient()) as any;
   if (auth.role === "owner") {
-    const { data } = await supabase.from("shops").select("slug,name").eq("owner_email", auth.email).order("created_at", { ascending: true });
-    return NextResponse.json({ success: true, stores: data || [] });
+    const owned = await listOwnerShops(supabase, auth.email);
+    return NextResponse.json({ success: true, stores: owned.map((s) => ({ slug: s.slug, name: s.name })) });
   }
   if (auth.role === "admin" || auth.role === "manager") {
     const m = await teamRpc("team_login_get_server", { p_email: auth.email });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getShopOwnerRow } from "@/server/auth/shop-owner";
 import { cleanSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
 
     // Un propriétaire ne publie que dans SA boutique
-    const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", storeSlug).maybeSingle();
+    const shop = await getShopOwnerRow(supabase, storeSlug);
     if (!shop) {
       return NextResponse.json({ success: false, error: "Boutique introuvable.", code: "SHOP_NOT_FOUND" }, { status: 404 });
     }

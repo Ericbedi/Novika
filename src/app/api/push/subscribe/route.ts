@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getShopOwnerRow } from "@/server/auth/shop-owner";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Accès refusé." }, { status: 403 });
       }
     } else {
-      const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", store).maybeSingle();
+      const shop = await getShopOwnerRow(supabase, store);
       if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
         return NextResponse.json({ success: false, error: "Accès refusé." }, { status: 403 });
       }

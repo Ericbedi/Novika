@@ -38,7 +38,7 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
 
     // 1. Boutique et produits (en parallèle)
     const [{ data: dbShop }, availRes] = await Promise.all([
-      (supabase as any).from("shops").select("*").eq("slug", storeSlug).maybeSingle(),
+      (supabase as any).from("shops").select("id,name,slug,country_code,primary_currency").eq("slug", storeSlug).maybeSingle(),
       (supabase as any).from("product_availability").select("*").eq("shop_slug", storeSlug),
     ]);
 

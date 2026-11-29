@@ -1,3 +1,4 @@
+import { listOwnerShops } from "@/server/auth/shop-owner";
 import { NextRequest, NextResponse } from "next/server";
 import { applyModelConfigToNewShop } from "@/server/shop-sync";
 import { createClient } from "@/lib/supabase/server";
@@ -40,10 +41,7 @@ export async function POST(req: NextRequest) {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
     const maxShops = admins.includes(ownerEmail.toLowerCase()) ? 20 : 1;
-    const { data: ownedShops } = await (supabase as any)
-      .from("shops")
-      .select("id, slug, name")
-      .eq("owner_email", ownerEmail);
+    const ownedShops = await listOwnerShops(supabase as any, ownerEmail);
     if ((ownedShops?.length || 0) >= maxShops) {
       return NextResponse.json(
         {

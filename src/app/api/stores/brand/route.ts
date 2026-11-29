@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getShopOwnerRow } from "@/server/auth/shop-owner";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeFormConfig } from "@/lib/order-form-config";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     const secret = process.env.PRODUCT_SYNC_SECRET;
     if (!secret) return NextResponse.json({ success: false, error: "Non configuré." }, { status: 500 });
     const supabase = await createClient();
-    const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", cleanSlug).maybeSingle();
+    const shop = await getShopOwnerRow(supabase, cleanSlug);
     if (!shop || (auth.role === "owner" && shop.owner_email?.toLowerCase() !== auth.email)) {
       return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
     }

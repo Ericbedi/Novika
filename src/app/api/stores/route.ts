@@ -1,3 +1,4 @@
+import { listOwnerShops } from "@/server/auth/shop-owner";
 import { NextRequest, NextResponse } from "next/server";
 import { getAllStores } from "@/server/data/store-repository";
 import { createClient } from "@/lib/supabase/server";
@@ -9,16 +10,18 @@ export async function GET(req: NextRequest) {
 
     const supabase = await createClient();
 
-    let query = (supabase as any)
-      .from("shops")
-      .select("*")
-      .order("created_at", { ascending: true });
-
+    let dbStores: any[] | null = null;
+    let error: unknown = null;
     if (email) {
-      query = query.eq("owner_email", email.trim().toLowerCase());
+      dbStores = await listOwnerShops(supabase, email.trim().toLowerCase());
+    } else {
+      const res = await (supabase as any)
+        .from("shops")
+        .select("id,name,slug,country_code,primary_currency,created_at")
+        .order("created_at", { ascending: true });
+      dbStores = res.data;
+      error = res.error;
     }
-
-    const { data: dbStores, error } = await query;
 
     if (!error && dbStores) {
       if (dbStores.length === 0) {

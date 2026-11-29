@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getShopOwnerRow } from "@/server/auth/shop-owner";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     const supabase = await createClient();
     if (auth.role === "owner") {
-      const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", storeSlug).maybeSingle();
+      const shop = await getShopOwnerRow(supabase, storeSlug);
       if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
       }
@@ -224,7 +225,7 @@ export async function POST(req: NextRequest) {
 
     // Alerte au propriétaire (Telegram / e-mail si configurés) — jamais bloquante
     try {
-      const { data: shopInfo } = await supabase.from("shops").select("name, owner_email").eq("slug", storeSlug).maybeSingle();
+      const shopInfo = await getShopOwnerRow(supabase, storeSlug);
       const { data: brandInfo } = await (supabase as any).rpc("shop_brand_public", { p_slug: storeSlug });
       // Confirmation au client (si une adresse e-mail a été saisie), depuis le domaine de la boutique si validé
       if (isEmail(customerEmail)) {
@@ -288,7 +289,7 @@ export async function PATCH(req: NextRequest) {
 
     const supabase = await createClient();
     if (auth.role === "owner") {
-      const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", store).maybeSingle();
+      const shop = await getShopOwnerRow(supabase, store);
       if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
         return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
       }

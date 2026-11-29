@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getShopOwnerRow } from "./shop-owner";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "./request-auth";
 import { teamRpc } from "./team-store";
@@ -16,7 +17,7 @@ export async function authorizeShop(req: NextRequest, store: string): Promise<Ac
   if (!slug || !secret) return { ok: false, res: NextResponse.json({ success: false, error: "Paramètres invalides." }, { status: 400 }) };
   const supabase = await createClient();
   if (auth.role === "owner") {
-    const { data: shop } = await supabase.from("shops").select("owner_email").eq("slug", slug).maybeSingle();
+    const shop = await getShopOwnerRow(supabase, slug);
     if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
       return { ok: false, res: NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 }) };
     }
