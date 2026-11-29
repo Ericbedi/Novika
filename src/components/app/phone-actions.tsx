@@ -48,7 +48,7 @@ export function PhoneActions({
   const buttonSizeClasses = {
     sm: "h-7 w-7 text-xs",
     md: "h-8 w-8 text-xs",
-    lg: "h-11 min-h-[44px] px-3 gap-2 text-sm", // min 44px pour mobile
+    lg: "h-11 min-h-[44px] px-2.5 gap-1.5 text-sm min-w-0", // min 44px pour mobile
   };
 
   const iconSizes = {
@@ -58,7 +58,7 @@ export function PhoneActions({
   };
 
   return (
-    <div className={cn("inline-flex items-center gap-1.5", className)}>
+    <div className={cn("inline-flex items-center gap-1.5 min-w-0", className)}>
       {showNumber && (
         <span className="font-mono text-xs font-bold text-[#111111]">
           {formattedNumber}
@@ -75,6 +75,7 @@ export function PhoneActions({
         className={cn(
           "inline-flex items-center justify-center rounded-lg font-bold transition-all shadow-xs",
           "bg-emerald-600 text-white hover:bg-emerald-500 active:scale-95",
+          size === "lg" && "flex-1",
           buttonSizeClasses[size]
         )}
       >
@@ -90,6 +91,7 @@ export function PhoneActions({
         className={cn(
           "inline-flex items-center justify-center rounded-lg font-bold transition-all border",
           "border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] active:scale-95",
+          size === "lg" && "flex-1",
           buttonSizeClasses[size]
         )}
       >
@@ -105,6 +107,7 @@ export function PhoneActions({
         className={cn(
           "inline-flex items-center justify-center rounded-lg font-medium transition-all border",
           "border-black/[0.08] bg-white text-[#666660] hover:text-[#111111] hover:border-black/20 active:scale-95",
+          size === "lg" && "shrink-0 w-11 px-0",
           buttonSizeClasses[size]
         )}
       >

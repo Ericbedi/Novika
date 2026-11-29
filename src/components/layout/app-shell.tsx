@@ -983,7 +983,7 @@ function AppShellInner({
           )}
         >
           {/* Corps de la page (commence directement en haut de l'écran) */}
-          <main className="flex-1 px-4 sm:px-5 py-4 sm:py-6 pb-24 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 overflow-x-hidden">
+          <main className="flex-1 px-4 sm:px-5 pt-16 md:pt-6 pb-24 md:pb-6 max-w-[1600px] w-full mx-auto min-w-0 overflow-x-hidden">
             {/* Bannière de compte non vérifié (Restriction E.5) */}
             {(!isUserVerified || isUnverifiedFromUrl) && (
               <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">

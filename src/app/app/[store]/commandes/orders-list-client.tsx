@@ -27,6 +27,14 @@ import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/server/data/types";
 
 // Statuts retirés du choix manuel (« En attente de stock » reste posé automatiquement par le système)
+// Date lisible (ex. 28 nov. 2026, 23:58) à partir d'un horodatage ISO ou d'un texte déjà formaté
+function formatOrderDate(raw: string): string {
+  if (!raw || raw.includes(" à ")) return raw;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
 const HIDDEN_MANUAL_STATUSES: OrderStatus[] = ["prepared", "pending_stock"];
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { mapApiOrder, persistOrderStatus } from "@/lib/orders-api";
@@ -492,7 +500,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       className: "w-28",
       render: (order) => (
         <span className="text-xs text-[#666660] whitespace-nowrap">
-          {order.createdAt}
+          {formatOrderDate(order.createdAt)}
         </span>
       ),
     },
@@ -541,7 +549,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           <div>
             <p className="text-sm font-bold text-[#111111]">{order.customerName}</p>
             <p className="text-xs text-[#666660]">{order.city}</p>
-            <p className="text-[11px] text-[#888880] mt-0.5">{order.createdAt}</p>
+            <p className="text-[11px] text-[#888880] mt-0.5">{formatOrderDate(order.createdAt)}</p>
           </div>
         </div>
         <div className="text-right">
@@ -569,7 +577,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
       {/* Ligne 4 : Actions tactiles larges (> 44px) pour mobile */}
       <div className="pt-1 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <PhoneActions
             phoneE164={order.customerPhone}
             name={order.customerName}
@@ -580,7 +588,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
         </div>
         <Link
           href={`/app/${storeSlug}/commandes/${order.orderNumber}`}
-          className="h-11 min-h-[44px] px-4 rounded-xl border border-black/[0.08] bg-[#1F3A26] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors shrink-0"
+          className="h-11 min-h-[44px] px-3.5 rounded-xl border border-black/[0.08] bg-[#1F3A26] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors shrink-0"
         >
           Détail
         </Link>

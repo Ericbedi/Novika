@@ -86,8 +86,19 @@ const STATUS_STYLES: Record<OrderStatus, { bg: string; text: string; border: str
 };
 
 export function StatusBadge({ status, className, size = "md", showDot = true }: StatusBadgeProps) {
-  const style = STATUS_STYLES[status] || STATUS_STYLES.pending;
-  const label = ORDER_STATUS_LABELS[status] || status;
+  const style =
+    STATUS_STYLES[status] ||
+    ((status as string) === "failed" || (status as string) === "returned"
+      ? STATUS_STYLES.cancelled
+      : STATUS_STYLES.pending);
+  const EXTRA_LABELS: Record<string, string> = {
+    failed: "Livraison échouée",
+    returned: "Retournée",
+    shipped: "Expédiée",
+    handed_over: "Remise au livreur",
+    in_transit: "En route",
+  };
+  const label = ORDER_STATUS_LABELS[status] || EXTRA_LABELS[status as string] || status;
 
   const sizeClasses = {
     sm: "px-2 py-0.5 text-xs font-medium",
