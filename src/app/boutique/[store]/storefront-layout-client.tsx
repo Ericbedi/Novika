@@ -99,20 +99,39 @@ export function StorefrontLayoutClient({
   }, [studioDraft.active, hasStudioDraft, homeConfig]);
   void brandIntro;
 
+  // Bandeau déroulant identique pour toutes les boutiques : l'annonce de la boutique (si elle l'a activée)
+  // puis les engagements propres à la vente à la livraison. Aucun avis client n'est inventé : les avis
+  // du bandeau ne s'affichent que pour la boutique de démonstration qui les a déjà.
   const bannerItems: ShopBannerItem[] =
     storeSlug === "kelio"
       ? MOCK_SHOP_BANNER_ITEMS
-      : storefront.announcementBar?.isEnabled && storefront.announcementBar.text
-      ? [
+      : [
+          ...(storefront.announcementBar?.isEnabled && storefront.announcementBar.text
+            ? [
+                {
+                  id: "ann_01",
+                  storeId: storeSlug,
+                  type: "custom_announcement" as const,
+                  content: storefront.announcementBar.text,
+                  isEnabled: true,
+                },
+              ]
+            : []),
           {
-            id: "ann_01",
+            id: "ann_cod_1",
             storeId: storeSlug,
-            type: "custom_announcement",
-            content: storefront.announcementBar.text,
+            type: "guarantee" as const,
+            content: "Paiement à la livraison — vous ne payez qu'après réception",
             isEnabled: true,
           },
-        ]
-      : [];
+          {
+            id: "ann_cod_2",
+            storeId: storeSlug,
+            type: "guarantee" as const,
+            content: "Vérifiez votre colis devant le livreur avant de payer",
+            isEnabled: true,
+          },
+        ];
 
   // Modal Signaler cette boutique
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
