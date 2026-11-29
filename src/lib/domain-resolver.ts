@@ -1,3 +1,5 @@
+import { getSupabaseEnv } from "@/lib/supabase/env";
+
 /** Résolution d'un nom de domaine vers sa boutique (utilisée par le middleware, compatible Edge). */
 
 export interface HostMatch {
@@ -16,9 +18,7 @@ export async function resolveHostToShop(rawHost: string): Promise<HostMatch | nu
   const hit = cache.get(host);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
+  const { url, anonKey: key } = getSupabaseEnv();
   try {
     const r = await fetch(`${url}/rest/v1/rpc/shop_domain_resolve`, {
       method: "POST",
@@ -50,9 +50,7 @@ export async function resolveProductShop(rawSlug: string): Promise<string | null
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(slug)) return null;
   const hit = productCache.get(slug);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
+  const { url, anonKey: key } = getSupabaseEnv();
   try {
     const r = await fetch(`${url}/rest/v1/rpc/product_shop_by_slug`, {
       method: "POST",
