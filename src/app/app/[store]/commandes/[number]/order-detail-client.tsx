@@ -155,19 +155,19 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Récupération du jeton de suivi sécurisé
+  // Jeton de suivi : seulement s'il existe vraiment (les commandes de la base n'en ont pas toujours)
   const trackingRecord =
     MOCK_TRACKING_TOKENS.find((t) => t.orderId === order.id || t.orderNumber === order.orderNumber) ||
     MOCK_TRACKING_TOKENS[0];
-  const trackingUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/suivi/${trackingRecord.rawToken}`
-    : `http://localhost:3000/suivi/${trackingRecord.rawToken}`;
+  const trackingToken: string | undefined = (order as { trackingToken?: string }).trackingToken || trackingRecord?.rawToken;
+  const trackingUrl = trackingToken
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/suivi/${trackingToken}`
+    : "";
 
-  // Message WhatsApp formaté selon le modèle Prompt 05-T :
-  // « Bonjour {prénom}, votre commande {numéro} est {statut}. Suivez-la ici : {lien} »
+  // Message WhatsApp : « Bonjour {prénom}, votre commande {numéro} est {statut}. [Suivez-la ici : {lien}] »
   const customerFirstName = order.customerName.split(" ")[0] || "Client";
   const orderStatusLabel = ORDER_STATUS_LABELS[order.status] || order.status;
-  const interpolatedMessage = `Bonjour ${customerFirstName}, votre commande ${order.orderNumber} est ${orderStatusLabel}. Suivez-la ici : ${trackingUrl}`;
+  const interpolatedMessage = `Bonjour ${customerFirstName}, votre commande ${order.orderNumber} est ${orderStatusLabel}.${trackingUrl ? ` Suivez-la ici : ${trackingUrl}` : ""}`;
 
   const handleCopyTrackingMessage = () => {
     navigator.clipboard.writeText(interpolatedMessage);
@@ -1157,29 +1157,31 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               </button>
             </div>
 
-            {/* URL de suivi */}
-            <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660]">
-                Lien public de suivi (Expire après 30 jours)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={trackingUrl}
-                  className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-black/[0.08] bg-white text-[#111111] select-all focus:outline-none"
-                />
-                <a
-                  href={trackingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-xl border border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] transition-all"
-                  title="Ouvrir la page de suivi client"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </a>
+            {/* URL de suivi (seulement si un lien existe pour cette commande) */}
+            {trackingUrl && (
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                  Lien public de suivi (Expire après 30 jours)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={trackingUrl}
+                    className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-black/[0.08] bg-white text-[#111111] select-all focus:outline-none"
+                  />
+                  <a
+                    href={trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-xl border border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] transition-all"
+                    title="Ouvrir la page de suivi client"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Message WhatsApp personnalisé */}
             <div className="space-y-1.5">
