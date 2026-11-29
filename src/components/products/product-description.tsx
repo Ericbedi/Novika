@@ -13,6 +13,25 @@ interface ProductDescriptionProps {
 }
 
 /**
+ * Typographie de la description : texte plus grand et titres de niveau 1 à 6, identiques dans l'éditeur,
+ * l'aperçu et la vitrine (mobile et ordinateur).
+ */
+export const DESCRIPTION_TYPOGRAPHY = [
+  "text-[17px] sm:text-[19px] leading-[1.8] text-[#111111] break-words",
+  "[&_p]:mb-5 [&_p:last-child]:mb-0",
+  // Titre 1 à Titre 6 (le niveau 1 est rendu en <h2 data-title-level='1'> sur la vitrine : un seul <h1> par page pour le référencement)
+  "[&_h1]:text-[2rem] sm:[&_h1]:text-[2.6rem] [&_h1]:leading-[1.15] [&_h1]:font-black [&_h1]:tracking-tight [&_h1]:mt-8 [&_h1]:mb-4",
+  "[&_h2[data-title-level='1']]:text-[2rem] sm:[&_h2[data-title-level='1']]:text-[2.6rem] [&_h2[data-title-level='1']]:leading-[1.15] [&_h2[data-title-level='1']]:font-black",
+  "[&_h2]:text-[1.6rem] sm:[&_h2]:text-[2.1rem] [&_h2]:leading-[1.2] [&_h2]:font-extrabold [&_h2]:tracking-tight [&_h2]:mt-7 [&_h2]:mb-3.5",
+  "[&_h3]:text-[1.35rem] sm:[&_h3]:text-[1.7rem] [&_h3]:leading-[1.25] [&_h3]:font-bold [&_h3]:mt-6 [&_h3]:mb-3",
+  "[&_h4]:text-[1.15rem] sm:[&_h4]:text-[1.4rem] [&_h4]:leading-[1.3] [&_h4]:font-bold [&_h4]:mt-5 [&_h4]:mb-2.5",
+  "[&_h5]:text-[1.05rem] sm:[&_h5]:text-[1.2rem] [&_h5]:leading-[1.35] [&_h5]:font-bold [&_h5]:mt-4 [&_h5]:mb-2",
+  "[&_h6]:text-[0.95rem] sm:[&_h6]:text-[1.05rem] [&_h6]:leading-[1.4] [&_h6]:font-bold [&_h6]:mt-4 [&_h6]:mb-2",
+  "[&_h1:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0",
+  "[&_h1]:text-[#111111] [&_h2]:text-[#111111] [&_h3]:text-[#111111] [&_h4]:text-[#111111] [&_h5]:text-[#111111] [&_h6]:text-[#111111]",
+].join(" ");
+
+/**
  * Composant unique de rendu de la description produit Kelio (Prompt 17-F, 2).
  * Assure un affichage identique, responsive, élégant et sécurisé sur :
  * - La vitrine client publique
@@ -29,7 +48,9 @@ export function ProductDescription({
   const sanitizedHtml = useMemo(() => {
     if (!html) return "";
     const report = sanitizeProductDescription(html, { productTitle });
-    return report.cleanedHtml;
+    return report.cleanedHtml
+      .replace(/<h1(\s[^>]*)?>/gi, "<h2 data-title-level=\"1\"$1>")
+      .replace(/<\/h1>/gi, "</h2>");
   }, [html, productTitle]);
 
   if (!sanitizedHtml) {
@@ -44,16 +65,11 @@ export function ProductDescription({
     <div
       data-testid="novika-product-description"
       className={cn(
-        "novika-product-description leading-relaxed text-[#2B2B2B] text-sm sm:text-base break-words selection:bg-amber-100 selection:text-black",
-        // Paragraphes lisibles (interligne 1,6)
-        "[&>p]:mb-4 [&>p]:leading-[1.65] [&>p:last-child]:mb-0",
-        // Titres hiérarchisés
-        "[&>h2]:text-xl sm:[&>h2]:text-2xl [&>h2]:font-bold [&>h2]:tracking-tight [&>h2]:text-[#111111] [&>h2]:mt-6 [&>h2]:mb-3 [&>h2:first-child]:mt-0",
-        "[&>h3]:text-lg sm:[&>h3]:text-xl [&>h3]:font-bold [&>h3]:text-[#111111] [&>h3]:mt-5 [&>h3]:mb-2.5",
-        "[&>h4]:text-base sm:[&>h4]:text-lg [&>h4]:font-semibold [&>h4]:text-[#111111] [&>h4]:mt-4 [&>h4]:mb-2",
+        "novika-product-description selection:bg-amber-100 selection:text-black",
+        DESCRIPTION_TYPOGRAPHY,
         // Listes à puces et numérotées margées
-        "[&>ul]:list-disc [&>ul]:pl-5 [&>ul]:space-y-2 [&>ul]:my-4 [&>ul>li]:leading-normal",
-        "[&>ol]:list-decimal [&>ol]:pl-5 [&>ol]:space-y-2 [&>ol]:my-4 [&>ol>li]:leading-normal",
+        "[&>ul]:list-disc [&>ul]:pl-5 [&>ul]:space-y-2 [&>ul]:my-4 [&>ul>li]:leading-[1.7]",
+        "[&>ol]:list-decimal [&>ol]:pl-5 [&>ol]:space-y-2 [&>ol]:my-4 [&>ol>li]:leading-[1.7]",
         // Gras, italique et souligné
         "[&_strong]:font-bold [&_strong]:text-[#111111]",
         "[&_em]:italic",

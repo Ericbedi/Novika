@@ -1,5 +1,7 @@
 "use client";
 
+import { CopyToShopModal } from "@/components/products/copy-to-shop-modal";
+
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -26,6 +28,7 @@ import {
   ExternalLink,
   Smartphone,
   Copy,
+  Store as StoreIcon,
   FileSpreadsheet,
   Upload,
   ChevronDown,
@@ -583,6 +586,8 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
     showToast(`« ${product.name || product.title} » a été archivé.`);
   };
 
+  const [copyTargetIds, setCopyTargetIds] = useState<string[] | null>(null);
+
   const handleDuplicateProduct = (product: Product) => {
     const newId = `prod_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
     const newName = `${product.name || product.title} (Copie)`;
@@ -899,6 +904,22 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   return (
     <div className="space-y-6 pb-24 text-[#111111]">
       {/* Toast d'action */}
+      {copyTargetIds && (
+        <CopyToShopModal
+          storeSlug={storeSlug}
+          productIds={copyTargetIds}
+          productLabel={
+            copyTargetIds.length === 1
+              ? products.find((p) => p.id === copyTargetIds[0])?.name || products.find((p) => p.id === copyTargetIds[0])?.title || "1 produit"
+              : `${copyTargetIds.length} produits`
+          }
+          onClose={() => setCopyTargetIds(null)}
+          onDone={(msg) => {
+            setCopyTargetIds(null);
+            showToast(msg);
+          }}
+        />
+      )}
       {toastMessage && (
         <div className="fixed top-5 right-5 z-50 bg-[#1F3A26] text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 animate-in fade-in slide-in-from-top-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1043,6 +1064,18 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                     >
                       <Copy className="w-4 h-4 text-[#666660]" />
                       <span>Dupliquer le produit</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectedProductIds.length === 0}
+                      onClick={() => {
+                        setIsMoreActionsMenuOpen(false);
+                        setCopyTargetIds([...selectedProductIds]);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F3EFE6] disabled:opacity-40 disabled:hover:bg-transparent text-xs font-semibold text-[#111111] flex items-center gap-2"
+                    >
+                      <StoreIcon className="w-4 h-4 text-[#666660]" />
+                      <span>Copier vers une autre boutique</span>
                     </button>
                     <button
                       type="button"
@@ -1834,6 +1867,14 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                                 >
                                   <Copy className="h-3.5 w-3.5" />
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setCopyTargetIds([product.id])}
+                                  title="Copier vers une autre boutique"
+                                  className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl border border-[#E6E0D4] bg-white text-[#666660] hover:bg-[#F3EFE6] transition-colors"
+                                >
+                                  <StoreIcon className="h-3.5 w-3.5" />
+                                </button>
                                 {canTrash && (
                                   <button
                                     type="button"
@@ -2088,6 +2129,16 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                     >
                       Modifier
                     </Link>
+                  )}
+                  {canManage && (
+                    <button
+                      type="button"
+                      onClick={() => setCopyTargetIds([product.id])}
+                      title="Copier vers une autre boutique"
+                      className="p-2 rounded-lg border border-[#E6E0D4] text-[#111111] hover:bg-[#FAF8F5]"
+                    >
+                      <StoreIcon className="w-4 h-4" />
+                    </button>
                   )}
                 </div>
               </div>

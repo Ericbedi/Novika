@@ -5,9 +5,7 @@ import {
   Bold,
   Italic,
   Underline,
-  Heading2,
-  Heading3,
-  Heading4,
+  ChevronDown,
   List,
   ListOrdered,
   AlignLeft,
@@ -36,7 +34,7 @@ import {
   formatAiStructuredDescription,
   HtmlSanitizeReport,
 } from "@/lib/server-html-sanitizer";
-import { ProductDescription } from "./product-description";
+import { ProductDescription, DESCRIPTION_TYPOGRAPHY } from "./product-description";
 import { ImagePicker, SelectedImageData } from "@/components/media/ImagePicker";
 import { VideoEmbedModal } from "@/components/media/VideoEmbedModal";
 import { cn } from "@/lib/utils";
@@ -49,6 +47,20 @@ interface RichDescriptionEditorProps {
   onOpenAiGenerator?: () => void;
 }
 
+type BlockTag = "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+
+/** Styles de bloc proposés dans le menu : Paragraphe, Titre 1 à 6, Bloc de citation. */
+const BLOCK_OPTIONS: { tag: BlockTag; label: string; preview: string }[] = [
+  { tag: "p", label: "Paragraphe", preview: "text-sm font-medium" },
+  { tag: "h1", label: "Titre 1", preview: "text-3xl font-black" },
+  { tag: "h2", label: "Titre 2", preview: "text-2xl font-extrabold" },
+  { tag: "h3", label: "Titre 3", preview: "text-xl font-bold" },
+  { tag: "h4", label: "Titre 4", preview: "text-base font-bold" },
+  { tag: "h5", label: "Titre 5", preview: "text-sm font-bold" },
+  { tag: "h6", label: "Titre 6", preview: "text-[11px] font-bold" },
+  { tag: "blockquote", label: "Bloc de citation", preview: "text-sm font-medium border-l-4 border-stone-400 pl-3" },
+];
+
 export function RichDescriptionEditor({
   value,
   onChange,
@@ -58,6 +70,8 @@ export function RichDescriptionEditor({
 }: RichDescriptionEditorProps) {
   const [mode, setMode] = useState<"visual" | "html" | "preview">("visual");
   const [tableMenuOpen, setTableMenuOpen] = useState(false);
+  const [blockMenuOpen, setBlockMenuOpen] = useState(false);
+  const [currentBlock, setCurrentBlock] = useState<BlockTag>("p");
   const [cleanFeedback, setCleanFeedback] = useState<string | null>(null);
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -247,9 +261,34 @@ export function RichDescriptionEditor({
     }
   };
 
-  const handleInsertHeading = (tag: "h2" | "h3" | "h4" | "p") => {
+  // Style du bloc où se trouve le curseur (affiché dans le menu de styles)
+  useEffect(() => {
+    const onSel = () => {
+      const root = editorRef.current;
+      const sel = window.getSelection();
+      if (!root || !sel || sel.rangeCount === 0 || !root.contains(sel.anchorNode)) return;
+      let n: Node | null = sel.anchorNode;
+      while (n && n !== root) {
+        if (n.nodeType === 1) {
+          const t = (n as HTMLElement).tagName.toLowerCase();
+          if (["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"].includes(t)) {
+            setCurrentBlock(t as BlockTag);
+            return;
+          }
+        }
+        n = n.parentNode;
+      }
+      setCurrentBlock("p");
+    };
+    document.addEventListener("selectionchange", onSel);
+    return () => document.removeEventListener("selectionchange", onSel);
+  }, []);
+
+  const handleInsertHeading = (tag: BlockTag) => {
     if (mode !== "visual") return;
     document.execCommand("formatBlock", false, `<${tag}>`);
+    setCurrentBlock(tag);
+    setBlockMenuOpen(false);
     handleInput();
   };
 
@@ -543,40 +582,41 @@ export function RichDescriptionEditor({
           </button>
         </div>
 
-        {/* Titres et Paragraphes (H1 interdit pour le SEO, seul le titre du produit est H1) */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
+        {/* Style de bloc : Paragraphe, Titre 1 à 6, Bloc de citation */}
+        <div className="relative flex items-center border-r border-[#E6E0D4] pr-1.5 mr-1">
           <button
             type="button"
-            onClick={() => handleInsertHeading("p")}
-            className="px-2 py-1 rounded-lg text-xs font-semibold hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Paragraphe standard"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setBlockMenuOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#111111] hover:bg-[#EFECE6] min-w-[112px] justify-between"
+            title="Style du texte"
+            aria-haspopup="listbox"
+            aria-expanded={blockMenuOpen}
           >
-            P
+            <span>{BLOCK_OPTIONS.find((o) => o.tag === currentBlock)?.label || "Paragraphe"}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#666660]" />
           </button>
-          <button
-            type="button"
-            onClick={() => handleInsertHeading("h2")}
-            className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-[#EFECE6] text-[#111111]"
-            title="Titre H2 (Section principale)"
-          >
-            H2
-          </button>
-          <button
-            type="button"
-            onClick={() => handleInsertHeading("h3")}
-            className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-[#EFECE6] text-[#111111]"
-            title="Sous-titre H3"
-          >
-            H3
-          </button>
-          <button
-            type="button"
-            onClick={() => handleInsertHeading("h4")}
-            className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-[#EFECE6] text-[#111111]"
-            title="Sous-titre H4"
-          >
-            H4
-          </button>
+          {blockMenuOpen && (
+            <div className="absolute left-0 top-full mt-1 z-40 w-60 max-h-[70vh] overflow-y-auto rounded-2xl border border-[#E6E0D4] bg-white p-1.5 shadow-xl" role="listbox">
+              {BLOCK_OPTIONS.map((o) => (
+                <button
+                  key={o.tag}
+                  type="button"
+                  role="option"
+                  aria-selected={currentBlock === o.tag}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleInsertHeading(o.tag)}
+                  className={cn(
+                    "w-full flex items-center gap-2 rounded-xl px-3 py-2 text-left text-[#111111] hover:bg-[#F3EFE6]",
+                    currentBlock === o.tag && "bg-[#F3EFE6]"
+                  )}
+                >
+                  <span className="w-4 shrink-0 text-[#1F3A26]">{currentBlock === o.tag ? "✓" : ""}</span>
+                  <span className={o.preview}>{o.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Style de texte */}
@@ -866,7 +906,8 @@ export function RichDescriptionEditor({
           }}
           onDragLeave={() => setIsDraggingOver(false)}
           className={cn(
-            "p-4 min-h-[220px] max-h-[500px] overflow-y-auto text-sm text-[#111111] focus:outline-none transition-all",
+            "p-4 min-h-[220px] max-h-[500px] overflow-y-auto focus:outline-none transition-all [&_blockquote]:border-l-4 [&_blockquote]:border-amber-500 [&_blockquote]:pl-4 [&_blockquote]:my-4 [&_blockquote]:italic",
+            DESCRIPTION_TYPOGRAPHY,
             isDraggingOver && "bg-amber-50/50 ring-2 ring-dashed ring-amber-400"
           )}
           data-testid="rich-description-content-editable"

@@ -72,12 +72,13 @@ describe("Prompt 17-F : Suite de Sécurité & Nettoyage HTML Serveur", () => {
   });
 
   describe("2. Respect de la hiérarchie SEO et des balises autorisées", () => {
-    it("convertit systématiquement <h1> en <h2> pour préserver l'unicité du H1 produit", () => {
-      const html = "<h1>Titre Majeur du Produit</h1><p>Description normale</p>";
+    it("conserve les titres de niveau 1 à 6 (le rendu vitrine garde un seul <h1> par page)", () => {
+      const html = "<h1>Titre 1</h1><h2>Titre 2</h2><h3>Titre 3</h3><h4>Titre 4</h4><h5>Titre 5</h5><h6>Titre 6</h6><p>Texte</p>";
       const report = sanitizeProductDescription(html);
 
-      expect(report.cleanedHtml).toContain("<h2>Titre Majeur du Produit</h2>");
-      expect(report.cleanedHtml).not.toContain("<h1>");
+      for (let i = 1; i <= 6; i++) {
+        expect(report.cleanedHtml).toContain(`<h${i}>Titre ${i}</h${i}>`);
+      }
     });
 
     it("conserve les balises de structure légitimes (h2, h3, h4, p, ul, ol, li, strong, em, table)", () => {

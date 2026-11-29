@@ -2,7 +2,7 @@
  * Module d'assainissement HTML serveur strict pour les descriptions de produits (Prompt 17-F).
  * Conforme aux standards Kelio :
  * - Liste blanche stricte de balises et d'attributs via `sanitize-html`
- * - Remplacement automatique de <h1> par <h2> (hiérarchie SEO préservée)
+ * - Titres 1 à 6 conservés (le rendu vitrine présente le niveau 1 en <h2> : un seul <h1> par page)
  * - Conversion intelligente des anciens styles (inline styles -> balises sémantiques <strong>, <em>, <u>)
  * - Élimination absolue des vecteurs XSS (scripts, SVG, objets, forms, handlers on*, faux protocoles)
  * - Protection SSRF contre les IP privées / locales pour les images distantes
@@ -33,9 +33,12 @@ export interface SanitizeProductDescriptionOptions {
 export const ALLOWED_TAGS = [
   "p",
   "br",
+  "h1",
   "h2",
   "h3",
   "h4",
+  "h5",
+  "h6",
   "strong",
   "b",
   "em",
@@ -284,8 +287,6 @@ export function sanitizeProductDescription(
     allowProtocolRelative: false,
     disallowedTagsMode: "discard",
     transformTags: {
-      // Conversion stricte de h1 en h2
-      h1: "h2",
       // Harmonisation des balises de mise en gras
       b: "strong",
       i: "em",
