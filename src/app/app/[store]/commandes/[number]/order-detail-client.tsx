@@ -36,7 +36,7 @@ import {
 import { OrderProductBrief } from "@/components/app/order-product-brief";
 import { Order, OrderStatus, ORDER_STATUSES, ORDER_STATUS_LABELS, StatusHistoryEntry } from "@/server/data/types";
 import { MOCK_ORDERS } from "@/mock-data/orders";
-import { MOCK_TRACKING_TOKENS, MOCK_MESSAGE_TEMPLATES } from "@/mock-data/vague1-data";
+import { MOCK_MESSAGE_TEMPLATES } from "@/mock-data/vague1-data";
 import { MOCK_RECEIPTS_DATA } from "@/mock-data/receipts";
 import {
   buildReceiptWhatsAppMessage,
@@ -156,11 +156,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Jeton de suivi : seulement s'il existe vraiment (les commandes de la base n'en ont pas toujours)
-  const trackingRecord =
-    MOCK_TRACKING_TOKENS.find((t) => t.orderId === order.id || t.orderNumber === order.orderNumber) ||
-    MOCK_TRACKING_TOKENS[0];
-  const trackingToken: string | undefined = (order as { trackingToken?: string }).trackingToken || trackingRecord?.rawToken;
+  // Jeton de suivi : seulement celui de la commande elle-même (jamais un jeton de démonstration)
+  const trackingToken: string | undefined = (order as { trackingToken?: string }).trackingToken || undefined;
   const trackingUrl = trackingToken
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/suivi/${trackingToken}`
     : "";
