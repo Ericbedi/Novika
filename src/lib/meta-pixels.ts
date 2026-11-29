@@ -99,8 +99,8 @@ export function hashUserData(value: string, type: "email" | "phone" | "text" = "
   return createHash("sha256").update(normalized).digest("hex");
 }
 
-// Données initiales par boutique pour la démonstration et les tests
-const INITIAL_PIXELS: Record<string, ShopPixel[]> = {
+// Données de démonstration : UNIQUEMENT pour les tests automatisés (jamais de faux pixel sur une vraie boutique)
+const DEMO_PIXELS: Record<string, ShopPixel[]> = {
   "kelio": [
     {
       id: "pix_tg_01",
@@ -181,7 +181,7 @@ const AUDIT_LOGS: PixelAuditLog[] = [
 
 // Magasin en mémoire (thread-safe en Node / Next API)
 class MetaPixelsStore {
-  private pixels: Record<string, ShopPixel[]> = { ...INITIAL_PIXELS };
+  private pixels: Record<string, ShopPixel[]> = process.env.NODE_ENV === "test" ? { ...DEMO_PIXELS } : {};
   private settings: Record<string, StorePixelSettings> = { ...INITIAL_SETTINGS };
   private auditLogs: PixelAuditLog[] = [...AUDIT_LOGS];
 
