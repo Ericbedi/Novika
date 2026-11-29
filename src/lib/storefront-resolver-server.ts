@@ -6,8 +6,12 @@ import { saveShopProductsList } from "./products-store";
 import { createClient } from "./supabase/server";
 import { applyHomeConfig } from "./storefront-home-config";
 import { mergeStorefrontExtras } from "./storefront-extras";
+import { cache } from "react";
 
-export async function resolveStorefrontDataAsync(storeSlug: string): Promise<ResolvedStorefront> {
+/** Une seule lecture de la base par requête (la page et ses métadonnées partagent le résultat). */
+export const resolveStorefrontDataAsync = cache(resolveStorefrontDataAsyncImpl);
+
+async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<ResolvedStorefront> {
   let store: Store = {
     id: `store_${storeSlug}`,
     name: formatStoreSlugToName(storeSlug),
@@ -80,6 +84,31 @@ export async function resolveStorefrontDataAsync(storeSlug: string): Promise<Res
         sku: r.variant_title || "DEFAULT-SKU",
         variants: gv,
       }));
+
+      // Toutes les photos de chaque produit (la vue n'expose que la première) : miniatures sous l'image principale
+      try {
+        const ids = products.map((p: any) => p.id).filter(Boolean);
+        if (ids.length) {
+          const { data: mediaRows } = await (supabase as any)
+            .from("product_media")
+            .select("product_id, media_url, position, media_type")
+            .in("product_id", ids)
+            .order("position", { ascending: true });
+          const byProduct = new Map<string, string[]>();
+          for (const m of (mediaRows || []) as any[]) {
+            if (m.media_type && m.media_type !== "image") continue;
+            const list = byProduct.get(m.product_id) || [];
+            if (m.media_url && !list.includes(m.media_url)) list.push(m.media_url);
+            byProduct.set(m.product_id, list);
+          }
+          for (const p of products as any[]) {
+            const imgs = byProduct.get(p.id);
+            if (imgs && imgs.length) p.images = imgs;
+          }
+        }
+      } catch {
+        /* première image seulement */
+      }
 
       await mergeStorefrontExtras(supabase, storeSlug, products as any[]);
 

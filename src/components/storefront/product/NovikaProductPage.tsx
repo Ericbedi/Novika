@@ -159,11 +159,12 @@ export function NovikaProductPage({
 
   // Avis réels de commandes livrées
   const deliveredReviews = reviews.filter((r) => r.verifiedPurchase);
+  // Aucune note inventée : la ligne d'avis n'apparaît qu'avec de vrais avis de clients livrés
   const averageRating =
     deliveredReviews.length > 0
       ? (deliveredReviews.reduce((acc, r) => acc + r.rating, 0) / deliveredReviews.length).toFixed(1)
-      : "4.9";
-  const reviewCount = deliveredReviews.length > 0 ? deliveredReviews.length : 24;
+      : "0";
+  const reviewCount = deliveredReviews.length;
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -198,7 +199,8 @@ export function NovikaProductPage({
               </h1>
             </div>
 
-            {/* Note et avis réels */}
+            {/* Note et avis réels (masqués s'il n'y en a pas encore) */}
+            {reviewCount > 0 && (
             <div className="flex items-center gap-2 text-xs">
               <div className="flex items-center gap-0.5 text-amber-500">
                 {[...Array(5)].map((_, i) => (
@@ -216,6 +218,17 @@ export function NovikaProductPage({
               <span className="font-semibold text-[#121212]">{averageRating}</span>
               <span className="text-[#888880]">·</span>
               <span className="text-[#666660] font-semibold">{reviewCount} avis clients réels</span>
+            </div>
+            )}
+
+            {/* Prix (identique pour tous les produits, suit la formule ou la quantité choisie) */}
+            <div className="flex items-baseline gap-3 pt-1">
+              <span className="text-2xl sm:text-3xl font-bold text-[var(--sf-primary,#121212)]">{formatFcfa(effectivePrice)}</span>
+              {compareAtPrice > basePrice && (
+                <span className="text-sm sm:text-base text-[#999990] line-through">
+                  {formatFcfa(compareAtPrice * selectedPackQuantity)}
+                </span>
+              )}
             </div>
           </div>
 
@@ -341,7 +354,7 @@ export function NovikaProductPage({
             </div>
           ) : (
             /* Sélecteur de quantité simple (− 1 +) si aucune formule (Prompt 17-L) */
-            <div className={cn("space-y-1.5", !SHOW_QUICK_BUY_ACTIONS && "hidden")}>
+            <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#121212] block">
                 Quantité :
               </label>
