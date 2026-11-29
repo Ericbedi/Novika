@@ -27,6 +27,7 @@ import { QuantityOffer, OrderFormSettings, ShopGuarantee } from "@/server/data/p
 import { CustomerReview } from "@/server/data/storefront-types";
 import { ProductGallery } from "./ProductGallery";
 import { ScarcityStockBadge } from "./ScarcityStockBadge";
+import { Reveal } from "./reveal";
 import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
 import { VariantPicker } from "@/components/storefront/product/variant-picker";
@@ -170,7 +171,7 @@ export function NovikaProductPage({
       {/* Grille principale : Galerie (gauche) & Fiche d'achat COD (droite) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
         {/* Colonne Galerie (6 colonnes sur grand écran) */}
-        <div className="space-y-4">
+        <div className="space-y-4 sf-enter">
           <ProductGallery
             images={product.images || []}
             productTitle={product.title || product.name}
@@ -181,7 +182,7 @@ export function NovikaProductPage({
         </div>
 
         {/* Colonne Détails & Formulaire COD (6 colonnes sur grand écran) */}
-        <div className="space-y-6">
+        <div className="space-y-6 sf-enter" style={{ ["--sf-delay" as string]: "140ms" }}>
           {/* En-tête : Titre, Étoiles réelles & Partage */}
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-4">
@@ -282,7 +283,7 @@ export function NovikaProductPage({
                       key={offer.id}
                       onClick={() => setSelectedPackQuantity(offer.quantity)}
                       className={cn(
-                        "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-all",
+                        "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.99]",
                         isSelected
                           ? "border-[var(--sf-primary,#C2410C)] bg-[#FFFBF7]"
                           : "border-black/[0.08] bg-white hover:border-black/20"
@@ -295,7 +296,7 @@ export function NovikaProductPage({
                             isSelected ? "border-[var(--sf-primary,#C2410C)]" : "border-gray-300"
                           )}
                         >
-                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-primary,#C2410C)]" />}
+                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-primary,#C2410C)] sf-pop" />}
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
@@ -393,7 +394,7 @@ export function NovikaProductPage({
                 <a
                   href="#cod-order-form"
                   data-testid="btn-buy-now"
-                  className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
+                  className="sf-cta-shine transition-transform active:scale-[0.98] w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-md bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] hover:opacity-90 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer text-center"
                 >
                   <span>Je commande</span>
                 </a>
@@ -422,7 +423,7 @@ export function NovikaProductPage({
 
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
-            <div className="pt-6 border-t border-black/[0.08] space-y-3">
+            <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
               <h3 className="text-sm font-semibold text-[#121212] uppercase tracking-wider">
                 Description du produit
               </h3>
@@ -431,7 +432,7 @@ export function NovikaProductPage({
                 productTitle={product.title || product.name}
                 isStorefront={true}
               />
-            </div>
+            </Reveal>
           )}
         </div>
       </div>
@@ -441,25 +442,25 @@ export function NovikaProductPage({
         <div className="pt-12 border-t border-black/[0.08] space-y-12">
           {/* Bloc de réassurance */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+            <Reveal delay={0} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <Truck className="w-6 h-6 text-[#121212] mx-auto" />
               <h4 className="text-xs font-semibold uppercase tracking-wider">Livraison Express Gratuite</h4>
               <p className="text-[11px] text-[#666660]">Livré en 24h à 48h directement à votre domicile ou bureau.</p>
-            </div>
-            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+            </Reveal>
+            <Reveal delay={90} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <ShieldCheck className="w-6 h-6 text-[#121212] mx-auto" />
               <h4 className="text-xs font-semibold uppercase tracking-wider">Paiement après vérification</h4>
               <p className="text-[11px] text-[#666660]">Ouvrez le colis, inspectez votre commande, puis payez le livreur.</p>
-            </div>
-            <div className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
+            </Reveal>
+            <Reveal delay={180} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <CheckCircle2 className="w-6 h-6 text-[#121212] mx-auto" />
               <h4 className="text-xs font-semibold uppercase tracking-wider">Garantie 100% Satisfait</h4>
               <p className="text-[11px] text-[#666660]">Échange immédiat sans frais si le produit ne correspond pas.</p>
-            </div>
+            </Reveal>
           </div>
 
           {/* Tableau comparatif honnête */}
-          <div className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-6">
+          <Reveal className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-6">
             <h3 className="text-lg sm:text-xl font-semibold text-center text-[#121212] tracking-tight">
               Pourquoi choisir notre produit authentique ?
             </h3>
@@ -499,10 +500,10 @@ export function NovikaProductPage({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Reveal>
 
           {/* FAQ Accordion */}
-          <div className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
+          <Reveal className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
             <h3 className="text-lg sm:text-xl font-semibold text-[#121212] tracking-tight">
               Questions fréquentes
             </h3>
@@ -520,7 +521,7 @@ export function NovikaProductPage({
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       )}
 
