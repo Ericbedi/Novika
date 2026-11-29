@@ -110,6 +110,12 @@ export async function pullAndMergeProducts(shopSlug: string): Promise<boolean> {
       const images = rp.images && rp.images.length ? rp.images : l.images;
       byId.set(rp.id, { ...rp, images });
       changed = true;
+    } else if (rp.slug && rp.slug !== l.slug && ts(rp.updatedAt) >= ts(l.updatedAt)) {
+      // Le slug est rendu unique par le serveur (adresses /produits/<slug> sans nom de boutique) :
+      // la copie de cet appareil reprend l'adresse décidée par le serveur, sinon le bouton « voir » ouvrirait une autre boutique.
+      const seo = (l as { seo?: Record<string, unknown> }).seo;
+      byId.set(l.id, { ...l, slug: rp.slug, ...(seo ? { seo: { ...seo, slug: rp.slug } } : {}) } as Product);
+      changed = true;
     }
   }
 
