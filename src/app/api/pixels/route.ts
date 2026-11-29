@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { loadPixelConfig, savePixelConfig } from "@/server/meta/pixel-config";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import {
   metaPixelsStore,
@@ -23,13 +24,15 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const storeSlug = searchParams.get("store") || "kelio";
     const role = await getUserRole(req);
+    // Configuration enregistrée en base (plus de pixels perdus à chaque mise à jour du site)
+    await loadPixelConfig(storeSlug);
 
     if (!canViewPixels(role)) {
       // Vitrine publique : seuls les identifiants des pixels actifs (nécessaires au suivi des pubs), sans journal ni réglages internes
       const publicPixels = metaPixelsStore
         .getPixels(storeSlug, false)
         .filter((p) => p.isActive)
-        .map((p) => ({ id: p.id, pixelId: p.pixelId, isActive: true, applyToAllProducts: p.applyToAllProducts, productIds: p.productIds }));
+        .map((p) => ({ id: p.id, pixelId: p.pixelId, isActive: true, applyToAllProducts: p.applyToAllProducts, productIds: p.productIds, capiTrigger: p.capiTrigger }));
       return NextResponse.json({ success: true, storeSlug, pixels: publicPixels, settings: metaPixelsStore.getSettings(storeSlug), canManage: false });
     }
 
@@ -89,6 +92,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Vérification de la limite de 3 pixels et des doublons côté serveur
+    await loadPixelConfig(storeSlug);
     const current = metaPixelsStore.getPixels(storeSlug, false);
     const check = canAddPixel(current, pixelId);
     if (!check.allowed) {
@@ -114,6 +118,7 @@ export async function POST(req: NextRequest) {
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
+    await savePixelConfig(storeSlug);
 
     return NextResponse.json({
       success: true,
@@ -143,9 +148,11 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Boutique requise." }, { status: 400 });
     }
 
+    await loadPixelConfig(storeSlug);
     // Mise à jour des paramètres globaux de la boutique (ex: orderEventToSend)
     if (settingsUpdate) {
       const s = metaPixelsStore.updateSettings(storeSlug, settingsUpdate.orderEventToSend);
+      await savePixelConfig(storeSlug);
       return NextResponse.json({ success: true, settings: s });
     }
 
@@ -157,6 +164,7 @@ export async function PUT(req: NextRequest) {
     if (!res.success) {
       return NextResponse.json({ error: res.error }, { status: 400 });
     }
+    await savePixelConfig(storeSlug);
 
     return NextResponse.json({
       success: true,
@@ -187,10 +195,12 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Identifiant du pixel requis." }, { status: 400 });
     }
 
+    await loadPixelConfig(storeSlug);
     const res = metaPixelsStore.deletePixel(storeSlug, id, `${role} (API)`);
     if (!res.success) {
       return NextResponse.json({ error: res.error }, { status: 400 });
     }
+    await savePixelConfig(storeSlug);
 
     return NextResponse.json({
       success: true,

@@ -154,7 +154,7 @@ const DEMO_PIXELS: Record<string, ShopPixel[]> = {
 };
 
 // Réglages globaux par boutique
-const INITIAL_SETTINGS: Record<string, StorePixelSettings> = {
+const DEMO_SETTINGS: Record<string, StorePixelSettings> = {
   "kelio": {
     storeSlug: "kelio",
     orderEventToSend: "Purchase",
@@ -182,8 +182,26 @@ const AUDIT_LOGS: PixelAuditLog[] = [
 // Magasin en mémoire (thread-safe en Node / Next API)
 class MetaPixelsStore {
   private pixels: Record<string, ShopPixel[]> = process.env.NODE_ENV === "test" ? { ...DEMO_PIXELS } : {};
-  private settings: Record<string, StorePixelSettings> = { ...INITIAL_SETTINGS };
-  private auditLogs: PixelAuditLog[] = [...AUDIT_LOGS];
+  private settings: Record<string, StorePixelSettings> = process.env.NODE_ENV === "test" ? { ...DEMO_SETTINGS } : {};
+  private auditLogs: PixelAuditLog[] = process.env.NODE_ENV === "test" ? [...AUDIT_LOGS] : [];
+
+  /** Charge la configuration enregistrée en base pour une boutique (remplace l'état en mémoire). */
+  hydrate(storeSlug: string, data: { pixels?: ShopPixel[]; settings?: StorePixelSettings; audit?: PixelAuditLog[] } | null | undefined): void {
+    if (!data) return;
+    this.pixels[storeSlug] = Array.isArray(data.pixels) ? data.pixels : [];
+    if (data.settings) this.settings[storeSlug] = data.settings;
+    const others = this.auditLogs.filter((l) => l.storeSlug !== storeSlug);
+    this.auditLogs = [...(Array.isArray(data.audit) ? data.audit : []), ...others];
+  }
+
+  /** État complet d'une boutique, à enregistrer en base (jeton compris, jamais renvoyé au navigateur). */
+  snapshot(storeSlug: string): { pixels: ShopPixel[]; settings: StorePixelSettings; audit: PixelAuditLog[] } {
+    return {
+      pixels: this.pixels[storeSlug] || [],
+      settings: this.getSettings(storeSlug),
+      audit: this.auditLogs.filter((l) => l.storeSlug === storeSlug).slice(0, 50),
+    };
+  }
 
   getPixels(storeSlug: string, maskSecret: boolean = true): ShopPixel[] {
     const list = this.pixels[storeSlug] || [];

@@ -452,6 +452,15 @@ export function StandardOrderForm({
             productId: product.id,
             quantity: activeOffer.quantity || 1,
             country: countryCode || undefined,
+            // Pour l'envoi serveur à Meta : uniquement si le visiteur a accepté les cookies marketing
+            meta: (() => {
+              if (typeof window === "undefined") return undefined;
+              let consent = false;
+              try { consent = window.localStorage.getItem("afribuilder_consent_marketing") === "true"; } catch { /* ignoré */ }
+              if (!consent) return { consent: false };
+              const ck = (n: string) => document.cookie.split("; ").find((c) => c.startsWith(n + "="))?.split("=")[1];
+              return { consent: true, fbp: ck("_fbp"), fbc: ck("_fbc"), url: window.location.href.split("#")[0] };
+            })(),
             variantLabel: (() => { const n = product.variants?.find((v) => v.id === selectedVariantId)?.name; return n && n !== "Standard" ? n : undefined; })(),
             hp: (typeof document !== "undefined" ? (document.getElementById(`${formId}-hp`) as HTMLInputElement | null)?.value : "") || undefined,
           }),

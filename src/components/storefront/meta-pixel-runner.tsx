@@ -157,20 +157,20 @@ export function MetaPixelRunner({
     const handleOrderCompleted = (e: any) => {
       const detail = e.detail || {};
       const eventId = detail.eventId || `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const targetEvent = settings.orderEventToSend || "Purchase";
-
-      window.fbq(
-        "track",
-        targetEvent,
-        {
-          content_name: detail.productName || productName,
-          content_ids: [detail.productId || productId],
-          value: Math.round(detail.amount || salePrice || 0),
-          currency: currency === "XAF" ? "XAF" : "XOF",
-          order_id: detail.orderNumber,
-        },
-        { eventID: eventId }
-      );
+      const params = {
+        content_name: detail.productName || productName,
+        content_ids: [detail.productId || productId],
+        value: Math.round(detail.amount || salePrice || 0),
+        currency: currency === "XAF" ? "XAF" : "XOF",
+        order_id: detail.orderNumber,
+      };
+      // Par pixel : si l'achat est compté à la livraison (envoi serveur), le navigateur n'envoie qu'un « Lead »
+      // à la commande, pour ne pas compter deux achats.
+      const active = pixels.filter((p) => p.isActive && (p.applyToAllProducts || (productId && p.productIds?.includes(productId))));
+      for (const p of active) {
+        const evt = p.capiTrigger === "on_delivery" ? "Lead" : settings.orderEventToSend || "Purchase";
+        window.fbq("trackSingle", p.pixelId, evt, params, { eventID: eventId });
+      }
     };
 
     window.addEventListener("novika:initiate_checkout", handleInitiateCheckout);

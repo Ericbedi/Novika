@@ -10,6 +10,7 @@ import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
 import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
+import { sendCapiEvent } from "@/server/meta/capi";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
       customerEmail,
       country,
       variantLabel,
+      meta: rawMeta,
     } = body;
     const orderCountry = /^[A-Za-z]{2}$/.test(String(country ?? "")) ? String(country).toUpperCase() : undefined;
 
@@ -123,6 +125,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Commande non configurée sur le serveur." }, { status: 500 });
     }
 
+    // Données Meta (API Conversions) : seulement si le visiteur a accepté les cookies marketing
+    const s = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : undefined);
+    const orderMeta =
+      rawMeta && typeof rawMeta === "object" && (rawMeta as any).consent === true
+        ? {
+            consent: true,
+            fbp: s((rawMeta as any).fbp, 120),
+            fbc: s((rawMeta as any).fbc, 300),
+            url: s((rawMeta as any).url, 500),
+            ua: s(req.headers.get("user-agent"), 400),
+            ip: clientIp(req),
+          }
+        : { consent: false };
+
     const supabase = await createClient();
     // Anti-spam : limites par adresse IP et par numéro de téléphone
     const ip = clientIp(req);
@@ -149,6 +165,7 @@ export async function POST(req: NextRequest) {
         city,
         deliveryAddress,
         variantLabel: typeof variantLabel === "string" ? variantLabel.slice(0, 80) : undefined,
+        meta: orderMeta,
         subtotal,
         productId: targetProductId,
         quantity: orderQty,
@@ -163,6 +180,21 @@ export async function POST(req: NextRequest) {
         { success: false, error: data?.error || "Votre commande n'a pas pu être enregistrée. Réessayez." },
         { status: error ? 500 : 422 }
       );
+    }
+
+    // API Conversions de Meta (pixels réglés « à la commande ») — jamais bloquant
+    if (orderMeta.consent) {
+      await sendCapiEvent(storeSlug, "on_order", {
+        orderNumber: data.order_number || orderNumber,
+        total: Number(data.total_amount) || Number(subtotal) || 0,
+        phone: String(customerPhone),
+        name: String(customerName),
+        city: String(city),
+        country: orderCountry || shopRow?.country_code || undefined,
+        productIds: [String(targetProductId)],
+        quantity: orderQty,
+        meta: orderMeta as any,
+      }).catch(() => 0);
     }
 
     // Dispatch automatique vers la closeuse active la moins chargée (de préférence du même pays) — jamais bloquant
@@ -304,6 +336,29 @@ export async function PATCH(req: NextRequest) {
     });
     if (error || !data?.success) {
       return NextResponse.json({ success: false, error: data?.error || "Mise à jour impossible." }, { status: error ? 500 : 422 });
+    }
+    // Commande livrée : achat réel envoyé à Meta (pixels réglés « à la livraison »), si le client avait accepté les cookies
+    if (status === "delivered") {
+      try {
+        const { data: om } = await (supabase as any).rpc("order_meta_server", { p_secret: secret, p_slug: store, p_order_number: orderNumber });
+        const meta = om?.source?.meta;
+        if (om && meta?.consent === true) {
+          await sendCapiEvent(store, "on_delivery", {
+            orderNumber: om.order_number,
+            total: Number(om.total) || 0,
+            currency: om.currency,
+            phone: om.phone,
+            name: om.name,
+            city: om.city,
+            country: om.country,
+            productIds: Array.isArray(om.product_ids) ? om.product_ids.map(String) : [],
+            quantity: Number(om.quantity) || 1,
+            meta,
+          });
+        }
+      } catch {
+        /* jamais bloquant */
+      }
     }
     return NextResponse.json({ success: true, status: data.status });
   } catch {
