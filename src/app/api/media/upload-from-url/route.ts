@@ -13,7 +13,7 @@ import {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { url, storeSlug = "lome-glow", altText = "", contextType = "product" } = body;
+    const { url, storeSlug = "kelio", altText = "", contextType = "product" } = body;
 
     if (!url || typeof url !== "string") {
       return NextResponse.json({ error: "L'URL de l'image est obligatoire." }, { status: 400 });

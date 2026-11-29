@@ -5,7 +5,7 @@ export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const mediaId = searchParams.get("id");
-    const storeSlug = searchParams.get("storeSlug") || "lome-glow";
+    const storeSlug = searchParams.get("storeSlug") || "kelio";
 
     if (!mediaId) {
       return NextResponse.json({ error: "Identifiant du média manquant." }, { status: 400 });

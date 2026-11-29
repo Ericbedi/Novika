@@ -101,10 +101,10 @@ export function hashUserData(value: string, type: "email" | "phone" | "text" = "
 
 // Données initiales par boutique pour la démonstration et les tests
 const INITIAL_PIXELS: Record<string, ShopPixel[]> = {
-  "lome-glow": [
+  "kelio": [
     {
       id: "pix_tg_01",
-      storeSlug: "lome-glow",
+      storeSlug: "kelio",
       name: "Pixel Togo – Montres & Santé",
       pixelId: "109283746501928",
       isActive: true,
@@ -120,7 +120,7 @@ const INITIAL_PIXELS: Record<string, ShopPixel[]> = {
     },
     {
       id: "pix_tg_02",
-      storeSlug: "lome-glow",
+      storeSlug: "kelio",
       name: "Pixel Retargeting Beauté",
       pixelId: "982341098456123",
       isActive: true,
@@ -155,8 +155,8 @@ const INITIAL_PIXELS: Record<string, ShopPixel[]> = {
 
 // Réglages globaux par boutique
 const INITIAL_SETTINGS: Record<string, StorePixelSettings> = {
-  "lome-glow": {
-    storeSlug: "lome-glow",
+  "kelio": {
+    storeSlug: "kelio",
     orderEventToSend: "Purchase",
   },
   "abidjan-bio": {
@@ -169,7 +169,7 @@ const INITIAL_SETTINGS: Record<string, StorePixelSettings> = {
 const AUDIT_LOGS: PixelAuditLog[] = [
   {
     id: "aud_01",
-    storeSlug: "lome-glow",
+    storeSlug: "kelio",
     action: "create",
     pixelId: "109283746501928",
     pixelName: "Pixel Togo – Montres & Santé",

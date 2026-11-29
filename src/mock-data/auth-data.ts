@@ -4,12 +4,12 @@ export const MOCK_USERS: UserSession[] = [
   {
     userId: "usr_owner_verified",
     fullName: "Promises Bedi",
-    email: "direction@lome-glow.com",
+    email: "direction@kelio.com",
     country: "TG",
     phone: "+22890123456",
     isEmailVerified: true,
     role: "owner",
-    storeSlug: "lome-glow",
+    storeSlug: "kelio",
     createdAt: "2026-10-01T08:00:00Z",
   },
   {

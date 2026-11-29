@@ -223,7 +223,7 @@ export const MOCK_BILLING_PLANS: PlanBillingTier[] = [
   },
 ];
 
-// Métriques d'usage réelles pour la boutique active (lome-glow)
+// Métriques d'usage réelles pour la boutique active (kelio)
 export const MOCK_STORE_USAGE: StoreUsageMetrics = {
   storeId: "",
   billingPeriodStart: "2026-11-01T00:00:00Z",

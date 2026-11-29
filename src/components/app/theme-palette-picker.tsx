@@ -315,7 +315,7 @@ export function ThemePalettePicker({
                   className="h-4 w-4 rounded-full"
                   style={{ backgroundColor: selectedHex }}
                 />
-                <span className="text-xs font-black text-[#111111]">Lomé Glow</span>
+                <span className="text-xs font-black text-[#111111]">Kelio</span>
               </div>
               <ShoppingBag className="h-3.5 w-3.5 text-[#666660]" />
             </div>

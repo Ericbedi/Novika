@@ -502,7 +502,7 @@ export function getPendingOrdersCountForProduct(shopSlug: string, productId: str
       }
     } catch {}
   }
-  if (allOrders.length === 0 && shopSlug === "lome-glow") {
+  if (allOrders.length === 0 && shopSlug === "kelio") {
     allOrders = MOCK_ORDERS;
   }
 

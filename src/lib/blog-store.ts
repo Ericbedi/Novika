@@ -31,7 +31,7 @@ export function getShopBlogStorageKey(shopSlug: string): string {
 const DEMO_BLOG_POSTS: BlogPost[] = [
   {
     id: "post_01",
-    storeSlug: "lome-glow",
+    storeSlug: "kelio",
     title: "5 rituels naturels pour illuminer votre teint au quotidien",
     slug: "5-rituels-naturels-pour-illuminer-votre-teint",
     excerpt:
@@ -57,7 +57,7 @@ const DEMO_BLOG_POSTS: BlogPost[] = [
   },
   {
     id: "post_02",
-    storeSlug: "lome-glow",
+    storeSlug: "kelio",
     title: "Pourquoi le café aux champignons médicinaux transforme la concentration au travail",
     slug: "cafe-champignons-medicinaux-concentration-travail",
     excerpt:
@@ -102,7 +102,7 @@ export function getShopBlogPosts(shopSlug: string): BlogPost[] {
     return memoryBlogPosts.get(shopSlug)!;
   }
 
-  if (shopSlug === "lome-glow") {
+  if (shopSlug === "kelio") {
     return DEMO_BLOG_POSTS;
   }
 

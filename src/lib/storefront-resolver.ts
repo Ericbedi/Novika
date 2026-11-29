@@ -41,7 +41,7 @@ export function formatStoreSlugToName(slug: string): string {
 
 /**
  * Résout les données d'une vitrine de manière strictement étanche par boutique (Prompt 08).
- * Pour 'lome-glow' (boutique fondatrice de dev) : données de démonstration autorisées.
+ * Pour 'kelio' (boutique fondatrice de dev) : données de démonstration autorisées.
  * Pour TOUTE AUTRE boutique (ex: 'kelio', nouvelles boutiques) : UNIQUEMENT les données réelles
  * de l'admin. Si vide ou non configurée, aucun texte de démo n'est injecté.
  */

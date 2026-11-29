@@ -6,7 +6,7 @@ import { UserRole } from "@/server/data/types";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const shopId = searchParams.get("shopId") || searchParams.get("store") || "lome-glow";
+    const shopId = searchParams.get("shopId") || searchParams.get("store") || "kelio";
     const draft = searchParams.get("draft") === "true";
 
     const theme = await getShopTheme(shopId, { draft });

@@ -8,7 +8,7 @@ import { mergeStorefrontExtras } from "@/lib/storefront-extras";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("store") || "lome-glow";
+    const storeSlug = searchParams.get("store") || "kelio";
     const productIdOrSlug = searchParams.get("id") || searchParams.get("slug");
 
     // 1. Tentative de lecture Supabase via la vue unifiée product_availability

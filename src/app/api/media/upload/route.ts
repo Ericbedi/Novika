@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const storeSlug = (formData.get("storeSlug") as string) || "lome-glow";
+    const storeSlug = (formData.get("storeSlug") as string) || "kelio";
     const altText = (formData.get("altText") as string) || "";
     const contextType = (formData.get("contextType") as string) || "product";
 

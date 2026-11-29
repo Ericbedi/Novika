@@ -360,7 +360,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
                     type="text"
                     value={activeSlide.destinationUrl || ""}
                     onChange={(e) => updateActiveSlide({ destinationUrl: e.target.value })}
-                    placeholder="/boutique/lome-glow/catalogue"
+                    placeholder="/boutique/kelio/catalogue"
                     className="w-full px-3 py-2 text-xs rounded-xl border border-black/10 bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-black font-mono"
                   />
                 </div>

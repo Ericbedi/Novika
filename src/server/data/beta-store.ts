@@ -449,7 +449,7 @@ class BetaStoreService {
     inv.activatedAt = new Date().toISOString();
     inv.fullName = profile.fullName;
 
-    return { success: true, storeSlug: "lome-glow" };
+    return { success: true, storeSlug: "kelio" };
   }
 }
 

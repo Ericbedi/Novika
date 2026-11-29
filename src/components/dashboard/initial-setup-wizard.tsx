@@ -16,7 +16,7 @@ export function InitialSetupWizard({
   isOpen,
   onClose,
   onComplete,
-  initialStoreName = "Lomé Glow Cosmétiques",
+  initialStoreName = "Kelio",
   initialCountry = "TG",
 }: InitialSetupWizardProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -127,7 +127,7 @@ export function InitialSetupWizard({
                   required
                   value={storeName}
                   onChange={(e) => handleNameChange(e.target.value)}
-                  placeholder="Ex : Lomé Glow Cosmétiques"
+                  placeholder="Ex : Ma Boutique"
                   className="w-full px-4 py-3 rounded-xl border border-black/15 bg-white text-sm font-semibold text-[#111111] focus:outline-hidden focus:border-black shadow-2xs"
                 />
               </div>
@@ -143,7 +143,7 @@ export function InitialSetupWizard({
                     required
                     value={subdomain}
                     onChange={(e) => handleSubdomainChange(e.target.value)}
-                    placeholder="lome-glow"
+                    placeholder="kelio"
                     className="flex-1 px-1 text-xs font-bold text-[#111111] focus:outline-hidden bg-transparent"
                   />
                   <span className="text-xs font-bold text-[#666660] select-none">.afribuilder.store</span>

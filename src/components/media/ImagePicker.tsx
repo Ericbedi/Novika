@@ -41,7 +41,7 @@ export function ImagePicker({
   isOpen,
   onClose,
   onSelectImage,
-  storeSlug = "lome-glow",
+  storeSlug = "kelio",
   context = "description",
   defaultAlt = "",
   showFormatOptions = false,

@@ -66,8 +66,8 @@ describe("Prompt 12-b Phase 2 : Vitrine Novika Classique (Phase 2 Tests Unitaire
   });
 
   describe("2. Blog Data Store (src/lib/blog-store.ts)", () => {
-    it("renvoie les articles de démonstration pour lome-glow avec commentaires désactivés par défaut", () => {
-      const posts = getShopBlogPosts("lome-glow");
+    it("renvoie les articles de démonstration pour kelio avec commentaires désactivés par défaut", () => {
+      const posts = getShopBlogPosts("kelio");
       expect(posts.length).toBeGreaterThan(0);
       posts.forEach((p) => {
         expect(p.commentsEnabled).toBe(false);
@@ -78,14 +78,14 @@ describe("Prompt 12-b Phase 2 : Vitrine Novika Classique (Phase 2 Tests Unitaire
 
     it("recherche un article par slug exact sans jamais se replier sur un autre article", () => {
       const post = getBlogPostBySlug({
-        shopSlug: "lome-glow",
+        shopSlug: "kelio",
         slug: "5-rituels-naturels-pour-illuminer-votre-teint",
       });
       expect(post).not.toBeNull();
       expect(post?.title).toContain("5 rituels naturels");
 
       const unknown = getBlogPostBySlug({
-        shopSlug: "lome-glow",
+        shopSlug: "kelio",
         slug: "article-inexistant-xyz",
       });
       expect(unknown).toBeNull();
@@ -115,8 +115,8 @@ describe("Prompt 12-b Phase 2 : Vitrine Novika Classique (Phase 2 Tests Unitaire
 
       expect(getShopBlogPosts("boutique-vide").length).toBe(1);
       expect(getBlogPostBySlug({ shopSlug: "boutique-vide", slug: "article-specifique" })).not.toBeNull();
-      // Toujours introuvable dans lome-glow
-      expect(getBlogPostBySlug({ shopSlug: "lome-glow", slug: "article-specifique" })).toBeNull();
+      // Toujours introuvable dans kelio
+      expect(getBlogPostBySlug({ shopSlug: "kelio", slug: "article-specifique" })).toBeNull();
     });
   });
 
@@ -154,7 +154,7 @@ describe("Prompt 12-b Phase 2 : Vitrine Novika Classique (Phase 2 Tests Unitaire
   });
 
   describe("4. Exportation, Importation et Duplication de Thème", () => {
-    const shopId = "lome-glow";
+    const shopId = "kelio";
 
     it("exporte un JSON propre sans données privées ni PII", async () => {
       const jsonStr = await exportThemeToJson(shopId);
@@ -193,7 +193,7 @@ describe("Prompt 12-b Phase 2 : Vitrine Novika Classique (Phase 2 Tests Unitaire
 
     it("duplique un thème d'une boutique source vers une boutique cible", async () => {
       const dupResult = await duplicateThemeToShop({
-        sourceShopId: "lome-glow",
+        sourceShopId: "kelio",
         targetShopId: "abidjan-dup",
         actorId: "owner",
       });

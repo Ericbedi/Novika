@@ -4,7 +4,7 @@ import { getShopMediaItems, getShopStorageUsage } from "@/lib/media-storage";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("storeSlug") || "lome-glow";
+    const storeSlug = searchParams.get("storeSlug") || "kelio";
     const searchQuery = searchParams.get("search")?.toLowerCase().trim() || "";
     const filterUsage = searchParams.get("usage"); // "used", "unused", "all"
 

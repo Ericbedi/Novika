@@ -32,7 +32,7 @@ interface ProductPerformanceClientProps {
 
 export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClientProps) {
   const { activeRole } = useApp();
-  const isFounderDemoStore = storeSlug === "lome-glow";
+  const isFounderDemoStore = storeSlug === "kelio";
   const canSeeFinancials = canViewProductFinancials(activeRole);
 
   const [period, setPeriod] = useState<IndicatorPeriod>("30d");

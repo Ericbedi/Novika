@@ -10,7 +10,7 @@ import { AI_CONFIG } from "@/config/ai";
 const storeMonthlyUsage = new Map<string, number>();
 
 const GenerateSchema = z.object({
-  storeSlug: z.string().default("lome-glow"),
+  storeSlug: z.string().default("kelio"),
   userRole: z.string().default("owner"),
   confirmedRights: z.boolean().refine((val) => val === true, {
     message: "Vous devez confirmer avoir le droit d'utiliser ces images et informations.",

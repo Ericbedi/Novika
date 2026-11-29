@@ -5,7 +5,7 @@ import { DEFAULT_WEEKLY_SCALING_HISTORY } from "@/lib/scaling";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("store") || "lome-glow";
+    const storeSlug = searchParams.get("store") || "kelio";
 
     const supabase = await createClient();
 

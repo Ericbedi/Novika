@@ -6,7 +6,7 @@ import { UserRole } from "@/server/data/types";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const shopId = searchParams.get("shopId") || "lome-glow";
+    const shopId = searchParams.get("shopId") || "kelio";
     const role = (request.headers.get("x-user-role") || "owner") as UserRole;
 
     if (!canEditStore(role)) {

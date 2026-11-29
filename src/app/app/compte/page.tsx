@@ -9,7 +9,7 @@ export default function AccountPage() {
       description="Profil, sécurité, mot de passe et préférences de notification"
       section="Compte"
       icon={UserCheck}
-      backHref="/app/lome-glow"
+      backHref="/app/kelio"
       promptStep="5.B"
     />
   );

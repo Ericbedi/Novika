@@ -86,23 +86,23 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
 
   describe("2. Jeton de prévisualisation signé (1h de validité)", () => {
     it("génère un jeton valide vérifiable pour la même boutique et le même produit", () => {
-      const token = generatePreviewToken("prod_99", "lome-glow");
+      const token = generatePreviewToken("prod_99", "kelio");
       expect(typeof token).toBe("string");
       expect(token.length).toBeGreaterThan(10);
 
-      const isValid = verifyPreviewToken(token, "prod_99", "lome-glow");
+      const isValid = verifyPreviewToken(token, "prod_99", "kelio");
       expect(isValid).toBe(true);
     });
 
     it("rejette un jeton avec un mauvais productId ou une mauvaise boutique", () => {
-      const token = generatePreviewToken("prod_99", "lome-glow");
-      expect(verifyPreviewToken(token, "prod_different", "lome-glow")).toBe(false);
+      const token = generatePreviewToken("prod_99", "kelio");
+      expect(verifyPreviewToken(token, "prod_different", "kelio")).toBe(false);
       expect(verifyPreviewToken(token, "prod_99", "autre-boutique")).toBe(false);
     });
 
     it("rejette un jeton expiré ou corrompu", () => {
-      expect(verifyPreviewToken("invalid_garbage_token", "prod_99", "lome-glow")).toBe(false);
-      expect(verifyPreviewToken(null, "prod_99", "lome-glow")).toBe(false);
+      expect(verifyPreviewToken("invalid_garbage_token", "prod_99", "kelio")).toBe(false);
+      expect(verifyPreviewToken(null, "prod_99", "kelio")).toBe(false);
     });
   });
 
@@ -207,7 +207,7 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
 
   describe("4. Résolution tolérante de route & Normalisation", () => {
     beforeAll(() => {
-      saveShopProductsList("lome-glow", [
+      saveShopProductsList("kelio", [
         {
           id: "prod_01",
           slug: "cafe-bio-champignon-vitality",
@@ -236,46 +236,46 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
     });
 
     it("retrouve un produit par son id exact, slug exact ou short_code", () => {
-      const resById = findProductInShopRaw("lome-glow", "prod_01");
+      const resById = findProductInShopRaw("kelio", "prod_01");
       expect(resById.product).not.toBeNull();
       expect(resById.matchedBy).toBe("id");
 
-      const resBySlug = findProductInShopRaw("lome-glow", "cafe-bio-champignon-vitality");
+      const resBySlug = findProductInShopRaw("kelio", "cafe-bio-champignon-vitality");
       expect(resBySlug.product).not.toBeNull();
       expect(resBySlug.matchedBy).toBe("slug");
     });
 
     it("retrouve un produit malgré la casse ou les accents (tolérance utilisateur)", () => {
-      const resCaps = findProductInShopRaw("lome-glow", "PROD_01");
+      const resCaps = findProductInShopRaw("kelio", "PROD_01");
       expect(resCaps.product).not.toBeNull();
 
-      const resAccents = findProductInShopRaw("lome-glow", "café-bio-champignon-vitality");
+      const resAccents = findProductInShopRaw("kelio", "café-bio-champignon-vitality");
       expect(resAccents.product).not.toBeNull();
       expect(resAccents.matchedBy).toBe("slug");
     });
 
     it("distingue les produits brouillons des produits introuvables", () => {
       // prod_09 est en draft dans mock-data
-      const draftCheck = findProductInShopRaw("lome-glow", "prod_09");
+      const draftCheck = findProductInShopRaw("kelio", "prod_09");
       expect(draftCheck.product).not.toBeNull();
       expect(draftCheck.isDraft).toBe(true);
       expect(draftCheck.isUnpublished).toBe(true);
 
       // Produit totalement inexistant
-      const missingCheck = findProductInShopRaw("lome-glow", "produit_totalement_fantome");
+      const missingCheck = findProductInShopRaw("kelio", "produit_totalement_fantome");
       expect(missingCheck.product).toBeNull();
     });
 
     it("getProductByShopAndSlugOrId retourne le produit en allowDraft=true et null en allowDraft=false pour un brouillon", () => {
       const publicSearch = getProductByShopAndSlugOrId({
-        shopSlug: "lome-glow",
+        shopSlug: "kelio",
         slugOrId: "prod_09",
         allowDraft: false,
       });
       expect(publicSearch).toBeNull();
 
       const adminSearch = getProductByShopAndSlugOrId({
-        shopSlug: "lome-glow",
+        shopSlug: "kelio",
         slugOrId: "prod_09",
         allowDraft: true,
       });

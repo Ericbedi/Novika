@@ -79,8 +79,8 @@ export async function POST(req: NextRequest) {
         stores: [
           {
             id: "store_tg_01",
-            name: "Lomé Glow Cosmétiques",
-            slug: "lome-glow",
+            name: "Kelio",
+            slug: "kelio",
             country: "TG",
             currency: "XOF",
           },

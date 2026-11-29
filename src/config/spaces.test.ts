@@ -19,7 +19,7 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
     });
 
     it("renvoie l'espace tournée/livraison pour le rôle rider", () => {
-      expect(getDefaultSpaceForRole("rider", "lome-glow")).toBe("/app/lome-glow/livraisons");
+      expect(getDefaultSpaceForRole("rider", "kelio")).toBe("/app/kelio/livraisons");
     });
 
     it("renvoie l'espace agence avec filtre dédié pour le rôle agency", () => {
@@ -35,37 +35,37 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
 
   describe("isPathAllowedForRole", () => {
     it("autorise owner sur toutes les sections /app", () => {
-      expect(isPathAllowedForRole("/app/lome-glow/finances", "owner")).toBe(true);
-      expect(isPathAllowedForRole("/app/lome-glow/reglages", "owner")).toBe(true);
-      expect(isPathAllowedForRole("/app/lome-glow/produits", "owner")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/finances", "owner")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/reglages", "owner")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/produits", "owner")).toBe(true);
     });
 
     it("bloque closer sur les finances, réglages et sourcing", () => {
-      expect(isPathAllowedForRole("/app/lome-glow/finances", "closer")).toBe(false);
-      expect(isPathAllowedForRole("/app/lome-glow/reglages", "closer")).toBe(false);
-      expect(isPathAllowedForRole("/app/lome-glow/sourcing", "closer")).toBe(false);
-      expect(isPathAllowedForRole("/app/lome-glow/commandes", "closer")).toBe(true);
-      expect(isPathAllowedForRole("/app/lome-glow/clients", "closer")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/finances", "closer")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/reglages", "closer")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/sourcing", "closer")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/commandes", "closer")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/clients", "closer")).toBe(true);
     });
 
     it("bloque rider sur finances, produits et réglages", () => {
-      expect(isPathAllowedForRole("/app/lome-glow/finances", "rider")).toBe(false);
-      expect(isPathAllowedForRole("/app/lome-glow/produits", "rider")).toBe(false);
-      expect(isPathAllowedForRole("/app/lome-glow/tournee", "rider")).toBe(true);
-      expect(isPathAllowedForRole("/app/lome-glow/livraisons", "rider")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/finances", "rider")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/produits", "rider")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/tournee", "rider")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/livraisons", "rider")).toBe(true);
     });
   });
 
   describe("sanitizeInternalRedirect (Sécurité Open Redirect)", () => {
-    const defaultOwnerSpace = "/app/lome-glow";
-    const defaultRiderSpace = "/app/lome-glow/livraisons";
+    const defaultOwnerSpace = "/app/kelio";
+    const defaultRiderSpace = "/app/kelio/livraisons";
 
     it("accepte les chemins internes valides pour le rôle", () => {
-      expect(sanitizeInternalRedirect("/app/lome-glow/commandes", "owner")).toBe(
-        "/app/lome-glow/commandes"
+      expect(sanitizeInternalRedirect("/app/kelio/commandes", "owner")).toBe(
+        "/app/kelio/commandes"
       );
-      expect(sanitizeInternalRedirect("/app/lome-glow/tournee", "rider")).toBe(
-        "/app/lome-glow/tournee"
+      expect(sanitizeInternalRedirect("/app/kelio/tournee", "rider")).toBe(
+        "/app/kelio/tournee"
       );
     });
 
@@ -82,7 +82,7 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
       expect(sanitizeInternalRedirect("//site-malveillant.com", "owner")).toBe(
         defaultOwnerSpace
       );
-      expect(sanitizeInternalRedirect("//evil.com/app/lome-glow", "owner")).toBe(
+      expect(sanitizeInternalRedirect("//evil.com/app/kelio", "owner")).toBe(
         defaultOwnerSpace
       );
     });
@@ -108,12 +108,12 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
 
     it("redirige vers l'espace par défaut si le chemin interne n'est pas autorisé pour le rôle", () => {
       // Un livreur ne peut pas accéder aux finances privées
-      expect(sanitizeInternalRedirect("/app/lome-glow/finances", "rider")).toBe(
+      expect(sanitizeInternalRedirect("/app/kelio/finances", "rider")).toBe(
         defaultRiderSpace
       );
       // Une closeuse ne peut pas accéder aux réglages
-      expect(sanitizeInternalRedirect("/app/lome-glow/reglages", "closer")).toBe(
-        "/app/lome-glow/commandes"
+      expect(sanitizeInternalRedirect("/app/kelio/reglages", "closer")).toBe(
+        "/app/kelio/commandes"
       );
     });
 

@@ -147,7 +147,7 @@ export function SignupClient() {
         window.localStorage.setItem("novika_user_verified", "true");
         window.localStorage.setItem("novika_user_email", "promises.google@novika.com");
       }
-      router.push("/app/lome-glow");
+      router.push("/app/kelio");
     }, 800);
   };
 

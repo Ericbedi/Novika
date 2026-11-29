@@ -4,7 +4,7 @@ import { migrateExternalImagesBatch } from "@/lib/media-storage";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { storeSlug = "lome-glow", urls = [] } = body;
+    const { storeSlug = "kelio", urls = [] } = body;
 
     if (!Array.isArray(urls) || urls.length === 0) {
       return NextResponse.json(

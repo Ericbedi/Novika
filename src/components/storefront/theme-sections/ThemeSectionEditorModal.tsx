@@ -40,7 +40,7 @@ interface ImageFieldProps {
   helpText?: string;
 }
 
-function ImageFieldWithPicker({ label, value, onChange, storeSlug = "lome-glow", helpText }: ImageFieldProps) {
+function ImageFieldWithPicker({ label, value, onChange, storeSlug = "kelio", helpText }: ImageFieldProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   return (
@@ -109,7 +109,7 @@ interface ThemeSectionEditorContentProps {
 function ThemeSectionEditorContent({
   section,
   palettes = [],
-  storeSlug = "lome-glow",
+  storeSlug = "kelio",
   onClose,
   onSave,
   onDelete,

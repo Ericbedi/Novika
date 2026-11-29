@@ -246,7 +246,7 @@ export function PlatformAdminClient() {
 
           <div className="pt-2 text-center">
             <Link
-              href="/app/lome-glow"
+              href="/app/kelio"
               className="text-xs text-[#888880] hover:text-white transition-colors"
             >
               ← Retour au tableau de bord boutique
@@ -280,7 +280,7 @@ export function PlatformAdminClient() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/app/lome-glow"
+            href="/app/kelio"
             className="px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-white/80 hover:text-white hover:bg-white/5 transition-colors"
           >
             Vue Boutique

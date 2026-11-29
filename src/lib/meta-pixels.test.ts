@@ -120,7 +120,7 @@ describe("Prompt 05-Px : Pixels Facebook (Meta) - Règles & Sécurité", () => {
 
   describe("4. Confidentialité & Masquage CAPI", () => {
     it("Masque systématiquement le jeton d'accès CAPI pour le frontend", () => {
-      const pixels = metaPixelsStore.getPixels("lome-glow", true);
+      const pixels = metaPixelsStore.getPixels("kelio", true);
       pixels.forEach((p) => {
         expect(p.capiToken).toBeUndefined();
       });
@@ -137,14 +137,14 @@ describe("Prompt 05-Px : Pixels Facebook (Meta) - Règles & Sécurité", () => {
   });
 
   describe("5. Isolation stricte entre boutiques", () => {
-    it("Les pixels de lome-glow et abidjan-bio sont totalement étanches", () => {
-      const lomePixels = metaPixelsStore.getPixels("lome-glow");
+    it("Les pixels de kelio et abidjan-bio sont totalement étanches", () => {
+      const lomePixels = metaPixelsStore.getPixels("kelio");
       const abidjanPixels = metaPixelsStore.getPixels("abidjan-bio");
 
       expect(lomePixels.length).toBeGreaterThan(0);
       expect(abidjanPixels.length).toBeGreaterThan(0);
 
-      lomePixels.forEach((p) => expect(p.storeSlug).toBe("lome-glow"));
+      lomePixels.forEach((p) => expect(p.storeSlug).toBe("kelio"));
       abidjanPixels.forEach((p) => expect(p.storeSlug).toBe("abidjan-bio"));
     });
   });

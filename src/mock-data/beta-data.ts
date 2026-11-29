@@ -11,8 +11,8 @@ export const MOCK_BETA_INVITATIONS: BetaInvitation[] = [
   {
     id: "inv-1",
     code: "AFRI-LOME-2026",
-    organizationName: "Lomé Glow Cosmétiques",
-    recipientEmail: "contact@lomeglow.tg",
+    organizationName: "Kelio",
+    recipientEmail: "contact@kelio.tg",
     maxUses: 2,
     timesUsed: 0,
     expiresAt: "2026-12-31T23:59:59Z",

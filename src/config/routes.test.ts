@@ -33,11 +33,11 @@ describe("Vérification stricte de ROUTES (Prompt 06-L & Résolution du bug de d
   });
 
   it("Les générateurs dynamiques d'URL produisent des chemins cohérents", () => {
-    expect(ROUTES.dashboard("lome-glow")).toBe("/app/lome-glow");
-    expect(ROUTES.orders("lome-glow")).toBe("/app/lome-glow/commandes");
-    expect(ROUTES.followups("lome-glow")).toBe("/app/lome-glow/commandes/relances");
-    expect(ROUTES.products("lome-glow")).toBe("/app/lome-glow/produits");
-    expect(ROUTES.storefront("lome-glow")).toBe("/boutique/lome-glow");
+    expect(ROUTES.dashboard("kelio")).toBe("/app/kelio");
+    expect(ROUTES.orders("kelio")).toBe("/app/kelio/commandes");
+    expect(ROUTES.followups("kelio")).toBe("/app/kelio/commandes/relances");
+    expect(ROUTES.products("kelio")).toBe("/app/kelio/produits");
+    expect(ROUTES.storefront("kelio")).toBe("/boutique/kelio");
     expect(ROUTES.tracking("CMD-10482")).toBe("/suivi/CMD-10482");
   });
 });

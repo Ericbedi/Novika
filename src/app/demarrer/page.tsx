@@ -112,7 +112,7 @@ export default function DemarrerAssistantPage() {
   };
 
   const progressPercent = Math.round((completedSteps.length / STEPS.length) * 100);
-  const targetDashboardUrl = firstStoreSlug ? `/app/${firstStoreSlug}` : "/app/lome-glow";
+  const targetDashboardUrl = firstStoreSlug ? `/app/${firstStoreSlug}` : "/app/kelio";
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#111111] p-4 sm:p-8">

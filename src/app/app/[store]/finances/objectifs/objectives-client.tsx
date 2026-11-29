@@ -343,7 +343,7 @@ export function ObjectivesClient({ storeSlug }: ObjectivesClientProps) {
                   </label>
                   <div className="space-y-2">
                     {[
-                      { id: "store", label: "Boutique entière (Lomé Glow)", desc: "Tous les produits et closeuses" },
+                      { id: "store", label: "Boutique entière", desc: "Tous les produits et closeuses" },
                       { id: "closer", label: "Par Closeuse individuelle", desc: "Objectif personnel de closing" },
                       { id: "product", label: "Par Produit spécifique", desc: "Campagne dédiée sur un best-seller" },
                     ].map((s) => (

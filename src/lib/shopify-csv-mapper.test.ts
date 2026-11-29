@@ -189,7 +189,7 @@ describe("Prompt 11 : Import CSV universel et format Shopify", () => {
     expect(prod.images[2].position).toBe(3);
 
     // Conversion en produit Novika complet : statut "active" si complet (Prompt 17-I) ou "draft"
-    const finalProduct = convertDraftToProduct(prod, "lome-glow", "batch_test_01");
+    const finalProduct = convertDraftToProduct(prod, "kelio", "batch_test_01");
     expect(["active", "draft"]).toContain(finalProduct.status);
     expect(["active", "draft"]).toContain(finalProduct.productStatus);
     expect(finalProduct.stock).toBe(35); // 12 + 18 + 5
@@ -275,7 +275,7 @@ describe("Prompt 11 : Import CSV universel et format Shopify", () => {
       csvContent: sampleCsv,
       fileName: "shopify_export_test.csv",
       fileSizeBytes: 200,
-      storeSlug: "lome-glow",
+      storeSlug: "kelio",
       userRole: "owner",
       existingProducts: [],
       currency: "XOF",
@@ -291,7 +291,7 @@ describe("Prompt 11 : Import CSV universel et format Shopify", () => {
 
     // Test de l'annulation (Rollback)
     const existing = [...report.importedProducts, { id: "old_prod_1", slug: "old", status: "active" } as Product];
-    const rollback = rollbackImportBatch(report.batchId, existing, "lome-glow");
+    const rollback = rollbackImportBatch(report.batchId, existing, "kelio");
 
     expect(rollback.rolledBackCount).toBe(2);
     expect(rollback.remainingProducts.length).toBe(1);

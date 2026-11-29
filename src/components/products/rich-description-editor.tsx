@@ -53,7 +53,7 @@ export function RichDescriptionEditor({
   value,
   onChange,
   productTitle = "Nouveau produit",
-  storeSlug = "lome-glow",
+  storeSlug = "kelio",
   onOpenAiGenerator,
 }: RichDescriptionEditorProps) {
   const [mode, setMode] = useState<"visual" | "html" | "preview">("visual");

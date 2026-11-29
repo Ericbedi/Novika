@@ -25,7 +25,7 @@ export interface RevenueGoalCardProps {
 
 export function RevenueGoalCard({
   goal,
-  basePath = "/app/lome-glow",
+  basePath = "/app/kelio",
   className = "",
   showDetailLink = true,
 }: RevenueGoalCardProps) {

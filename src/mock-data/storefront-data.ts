@@ -271,8 +271,8 @@ export const DEFAULT_SECTIONS_LOME: PageSection[] = [];
 
 export const MOCK_STOREFRONT_LOME: StorefrontData = {
   storeId: "store_lome_glow",
-  storeSlug: "lome-glow",
-  subdomain: "lome-glow",
+  storeSlug: "kelio",
+  subdomain: "kelio",
   isPublished: false,
   lastDraftUpdatedAt: new Date().toISOString(),
   activeTheme: THEME_PRESETS.novika,

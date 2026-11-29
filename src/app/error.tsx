@@ -36,7 +36,7 @@ export default function GlobalError({
 
     let email = "";
     let verified = "";
-    let activeStore = "lome-glow";
+    let activeStore = "kelio";
 
     try {
       email =
@@ -47,7 +47,7 @@ export default function GlobalError({
         localStorage.getItem("novika_user_verified") ||
         localStorage.getItem("afribuilder_user_verified") ||
         "";
-      activeStore = localStorage.getItem("novika_active_store") || "lome-glow";
+      activeStore = localStorage.getItem("novika_active_store") || "kelio";
 
       if (email || verified === "true") {
         setHasSession(true);

@@ -11,7 +11,7 @@ import {
 } from "./cart-store";
 
 describe("Prompt 12-b Phase 3 : Panier Multi-Produits (cart-store)", () => {
-  const storeA = "lome-glow";
+  const storeA = "kelio";
   const storeB = "cotonou-tech";
 
   beforeEach(() => {

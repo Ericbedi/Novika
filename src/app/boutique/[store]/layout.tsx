@@ -98,7 +98,7 @@ export default function StorefrontLayout({
   void brandIntro;
 
   const bannerItems: ShopBannerItem[] =
-    storeSlug === "lome-glow"
+    storeSlug === "kelio"
       ? MOCK_SHOP_BANNER_ITEMS
       : storefront.announcementBar?.isEnabled && storefront.announcementBar.text
       ? [

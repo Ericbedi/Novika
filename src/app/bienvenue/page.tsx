@@ -45,7 +45,7 @@ export default function BienvenuePage() {
               <input
                 type="text"
                 required
-                placeholder="Ex. Lomé Glow / Abidjan Elegance"
+                placeholder="Ex : Ma Boutique"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl border border-black/[0.12] bg-[#FAF8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#D35400]"

@@ -60,11 +60,11 @@ export function createDefaultNewShopTheme(shopId: string, shopName = "Ma Boutiqu
 }
 
 /**
- * Crée un thème initial pour Lomé Glow (boutique de démonstration)
+ * Crée un thème initial pour Kelio (boutique de démonstration)
  * avec des contenus de démonstration réels mais conformes à la charte.
  */
 export function createLomeGlowDemoTheme(): ShopTheme {
-  const theme = createDefaultNewShopTheme("lome-glow", "Lomé Glow Cosmétiques");
+  const theme = createDefaultNewShopTheme("kelio", "Kelio");
   theme.isPublished = true;
   theme.publishedAt = new Date().toISOString();
 
@@ -121,9 +121,9 @@ export function createLomeGlowDemoTheme(): ShopTheme {
       return {
         ...sec,
         settings: {
-          title: "Pourquoi commander sur Lomé Glow ?",
+          title: "Pourquoi commander sur Kelio ?",
           subtitle: "La garantie d'un service transparent et d'un suivi sur mesure.",
-          ourLabel: "Lomé Glow",
+          ourLabel: "Kelio",
           competitorLabel: "Vendeurs informels",
           rows: [
             { id: "c1", criterion: "Paiement en espèces à la remise", ourShopValue: true, competitorValue: false, isParity: false },
@@ -155,7 +155,7 @@ export function createLomeGlowDemoTheme(): ShopTheme {
           title: "Une question avant de commander ?",
           subtitle: "Écrivez-nous sur WhatsApp pour un conseil personnalisé sur nos produits.",
           phoneNumber: "+22890000000",
-          defaultMessage: "Bonjour Lomé Glow, j'aimerais avoir un conseil pour ma peau.",
+          defaultMessage: "Bonjour Kelio, j'aimerais avoir un conseil pour ma peau.",
           buttonLabel: "Discuter avec notre conseillère",
           openingHours: "Lun - Sam : 08h00 - 19h00",
         },
@@ -165,15 +165,15 @@ export function createLomeGlowDemoTheme(): ShopTheme {
       return {
         ...sec,
         settings: {
-          aboutText: "Lomé Glow est votre boutique de référence pour des soins naturels d'exception avec garantie de paiement à la livraison.",
+          aboutText: "Kelio est votre boutique de référence pour des soins naturels d'exception avec garantie de paiement à la livraison.",
           links: [
-            { id: "l1", label: "Catalogue", url: "/boutique/lome-glow/catalogue" },
-            { id: "l2", label: "Conditions de livraison", url: "/boutique/lome-glow/contact" },
-            { id: "l3", label: "Nous contacter", url: "/boutique/lome-glow/contact" },
+            { id: "l1", label: "Catalogue", url: "/boutique/kelio/catalogue" },
+            { id: "l2", label: "Conditions de livraison", url: "/boutique/kelio/contact" },
+            { id: "l3", label: "Nous contacter", url: "/boutique/kelio/contact" },
           ],
           showSocials: true,
           showPaymentBadges: true,
-          copyrightText: "© 2026 Lomé Glow Cosmétiques. Propulsé par Kelio.",
+          copyrightText: "© 2026 Kelio. Propulsé par Kelio.",
         },
       };
     }

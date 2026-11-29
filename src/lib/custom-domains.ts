@@ -198,40 +198,7 @@ export function getStoreDomains(storeSlug: string): CustomDomain[] {
     return MEMORY_DOMAINS_BY_STORE.get(storeSlug)!;
   }
 
-  // Domaines de démo par défaut pour lome-glow
-  if (storeSlug === "lome-glow") {
-    const demoDomains: CustomDomain[] = [
-      {
-        id: "dom_lome_primary",
-        storeSlug: "lome-glow",
-        domain: "lomeglow.shop",
-        isPrimary: true,
-        status: "active",
-        dnsRecords: [
-          { type: "A", name: "@", value: VERCEL_APEX_IP, status: "valid" },
-        ],
-        verifiedAt: new Date().toISOString(),
-        createdAt: "2026-01-01T00:00:00Z",
-        updatedAt: new Date().toISOString(),
-      },
-      {
-        id: "dom_lome_secondary",
-        storeSlug: "lome-glow",
-        domain: "www.lomeglow.shop",
-        isPrimary: false,
-        redirectToPrimary: true,
-        status: "active",
-        dnsRecords: [
-          { type: "CNAME", name: "www", value: VERCEL_CNAME_TARGET, status: "valid" },
-        ],
-        verifiedAt: new Date().toISOString(),
-        createdAt: "2026-01-01T00:00:00Z",
-        updatedAt: new Date().toISOString(),
-      },
-    ];
-    MEMORY_DOMAINS_BY_STORE.set(storeSlug, demoDomains);
-    return demoDomains;
-  }
+  // Aucun domaine inventé : seuls les domaines réellement ajoutés par le propriétaire existent
 
   return [];
 }

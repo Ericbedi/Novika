@@ -18,7 +18,7 @@ export default function NotFound() {
       const verified =
         localStorage.getItem("novika_user_verified") ||
         localStorage.getItem("afribuilder_user_verified");
-      const activeStore = localStorage.getItem("novika_active_store") || "lome-glow";
+      const activeStore = localStorage.getItem("novika_active_store") || "kelio";
 
       if (email || verified === "true") {
         setHasSession(true);

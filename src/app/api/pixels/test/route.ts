@@ -5,7 +5,7 @@ import { validatePixelId } from "@/lib/meta-pixels";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { pixelId, testEventCode, storeSlug = "lome-glow" } = body;
+    const { pixelId, testEventCode, storeSlug = "kelio" } = body;
 
     const val = validatePixelId(pixelId || "");
     if (!val.isValid) {

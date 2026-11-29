@@ -73,7 +73,7 @@ export function ForgotPasswordClient() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="direction@lome-glow.com"
+                    placeholder="direction@kelio.com"
                     className="w-full pl-10 pr-3.5 py-3 text-base sm:text-xs rounded-xl border border-black/[0.1] bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-black/[0.12] min-h-[44px]"
                   />
                 </div>

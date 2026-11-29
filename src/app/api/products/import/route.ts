@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       csvContent,
       fileName,
       fileSizeBytes: fileSizeBytes || new Blob([csvContent]).size,
-      storeSlug: storeSlug || "lome-glow",
+      storeSlug: storeSlug || "kelio",
       userRole,
       existingProducts,
       duplicateStrategy,
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       try {
         const supabase = await createClient();
         await (supabase as any).rpc("sync_products_to_supabase", {
-          p_shop_slug: storeSlug || "lome-glow",
+          p_shop_slug: storeSlug || "kelio",
           p_products: report.importedProducts,
         });
       } catch (dbSyncErr) {

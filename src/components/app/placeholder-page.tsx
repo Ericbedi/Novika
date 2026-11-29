@@ -54,7 +54,7 @@ export function PlaceholderPage({
           action={
             <div className="flex items-center gap-3">
               <Link
-                href="/app/lome-glow"
+                href="/app/kelio"
                 className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition-colors shadow-xs"
               >
                 Retour au Dashboard

@@ -408,26 +408,6 @@ export function LoginClient() {
         )}
 
         <InstallAppCard />
-
-        {/* Accès direct à la vitrine publique */}
-        <div className="pt-3 border-t border-black/[0.06] text-center">
-          <p className="text-[11px] text-[#777770]">
-            Accéder à la vitrine publique :{" "}
-            <a
-              href="/boutique/kelio"
-              className="text-[#111111] font-bold hover:underline"
-            >
-              Kelio
-            </a>
-            {" · "}
-            <a
-              href="/boutique/lome-glow"
-              className="text-[#111111] font-bold hover:underline"
-            >
-              Lomé Glow
-            </a>
-          </p>
-        </div>
       </div>
 
       {/* Mention sobre et discrète en bas */}

@@ -104,7 +104,7 @@ describe("Prompt 19 : Domaines Personnalisés & Multi-Boutiques", () => {
     it("interdit qu'un domaine déjà utilisé soit attribué à une seconde boutique", () => {
       const domA: CustomDomain = {
         id: "dom_1",
-        storeSlug: "lome-glow",
+        storeSlug: "kelio",
         domain: "kelio.com",
         isPrimary: true,
         status: "active",
@@ -112,15 +112,15 @@ describe("Prompt 19 : Domaines Personnalisés & Multi-Boutiques", () => {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      saveStoreDomains("lome-glow", [domA]);
+      saveStoreDomains("kelio", [domA]);
 
       // Vérifier depuis la boutique B
       const checkOther = isDomainTakenAcrossPlatform("kelio.com", "abidjan-bio");
       expect(checkOther.isTaken).toBe(true);
-      expect(checkOther.takenByStore).toBe("lome-glow");
+      expect(checkOther.takenByStore).toBe("kelio");
 
       // Vérifier depuis la même boutique (autorisé)
-      const checkSame = isDomainTakenAcrossPlatform("kelio.com", "lome-glow");
+      const checkSame = isDomainTakenAcrossPlatform("kelio.com", "kelio");
       expect(checkSame.isTaken).toBe(false);
     });
   });

@@ -9,7 +9,7 @@ export default function BoutiquesPage() {
       description="Gestion des boutiques COD : Togo, Côte d'Ivoire, Sénégal et Bénin"
       section="Boutiques"
       icon={StoreIcon}
-      backHref="/app/lome-glow"
+      backHref="/app/kelio"
       promptStep="5.B"
     />
   );

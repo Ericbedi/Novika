@@ -82,7 +82,7 @@ export function useApp() {
 
 export function AppShell({
   children,
-  initialStoreSlug = "lome-glow",
+  initialStoreSlug = "kelio",
 }: {
   children: React.ReactNode;
   initialStoreSlug?: string;

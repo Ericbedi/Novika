@@ -133,7 +133,7 @@ export function projectToPublicTrackingOrder(order: TrackingInternalOrder): Trac
     history: order.history,
     city: order.city,
     country: order.country,
-    shopName: "Lomé Glow Cosmétique",
+    shopName: "Kelio",
     shopLogo: "/icons/brand-logo.png",
     shopWhatsapp: "+22890000000",
     themeColor: "#E05A47",
@@ -230,7 +230,7 @@ export function updateOrderStatusWithAudit(params: {
   const timeFormatted = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
   // 4. Logique de Stock & Réservation (Prompt 16-b)
-  const storeSlug = (order as any).storeSlug || order.shopId || "lome-glow";
+  const storeSlug = (order as any).storeSlug || order.shopId || "kelio";
   const orderProductId = (order as any).productId || order.items?.[0]?.id || "prod_1";
   const orderQty = order.items?.reduce((s, it) => s + (it.quantity || 1), 0) || 1;
 

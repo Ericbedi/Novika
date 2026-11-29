@@ -183,7 +183,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
               />
             </div>
             <p className="text-[10px] text-[#888880]">
-              Lomé Glow (Togo & CI). Formule multi-boutique disponible.
+              Formule multi-boutique disponible.
             </p>
           </div>
 

@@ -144,7 +144,7 @@ describe("Prompt 18 : Mode Privé & Sécurité de l'Équipe", () => {
       const res = createInvitation({
         email: "closer.test@novika.africa",
         role: "closer",
-        storeSlugs: ["lome-glow"],
+        storeSlugs: ["kelio"],
         country: "TG",
         invitedBy: "promisesbedi@gmail.com",
       });

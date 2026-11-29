@@ -18,49 +18,49 @@ export const SPACES_CONFIG: Record<string, SpaceConfig> = {
     id: "owner",
     name: "Espace Vendeur & Administration",
     role: "owner",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}`,
     allowedPrefixes: ["/app", "/demarrer", "/nouvelle-boutique"],
   },
   admin: {
     id: "admin",
     name: "Espace Administration",
     role: "admin",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}`,
     allowedPrefixes: ["/app"],
   },
   manager: {
     id: "manager",
     name: "Espace Manager",
     role: "manager",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}`,
     allowedPrefixes: ["/app"],
   },
   closer: {
     id: "closer",
     name: "Espace Closing",
     role: "closer",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/commandes`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}/commandes`,
     allowedPrefixes: ["/app/:store/commandes", "/app/:store/clients"],
   },
   rider: {
     id: "rider",
     name: "Espace Livraison",
     role: "rider",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/livraisons`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}/livraisons`,
     allowedPrefixes: ["/app/:store/tournee", "/app/:store/livraisons"],
   },
   courier: {
     id: "courier",
     name: "Espace Coursier",
     role: "courier",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/livraisons`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}/livraisons`,
     allowedPrefixes: ["/app/:store/tournee", "/app/:store/livraisons"],
   },
   agency: {
     id: "agency",
     name: "Espace Agence de Livraison",
     role: "agency",
-    defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}/commandes?view=agency`,
+    defaultPath: (storeSlug = "kelio") => `/app/${storeSlug}/commandes?view=agency`,
     allowedPrefixes: ["/app/:store/commandes", "/app/:store/tournee", "/app/:store/livraisons"],
   },
   control: {
@@ -75,7 +75,7 @@ export const SPACES_CONFIG: Record<string, SpaceConfig> = {
 /**
  * Renvoie l'espace par défaut pour un rôle donné
  */
-export function getDefaultSpaceForRole(role?: string | null, storeSlug = "lome-glow"): string {
+export function getDefaultSpaceForRole(role?: string | null, storeSlug = "kelio"): string {
   const normalized = (role || "owner").toLowerCase();
   const config = SPACES_CONFIG[normalized] || SPACES_CONFIG.owner;
   return config.defaultPath(storeSlug);
@@ -151,7 +151,7 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
 export function sanitizeInternalRedirect(
   redirectUrl: string | null | undefined,
   role?: string | null,
-  defaultStoreSlug = "lome-glow"
+  defaultStoreSlug = "kelio"
 ): string {
   const fallback = getDefaultSpaceForRole(role, defaultStoreSlug);
   if (!redirectUrl || typeof redirectUrl !== "string") {

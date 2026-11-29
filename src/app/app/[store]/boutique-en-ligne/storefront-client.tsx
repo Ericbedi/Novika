@@ -106,7 +106,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
   );
 
   // État Section 1 : Informations de la boutique (Prompt 05-N)
-  const [infoStoreName, setInfoStoreName] = useState(activeStore.name || "Lomé Glow Cosmétiques");
+  const [infoStoreName, setInfoStoreName] = useState(activeStore.name || "Kelio");
   const [infoDescription, setInfoDescription] = useState(
     "Boutique e-commerce COD spécialisée en santé naturelle et cosmétique premium en Afrique de l'Ouest."
   );
@@ -752,7 +752,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                   minLength={2}
                   required
                   onChange={(e) => setInfoStoreName(e.target.value)}
-                  placeholder="Ex: Lomé Glow Cosmétiques"
+                  placeholder="Ex : Ma Boutique"
                   className="w-full px-3 py-2 text-xs rounded-xl border border-black/10 bg-white font-bold text-[#111111] focus:outline-none focus:ring-2 focus:ring-black/15 shadow-2xs"
                 />
                 <p className="text-[10px] text-[#888880] mt-0.5">

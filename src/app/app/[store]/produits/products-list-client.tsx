@@ -102,7 +102,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const batchFilter = searchParams?.get("batchId");
-  const isFounderDemoStore = storeSlug === "lome-glow";
+  const isFounderDemoStore = storeSlug === "kelio";
 
   // Contrôle des droits (Prompt 17)
   const canView = canViewProducts(activeRole);

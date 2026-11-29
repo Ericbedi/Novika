@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const storeSlug = searchParams.get("store") || "lome-glow";
+  const storeSlug = searchParams.get("store") || "kelio";
 
   // Filtrer par boutique (isolation multi-boutique)
   const storeEvents = IN_MEMORY_EVENTS.filter((e) => e.storeSlug === storeSlug);

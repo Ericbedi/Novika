@@ -482,7 +482,7 @@ export function EditStoreDrawer({
                 onChange={(e) => setName(e.target.value)}
                 maxLength={60}
                 required
-                placeholder="Ex: Lomé Glow Cosmétiques"
+                placeholder="Ex : Ma Boutique"
                 className="w-full px-3 py-2 text-xs rounded-xl border border-black/[0.1] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/15 transition-all font-bold text-[#111111] disabled:opacity-60 disabled:cursor-not-allowed"
               />
             </div>

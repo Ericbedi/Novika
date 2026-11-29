@@ -11,7 +11,7 @@ export interface UseImageUploadOptions {
 }
 
 export function useImageUpload(options: UseImageUploadOptions = {}) {
-  const { storeSlug = "lome-glow", contextType = "product", onSuccess, onError } = options;
+  const { storeSlug = "kelio", contextType = "product", onSuccess, onError } = options;
 
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);

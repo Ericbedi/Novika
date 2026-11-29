@@ -461,7 +461,7 @@ export function CreateStoreModal({
                     setStoreName(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Ex: Lomé Glow, Abidjan Élégance, Dakar Vital..."
+                  placeholder="Ex : Ma Boutique"
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-black/10 bg-white text-[#111111] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/30"
                 />
               </div>

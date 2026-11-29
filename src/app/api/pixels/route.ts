@@ -21,7 +21,7 @@ async function getUserRole(req: NextRequest): Promise<UserRole> {
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("store") || "lome-glow";
+    const storeSlug = searchParams.get("store") || "kelio";
     const role = await getUserRole(req);
 
     if (!canViewPixels(role)) {
@@ -178,7 +178,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("store") || "lome-glow";
+    const storeSlug = searchParams.get("store") || "kelio";
     const id = searchParams.get("id");
 
     if (!id) {

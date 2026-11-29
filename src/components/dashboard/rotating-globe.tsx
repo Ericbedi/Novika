@@ -42,7 +42,7 @@ export interface RotatingGlobeProps {
 
 export function RotatingGlobe({
   className,
-  storeName = "Lomé Glow",
+  storeName = "Kelio",
   period,
   onPeriodChange,
   periodLabels,
