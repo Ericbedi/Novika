@@ -277,7 +277,7 @@ export function ProductFormClient({
   );
   const [quantityOffers, setQuantityOffers] = useState<QuantityOffer[]>(() => {
     if (initialProduct?.quantityOffers && initialProduct.quantityOffers.length > 0) {
-      return initialProduct.quantityOffers;
+      return [...initialProduct.quantityOffers].sort((a, b) => (a.quantity || 0) - (b.quantity || 0));
     }
     return [];
   });
@@ -1046,7 +1046,8 @@ export function ProductFormClient({
       supplierId,
       productOptions: hasVariants ? productOptions : undefined,
       variants: hasVariants ? variants : [],
-      quantityOffers,
+      // Formules toujours rangées de la plus petite à la plus grande quantité
+      quantityOffers: [...quantityOffers].sort((a, b) => (a.quantity || 0) - (b.quantity || 0)),
       showQuantityOffers,
       benefits,
       customFields,
@@ -2134,6 +2135,9 @@ export function ProductFormClient({
                           min="1"
                           value={offer.quantity}
                           onChange={(e) => update({ quantity: Number(e.target.value) })}
+                          onBlur={() =>
+                            setQuantityOffers((prev) => [...prev].sort((x, y) => (x.quantity || 0) - (y.quantity || 0)))
+                          }
                           className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white"
                         />
                       </div>

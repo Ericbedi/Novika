@@ -467,7 +467,7 @@ export function ProductCanonicalDetailPageClient({
   const productPrice = product.price || product.salePrice || 0;
   const productOffers: QuantityOffer[] =
     product.showQuantityOffers && Array.isArray(product.quantityOffers) && product.quantityOffers.length > 0
-      ? product.quantityOffers.map((qo) => ({
+      ? [...product.quantityOffers].sort((a, b) => (a.quantity || 0) - (b.quantity || 0)).map((qo) => ({
         id: qo.id,
         productId: product.id,
         quantity: qo.quantity,
