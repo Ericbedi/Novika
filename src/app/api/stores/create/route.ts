@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { applyModelConfigToNewShop } from "@/server/shop-sync";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 
@@ -81,6 +82,8 @@ export async function POST(req: NextRequest) {
       );
     }
     const newShop = { id: created.id };
+    // Même configuration que les autres boutiques du propriétaire (formulaire, vitrine, tarifs de livraison)
+    await applyModelConfigToNewShop(supabase, cleanSlug);
 
     return NextResponse.json({
       success: true,

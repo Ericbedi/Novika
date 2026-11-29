@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { syncShopConfig } from "@/server/shop-sync";
 import { authorizeShop } from "@/server/auth/shop-access";
 import { sanitizeHomeConfig } from "@/lib/storefront-home-config";
 
@@ -37,5 +38,7 @@ export async function POST(req: NextRequest) {
   });
   const { data, error } = await supabase.rpc("shop_home_save_server", { p_secret: a.secret, p_slug: body.store, p_config: merged });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Enregistrement impossible." }, { status: 500 });
+  // Vitrine commune aux boutiques du propriétaire (chaque boutique garde sa couleur, son logo et ses bannières)
+  await syncShopConfig(supabase, body.store);
   return NextResponse.json({ success: true, config: merged });
 }

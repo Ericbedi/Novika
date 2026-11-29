@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { syncShopConfig } from "@/server/shop-sync";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeFormConfig } from "@/lib/order-form-config";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
@@ -33,6 +34,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Cette boutique ne vous appartient pas." }, { status: 403 });
     }
     const { data } = await (supabase as any).rpc("shop_set_brand_server", { p_secret: secret, p_slug: cleanSlug, p_brand: cleanBrand });
+    // Formulaire de commande commun à toutes les boutiques du propriétaire
+    if (data?.success && Object.keys(cleanBrand).some((k) => k.startsWith("form"))) await syncShopConfig(supabase, cleanSlug);
     return NextResponse.json({ success: !!data?.success });
   } catch {
     return NextResponse.json({ success: false, error: "Erreur interne" }, { status: 500 });
