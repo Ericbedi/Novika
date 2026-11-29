@@ -22,7 +22,7 @@ export function OrderProductBrief({ storeSlug, items }: { storeSlug: string; ite
   return (
     <div className="space-y-4">
       {items.map((it, idx) => (
-        <BriefCard key={it.id || idx} storeSlug={storeSlug} item={it} defaultOpen={idx === 0} />
+        <BriefCard key={it.id || idx} storeSlug={storeSlug} item={it} defaultOpen={false} />
       ))}
     </div>
   );
@@ -34,6 +34,8 @@ function BriefCard({ storeSlug, item, defaultOpen }: { storeSlug: string; item: 
   const [img, setImg] = useState(0);
 
   useEffect(() => {
+    // Bandeau replié : la fiche n'est chargée qu'à l'ouverture (page de commande plus rapide).
+    if (!open) return;
     let alive = true;
     const q = new URLSearchParams({ store: storeSlug, ref: item.productId || "", slug: item.productSlug || "", title: item.productName || "" });
     fetch(`/api/orders/product-info?${q}`)
@@ -41,7 +43,7 @@ function BriefCard({ storeSlug, item, defaultOpen }: { storeSlug: string; item: 
       .then((d) => alive && setBrief(d?.success ? d.product : null))
       .catch(() => alive && setBrief(null));
     return () => { alive = false; };
-  }, [storeSlug, item.productId, item.productSlug, item.productName]);
+  }, [open, storeSlug, item.productId, item.productSlug, item.productName]);
 
   return (
     <div className="rounded-[20px] border border-black/[0.08] bg-white shadow-2xs overflow-hidden">
