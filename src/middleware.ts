@@ -39,7 +39,7 @@ function isPublicApi(pathname: string, method: string): boolean {
   if (pathname.startsWith("/api/public") || pathname.startsWith("/api/reviews") || pathname.startsWith("/api/tracking")) return true;
   if (pathname.startsWith("/api/cron/") || pathname === "/api/followups/cron") return true; // protégées par leur propre secret
   if (pathname.startsWith("/api/mcp/")) return true; // protégées par la clé MCP de la boutique
-  if (pathname === "/api/shop-brand" || pathname === "/api/shop-home" || pathname === "/api/zone/check") return true;
+  if (pathname === "/api/shop-brand" || pathname === "/api/shop-home" || pathname === "/api/zone/check" || pathname === "/api/shop-icon") return true;
   if (pathname === "/api/products" && m === "GET") return true;
   if (pathname === "/api/pixels" && m === "GET") return true;
   if (pathname === "/api/orders" && m === "POST") return true;
@@ -83,6 +83,7 @@ export async function middleware(request: NextRequest) {
         !pathname.startsWith("/api/reviews") &&
         !pathname.startsWith("/api/tracking") &&
         !pathname.startsWith("/api/shop-brand") &&
+        !pathname.startsWith("/api/shop-icon") &&
         !(pathname.startsWith("/api/carts") && request.method === "POST"));
 
     if (isAdminRoute) {
