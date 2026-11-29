@@ -53,6 +53,8 @@ interface StandardOrderFormProps {
   /** Variante choisie sur la page produit (le sélecteur est alors affiché par la page). */
   selectedVariantId?: string;
   onVariantChange?: (variantId: string) => void;
+  /** Quantité choisie sur la page produit (le sélecteur de formule est alors affiché par la page, pas dans le formulaire). */
+  selectedQuantity?: number;
   product: Product;
   settings: OrderFormSettings;
   quantityOffers: QuantityOffer[];
@@ -79,6 +81,7 @@ export function StandardOrderForm({
   compact = false,
   onOrderSuccess,
   selectedVariantId: controlledVariantId,
+  selectedQuantity: controlledQuantity,
   onVariantChange,
 }: StandardOrderFormProps) {
   const shopBrand = useShopBrand(storeSlug);
@@ -259,17 +262,33 @@ export function StandardOrderForm({
   const [proofMethod, setProofMethod] = useState("tmoney");
   const [proofError, setProofError] = useState<string | null>(null);
 
-  // Offre sélectionnée
+  // Offre sélectionnée : par la page produit (formule en haut) si elle la pilote, sinon dans le formulaire
+  const isOfferControlled = typeof controlledQuantity === "number" && controlledQuantity > 0;
+  const basePrice = product.price || product.salePrice || 0;
+  const pageOffer = isOfferControlled
+    ? quantityOffers.find((q) => q.quantity === controlledQuantity) || {
+        id: `qty_${controlledQuantity}`,
+        productId: product.id,
+        quantity: controlledQuantity as number,
+        label: `${controlledQuantity} Unité${(controlledQuantity as number) > 1 ? "s" : ""}`,
+        unitPrice: basePrice,
+        totalPrice: basePrice * (controlledQuantity as number),
+        savingsAmount: 0,
+      }
+    : null;
   const activeOffer =
+    pageOffer ||
     quantityOffers.find((q) => q.id === selectedOfferId) || {
       id: "fallback",
       productId: product.id,
       quantity: 1,
       label: "1 Article",
-      unitPrice: product.price || product.salePrice || 0,
-      totalPrice: product.price || product.salePrice || 0,
+      unitPrice: basePrice,
+      totalPrice: basePrice,
       savingsAmount: 0,
     };
+  // Liste utilisée pour le calcul de la commande (inclut la quantité libre choisie sur la page)
+  const offersForOrder = pageOffer && !quantityOffers.some((q) => q.id === pageOffer.id) ? [...quantityOffers, pageOffer] : quantityOffers;
 
   // RÈGLE ABSOLUE : La livraison est 100% GRATUITE pour le client
   const clientShippingFee = 0;
@@ -385,7 +404,7 @@ export function StandardOrderForm({
           storeSlug,
           country: countryCode,
           productId: product.id,
-          quantityOfferId: selectedOfferId,
+          quantityOfferId: activeOffer.id,
           variantId: selectedVariantId || undefined,
           customerName,
           customerPhone: fullPhoneE164,
@@ -401,7 +420,7 @@ export function StandardOrderForm({
         },
         product,
         settings,
-        quantityOffers
+        offersForOrder
       );
 
       if (!result.success || !result.recalculatedOrder) {
@@ -820,7 +839,7 @@ export function StandardOrderForm({
       )}
 
       {/* 3. Offres de quantité (si configurées) */}
-      {quantityOffers.length > 1 && (
+      {!isOfferControlled && quantityOffers.length > 1 && (
         <div className="space-y-2">
           <label className="block text-xs font-bold text-[#121212] uppercase tracking-wider">
             Sélectionnez votre formule :

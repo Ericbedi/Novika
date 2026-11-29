@@ -417,6 +417,7 @@ export function NovikaProductPage({
                   requireCommitmentCheckbox: false,
                 }}
                 quantityOffers={quantityOffers}
+                selectedQuantity={selectedPackQuantity}
                 storeSlug={storeSlug}
                 isOutOfStock={isOutOfStock}
                 selectedVariantId={selectedVariantId}
