@@ -80,6 +80,36 @@ export async function GET(req: NextRequest) {
         };
         });
 
+        // Variantes et offres de quantité enregistrées dans l'admin (la publication ne les recopie pas dans les tables de la vitrine)
+        try {
+          const { data: extras } = await (supabase as any).rpc("product_storefront_extras", { p_slug: storeSlug });
+          const rows: any[] = Array.isArray(extras) ? extras : [];
+          for (const p of mappedProducts as any[]) {
+            // La fiche la plus récemment modifiée pour ce produit (même identifiant ou même adresse)
+            const ex = rows.find((e) => (p.legacy_id && e.id === p.legacy_id) || (p.slug && e.slug === p.slug));
+            if (!ex) continue;
+            if (Array.isArray(ex.variants) && ex.variants.length > 0) {
+              p.variants = ex.variants.map((v: any) => ({
+                id: String(v.id),
+                name: v.name || v.title || "Standard",
+                title: v.title || v.name || "Standard",
+                price: Number(v.price) > 0 ? Number(v.price) : p.salePrice,
+                costPrice: 0,
+                stock: 9999,
+                sku: v.sku || v.name || "DEFAULT-SKU",
+                image: v.image || p.images?.[0],
+                ...(Array.isArray(v.optionValues) && v.optionValues.length ? { optionValues: v.optionValues } : {}),
+              }));
+            }
+            if (Array.isArray(ex.quantityOffers) && ex.quantityOffers.length > 0 && ex.showQuantityOffers === true) {
+              p.quantityOffers = ex.quantityOffers;
+              p.showQuantityOffers = true;
+            }
+          }
+        } catch {
+          /* variantes et offres : on garde ce que la base contient déjà */
+        }
+
         saveShopProductsList(storeSlug, mappedProducts);
 
         return NextResponse.json({

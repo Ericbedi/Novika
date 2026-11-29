@@ -421,6 +421,7 @@ export function StandardOrderForm({
             productId: product.id,
             quantity: activeOffer.quantity || 1,
             country: countryCode || undefined,
+            variantLabel: (() => { const n = product.variants?.find((v) => v.id === selectedVariantId)?.name; return n && n !== "Standard" ? n : undefined; })(),
             hp: (typeof document !== "undefined" ? (document.getElementById(`${formId}-hp`) as HTMLInputElement | null)?.value : "") || undefined,
           }),
         });

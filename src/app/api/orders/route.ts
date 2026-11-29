@@ -83,6 +83,7 @@ export async function POST(req: NextRequest) {
       items,
       customerEmail,
       country,
+      variantLabel,
     } = body;
     const orderCountry = /^[A-Za-z]{2}$/.test(String(country ?? "")) ? String(country).toUpperCase() : undefined;
 
@@ -147,6 +148,7 @@ export async function POST(req: NextRequest) {
         customerPhone,
         city,
         deliveryAddress,
+        variantLabel: typeof variantLabel === "string" ? variantLabel.slice(0, 80) : undefined,
         subtotal,
         productId: targetProductId,
         quantity: orderQty,
