@@ -66,6 +66,17 @@ export const ALLOWED_TAGS = [
 ];
 
 /**
+ * Seuls styles conservés : couleur du texte (hexadécimal ou rgb) sur <span>, alignement du texte sur les blocs.
+ * Toute autre déclaration de style est supprimée.
+ */
+const COLOR_VALUE = [/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i, /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i];
+const ALIGN_VALUE = [/^(?:left|center|right|justify)$/i];
+export const ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
+  span: { color: COLOR_VALUE },
+  "*": { "text-align": ALIGN_VALUE },
+};
+
+/**
  * Attributs autorisés par balise (Prompt 17-F, 1).
  * Tout le reste (class, id, style, data-*, on*) est strictement exclu.
  */
@@ -74,7 +85,17 @@ export const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   img: ["src", "alt", "title", "width", "height", "loading", "data-ratio", "data-pos", "data-size"],
   td: ["colspan", "rowspan"],
   th: ["colspan", "rowspan"],
-  div: ["data-align"],
+  div: ["data-align", "style"],
+  span: ["style"],
+  p: ["style"],
+  h1: ["style"],
+  h2: ["style"],
+  h3: ["style"],
+  h4: ["style"],
+  h5: ["style"],
+  h6: ["style"],
+  blockquote: ["style"],
+  li: ["style"],
   iframe: ["src", "title", "width", "height", "allow", "allowfullscreen", "frameborder"],
   "*": ["title"],
 };
@@ -279,6 +300,7 @@ export function sanitizeProductDescription(
   const cleaned = sanitizeHtml(convertedHtml, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTRIBUTES,
+    allowedStyles: ALLOWED_STYLES,
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: {
       a: ["http", "https", "mailto", "tel"],

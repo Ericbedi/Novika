@@ -11,6 +11,9 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
+  AlignJustify,
+  IndentIncrease,
+  IndentDecrease,
   Link as LinkIcon,
   Image as ImageIcon,
   Video,
@@ -49,6 +52,26 @@ interface RichDescriptionEditorProps {
 
 type BlockTag = "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
 
+/** Boutons de la barre d'outils (style Shopify) : icône seule, rond gris quand l'option est active. */
+const TB = "inline-flex h-8 min-w-8 items-center justify-center rounded-lg text-[#303030] hover:bg-[#EAEAE6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors";
+const TB_ON = "bg-[#DEDED9] hover:bg-[#DEDED9]";
+
+/** Couleurs de texte proposées (hexadécimal : conservées à l'enregistrement par le nettoyeur de sécurité). */
+const TEXT_COLORS: [string, string][] = [
+    ["#111111", "Noir"],
+    ["#6B7280", "Gris"],
+    ["#DC2626", "Rouge"],
+    ["#EA580C", "Orange"],
+    ["#CA8A04", "Jaune foncé"],
+    ["#16A34A", "Vert"],
+    ["#0D9488", "Turquoise"],
+    ["#2563EB", "Bleu"],
+    ["#7C3AED", "Violet"],
+    ["#DB2777", "Rose"],
+    ["#92400E", "Marron"],
+    ["#FFFFFF", "Blanc"],
+  ];
+
 /** Styles de bloc proposés dans le menu : Paragraphe, Titre 1 à 6, Bloc de citation. */
 const BLOCK_OPTIONS: { tag: BlockTag; label: string; preview: string }[] = [
   { tag: "p", label: "Paragraphe", preview: "text-sm font-medium" },
@@ -71,6 +94,10 @@ export function RichDescriptionEditor({
   const [mode, setMode] = useState<"visual" | "html" | "preview">("visual");
   const [tableMenuOpen, setTableMenuOpen] = useState(false);
   const [blockMenuOpen, setBlockMenuOpen] = useState(false);
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const [alignMenuOpen, setAlignMenuOpen] = useState(false);
+  const [lastColor, setLastColor] = useState("#111111");
+  const [fmt, setFmt] = useState({ bold: false, italic: false, underline: false, ul: false, ol: false, align: "left" as "left" | "center" | "right" | "justify" });
   const [currentBlock, setCurrentBlock] = useState<BlockTag>("p");
   const [cleanFeedback, setCleanFeedback] = useState<string | null>(null);
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
@@ -267,6 +294,14 @@ export function RichDescriptionEditor({
       const root = editorRef.current;
       const sel = window.getSelection();
       if (!root || !sel || sel.rangeCount === 0 || !root.contains(sel.anchorNode)) return;
+      try {
+        const q = (c: string) => document.queryCommandState(c);
+        const align = q("justifyCenter") ? "center" : q("justifyRight") ? "right" : q("justifyFull") ? "justify" : "left";
+        const next = { bold: q("bold"), italic: q("italic"), underline: q("underline"), ul: q("insertUnorderedList"), ol: q("insertOrderedList"), align } as const;
+        setFmt((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : { ...next }));
+      } catch {
+        /* état non disponible : les boutons restent neutres */
+      }
       let n: Node | null = sel.anchorNode;
       while (n && n !== root) {
         if (n.nodeType === 1) {
@@ -283,6 +318,46 @@ export function RichDescriptionEditor({
     document.addEventListener("selectionchange", onSel);
     return () => document.removeEventListener("selectionchange", onSel);
   }, []);
+
+  // Ferme les menus (style, couleur, alignement, tableau) au clic en dehors
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest("[data-tb-menu]")) return;
+      setBlockMenuOpen(false);
+      setColorMenuOpen(false);
+      setAlignMenuOpen(false);
+      setTableMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const applyColor = (color: string) => {
+    if (mode !== "visual") return;
+    document.execCommand("styleWithCSS", false, "true");
+    document.execCommand("foreColor", false, color);
+    document.execCommand("styleWithCSS", false, "false");
+    setLastColor(color);
+    setColorMenuOpen(false);
+    handleInput();
+  };
+
+  const applyAlign = (command: "justifyLeft" | "justifyCenter" | "justifyRight" | "justifyFull") => {
+    execCmd(command);
+    setAlignMenuOpen(false);
+  };
+
+  // Retrait : s'applique aux listes (sous-liste) ; un paragraphe n'a pas de retrait dans la fiche
+  const applyIndent = (direction: "indent" | "outdent") => {
+    if (mode !== "visual") return;
+    if (fmt.ul || fmt.ol) {
+      execCmd(direction);
+    } else {
+      setCleanFeedback("Le retrait s'applique aux listes à puces ou numérotées.");
+      setTimeout(() => setCleanFeedback(null), 2500);
+    }
+  };
 
   const handleInsertHeading = (tag: BlockTag) => {
     if (mode !== "visual") return;
@@ -544,7 +619,7 @@ export function RichDescriptionEditor({
   };
 
   return (
-    <div ref={rootRef} className="relative border border-[#E6E0D4] rounded-2xl overflow-hidden bg-white shadow-2xs">
+    <div ref={rootRef} className="relative border border-[#E6E0D4] rounded-2xl bg-white shadow-2xs">
       {/* Barre de notification / Feedback rapide */}
       {cleanFeedback && (
         <div className="px-3.5 py-1.5 bg-emerald-50 border-b border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-in fade-in duration-150">
@@ -553,42 +628,34 @@ export function RichDescriptionEditor({
         </div>
       )}
 
-      {/* Barre d'outils complète */}
-      <div className="flex flex-wrap items-center gap-1 p-2 bg-[#FAF8F5] border-b border-[#E6E0D4] text-xs">
-        {/* Annuler / Rétablir */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
+      {/* Barre d'outils façon Shopify : icônes compactes, menus déroulants, boutons actifs en gris */}
+      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 bg-[#F7F7F5] border-b border-[#E6E0D4] rounded-t-2xl text-xs">
+        {/* IA */}
+        {onOpenAiGenerator && (
           <button
             type="button"
-            id="btn-editor-undo"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={undo}
-            disabled={!canUndo}
-            title="Annuler la dernière action (Ctrl+Z)"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-bold text-[#111111] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed"
+            onClick={onOpenAiGenerator}
+            className={TB}
+            title="Rédiger avec l'IA"
+            aria-label="Rédiger avec l'IA"
           >
-            <Undo2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Annuler</span>
+            <Sparkles className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            id="btn-editor-redo"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={redo}
-            disabled={!canRedo}
-            title="Rétablir (Ctrl+Y)"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-bold text-[#111111] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            <Redo2 className="w-4 h-4" />
-          </button>
-        </div>
+        )}
 
         {/* Style de bloc : Paragraphe, Titre 1 à 6, Bloc de citation */}
-        <div className="relative flex items-center border-r border-[#E6E0D4] pr-1.5 mr-1">
+        <div className="relative" data-tb-menu>
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setBlockMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#111111] hover:bg-[#EFECE6] min-w-[112px] justify-between"
+            onClick={() => {
+              setBlockMenuOpen((v) => !v);
+              setColorMenuOpen(false);
+              setAlignMenuOpen(false);
+              setTableMenuOpen(false);
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-[#303030] hover:bg-[#EFECE6] min-w-[104px] justify-between"
             title="Style du texte"
             aria-haspopup="listbox"
             aria-expanded={blockMenuOpen}
@@ -619,118 +686,124 @@ export function RichDescriptionEditor({
           )}
         </div>
 
-        {/* Style de texte */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
-          <button
-            type="button"
-            onClick={() => execCmd("bold")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A] hover:text-[#111111]"
-            title="Gras (Ctrl+B)"
-          >
-            <Bold className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => execCmd("italic")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A] hover:text-[#111111]"
-            title="Italique (Ctrl+I)"
-          >
-            <Italic className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => execCmd("underline")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A] hover:text-[#111111]"
-            title="Souligné (Ctrl+U)"
-          >
-            <Underline className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        {/* Gras, italique, souligné */}
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd("bold")} className={cn(TB, fmt.bold && TB_ON)} title="Gras (Ctrl+B)" aria-pressed={fmt.bold}>
+          <Bold className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd("italic")} className={cn(TB, fmt.italic && TB_ON)} title="Italique (Ctrl+I)" aria-pressed={fmt.italic}>
+          <Italic className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd("underline")} className={cn(TB, fmt.underline && TB_ON)} title="Souligné (Ctrl+U)" aria-pressed={fmt.underline}>
+          <Underline className="w-4 h-4" />
+        </button>
 
-        {/* Listes */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
+        {/* Couleur du texte */}
+        <div className="relative" data-tb-menu>
           <button
             type="button"
-            onClick={() => execCmd("insertUnorderedList")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Liste à puces"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setColorMenuOpen((v) => !v);
+              setBlockMenuOpen(false);
+              setAlignMenuOpen(false);
+              setTableMenuOpen(false);
+            }}
+            className={cn(TB, "w-auto gap-0.5 px-1.5", colorMenuOpen && TB_ON)}
+            title="Couleur du texte"
+            aria-haspopup="menu"
+            aria-expanded={colorMenuOpen}
           >
-            <List className="w-3.5 h-3.5" />
+            <span className="flex flex-col items-center leading-none">
+              <span className="text-[15px] font-bold text-[#303030]">A</span>
+              <span className="mt-0.5 h-[3px] w-4 rounded-full border border-black/10" style={{ backgroundColor: lastColor }} />
+            </span>
+            <ChevronDown className="w-3 h-3 text-[#666660]" />
           </button>
-          <button
-            type="button"
-            onClick={() => execCmd("insertOrderedList")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Liste numérotée"
-          >
-            <ListOrdered className="w-3.5 h-3.5" />
-          </button>
+          {colorMenuOpen && (
+            <div className="absolute left-0 top-full mt-1 z-40 w-44 rounded-2xl border border-[#E6E0D4] bg-white p-2.5 shadow-xl" role="menu">
+              <div className="grid grid-cols-4 gap-2">
+                {TEXT_COLORS.map(([hex, label]) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    role="menuitem"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => applyColor(hex)}
+                    title={label}
+                    aria-label={label}
+                    className={cn("h-8 w-8 rounded-full border border-black/15 hover:scale-110 transition-transform", lastColor === hex && "ring-2 ring-offset-1 ring-[#1F3A26]")}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Alignement */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
+        <div className="relative" data-tb-menu>
           <button
             type="button"
-            onClick={() => execCmd("justifyLeft")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Aligner à gauche"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setAlignMenuOpen((v) => !v);
+              setBlockMenuOpen(false);
+              setColorMenuOpen(false);
+              setTableMenuOpen(false);
+            }}
+            className={cn(TB, "w-auto gap-0.5 px-1.5", alignMenuOpen && TB_ON)}
+            title="Alignement"
+            aria-haspopup="menu"
+            aria-expanded={alignMenuOpen}
           >
-            <AlignLeft className="w-3.5 h-3.5" />
+            {fmt.align === "center" ? <AlignCenter className="w-4 h-4" /> : fmt.align === "right" ? <AlignRight className="w-4 h-4" /> : fmt.align === "justify" ? <AlignJustify className="w-4 h-4" /> : <AlignLeft className="w-4 h-4" />}
+            <ChevronDown className="w-3 h-3 text-[#666660]" />
           </button>
-          <button
-            type="button"
-            onClick={() => execCmd("justifyCenter")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Centrer"
-          >
-            <AlignCenter className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => execCmd("justifyRight")}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Aligner à droite"
-          >
-            <AlignRight className="w-3.5 h-3.5" />
-          </button>
+          {alignMenuOpen && (
+            <div className="absolute left-0 top-full mt-1 z-40 flex gap-1 rounded-2xl border border-[#E6E0D4] bg-white p-1.5 shadow-xl" role="menu">
+              {([
+                ["justifyLeft", "left", "Aligner à gauche", AlignLeft],
+                ["justifyCenter", "center", "Centrer", AlignCenter],
+                ["justifyRight", "right", "Aligner à droite", AlignRight],
+                ["justifyFull", "justify", "Justifier", AlignJustify],
+              ] as const).map(([cmd, key, label, Icon]) => (
+                <button
+                  key={cmd}
+                  type="button"
+                  role="menuitem"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => applyAlign(cmd)}
+                  title={label}
+                  aria-label={label}
+                  className={cn(TB, fmt.align === key && TB_ON)}
+                >
+                  <Icon className="w-4 h-4" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Médias & Liens */}
-        <div className="flex items-center gap-0.5 border-r border-[#E6E0D4] pr-1.5 mr-1">
-          <button
-            type="button"
-            onClick={handleInsertLink}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Insérer un lien sécurisé"
-          >
-            <LinkIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleInsertImage}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Insérer une image"
-          >
-            <ImageIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleInsertVideo}
-            className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
-            title="Insérer une vidéo (YouTube / Vimeo)"
-          >
-            <Video className="w-3.5 h-3.5" />
-          </button>
-
+        {/* Lien, image, vidéo, tableau */}
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleInsertLink} className={TB} title="Insérer un lien sécurisé">
+          <LinkIcon className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleInsertImage} className={TB} title="Insérer une image">
+          <ImageIcon className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleInsertVideo} className={TB} title="Insérer une vidéo (YouTube / Vimeo)">
+          <Video className="w-4 h-4" />
+        </button>
           {/* Menu Tableau */}
-          <div className="relative">
+          <div className="relative" data-tb-menu>
             <button
               type="button"
               onClick={() => setTableMenuOpen(!tableMenuOpen)}
-              className="p-1.5 rounded-lg hover:bg-[#EFECE6] text-[#4A4A4A]"
+              className={cn(TB, tableMenuOpen && TB_ON)}
+              onMouseDown={(e) => e.preventDefault()}
               title="Tableau (Insérer / Lignes / Colonnes)"
             >
-              <Table className="w-3.5 h-3.5" />
+              <Table className="w-4 h-4" /><ChevronDown className="w-3 h-3 -ml-0.5 text-[#666660]" />
             </button>
             {tableMenuOpen && (
               <div className="absolute left-0 mt-1 p-2 rounded-xl bg-white border border-[#E6E0D4] shadow-xl z-20 w-48 space-y-1">
@@ -777,55 +850,62 @@ export function RichDescriptionEditor({
               </div>
             )}
           </div>
-        </div>
 
-        {/* Bouton "Nettoyer la mise en forme" (Prompt 17-F, 5) */}
+        {/* Listes et retrait */}
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd("insertUnorderedList")} className={cn(TB, fmt.ul && TB_ON)} title="Liste à puces" aria-pressed={fmt.ul}>
+          <List className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execCmd("insertOrderedList")} className={cn(TB, fmt.ol && TB_ON)} title="Liste numérotée" aria-pressed={fmt.ol}>
+          <ListOrdered className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => applyIndent("outdent")} className={TB} title="Réduire le retrait (listes)">
+          <IndentDecrease className="w-4 h-4" />
+        </button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => applyIndent("indent")} className={TB} title="Augmenter le retrait (listes)">
+          <IndentIncrease className="w-4 h-4" />
+        </button>
+
+        {/* Effacer la mise en forme */}
         <button
           type="button"
           id="btn-clean-formatting"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={handleCleanFormatting}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E6E0D4] hover:bg-white text-xs font-bold text-[#4A4A4A] hover:text-[#111111] transition-colors"
-          title="Nettoyer les styles superflus et vérifier la conformité"
+          className={TB}
+          title="Effacer la mise en forme (retire les styles superflus)"
+          aria-label="Effacer la mise en forme"
         >
-          <RemoveFormatting className="w-3.5 h-3.5 text-[#7A7A7A]" />
-          <span>Nettoyer</span>
+          <RemoveFormatting className="w-4 h-4" />
         </button>
 
-        {/* Sélecteur de mode : Visuel / Code HTML / Aperçu Vitrine */}
-        <div className="ml-auto flex items-center gap-1 bg-[#EFECE6] p-0.5 rounded-xl text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setMode("visual")}
-            className={cn(
-              "px-2.5 py-1 rounded-lg transition-colors",
-              mode === "visual" ? "bg-white text-[#111111] shadow-2xs" : "text-[#7A7A7A] hover:text-black"
-            )}
-          >
-            Visuel
+        {/* À droite : annuler / rétablir, code HTML, aperçu vitrine */}
+        <div className="ml-auto flex items-center gap-0.5">
+          <button type="button" id="btn-editor-undo" onMouseDown={(e) => e.preventDefault()} onClick={undo} disabled={!canUndo} title="Annuler (Ctrl+Z)" className={TB}>
+            <Undo2 className="w-4 h-4" />
           </button>
+          <button type="button" id="btn-editor-redo" onMouseDown={(e) => e.preventDefault()} onClick={redo} disabled={!canRedo} title="Rétablir (Ctrl+Y)" className={TB}>
+            <Redo2 className="w-4 h-4" />
+          </button>
+          <span className="mx-1 h-5 w-px bg-[#E6E0D4]" aria-hidden />
           <button
             type="button"
             id="btn-mode-html"
-            onClick={() => setMode("html")}
-            className={cn(
-              "px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1",
-              mode === "html" ? "bg-white text-[#111111] shadow-2xs" : "text-[#7A7A7A] hover:text-black"
-            )}
+            onClick={() => setMode(mode === "html" ? "visual" : "html")}
+            className={cn(TB, mode === "html" && TB_ON)}
+            title={mode === "html" ? "Retour à l'éditeur visuel" : "Modifier le code HTML"}
+            aria-pressed={mode === "html"}
           >
-            <Code className="w-3 h-3" />
-            <span>Code HTML</span>
+            <Code className="w-4 h-4" />
           </button>
           <button
             type="button"
             id="btn-mode-preview"
-            onClick={() => setMode("preview")}
-            className={cn(
-              "px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1",
-              mode === "preview" ? "bg-white text-[#111111] shadow-2xs" : "text-[#7A7A7A] hover:text-black"
-            )}
+            onClick={() => setMode(mode === "preview" ? "visual" : "preview")}
+            className={cn(TB, mode === "preview" && TB_ON)}
+            title={mode === "preview" ? "Retour à l'éditeur visuel" : "Aperçu sur la vitrine"}
+            aria-pressed={mode === "preview"}
           >
-            <Eye className="w-3 h-3" />
-            <span>Aperçu Vitrine</span>
+            <Eye className="w-4 h-4" />
           </button>
         </div>
       </div>

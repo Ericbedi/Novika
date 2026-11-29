@@ -219,4 +219,20 @@ describe("Prompt 17-F : Suite de Sécurité & Nettoyage HTML Serveur", () => {
       expect(isPrivateOrLocalIpUrl("https://cdn.shopify.com/s/files/test.png")).toBe(false);
     });
   });
+
+  describe("Couleur et alignement de l'éditeur façon Shopify", () => {
+    it("conserve la couleur du texte (hexadécimal ou rgb) et l'alignement", () => {
+      const r = sanitizeProductDescription('<p style="text-align: right;">A <span style="color: rgb(220, 38, 38);">rouge</span> <span style="color:#2563eb">bleu</span></p><h2 style="text-align: justify">Titre</h2>');
+      expect(r.cleanedHtml).toContain("color:rgb(220, 38, 38)");
+      expect(r.cleanedHtml).toContain("color:#2563eb");
+      expect(r.cleanedHtml).toMatch(/<p style="text-align:right">/);
+      expect(r.cleanedHtml).toMatch(/<h2 style="text-align:justify">/);
+    });
+
+    it("supprime toute autre déclaration de style ou valeur dangereuse", () => {
+      const r = sanitizeProductDescription('<p style="position:fixed;top:0;background:url(javascript:alert(1))">x</p><span style="color:red;font-size:99px">y</span><span style="color:expression(alert(1))">z</span>');
+      expect(r.cleanedHtml).not.toMatch(/position|background|font-size|expression|javascript/i);
+      expect(r.cleanedHtml).not.toContain("color:red");
+    });
+  });
 });
