@@ -186,6 +186,17 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [newMemberCountry, setNewMemberCountry] = useState<string>("TG");
   const [newMemberAgency, setNewMemberAgency] = useState("");
   const [inviteBusy, setInviteBusy] = useState(false);
+  // Boutiques de l'admin : une invitation peut donner accès à une ou plusieurs d'entre elles
+  const [myShops, setMyShops] = useState<{ slug: string; name: string }[]>([]);
+  const [inviteShops, setInviteShops] = useState<string[]>([storeSlug]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/team/stores", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (!cancelled && j?.success && Array.isArray(j.stores)) setMyShops(j.stores); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   const [inviteResult, setInviteResult] = useState<{ link: string; email: string; name: string; phone: string; emailSent: boolean } | null>(null);
 
   // Synchronisation stricte de l'équipe du marchand connecté (AUCUNE donnée du fondateur démo)
@@ -551,7 +562,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       const r = await fetch("/api/team/invitations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ store: storeSlug, email: newMemberEmail.trim(), role: newMemberRole, country: newMemberCountry }),
+        body: JSON.stringify({ store: storeSlug, stores: Array.from(new Set([storeSlug, ...inviteShops])), email: newMemberEmail.trim(), role: newMemberRole, country: newMemberCountry }),
       });
       const j = await r.json();
       if (!j.success) {
@@ -596,6 +607,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     setNewMemberEmail("");
     setNewMemberPhone("");
     setNewMemberAgency("");
+    setInviteShops([storeSlug]);
   };
 
   const handleToggleMemberActive = async (id: string) => {
@@ -2406,6 +2418,36 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         </select>
                       </div>
                     </div>
+
+                    {myShops.length > 1 && (
+                      <div>
+                        <label className="block font-semibold text-[#111111] mb-1">
+                          Boutiques où ce collaborateur travaillera
+                        </label>
+                        <div className="space-y-1.5 rounded-xl border border-black/[0.08] bg-white p-2.5">
+                          {myShops.map((sh) => {
+                            const isCurrent = sh.slug === storeSlug;
+                            const checked = isCurrent || inviteShops.includes(sh.slug);
+                            return (
+                              <label key={sh.slug} className="flex items-center gap-2 text-[#111111] cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={isCurrent}
+                                  onChange={(e) =>
+                                    setInviteShops((prev) =>
+                                      e.target.checked ? Array.from(new Set([...prev, sh.slug])) : prev.filter((x) => x !== sh.slug)
+                                    )
+                                  }
+                                />
+                                <span>{sh.name}{isCurrent ? " (boutique actuelle)" : ""}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[10px] text-[#888880] mt-1">Il n&apos;aura accès qu&apos;aux boutiques cochées, jamais aux autres.</p>
+                      </div>
+                    )}
 
                     <div>
                       <label className="block font-semibold text-[#111111] mb-1">

@@ -30,16 +30,26 @@ export async function POST(req: NextRequest) {
   if (!ROLES.includes(role)) return NextResponse.json({ success: false, error: "Rôle invalide." }, { status: 400 });
   if (!email) return NextResponse.json({ success: false, error: "L'adresse e-mail est obligatoire pour envoyer l'invitation." }, { status: 400 });
 
+  // Boutiques de l'invitation : la boutique courante + celles choisies, à condition de les gérer toutes
+  const requested: string[] = Array.isArray(body.stores) ? body.stores.map((x: unknown) => String(x)) : [];
+  const slugs = Array.from(new Set([store, ...requested])).filter((x) => /^[a-z0-9-]+$/i.test(x));
+  for (const slug of slugs) {
+    if (slug === store) continue;
+    const check = await authorizeShop(req, slug);
+    if (!check.ok) return NextResponse.json({ success: false, error: `Vous ne gérez pas la boutique « ${slug} ».` }, { status: 403 });
+  }
+
   const token = newInviteToken();
   const res = await teamRpc("team_invite_create_server", {
-    p_slug: store, p_email: email, p_role: role, p_country: body.country || "", p_invited_by: a.email, p_token_hash: hashInviteToken(token),
+    p_slug: store, p_email: email, p_role: role, p_country: body.country || "", p_invited_by: a.email, p_token_hash: hashInviteToken(token), p_slugs: slugs,
   });
   if (!res?.success) return NextResponse.json({ success: false, error: res?.error || "Création de l'invitation impossible." }, { status: 400 });
 
   const link = `${req.nextUrl.origin}/rejoindre?token=${token}`;
-  const { data: shop } = await (a.supabase as any).from("shops").select("name").eq("slug", store).maybeSingle();
-  const emailSent = await sendInvitationEmail({ to: email, shopName: shop?.name || store, role, link, invitedBy: a.email });
-  return NextResponse.json({ success: true, id: res.id, link, emailSent, email, role }, { headers: noStore });
+  const { data: shops } = await (a.supabase as any).from("shops").select("name,slug").in("slug", slugs);
+  const shopName = (shops || []).map((x: any) => x.name).filter(Boolean).join(", ") || store;
+  const emailSent = await sendInvitationEmail({ to: email, shopName, role, link, invitedBy: a.email });
+  return NextResponse.json({ success: true, id: res.id, link, emailSent, email, role, stores: slugs }, { headers: noStore });
 }
 
 export async function DELETE(req: NextRequest) {
