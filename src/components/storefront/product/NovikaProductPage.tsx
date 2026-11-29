@@ -20,6 +20,9 @@ import {
   Leaf,
   Smile,
   Flame,
+  CreditCard,
+  Undo2,
+  BadgeCheck,
 } from "lucide-react";
 import { addToCart, openCartDrawer } from "@/lib/cart-store";
 import { Product } from "@/server/data/types";
@@ -524,6 +527,29 @@ export function NovikaProductPage({
           </Reveal>
         </div>
       )}
+
+      {/* Bandeau de réassurance : en bas de toutes les fiches produit, aux couleurs de la boutique */}
+      <section aria-label="Nos engagements" className="mt-12 grid grid-cols-1 min-[460px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          { Icon: Truck, title: "Livraison en 12 h", text: "Le livreur vous appelle avant de passer" },
+          { Icon: CreditCard, title: "Paiement à la livraison", text: "Vous payez en espèces à la réception" },
+          { Icon: Undo2, title: "Satisfait ou remboursé", text: "Sous 7 jours, sans complication" },
+          { Icon: BadgeCheck, title: "Qualité contrôlée", text: "Un produit sélectionné pour vous" },
+        ].map(({ Icon, title, text }, i) => (
+          <Reveal key={title} delay={i * 70} className="flex items-start gap-4 rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-5 shadow-[0_6px_20px_-12px_rgba(0,0,0,0.18)]">
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+              style={{ backgroundColor: "var(--sf-primary, #0B4A14)", color: "var(--sf-on-primary, #FFFFFF)" }}
+            >
+              <Icon className="h-6 w-6" strokeWidth={1.8} />
+            </span>
+            <div className="min-w-0">
+              <h4 className="text-[15px] font-semibold leading-snug text-[#111111]">{title}</h4>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#666660]">{text}</p>
+            </div>
+          </Reveal>
+        ))}
+      </section>
 
       {/* Bouton Sticky Mobile (iPhone 13, 390px) */}
       <StickyMobileCta
