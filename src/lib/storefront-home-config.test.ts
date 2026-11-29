@@ -61,4 +61,13 @@ describe("Bannières d'accueil", () => {
     expect(withB.homeBanners?.length).toBe(1);
     expect(applyHomeConfig(withB, { banners: [] }).homeBanners).toEqual([]);
   });
+
+  describe("avis du bandeau", () => {
+    it("garde 10 avis au plus, ignore les avis vides et borne les longueurs", () => {
+      const reviews = Array.from({ length: 14 }, (_, k) => ({ id: `r${k}`, text: k === 3 ? "   " : "x".repeat(400), author: "A".repeat(100), city: "Lomé" }));
+      const out = sanitizeHomeConfig({ bannerReviews: reviews });
+      expect(out.bannerReviews).toHaveLength(10);
+      expect(out.bannerReviews!.every((r) => r.text.length <= 220 && (r.author || "").length <= 60)).toBe(true);
+    });
+  });
 });

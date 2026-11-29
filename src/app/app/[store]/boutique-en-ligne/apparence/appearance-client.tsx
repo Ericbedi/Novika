@@ -46,6 +46,12 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
 
   const set = (patch: Partial<HomeConfig>) => setCfg((c) => ({ ...c, ...patch }));
   const banners = cfg.banners || [];
+  const reviews = cfg.bannerReviews || [];
+  const setReviews = (next: NonNullable<HomeConfig["bannerReviews"]>) => set({ bannerReviews: next });
+  const addReview = () => {
+    if (reviews.length >= 10) return;
+    setReviews([...reviews, { id: `rv_${Date.now().toString(36)}`, text: "" }]);
+  };
   const setBanners = (next: NonNullable<HomeConfig["banners"]>) => set({ banners: next });
   const addBanner = () => {
     if (banners.length >= 5) return;
@@ -240,6 +246,26 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
           <input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={cfg.header?.showSearch !== false} onChange={(e) => set({ header: { ...cfg.header, showSearch: e.target.checked } })} />
           Afficher la recherche dans l&apos;en-tête
         </label>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Avis dans le bandeau ({reviews.length}/10)</h2>
+          <button type="button" onClick={addReview} disabled={reviews.length >= 10} className="min-h-[40px] px-3 rounded-xl bg-[#111111] text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
+            Ajouter un avis
+          </button>
+        </div>
+        <p className="text-[11px] text-[#666660]">Saisissez uniquement de vrais avis reçus de vos clients : ils défilent dans le bandeau en haut de la vitrine, avec le nom et la ville si vous les indiquez. Sans avis, le bandeau n&apos;affiche que votre annonce et vos engagements de paiement à la livraison.</p>
+        {reviews.map((r, i) => (
+          <div key={r.id} className="rounded-2xl border border-black/[0.08] bg-white p-3 space-y-2">
+            <textarea className={`${input} min-h-[72px]`} maxLength={220} placeholder="Texte de l'avis du client" value={r.text} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+            <div className="grid grid-cols-2 gap-2">
+              <input className={input} maxLength={60} placeholder="Prénom (ex : Awa T.)" value={r.author ?? ""} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, author: e.target.value } : x)))} />
+              <input className={input} maxLength={60} placeholder="Ville" value={r.city ?? ""} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, city: e.target.value } : x)))} />
+            </div>
+            <button type="button" onClick={() => setReviews(reviews.filter((_, j) => j !== i))} className="text-xs font-bold text-rose-600 cursor-pointer">Supprimer cet avis</button>
+          </div>
+        ))}
       </div>
 
       <p className="text-[11px] text-[#666660]">Les textes de la page d&apos;accueil (titre, avantages, histoire, newsletter) se modifient directement sur la vitrine avec « Modifier », ou dans l&apos;éditeur.</p>

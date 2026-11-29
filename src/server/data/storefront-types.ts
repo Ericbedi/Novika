@@ -143,7 +143,16 @@ export interface HomeBanner {
   altText?: string;
 }
 
+/** Avis client réel saisi par la boutique pour le bandeau déroulant. */
+export interface BannerReview {
+  id: string;
+  text: string;
+  author?: string;
+  city?: string;
+}
+
 export interface StorefrontData {
+  bannerReviews?: BannerReview[];
   homeBanners?: HomeBanner[]; // Bannières de la page d'accueil (carrousel, jusqu'à 5)
   homeOrder?: string[]; // Ordre d'affichage des sections de l'accueil
   storeId: string;

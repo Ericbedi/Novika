@@ -102,8 +102,19 @@ export function StorefrontLayoutClient({
   // Bandeau déroulant identique pour toutes les boutiques : l'annonce de la boutique (si elle l'a activée)
   // puis les engagements propres à la vente à la livraison. Aucun avis client n'est inventé : les avis
   // du bandeau ne s'affichent que pour la boutique de démonstration qui les a déjà.
+  const ownReviews: ShopBannerItem[] = (storefront.bannerReviews || []).map((r) => ({
+    id: r.id,
+    storeId: storeSlug,
+    type: "verified_review" as const,
+    content: r.text,
+    ...(r.author ? { authorName: r.author } : {}),
+    ...(r.city ? { authorCity: r.city } : {}),
+    rating: 5,
+    isEnabled: true,
+    isVerifiedBuyer: false,
+  }));
   const bannerItems: ShopBannerItem[] =
-    storeSlug === "kelio"
+    storeSlug === "kelio" && ownReviews.length === 0
       ? MOCK_SHOP_BANNER_ITEMS
       : [
           ...(storefront.announcementBar?.isEnabled && storefront.announcementBar.text
@@ -131,6 +142,7 @@ export function StorefrontLayoutClient({
             content: "Vérifiez votre colis devant le livreur avant de payer",
             isEnabled: true,
           },
+          ...ownReviews,
         ];
 
   // Modal Signaler cette boutique

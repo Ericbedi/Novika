@@ -2,7 +2,7 @@
  * Personnalisation de la page d'accueil d'une boutique, enregistrée en base (shops.home_config).
  * Identique sur mobile et navigateur : la vitrine et l'éditeur lisent la même source.
  */
-import type { HomeBanner, PageSection, StorefrontData, ThemeFontFamily } from "@/server/data/storefront-types";
+import type { BannerReview, HomeBanner, PageSection, StorefrontData, ThemeFontFamily } from "@/server/data/storefront-types";
 
 export const HOME_FONTS = ["Playfair Display", "Inter", "Poppins", "Montserrat", "Plus Jakarta Sans"] as const;
 
@@ -15,6 +15,8 @@ export interface HomeConfig {
   colors?: { primary?: string; background?: string; text?: string };
   banners?: HomeBanner[];
   order?: string[];
+  /** Vrais avis clients saisis par la boutique, affichés dans le bandeau déroulant (jusqu'à 10). */
+  bannerReviews?: BannerReview[];
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -108,6 +110,18 @@ export function sanitizeHomeConfig(input: unknown): HomeConfig {
       });
     }
   }
+  if (Array.isArray(c.bannerReviews)) {
+    out.bannerReviews = [];
+    for (const r of c.bannerReviews) {
+      if (out.bannerReviews.length >= 10) break;
+      const text = str(typeof r?.text === "string" ? r.text.trim() : r?.text, 220);
+      if (!text) continue;
+      const id = typeof r.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : `rv_${out.bannerReviews.length + 1}`;
+      const author = str(typeof r.author === "string" ? r.author.trim() : r.author, 60);
+      const city = str(typeof r.city === "string" ? r.city.trim() : r.city, 60);
+      out.bannerReviews.push({ id, text, ...(author ? { author } : {}), ...(city ? { city } : {}) });
+    }
+  }
   if (Array.isArray(c.order)) {
     out.order = c.order.filter((x: unknown): x is string => typeof x === "string" && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 20);
   }
@@ -155,6 +169,7 @@ export function applyHomeConfig(storefront: StorefrontData, raw: unknown): Store
     footer: { ...(storefront.footer || {}), ...(cfg.footer || {}) },
     homeBanners: cfg.banners ?? storefront.homeBanners ?? [],
     homeOrder: cfg.order ?? storefront.homeOrder,
+    bannerReviews: cfg.bannerReviews ?? storefront.bannerReviews,
   };
 }
 
@@ -185,6 +200,7 @@ export function buildHomeConfig(sf: StorefrontData): HomeConfig {
     footer: { tagline: sf.footer?.tagline, copyright: sf.footer?.copyright },
     typography: { fontFamily: sf.activeTheme?.typography?.fontFamily, headingFont: sf.activeTheme?.typography?.headingFont },
     banners: sf.homeBanners,
+    bannerReviews: sf.bannerReviews,
     order: sf.homeOrder,
     colors: { primary: sf.activeTheme?.colors?.primary, background: sf.activeTheme?.colors?.background, text: sf.activeTheme?.colors?.text },
   });
