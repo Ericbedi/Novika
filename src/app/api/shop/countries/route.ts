@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 import { ALL_54_AFRICAN_COUNTRIES } from "@/config/countries";
-import { syncShopConfig } from "@/server/shop-sync";
 
 export const dynamic = "force-dynamic";
 
 const DEFAULT_ENABLED = ["TG", "CI", "BJ", "SN", "BF", "ML", "CM"];
 const VALID = new Set(ALL_54_AFRICAN_COUNTRIES.map((c) => c.code));
 
-/** Pays de livraison activés (enregistrés en base, communs à toutes les boutiques du propriétaire). */
+/** Pays de livraison activés, enregistrés en base pour cette boutique uniquement. */
 export async function GET(req: NextRequest) {
   const store = req.nextUrl.searchParams.get("store") || req.nextUrl.searchParams.get("shopId") || "";
   const a = await authorizeShop(req, store);
@@ -35,6 +34,5 @@ export async function POST(req: NextRequest) {
     p_brand: { shippingCountries: Array.from(new Set(list)) },
   });
   if (!data?.success) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
-  await syncShopConfig(a.supabase, store);
   return NextResponse.json({ success: true, enabled: list });
 }

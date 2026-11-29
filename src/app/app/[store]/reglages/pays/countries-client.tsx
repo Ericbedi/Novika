@@ -50,7 +50,7 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
   // Pays suggéré (ex: Togo pour boutique Lomé Lux)
   const suggestedCountryCode = "TG";
 
-  // Pays réellement enregistrés pour la boutique (communs à toutes les boutiques du propriétaire)
+  // Pays réellement enregistrés pour cette boutique
   React.useEffect(() => {
     let alive = true;
     fetch(`/api/shop/countries?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" })

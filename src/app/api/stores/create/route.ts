@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const newShop = { id: created.id };
-    // Même configuration que les autres boutiques du propriétaire (formulaire, vitrine, tarifs de livraison)
+    // Configuration de départ de la plateforme (formulaire de commande, mise en page de la vitrine) : copiée une fois
     await applyModelConfigToNewShop(supabase, cleanSlug);
 
     return NextResponse.json({
