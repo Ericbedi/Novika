@@ -200,3 +200,12 @@ describe("accès statistiques et équipe", () => {
     expect(isPathAllowedForRole("/app/kelio/livraisons/statistiques", "closer")).toBe(false);
   });
 });
+
+describe("création de boutique", () => {
+  it("le propriétaire ouvre l'assistant de création, pas le closer ni le livreur", () => {
+    expect(isPathAllowedForRole("/nouvelle-boutique", "owner")).toBe(true);
+    expect(isPathAllowedForRole("/nouvelle-boutique", "admin")).toBe(true);
+    expect(isPathAllowedForRole("/nouvelle-boutique", "closer")).toBe(false);
+    expect(isPathAllowedForRole("/nouvelle-boutique", "rider")).toBe(false);
+  });
+});

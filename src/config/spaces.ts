@@ -19,7 +19,7 @@ export const SPACES_CONFIG: Record<string, SpaceConfig> = {
     name: "Espace Vendeur & Administration",
     role: "owner",
     defaultPath: (storeSlug = "lome-glow") => `/app/${storeSlug}`,
-    allowedPrefixes: ["/app", "/demarrer"],
+    allowedPrefixes: ["/app", "/demarrer", "/nouvelle-boutique"],
   },
   admin: {
     id: "admin",
@@ -95,7 +95,8 @@ export function isPathAllowedForRole(pathname: string, role?: string | null): bo
 
   // L'administrateur / propriétaire a accès à toutes les sections marchandes
   if (normalized === "owner" || normalized === "admin" || normalized === "manager") {
-    return pathname.startsWith("/app") || pathname.startsWith("/demarrer");
+    // Création d'une nouvelle boutique (assistant) : réservée à la direction
+    return pathname.startsWith("/app") || pathname.startsWith("/demarrer") || pathname.startsWith("/nouvelle-boutique");
   }
 
   // Rôles restreints : liste blanche stricte sur la section (/app/{boutique}/{section}/…)
