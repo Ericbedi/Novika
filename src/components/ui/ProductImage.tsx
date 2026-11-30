@@ -102,7 +102,7 @@ export function ProductImage({
       <div className={`relative overflow-hidden ${aspectClass} ${className}`}>
         <Image
           src={src}
-          alt={alt || "Produit Kelio"}
+          alt={alt || "Produit"}
           fill
           sizes={sizes}
           priority={priority}
@@ -117,7 +117,7 @@ export function ProductImage({
   return (
     <Image
       src={src}
-      alt={alt || "Produit Kelio"}
+      alt={alt || "Produit"}
       width={width || 400}
       height={height || 400}
       priority={priority}

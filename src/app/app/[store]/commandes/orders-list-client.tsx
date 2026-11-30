@@ -56,6 +56,7 @@ import {
   getRangeDisplayLabel,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { useShopBrand } from "@/lib/use-shop-brand";
 
 interface OrdersListClientProps {
   storeSlug: string;
@@ -64,6 +65,7 @@ interface OrdersListClientProps {
 type TabStatus = "all" | OrderStatus | "rejected_cancelled";
 
 export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
+  const shopName = useShopBrand(storeSlug).name || "notre boutique";
   const router = useRouter();
   const { activeRole } = useApp();
 
@@ -444,7 +446,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                   customerName: order.customerName,
                   orderNumber: order.orderNumber,
                   productName: (order as any).productName || "votre commande",
-                  storeName: "Kelio",
+                  storeName: shopName,
                 })}
                 target="_blank"
                 rel="noopener noreferrer"

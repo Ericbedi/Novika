@@ -47,7 +47,7 @@ export function ThemeSectionRenderer({
   generalSettings,
   products = [],
   reviews = [],
-  storeName = "Kelio",
+  storeName = "",
   storeSlug,
   isEditMode = false,
   onEditSection,

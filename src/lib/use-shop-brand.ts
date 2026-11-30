@@ -4,6 +4,8 @@ import type { OrderFormConfig } from "./order-form-config";
 import { useEffect, useState } from "react";
 
 export interface ShopBrand {
+  /** Nom public de la boutique (colonne shops.name) */
+  name?: string;
   color?: string;
   /** Langue de la vitrine : « fr » (défaut) ou « en » */
   lang?: string;
@@ -31,7 +33,10 @@ export function loadShopBrand(storeSlug: string): Promise<ShopBrand> {
   if (!p) {
     p = fetch(`/api/shop-brand?store=${encodeURIComponent(storeSlug)}`)
       .then((r) => r.json())
-      .then((d) => (d?.brand && typeof d.brand === "object" ? (d.brand as ShopBrand) : {}))
+      .then((d) => {
+        const b = d?.brand && typeof d.brand === "object" ? (d.brand as ShopBrand) : {};
+        return typeof d?.name === "string" && d.name.trim() ? { ...b, name: d.name.trim() } : b;
+      })
       .catch(() => ({}));
     cache.set(storeSlug, p);
   }

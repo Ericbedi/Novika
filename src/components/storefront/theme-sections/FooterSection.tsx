@@ -16,7 +16,7 @@ interface FooterSectionProps {
 export function FooterSection({
   settings,
   palette,
-  storeName = "Kelio",
+  storeName = "",
 }: FooterSectionProps) {
   const {
     aboutText,

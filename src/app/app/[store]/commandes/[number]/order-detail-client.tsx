@@ -36,6 +36,7 @@ import { PhoneActions } from "@/components/app/phone-actions";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { useApp } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
+import { useShopBrand } from "@/lib/use-shop-brand";
 import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { notificationSound } from "@/lib/notification-sound";
 import { assignOrderCloser, assignOrderRider, persistOrderStatus, type CloserRow, type RiderRow } from "@/lib/orders-api";
@@ -47,6 +48,7 @@ interface OrderDetailClientProps {
 }
 
 export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: providedOrder }: OrderDetailClientProps) {
+  const shopName = useShopBrand(storeSlug).name || "notre boutique";
   const router = useRouter();
   const { activeRole } = useApp();
 
@@ -341,7 +343,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 customerName: order.customerName,
                 orderNumber: order.orderNumber,
                 productName: order.items?.[0]?.productName || (order.items?.[0] as any)?.name || "votre produit",
-                storeName: "Kelio",
+                storeName: shopName,
               })}
               target="_blank"
               rel="noopener noreferrer"

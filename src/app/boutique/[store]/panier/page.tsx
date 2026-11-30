@@ -275,14 +275,6 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           {/* Boutons d'action */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href={`/suivi/${completedOrder.trackingToken}`}
-              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[var(--sf-primary,#121212)] text-[var(--sf-on-primary,#fff)] text-xs font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-2"
-            >
-              <Truck className="w-4 h-4" />
-              <span>Suivre ma commande en direct</span>
-            </Link>
-
             <a
               href={`https://wa.me/${rawWaNumber}?text=${waText}`}
               target="_blank"
