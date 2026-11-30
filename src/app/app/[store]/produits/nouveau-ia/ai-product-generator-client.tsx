@@ -363,7 +363,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
           userRole: activeRole,
           blockKey,
           productName,
-          sellingPrice: Number(sellingPrice),
+          currentContent: typeof (generatedSheet.blocks as Record<string, unknown>)[blockKey] === "string" ? ((generatedSheet.blocks as Record<string, unknown>)[blockKey] as string) : "",
           targetMarket,
           brandTone,
           customInstruction: blockInstruction,
