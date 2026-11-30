@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
-import { canUseAiProductGenerator } from "@/config/permissions";
-import { UserRole } from "@/server/data/types";
 import { extractFactsFromProductUrl } from "@/lib/ai-product-ingestion";
 
 const ExtractSchema = z.object({
@@ -10,6 +9,8 @@ const ExtractSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const guard = await guardAi(req);
+  if (!guard.ok) return guard.res;
   try {
     const body = await req.json();
     const parsed = ExtractSchema.safeParse(body);
@@ -23,12 +24,6 @@ export async function POST(req: NextRequest) {
 
     const { userRole, url } = parsed.data;
 
-    if (!canUseAiProductGenerator(userRole as UserRole)) {
-      return NextResponse.json(
-        { success: false, error: "Accès refusé. Réservé à l'administrateur propriétaire." },
-        { status: 403 }
-      );
-    }
 
     const result = await extractFactsFromProductUrl(url);
 

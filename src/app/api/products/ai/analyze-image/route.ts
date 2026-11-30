@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
-import { canUseAiProductGenerator } from "@/config/permissions";
-import { UserRole } from "@/server/data/types";
 import { validateProductImage } from "@/lib/ai-product-ingestion";
 
 const AnalyzeSchema = z.object({
@@ -22,6 +21,8 @@ const AnalyzeSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const guard = await guardAi(req);
+  if (!guard.ok) return guard.res;
   try {
     const body = await req.json();
     const parsed = AnalyzeSchema.safeParse(body);
@@ -35,16 +36,6 @@ export async function POST(req: NextRequest) {
 
     const { userRole, images } = parsed.data;
 
-    // Règle Prompt 07 : Seul l'Admin propriétaire (owner) peut utiliser le générateur
-    if (!canUseAiProductGenerator(userRole as UserRole)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Accès refusé. Seul l'administrateur propriétaire de la boutique peut utiliser l'IA.",
-        },
-        { status: 403 }
-      );
-    }
 
     // Validation des images
     for (const img of images) {

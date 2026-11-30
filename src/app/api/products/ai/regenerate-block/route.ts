@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
-import { canUseAiProductGenerator } from "@/config/permissions";
-import { UserRole } from "@/server/data/types";
 
 const RegenerateBlockSchema = z.object({
   userRole: z.string().default("owner"),
@@ -12,6 +11,8 @@ const RegenerateBlockSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const guard = await guardAi(req);
+  if (!guard.ok) return guard.res;
   try {
     const body = await req.json();
     const parsed = RegenerateBlockSchema.safeParse(body);
@@ -25,12 +26,6 @@ export async function POST(req: NextRequest) {
 
     const { userRole, blockKey, currentContent, instruction, productName } = parsed.data;
 
-    if (!canUseAiProductGenerator(userRole as UserRole)) {
-      return NextResponse.json(
-        { success: false, error: "Action refusée (403). Réservé à l'administrateur propriétaire." },
-        { status: 403 }
-      );
-    }
 
     let updatedContent = currentContent;
     const lowerInst = (instruction || "").toLowerCase();

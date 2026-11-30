@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
-import { canUseAiProductGenerator } from "@/config/permissions";
-import { UserRole } from "@/server/data/types";
 import { validateProductSheet, ProductSheetContent } from "@/lib/product-sheet-validator";
 import { buildProductSheetUserPrompt, PRODUCT_SHEET_SYSTEM_PROMPT } from "@/ai/prompts/product-sheet.fr";
 import { AI_CONFIG } from "@/config/ai";
@@ -36,6 +35,8 @@ const GenerateSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const guard = await guardAi(req);
+  if (!guard.ok) return guard.res;
   try {
     const body = await req.json();
     const parsed = GenerateSchema.safeParse(body);
@@ -49,13 +50,6 @@ export async function POST(req: NextRequest) {
 
     const data = parsed.data;
 
-    // 1. Contrôle des droits : Réservé à l'Admin propriétaire
-    if (!canUseAiProductGenerator(data.userRole as UserRole)) {
-      return NextResponse.json(
-        { success: false, error: "Action refusée (403) : Seul l'administrateur propriétaire peut générer des fiches produits avec l'IA." },
-        { status: 403 }
-      );
-    }
 
     // 2. Contrôle du quota mensuel
     const currentUsage = storeMonthlyUsage.get(data.storeSlug) || 0;

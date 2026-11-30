@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { downloadCsv } from "@/lib/csv";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -308,20 +309,25 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     searchQuery.trim().length > 0;
 
   const handleExportCsv = () => {
-    const headers = "N° Commande,Client,Téléphone,Pays,Ville,Montant,Statut,Date\n";
-    const rows = filteredOrders
-      .map(
-        (o) =>
-          `"${o.orderNumber}","${o.customerName}","${o.customerPhone}","${o.country}","${o.city}",${o.totalAmount},"${ORDER_STATUS_LABELS[o.status]}","${o.createdAt}"`
-      )
-      .join("\n");
-    const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `commandes_${storeSlug}_${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    showToast("Export CSV téléchargé avec succès !");
+    downloadCsv(
+      `commandes_${storeSlug}_${new Date().toISOString().slice(0, 10)}.csv`,
+      ["N° commande", "Date", "Client", "Téléphone", "Pays", "Ville", "Adresse", "Produits", "Montant", "Statut", "Closeuse", "Livreur"],
+      filteredOrders.map((o) => [
+        o.orderNumber,
+        o.createdAt ? new Date(o.createdAt).toLocaleString("fr-FR") : "",
+        o.customerName,
+        o.customerPhone,
+        o.country,
+        o.city,
+        o.deliveryAddress,
+        (o.items || []).map((i) => `${i.quantity} x ${i.productName}${i.variant ? ` (${i.variant})` : ""}`).join(" ; "),
+        o.totalAmount,
+        ORDER_STATUS_LABELS[o.status],
+        o.assignedCloser?.name || "",
+        o.assignedRider?.name || "",
+      ])
+    );
+    showToast(`${filteredOrders.length} commande${filteredOrders.length > 1 ? "s" : ""} exportée${filteredOrders.length > 1 ? "s" : ""}. Ouvrez le fichier dans Excel ou importez-le dans Google Sheets.`);
   };
 
   const tabs = [
@@ -649,14 +655,16 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer">
                 <span>Équipe</span>
               </Link>
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
-              >
-                <Download className="h-4 w-4" />
-                <span>Exporter</span>
-              </button>
+              {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Exporter</span>
+                </button>
+              )}
               {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
               <>
               <Link

@@ -82,7 +82,8 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com",
+              // 'unsafe-eval' reste réservé au mode développement (rechargement à chaud de Next) ; la production n'en a pas besoin.
+              `script-src 'self' ${process.env.NODE_ENV === "production" ? "" : "'unsafe-eval' "}'unsafe-inline' https://connect.facebook.net`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob: https: http:",
               "font-src 'self' https://fonts.gstatic.com data:",
@@ -90,6 +91,8 @@ const nextConfig: NextConfig = {
               "connect-src 'self' https: wss:",
               "object-src 'none'",
               "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
             ].join("; "),
           },
         ],

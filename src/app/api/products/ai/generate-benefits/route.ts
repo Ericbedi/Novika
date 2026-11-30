@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
-import { canUseAiProductGenerator } from "@/config/permissions";
 import { UserRole, ProductBenefitItem } from "@/server/data/types";
 
 const GenerateBenefitsSchema = z.object({
@@ -20,6 +20,8 @@ const GenerateBenefitsSchema = z.object({
  * - Propose entre 3 et 5 bénéfices concrets fondés sur l'usage quotidien du produit.
  */
 export async function POST(req: NextRequest) {
+  const guard = await guardAi(req);
+  if (!guard.ok) return guard.res;
   try {
     const body = await req.json();
     const parsed = GenerateBenefitsSchema.safeParse(body);
@@ -33,13 +35,6 @@ export async function POST(req: NextRequest) {
 
     const { userRole, productName, description = "", category = "" } = parsed.data;
 
-    // Contrôle des autorisations
-    if (!canUseAiProductGenerator(userRole as UserRole)) {
-      return NextResponse.json(
-        { success: false, error: "Action refusée (403). Réservé à l'administrateur propriétaire." },
-        { status: 403 }
-      );
-    }
 
     const textToAnalyze = `${productName} ${description} ${category}`.toLowerCase();
 
