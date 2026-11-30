@@ -8,6 +8,8 @@ import { telLink, whatsappLink } from "@/lib/phone";
 import { assignOrderRider, mapApiOrder, persistOrderStatus, type RiderRow } from "@/lib/orders-api";
 import type { Order } from "@/server/data/types";
 import { useApp } from "@/components/layout/app-shell";
+import { useShopBrand } from "@/lib/use-shop-brand";
+import { orderWaVars, renderWaTemplate, resolveWaTemplates, templateKeyForStatus } from "@/lib/wa-templates";
 
 type Tab = "assign" | "active" | "done" | "failed";
 
@@ -22,6 +24,9 @@ const FAIL_REASONS = ["Client injoignable", "Client absent", "Adresse introuvabl
 
 export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
   const { activeRole } = useApp();
+  const waTemplates = resolveWaTemplates(useShopBrand(storeSlug).waTemplates);
+  // Colis qui vient de partir : on propose d'envoyer le suivi au client
+  const [shippedNotice, setShippedNotice] = useState<Order | null>(null);
   // Le livreur ne voit que ses livraisons : pas d'affectation, pas de liens Livreurs / Tarifs
   const isRider = activeRole === "rider" || activeRole === "courier";
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -91,7 +96,18 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
   };
 
   const assign = (o: Order, riderId: string) => run(o, () => assignOrderRider(storeSlug, o.orderNumber, riderId || null));
-  const setStatus = (o: Order, status: string, note?: string) => run(o, () => persistOrderStatus(storeSlug, o.orderNumber, status, note));
+  const setStatus = (o: Order, status: string, note?: string) =>
+    run(o, async () => {
+      const err = await persistOrderStatus(storeSlug, o.orderNumber, status, note);
+      if (!err && status === "shipped" && o.customerPhone) setShippedNotice(o);
+      return err;
+    });
+
+  const clientMessage = (o: Order, status: string = o.status) =>
+    renderWaTemplate(
+      waTemplates[templateKeyForStatus(status)],
+      orderWaVars({ ...o, trackingToken: (o as { trackingToken?: string }).trackingToken }, typeof window !== "undefined" ? window.location.origin : "")
+    );
 
   const riderMessage = (o: Order) =>
     `Livraison ${o.orderNumber}\nClient : ${o.customerName} ${o.customerPhone}\nAdresse : ${[o.deliveryAddress, o.district, o.city].filter(Boolean).join(", ")}\nÀ encaisser : ${formatFcfa(o.totalAmount)}`;
@@ -176,7 +192,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <a href={telLink(o.customerPhone)} className="h-9 px-3 rounded-lg border border-black/10 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Appeler</a>
-                  <a href={whatsappLink(o.customerPhone, `Bonjour ${o.customerName}, c'est à propos de votre commande ${o.orderNumber}.`)} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5" /> Client</a>
+                  <a href={whatsappLink(o.customerPhone, clientMessage(o))} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5" /> Client</a>
                   {!isRider && o.assignedRider?.phone && (
                     <a href={whatsappLink(o.assignedRider.phone, riderMessage(o))} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><Truck className="w-3.5 h-3.5" /> Envoyer au livreur</a>
                   )}
@@ -224,6 +240,28 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {shippedNotice && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={() => setShippedNotice(null)}>
+          <div className="w-full max-w-sm bg-white rounded-[24px] p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-bold">Colis en route · {shippedNotice.orderNumber}</h2>
+            <p className="text-sm text-[#333330]">Prévenez {shippedNotice.customerName.split(" ")[0] || "le client"} : le message contient son lien de suivi.</p>
+            <p className="text-xs whitespace-pre-wrap rounded-xl bg-[#FAF8F5] border border-black/10 p-3">{clientMessage(shippedNotice, "shipped")}</p>
+            <div className="flex gap-2 justify-end pt-1">
+              <button type="button" onClick={() => setShippedNotice(null)} className="h-10 px-4 rounded-xl border border-black/10 text-xs font-bold cursor-pointer">Plus tard</button>
+              <a
+                href={whatsappLink(shippedNotice.customerPhone, clientMessage(shippedNotice, "shipped"))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setShippedNotice(null)}
+                className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+              >
+                <MessageCircle className="w-3.5 h-3.5" /> Envoyer sur WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
       )}
 

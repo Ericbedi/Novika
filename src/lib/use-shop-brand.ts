@@ -21,6 +21,8 @@ export interface ShopBrand {
   formInstructions?: string;
   formCommitment?: string;
   formConfig?: OrderFormConfig;
+  /** Modèles de messages WhatsApp des closeuses (voir wa-templates.ts) */
+  waTemplates?: Partial<Record<"confirm" | "shipped" | "followup", string>>;
   /** Pays de livraison activés (page Réglages → Pays) */
   shippingCountries?: string[];
 }

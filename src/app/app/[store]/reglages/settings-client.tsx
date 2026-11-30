@@ -58,6 +58,7 @@ import {
 import { TeamMember, UserRole, USER_ROLE_LABELS } from "@/server/data/types";
 import { CountryChip } from "@/components/app/bits";
 import { cn } from "@/lib/utils";
+import { DEFAULT_WA_TEMPLATES, WA_TEMPLATE_KEYS, WA_TEMPLATE_LABELS, WA_TEMPLATE_MAX, WA_VARIABLES, resolveWaTemplates, type WaTemplates } from "@/lib/wa-templates";
 import { ALL_AFRICAN_COUNTRIES } from "@/lib/countries";
 import { testOrderSound, notificationSound } from "@/lib/notification-sound";
 
@@ -109,6 +110,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
   // WhatsApp : numéro réel de la boutique (brand.whatsapp)
   const [waNumber, setWaNumber] = useState("");
+  const [waTemplates, setWaTemplates] = useState<WaTemplates>({ ...DEFAULT_WA_TEMPLATES });
   const [waLoading, setWaLoading] = useState(true);
   const [waSaving, setWaSaving] = useState(false);
   useEffect(() => {
@@ -116,7 +118,9 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     fetch(`/api/shop-brand?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (alive) setWaNumber(String(d?.brand?.whatsapp || ""));
+        if (!alive) return;
+        setWaNumber(String(d?.brand?.whatsapp || ""));
+        setWaTemplates(resolveWaTemplates(d?.brand?.waTemplates));
       })
       .catch(() => undefined)
       .finally(() => alive && setWaLoading(false));
@@ -134,6 +138,8 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     metaPixelsStore.getSettings(storeSlug)
   );
   const [isPixelModalOpen, setIsPixelModalOpen] = useState(false);
+  const [pixelSaving, setPixelSaving] = useState(false);
+  const [orderEventDraft, setOrderEventDraft] = useState<"Purchase" | "Lead">("Purchase");
   const [editingPixelInternalId, setEditingPixelInternalId] = useState<string | null>(null);
   const [pixelFormName, setPixelFormName] = useState("");
   const [pixelFormId, setPixelFormId] = useState("");
@@ -150,11 +156,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   >({});
   const [isTestingPixelId, setIsTestingPixelId] = useState<string | null>(null);
 
-  const [tiktokPixelId, setTiktokPixelId] = useState("TT-9876543210-COD");
-  const [gaMeasurementId, setGaMeasurementId] = useState("G-9X8Y7Z6W");
-  const [liveViewTrackingEnabled, setLiveViewTrackingEnabled] = useState(true);
-  const [clarityProjectId, setClarityProjectId] = useState("clarity_cod_9823");
-  const [clarityMaskingStrict, setClarityMaskingStrict] = useState(true);
 
   // Notifications
   const [soundOnNewOrder, setSoundOnNewOrder] = useState(true);
@@ -300,12 +301,12 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       const res = await fetch("/api/stores/brand", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: storeSlug, brand: { whatsapp: raw ? `+${digits}` : "" } }),
+        body: JSON.stringify({ slug: storeSlug, brand: { whatsapp: raw ? `+${digits}` : "", waTemplates } }),
       });
       const j = await res.json().catch(() => ({}));
       if (j?.success) {
         if (raw) setWaNumber(`+${digits}`);
-        showToast("Numéro WhatsApp enregistré.");
+        showToast("Numéro et modèles WhatsApp enregistrés.");
       } else {
         showToast(j?.error || "Enregistrement impossible. Réessayez.");
       }
@@ -363,7 +364,43 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     setIsPixelModalOpen(true);
   };
 
-  const handleSavePixelModal = (e: React.FormEvent) => {
+  /** Appel à l'API des pixels (la base fait foi). Renvoie un message d'erreur, ou null si tout va bien. */
+  const pixelApi = async (method: "POST" | "PUT" | "DELETE", body?: Record<string, unknown>, query?: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`/api/pixels${query || ""}`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify({ storeSlug, ...body }) : undefined,
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j?.error) return j?.error || "Action impossible. Réessayez.";
+      return null;
+    } catch {
+      return "Erreur réseau : rien n'a été enregistré.";
+    }
+  };
+
+  const reloadPixels = async () => {
+    try {
+      const res = await fetch(`/api/pixels?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" });
+      const d = await res.json();
+      if (d?.success) {
+        metaPixelsStore.hydrate(storeSlug, { pixels: d.pixels, settings: d.settings, audit: d.auditLogs });
+        setShopPixels(d.pixels);
+        setPixelSettings(d.settings);
+        setOrderEventDraft(d.settings?.orderEventToSend === "Lead" ? "Lead" : "Purchase");
+      }
+    } catch {
+      /* on garde l'affichage actuel */
+    }
+  };
+
+  useEffect(() => {
+    void reloadPixels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeSlug]);
+
+  const handleSavePixelModal = async (e: React.FormEvent) => {
     e.preventDefault();
     setPixelFormError(null);
 
@@ -384,82 +421,57 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       return;
     }
 
-    if (editingPixelInternalId) {
-      const res = metaPixelsStore.updatePixel(
-        storeSlug,
-        editingPixelInternalId,
-        {
-          name: pixelFormName.trim(),
-          pixelId: pixelFormId.trim(),
-          applyToAllProducts: pixelFormApplyAll,
-          productIds: pixelFormApplyAll ? [] : pixelFormProductIds,
-          capiEnabled: pixelFormCapiEnabled,
-          capiToken: pixelFormCapiToken.trim() || undefined,
-          capiTrigger: pixelFormCapiTrigger,
-          testEventCode: pixelFormTestCode.trim() || undefined,
-        },
-        `${currentUserRole} (Interface)`
-      );
-      if (!res.success) {
-        setPixelFormError(res.error || "Erreur de mise à jour.");
-        return;
-      }
-      showToast(`Pixel « ${pixelFormName} » mis à jour avec succès.`);
-    } else {
-      const res = metaPixelsStore.addPixel(
-        storeSlug,
-        {
-          name: pixelFormName.trim(),
-          pixelId: pixelFormId.trim(),
-          isActive: true,
-          applyToAllProducts: pixelFormApplyAll,
-          productIds: pixelFormApplyAll ? [] : pixelFormProductIds,
-          capiEnabled: pixelFormCapiEnabled,
-          capiToken: pixelFormCapiToken.trim() || undefined,
-          capiTrigger: pixelFormCapiTrigger,
-          testEventCode: pixelFormTestCode.trim() || undefined,
-        },
-        `${currentUserRole} (Interface)`
-      );
-      if (!res.success) {
-        setPixelFormError(res.error || "Erreur d'ajout.");
-        return;
-      }
-      showToast(`Pixel « ${pixelFormName} » ajouté avec succès.`);
+    const fields = {
+      name: pixelFormName.trim(),
+      pixelId: pixelFormId.trim(),
+      applyToAllProducts: pixelFormApplyAll,
+      productIds: pixelFormApplyAll ? [] : pixelFormProductIds,
+      capiEnabled: pixelFormCapiEnabled,
+      capiToken: pixelFormCapiToken.trim() || undefined,
+      capiTrigger: pixelFormCapiTrigger,
+      testEventCode: pixelFormTestCode.trim() || undefined,
+    };
+    setPixelSaving(true);
+    const err = editingPixelInternalId
+      ? await pixelApi("PUT", { id: editingPixelInternalId, updates: fields })
+      : await pixelApi("POST", { ...fields, isActive: true });
+    setPixelSaving(false);
+    if (err) {
+      setPixelFormError(err);
+      return;
     }
-
-    setShopPixels(metaPixelsStore.getPixels(storeSlug, true));
+    await reloadPixels();
+    showToast(editingPixelInternalId ? `Pixel « ${pixelFormName} » mis à jour.` : `Pixel « ${pixelFormName} » ajouté.`);
     setIsPixelModalOpen(false);
   };
 
-  const handleTogglePixelActive = (pixel: ShopPixel) => {
+  const handleTogglePixelActive = async (pixel: ShopPixel) => {
     if (!canManagePixels(currentUserRole)) {
       showToast("Action refusée : Seuls les administrateurs peuvent modifier le statut d'un pixel.");
       return;
     }
-    const res = metaPixelsStore.updatePixel(
-      storeSlug,
-      pixel.id,
-      { isActive: !pixel.isActive },
-      `${currentUserRole} (Interface)`
-    );
-    if (res.success) {
-      setShopPixels(metaPixelsStore.getPixels(storeSlug, true));
-      showToast(`Pixel « ${pixel.name} » ${!pixel.isActive ? "activé" : "désactivé"}.`);
+    const err = await pixelApi("PUT", { id: pixel.id, updates: { isActive: !pixel.isActive } });
+    if (err) {
+      showToast(err);
+      return;
     }
+    await reloadPixels();
+    showToast(`Pixel « ${pixel.name} » ${!pixel.isActive ? "activé" : "désactivé"}.`);
   };
 
-  const handleDeletePixel = (pixelId: string) => {
+  const handleDeletePixel = async (pixelId: string) => {
     if (!canManagePixels(currentUserRole)) {
       showToast("Action refusée : Seuls les administrateurs peuvent supprimer un pixel.");
       return;
     }
-    const res = metaPixelsStore.deletePixel(storeSlug, pixelId, `${currentUserRole} (Interface)`);
-    if (res.success) {
-      setShopPixels(metaPixelsStore.getPixels(storeSlug, true));
-      setPixelDeletingId(null);
-      showToast("Pixel supprimé définitivement.");
+    const err = await pixelApi("DELETE", undefined, `?id=${encodeURIComponent(pixelId)}&store=${encodeURIComponent(storeSlug)}`);
+    if (err) {
+      showToast(err);
+      return;
     }
+    await reloadPixels();
+    setPixelDeletingId(null);
+    showToast("Pixel supprimé définitivement.");
   };
 
   const handleTestPixel = async (pixel: ShopPixel) => {
@@ -508,18 +520,17 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     }
   };
 
-  const handleChangeOrderEventToSend = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value as "Purchase" | "Lead";
-    metaPixelsStore.updateSettings(storeSlug, val);
-    setPixelSettings({ storeSlug, orderEventToSend: val });
-    showToast(`Événement à la commande configuré sur : ${val}`);
+  const handleSaveOrderEvent = async () => {
+    setPixelSaving(true);
+    const err = await pixelApi("PUT", { settingsUpdate: { orderEventToSend: orderEventDraft } });
+    setPixelSaving(false);
+    if (err) {
+      showToast(err);
+      return;
+    }
+    await reloadPixels();
+    showToast(`Événement envoyé à la commande : ${orderEventDraft === "Lead" ? "Lead" : "Achat (Purchase)"}.`);
   };
-
-  const handleSavePixels = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Pixels de tracking et Conversions API activés !");
-  };
-
 
   const handleAddTeamMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1147,6 +1158,42 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             </div>
           </div>
 
+          <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
+            <h2 className="text-xs font-bold text-[#111111]">Messages WhatsApp des closeuses</h2>
+            <p className="text-xs text-[#666660]">
+              Ces messages sont proposés aux closeuses et aux livreurs quand ils écrivent au client. Variables disponibles :{" "}
+              {WA_VARIABLES.map((v) => (
+                <code key={v} className="mr-1 rounded bg-white px-1.5 py-0.5 border border-black/[0.08]">{v}</code>
+              ))}
+            </p>
+            <div className="space-y-4 text-xs">
+              {WA_TEMPLATE_KEYS.map((k) => (
+                <div key={k}>
+                  <label htmlFor={`wa-tpl-${k}`} className="block font-semibold text-[#111111] mb-0.5">
+                    {WA_TEMPLATE_LABELS[k].title}
+                  </label>
+                  <p className="text-[11px] text-[#666660] mb-1">{WA_TEMPLATE_LABELS[k].hint}</p>
+                  <textarea
+                    id={`wa-tpl-${k}`}
+                    rows={3}
+                    maxLength={WA_TEMPLATE_MAX}
+                    value={waTemplates[k]}
+                    disabled={waLoading}
+                    onChange={(e) => setWaTemplates((prev) => ({ ...prev, [k]: e.target.value }))}
+                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A26]/40 disabled:opacity-60"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setWaTemplates((prev) => ({ ...prev, [k]: DEFAULT_WA_TEMPLATES[k] }))}
+                    className="mt-1 text-[11px] font-semibold text-[#1F3A26] underline underline-offset-2 cursor-pointer"
+                  >
+                    Remettre le message d&apos;origine
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
@@ -1162,13 +1209,13 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
       {/* 4. ONGLET PIXELS & ANALYTICS */}
       {activeTab === "pixels" && (
-        <form onSubmit={handleSavePixels} className="max-w-3xl space-y-6">
+        <div className="max-w-3xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
             <h2 className="text-xs font-bold text-[#111111]">
               Tracking Pixels & Conversions API
             </h2>
             <p className="text-xs text-[#666660]">
-              Suivez chaque formulaire validé et optimisez vos campagnes Meta Ads et TikTok Ads pour le paiement à la livraison (COD).
+              Suivez chaque commande envoyée depuis votre vitrine et optimisez vos campagnes Meta Ads pour le paiement à la livraison (COD).
             </p>
 
             <div className="space-y-4 text-xs">
@@ -1181,16 +1228,9 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                       Sans cookie ni IP
                     </span>
                   </div>
-                  <input
-                    type="checkbox"
-                    id="toggle-live-tracking"
-                    checked={liveViewTrackingEnabled}
-                    onChange={(e) => setLiveViewTrackingEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-[#111111] cursor-pointer"
-                  />
                 </div>
                 <p className="text-[11px] text-[#666660]">
-                  Permet d'afficher les visiteurs simultanés sur le globe 3D et dans la section Stats › En direct. Un signal anonyme est transmis toutes les 30 secondes depuis la vitrine.
+                  Actif en permanence : permet d'afficher les visiteurs simultanés sur le globe 3D et dans la section Stats › En direct. Un signal anonyme est transmis toutes les 30 secondes depuis la vitrine.
                 </p>
                 <div className="p-3 rounded-xl bg-[#FAF8F5] border border-black/[0.06] text-[11px] text-[#666660] space-y-1">
                   <p className="font-semibold text-[#111111]">Avertissement juridique &amp; Respect de la vie privée :</p>
@@ -1266,16 +1306,27 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                       Le même identifiant d'événement (<code>event_id</code>) est transmis à tous les pixels actifs pour déduplication.
                     </p>
                   </div>
-                  <select
-                    id="select-pixel-order-event"
-                    value={pixelSettings.orderEventToSend}
-                    onChange={handleChangeOrderEventToSend}
-                    disabled={!canManagePixels(currentUserRole)}
-                    className="px-3 py-1.5 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
-                  >
-                    <option value="Purchase">Purchase (Achat direct - Défaut)</option>
-                    <option value="Lead">Lead (Prospect qualifié)</option>
-                  </select>
+                  <div className="flex items-center gap-2">
+                    <select
+                      id="select-pixel-order-event"
+                      value={orderEventDraft}
+                      onChange={(e) => setOrderEventDraft(e.target.value === "Lead" ? "Lead" : "Purchase")}
+                      disabled={!canManagePixels(currentUserRole)}
+                      className="px-3 py-1.5 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
+                    >
+                      <option value="Purchase">Purchase (Achat direct - Défaut)</option>
+                      <option value="Lead">Lead (Prospect qualifié)</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveOrderEvent()}
+                      disabled={!canManagePixels(currentUserRole) || pixelSaving || orderEventDraft === pixelSettings.orderEventToSend}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold cursor-pointer disabled:opacity-40"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      <span>Enregistrer</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Liste des pixels configurés */}
@@ -1444,96 +1495,9 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                   </a>
                 </div>
               </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-[#111111]">TikTok Pixel</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-black/[0.05] text-[#111111]">
-                    TikTok Ads
-                  </span>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#888880] mb-1">
-                    TikTok Pixel ID
-                  </label>
-                  <input
-                    type="text"
-                    value={tiktokPixelId}
-                    onChange={(e) => setTiktokPixelId(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white font-mono text-[#111111] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-[#111111]">Google Analytics 4</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">
-                    GA4
-                  </span>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#888880] mb-1">
-                    ID de mesure (G-XXXXXXXXXX)
-                  </label>
-                  <input
-                    type="text"
-                    value={gaMeasurementId}
-                    onChange={(e) => setGaMeasurementId(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white font-mono text-[#111111] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Microsoft Clarity (Prompt 05-E) */}
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-[#111111]">Microsoft Clarity (Enregistrements d'écran & Heatmaps)</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-900">
-                      Gratuit
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded font-bold">
-                    Mode strict activé
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#666660]">
-                  Cartes de chaleur et enregistrements anonymes des sessions pour identifier les hésitations sur la fiche produit et le formulaire.
-                </p>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#888880] mb-1">
-                    Identifiant de projet Clarity (Project ID)
-                  </label>
-                  <input
-                    type="text"
-                    id="input-clarity-project-id"
-                    value={clarityProjectId}
-                    onChange={(e) => setClarityProjectId(e.target.value)}
-                    placeholder="Ex: clarity_cod_9823"
-                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white font-mono text-[#111111] focus:outline-none"
-                  />
-                </div>
-                <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-200 text-[11px] text-purple-950 space-y-1">
-                  <p className="font-bold">Masquage strict des données (Conformité absolue) :</p>
-                  <p>
-                    Tous les champs de saisie (nom, téléphone, ville, adresse) sont systématiquement masqués avec des étoiles (•••••) dans les enregistrements vidéo. Aucun pixel n'est chargé avant acceptation explicite du bandeau de consentement.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
-
-          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
-            >
-              <Save className="h-4 w-4" />
-              <span>Enregistrer les Pixels</span>
-            </button>
-          </div>
-        </form>
+        </div>
       )}
 
       {/* 5. ONGLET NOTIFICATIONS */}

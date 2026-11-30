@@ -3,6 +3,7 @@ import { getShopOwnerRow } from "@/server/auth/shop-owner";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeFormConfig } from "@/lib/order-form-config";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { sanitizeWaTemplates } from "@/lib/wa-templates";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,9 @@ export async function POST(req: NextRequest) {
       const fc = sanitizeFormConfig(brand.formConfig);
       if (fc) cleanBrand.formConfig = fc;
     }
+
+    const wa = sanitizeWaTemplates(brand.waTemplates);
+    if (wa) cleanBrand.waTemplates = wa;
 
     const secret = process.env.PRODUCT_SYNC_SECRET;
     if (!secret) return NextResponse.json({ success: false, error: "Non configuré." }, { status: 500 });

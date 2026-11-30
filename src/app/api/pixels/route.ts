@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadPixelConfig, savePixelConfig } from "@/server/meta/pixel-config";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { authorizeShop } from "@/server/auth/shop-access";
 import {
   metaPixelsStore,
   validatePixelId,
@@ -65,6 +66,8 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+    const access = await authorizeShop(req, String(body?.storeSlug || ""));
+    if (!access.ok) return access.res;
     const {
       storeSlug,
       name,
@@ -147,6 +150,8 @@ export async function PUT(req: NextRequest) {
     if (!storeSlug) {
       return NextResponse.json({ error: "Boutique requise." }, { status: 400 });
     }
+    const access = await authorizeShop(req, String(storeSlug));
+    if (!access.ok) return access.res;
 
     await loadPixelConfig(storeSlug);
     // Mise à jour des paramètres globaux de la boutique (ex: orderEventToSend)
@@ -194,6 +199,8 @@ export async function DELETE(req: NextRequest) {
     if (!id) {
       return NextResponse.json({ error: "Identifiant du pixel requis." }, { status: 400 });
     }
+    const access = await authorizeShop(req, storeSlug);
+    if (!access.ok) return access.res;
 
     await loadPixelConfig(storeSlug);
     const res = metaPixelsStore.deletePixel(storeSlug, id, `${role} (API)`);

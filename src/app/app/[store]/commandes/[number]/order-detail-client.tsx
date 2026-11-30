@@ -37,6 +37,7 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { useApp } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
 import { useShopBrand } from "@/lib/use-shop-brand";
+import { orderWaVars, renderWaTemplate, resolveWaTemplates, templateKeyForStatus } from "@/lib/wa-templates";
 import { generatePendingStockWhatsAppUrl } from "@/lib/stock-settings-store";
 import { notificationSound } from "@/lib/notification-sound";
 import { assignOrderCloser, assignOrderRider, persistOrderStatus, type CloserRow, type RiderRow } from "@/lib/orders-api";
@@ -48,7 +49,8 @@ interface OrderDetailClientProps {
 }
 
 export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: providedOrder }: OrderDetailClientProps) {
-  const shopName = useShopBrand(storeSlug).name || "notre boutique";
+  const shopBrand = useShopBrand(storeSlug);
+  const shopName = shopBrand.name || "notre boutique";
   const router = useRouter();
   const { activeRole } = useApp();
 
@@ -116,10 +118,12 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/suivi/${trackingToken}`
     : "";
 
-  // Message WhatsApp : « Bonjour {prénom}, votre commande {numéro} est {statut}. [Suivez-la ici : {lien}] »
-  const customerFirstName = order.customerName.split(" ")[0] || "Client";
-  const orderStatusLabel = ORDER_STATUS_LABELS[order.status] || order.status;
-  const interpolatedMessage = `Bonjour ${customerFirstName}, votre commande ${order.orderNumber} est ${orderStatusLabel}.${trackingUrl ? ` Suivez-la ici : ${trackingUrl}` : ""}`;
+  // Message WhatsApp : modèle de la boutique (Réglages > WhatsApp) choisi selon le statut de la commande
+  const waTemplates = resolveWaTemplates(shopBrand.waTemplates);
+  const interpolatedMessage = renderWaTemplate(
+    waTemplates[templateKeyForStatus(order.status)],
+    orderWaVars({ ...order, trackingToken }, typeof window !== "undefined" ? window.location.origin : "")
+  );
 
   const handleCopyTrackingMessage = () => {
     navigator.clipboard.writeText(interpolatedMessage);

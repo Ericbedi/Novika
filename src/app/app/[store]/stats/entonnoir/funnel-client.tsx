@@ -274,7 +274,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
             Progression des Visiteurs dans l'Entonnoir
           </h2>
           <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
-            Taux de conversion global : {funnelData[0].count > 0 ? ((funnelData[5].count / funnelData[0].count) * 100).toFixed(1) : "0.0"} %
+            Taux de conversion global : {funnelData[0].count > 0 ? ((funnelData[3].count / funnelData[0].count) * 100).toFixed(1) : "0.0"} %
           </span>
         </div>
 
