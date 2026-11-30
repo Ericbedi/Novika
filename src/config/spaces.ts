@@ -108,6 +108,8 @@ export function isPathAllowedForRole(pathname: string, role?: string | null): bo
     courier: ["tournee", "livraisons"],
     agency: ["commandes", "tournee", "livraisons"],
   };
+  // L'agence consulte les remises de ses propres livreurs (les données sont filtrées côté serveur)
+  if (normalized === "agency" && section === "finances" && (pathname.split("/")[4] || "") === "reversements") return true;
   const allowed = STAFF_SECTIONS[normalized];
   if (!(allowed && allowed.includes(section))) return false;
   // Closeuses et livreurs ne créent pas de commande : ils ne font que changer les statuts.
@@ -137,6 +139,7 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
   const readOnly = ["/api/shop-brand", "/api/shop-home", "/api/theme", "/api/pages", "/api/shop", "/api/products", "/api/riders", "/api/closers", "/api/delivery-rates", "/api/corridors"];
   if ((m === "GET" || m === "HEAD") && readOnly.some(under)) return true;
   if ((r === "closer" || r === "agency") && under("/api/customers")) return true;
+  if (r === "agency" && (m === "GET" || m === "HEAD") && under("/api/finance/remittances")) return true;
   if (r === "closer" && (under("/api/followups") || under("/api/carts"))) return true;
   return false;
 }

@@ -13,8 +13,10 @@ export async function GET(req: NextRequest) {
   const store = req.nextUrl.searchParams.get("store") || "";
   const a = await authorizeShop(req, store);
   if (!a.ok) return a.res;
-  if (!ALLOWED.includes(a.role)) return denied();
-  const { data, error } = await (a.supabase as any).rpc("remittances_summary_server", { p_secret: a.secret, p_slug: store });
+  // La direction voit toute la boutique ; une agence ne voit que ses propres livreurs (lecture seule)
+  const agency = a.role === "agency";
+  if (!ALLOWED.includes(a.role) && !agency) return denied();
+  const { data, error } = await (a.supabase as any).rpc("remittances_summary_server", { p_secret: a.secret, p_slug: store, p_agency: agency ? a.email.toLowerCase() || "-" : null });
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
   return NextResponse.json({ success: true, riders: data.riders, history: data.history });
 }

@@ -171,6 +171,13 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
               icon: Users,
               allowedRoles: ["agency"],
             },
+            {
+              id: "item-agency-remittances",
+              name: "Remises de mes livreurs",
+              pathSuffix: "/finances/reversements",
+              icon: CheckCircle2,
+              allowedRoles: ["agency"],
+            },
           ],
         },
       ],

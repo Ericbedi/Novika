@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/app/page-header";
 import { Money } from "@/components/app/money";
+import { useApp } from "@/components/layout/app-shell";
 
 interface RiderRow {
   id: string;
@@ -28,6 +29,9 @@ const field =
   "h-11 w-full rounded-xl border border-[var(--nv-line)] bg-white px-3 text-[15px] text-[#10261A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]";
 
 export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
+  const { activeRole } = useApp();
+  // L'agence consulte seulement les remises de ses livreurs
+  const readOnly = activeRole === "agency";
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [error, setError] = useState("");
@@ -98,7 +102,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
 
       {riders && riders.length === 0 && (
         <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#4A5A4F]">
-          Aucun livreur pour cette boutique. Ajoutez vos livreurs dans l&apos;équipe, puis assignez-leur des commandes.
+          {readOnly ? "Aucun livreur ne vous est encore rattaché. La direction de la boutique les associe à votre agence." : "Aucun livreur pour cette boutique. Ajoutez vos livreurs dans l&apos;équipe, puis assignez-leur des commandes."}
         </p>
       )}
 
@@ -122,19 +126,22 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                     <p className={`text-lg font-bold ${r.balance > 0 ? "text-[#10261A]" : "text-[#4A5A4F]"}`}>
                       <Money value={r.balance} />
                     </p>
+                    {!readOnly && (
                     <button
-                      type="button"
-                      onClick={() => pick(r)}
-                      className="h-10 cursor-pointer rounded-lg border border-[#1F3A26]/25 bg-white px-3 text-sm font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
-                    >
-                      Enregistrer une remise
-                    </button>
+                        type="button"
+                        onClick={() => pick(r)}
+                        className="h-10 cursor-pointer rounded-lg border border-[#1F3A26]/25 bg-white px-3 text-sm font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
+                      >
+                        Enregistrer une remise
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}
             </ul>
           </section>
 
+          {!readOnly && (
           <section aria-labelledby="add-title" className="space-y-3">
             <h2 id="add-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
               Enregistrer une remise
@@ -174,6 +181,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
               </div>
             </form>
           </section>
+          )}
 
           <section aria-labelledby="hist-title" className="space-y-3">
             <h2 id="hist-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
@@ -194,6 +202,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                         {h.note ? `, ${h.note}` : ""}
                       </p>
                     </div>
+                    {!readOnly && (
                     <button
                       type="button"
                       onClick={() => remove(h)}
@@ -201,6 +210,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                     >
                       Supprimer
                     </button>
+                    )}
                   </li>
                 ))}
               </ul>

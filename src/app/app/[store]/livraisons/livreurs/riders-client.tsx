@@ -5,6 +5,7 @@ import { Loader2, MessageCircle, Pencil, Plus, Trash2, Truck } from "lucide-reac
 import { formatFcfa } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import type { RiderRow } from "@/lib/orders-api";
+import { useApp } from "@/components/layout/app-shell";
 
 interface Draft {
   id?: string;
@@ -13,8 +14,9 @@ interface Draft {
   city: string;
   default_fee: string;
   member_email: string;
+  agency_email: string;
 }
-const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1000", member_email: "" };
+const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1000", member_email: "", agency_email: "" };
 
 export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
@@ -22,12 +24,18 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [accounts, setAccounts] = useState<{ email: string; name?: string }[]>([]);
+  const [agencies, setAgencies] = useState<{ email: string; name?: string }[]>([]);
+  const { activeRole } = useApp();
+  const isDirection = activeRole === "owner" || activeRole === "admin" || activeRole === "manager";
 
   useEffect(() => {
     // Comptes d'équipe au rôle livreur, proposés pour lier la fiche à un compte de connexion
     fetch(`/api/team/invitations?store=${encodeURIComponent(storeSlug)}`)
       .then((r) => r.json())
-      .then((d) => setAccounts((d.members || []).filter((m: { role: string }) => m.role === "rider" || m.role === "courier")))
+      .then((d) => {
+        setAccounts((d.members || []).filter((m: { role: string }) => m.role === "rider" || m.role === "courier"));
+        setAgencies((d.members || []).filter((m: { role: string }) => m.role === "agency"));
+      })
       .catch(() => setAccounts([]));
   }, [storeSlug]);
 
@@ -57,7 +65,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         store: storeSlug,
-        rider: { id: draft.id, name: draft.name, phone: draft.phone, city: draft.city, default_fee: Number(draft.default_fee) || 0, member_email: draft.member_email },
+        rider: { id: draft.id, name: draft.name, phone: draft.phone, city: draft.city, default_fee: Number(draft.default_fee) || 0, member_email: draft.member_email, ...(isDirection ? { agency_email: draft.agency_email } : {}) },
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -93,6 +101,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
           </h1>
           <p className="text-xs text-[#666660] mt-0.5">Vos livreurs, leur tarif par course et leurs livraisons.</p>
         </div>
+        {isDirection && (
         <button
           type="button"
           onClick={() => setDraft({ ...EMPTY })}
@@ -100,6 +109,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
         >
           <Plus className="w-4 h-4" /> Ajouter
         </button>
+        )}
       </div>
 
       {error && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">{error}</div>}
@@ -117,6 +127,14 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                 <option key={a.email} value={a.email}>{a.name ? `${a.name} · ` : ""}{a.email}</option>
               ))}
             </select>
+            {isDirection && (
+              <select className={input} value={draft.agency_email} onChange={(e) => setDraft({ ...draft, agency_email: e.target.value })} aria-label="Agence">
+                <option value="">Agence : aucune</option>
+                {agencies.map((a) => (
+                  <option key={a.email} value={a.email}>{a.name ? `${a.name} · ` : ""}{a.email}</option>
+                ))}
+              </select>
+            )}
             <input className={input} placeholder="Frais par course (FCFA)" value={draft.default_fee} onChange={(e) => setDraft({ ...draft, default_fee: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
           </div>
           <div className="flex gap-2 justify-end">
@@ -147,7 +165,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   <div className="font-bold text-[#111111] truncate">{r.name}</div>
                   <div className="text-xs text-[#666660] font-mono">{r.phone}</div>
                   <div className="text-xs text-[#666660] mt-0.5">
-                    {r.city || "Ville non précisée"} · {formatFcfa(r.default_fee)} par course{r.member_email ? ` · compte : ${r.member_email}` : ""}
+                    {r.city || "Ville non précisée"} · {formatFcfa(r.default_fee)} par course{r.member_email ? ` · compte : ${r.member_email}` : ""}{isDirection && (r as RiderRow & { agency_email?: string | null }).agency_email ? ` · agence : ${(r as RiderRow & { agency_email?: string | null }).agency_email}` : ""}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -160,12 +178,16 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   >
                     <MessageCircle className="w-4 h-4" />
                   </a>
-                  <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: r.id, name: r.name, phone: r.phone, city: r.city || "", default_fee: String(r.default_fee), member_email: r.member_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer">
+                  {isDirection && (
+                    <>
+                  <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: r.id, name: r.name, phone: r.phone, city: r.city || "", default_fee: String(r.default_fee), member_email: r.member_email || "", agency_email: (r as RiderRow & { agency_email?: string | null }).agency_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer">
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button type="button" aria-label="Supprimer" onClick={() => remove(r)} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">
                     <Trash2 className="w-4 h-4" />
                   </button>
+                    </>
+                  )}
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 text-xs">
@@ -174,9 +196,11 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   <span><b className="text-emerald-700">{r.delivered_count}</b> livrées</span>
                   <span><b className="text-rose-600">{r.failed_count}</b> échecs</span>
                 </div>
+                {isDirection && (
                 <button type="button" onClick={() => toggle(r)} className="px-3 h-8 rounded-lg border border-black/10 font-semibold cursor-pointer">
                   {r.active ? "Désactiver" : "Réactiver"}
                 </button>
+                )}
               </div>
             </div>
           ))}

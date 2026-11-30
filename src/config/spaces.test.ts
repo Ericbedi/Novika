@@ -33,6 +33,22 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
     });
   });
 
+  describe("agence : remises de ses livreurs", () => {
+    it("n'ouvre que la page des reversements dans les finances", () => {
+      expect(isPathAllowedForRole("/app/kelio/finances/reversements", "agency")).toBe(true);
+      expect(isPathAllowedForRole("/app/kelio/finances", "agency")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/finances/caisse", "agency")).toBe(false);
+      expect(isPathAllowedForRole("/app/kelio/finances/reversements", "closer")).toBe(false);
+    });
+    it("lecture seule sur l'API des remises", () => {
+      expect(isApiAllowedForRole("/api/finance/remittances", "GET", "agency")).toBe(true);
+      expect(isApiAllowedForRole("/api/finance/remittances", "POST", "agency")).toBe(false);
+      expect(isApiAllowedForRole("/api/finance/remittances", "DELETE", "agency")).toBe(false);
+      expect(isApiAllowedForRole("/api/finance/remittances", "GET", "closer")).toBe(false);
+      expect(isApiAllowedForRole("/api/finance/remittances", "GET", "rider")).toBe(false);
+    });
+  });
+
   describe("isPathAllowedForRole", () => {
     it("autorise owner sur toutes les sections /app", () => {
       expect(isPathAllowedForRole("/app/kelio/finances", "owner")).toBe(true);
