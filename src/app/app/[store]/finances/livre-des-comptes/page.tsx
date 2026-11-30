@@ -1,11 +1,7 @@
-import React from "react";
-import { WaterfallClient } from "../livre-de-compte/waterfall-client";
+import { redirect } from "next/navigation";
 
-export default async function LivreDesComptesPage({
-  params,
-}: {
-  params: Promise<{ store: string }>;
-}) {
+// Cet écran n'avait pas de base de données derrière lui : tout se gère sur l'écran Finances, qui l'est.
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-  return <WaterfallClient storeSlug={store} />;
+  redirect(`/app/${store}/finances`);
 }

@@ -13,7 +13,6 @@ export * from "./online-store";
 export * from "./stock";
 export * from "./agencies";
 export * from "./delivery-rates";
-export * from "./remittances";
 export * from "./suppliers";
 export * from "./purchase-orders";
 export * from "./collections";

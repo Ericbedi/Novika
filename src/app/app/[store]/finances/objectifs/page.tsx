@@ -1,16 +1,7 @@
-import { Metadata } from "next";
-import { ObjectivesClient } from "./objectives-client";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Objectifs de chiffre d'affaires | Finances",
-  description: "Suivez vos objectifs de CA encaissé réel avec barres de progression segmentées et calcul du rythme quotidien.",
-};
-
-export default async function ObjectivesPage({
-  params,
-}: {
-  params: Promise<{ store: string }>;
-}) {
-  const resolvedParams = await params;
-  return <ObjectivesClient storeSlug={resolvedParams.store} />;
+// Cet écran n'avait pas de base de données derrière lui : tout se gère sur l'écran Finances, qui l'est.
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
+  const { store } = await params;
+  redirect(`/app/${store}/finances`);
 }

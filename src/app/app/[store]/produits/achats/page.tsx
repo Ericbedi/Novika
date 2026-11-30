@@ -1,17 +1,7 @@
-import { Suspense } from "react";
-import { PurchaseOrdersClient } from "./purchase-orders-client";
+import { redirect } from "next/navigation";
 
-interface PurchaseOrdersPageProps {
-  params: Promise<{
-    store: string;
-  }>;
-}
-
-export default async function PurchaseOrdersPage({ params }: PurchaseOrdersPageProps) {
+// Fournisseurs et achats n'avaient pas de base de données : les données restaient dans le navigateur. Le stock réel est ici.
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-  return (
-    <Suspense fallback={<div className="p-8 text-xs font-bold text-[#666660]">Chargement des achats...</div>}>
-      <PurchaseOrdersClient storeSlug={store} />
-    </Suspense>
-  );
+  redirect(`/app/${store}/produits/stock`);
 }

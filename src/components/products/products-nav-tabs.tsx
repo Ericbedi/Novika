@@ -114,27 +114,6 @@ export function ProductsNavTabs({ storeSlug }: ProductsNavTabsProps) {
       href: `/app/${storeSlug}/mediatheque`,
       icon: ImageIcon,
     },
-    ...(!isRestricted
-      ? [
-        {
-          id: "suppliers",
-          label: "Fournisseurs",
-          href: `/app/${storeSlug}/produits/fournisseurs`,
-          icon: Truck,
-          badge: tabCounts.suppliers,
-          badgeColor: "bg-[#EAE4D9] text-[#111111]",
-        },
-        {
-          id: "purchase-orders",
-          label: "Achats fournisseurs",
-          href: `/app/${storeSlug}/produits/achats`,
-          aliases: [`/app/${storeSlug}/sourcing`, `/app/${storeSlug}/produits/sourcing`],
-          icon: ShoppingCart,
-          badge: tabCounts.activeOrders > 0 ? `${tabCounts.activeOrders} en cours` : `${tabCounts.activeOrders}`,
-          badgeColor: tabCounts.activeOrders > 0 ? "bg-blue-100 text-blue-800" : "bg-[#EAE4D9] text-[#111111]",
-        },
-      ]
-      : []),
   ];
 
   const isTabActive = (tab: (typeof tabs)[number]) => {

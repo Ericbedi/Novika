@@ -17,7 +17,6 @@ import {
   Settings,
   ShieldCheck,
   Receipt as ReceiptIcon,
-  Target,
   FileText,
   Globe2,
   TrendingUp,
@@ -292,20 +291,6 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             allowedRoles: ["owner", "admin", "manager"],
           },
           {
-            id: "item-suppliers",
-            name: "Fournisseurs",
-            pathSuffix: "/produits/fournisseurs",
-            icon: Truck,
-            allowedRoles: ["owner", "admin"],
-          },
-          {
-            id: "item-purchases",
-            name: "Achats fournisseurs",
-            pathSuffix: "/produits/achats",
-            icon: ShoppingCart,
-            allowedRoles: ["owner", "admin"],
-          },
-          {
             id: "item-collections",
             name: "Collections",
             pathSuffix: "/produits/collections",
@@ -339,13 +324,6 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             name: "Résultat & Dépenses",
             pathSuffix: "/finances",
             icon: Wallet,
-            allowedRoles: ["owner", "admin"],
-          },
-          {
-            id: "item-objectifs",
-            name: "Objectifs",
-            pathSuffix: "/finances/objectifs",
-            icon: Target,
             allowedRoles: ["owner", "admin"],
           },
           {

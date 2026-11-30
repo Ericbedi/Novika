@@ -459,7 +459,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <span>WhatsApp client en 1 clic</span>
             </a>
             <Link
-              href={`/app/${storeSlug}/produits/achats`}
+              href={`/app/${storeSlug}/produits/stock`}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-black/[0.1] text-xs font-bold text-[#111111] hover:bg-[#FAF8F5]"
             >
               Alerte réappro

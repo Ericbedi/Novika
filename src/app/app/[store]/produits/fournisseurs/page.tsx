@@ -1,12 +1,7 @@
-import { SuppliersClient } from "./suppliers-client";
+import { redirect } from "next/navigation";
 
-interface SuppliersPageProps {
-  params: Promise<{
-    store: string;
-  }>;
-}
-
-export default async function SuppliersPage({ params }: SuppliersPageProps) {
+// Fournisseurs et achats n'avaient pas de base de données : les données restaient dans le navigateur. Le stock réel est ici.
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-  return <SuppliersClient storeSlug={store} />;
+  redirect(`/app/${store}/produits/stock`);
 }
