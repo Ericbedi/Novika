@@ -258,7 +258,7 @@ export function canTransitionOrderStatus(
   }
 
   if (role === "closer") {
-    const allowedCloserStatuses = ["confirmed", "prepared", "unreachable", "postponed", "cancelled"];
+    const allowedCloserStatuses = ["confirmed", "prepared", "unreachable", "postponed", "cancelled", "no_answer", "duplicate", "variant_unavailable"];
     return allowedCloserStatuses.includes(targetStatus);
   }
 
@@ -277,6 +277,9 @@ export function canTransitionOrderStatus(
       "unreachable",
       "postponed",
       "cancelled",
+      "no_answer",
+      "duplicate",
+      "variant_unavailable",
       "handed_over",
     ];
     return allowedManagerStatuses.includes(targetStatus);

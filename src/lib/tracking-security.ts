@@ -54,9 +54,9 @@ export function buildPublicTrackingData(
   let mappedStatus: PublicTrackingData["status"] = "pending";
   if (order.status === "pending") mappedStatus = "pending";
   else if (order.status === "scheduled") mappedStatus = "confirmed";
-  else if (order.status === "unreachable" || order.status === "postponed") mappedStatus = "postponed";
+  else if (order.status === "unreachable" || order.status === "no_answer" || order.status === "postponed") mappedStatus = "postponed";
   else if (order.status === "delivered") mappedStatus = "delivered";
-  else if (order.status === "rejected" || order.status === "cancelled") mappedStatus = "cancelled";
+  else if (order.status === "rejected" || order.status === "cancelled" || order.status === "duplicate") mappedStatus = "cancelled";
 
   return {
     orderNumber: order.orderNumber,

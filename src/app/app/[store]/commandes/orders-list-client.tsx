@@ -156,6 +156,9 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       pending: 0,
       pending_stock: 0,
       unreachable: 0,
+      no_answer: 0,
+      duplicate: 0,
+      variant_unavailable: 0,
       scheduled: 0,
       postponed: 0,
       delivered: 0,
@@ -165,6 +168,9 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       if (o.status === "pending") res.pending++;
       else if (o.status === "pending_stock") res.pending_stock++;
       else if (o.status === "unreachable") res.unreachable++;
+      else if (o.status === "no_answer") res.no_answer++;
+      else if (o.status === "duplicate") res.duplicate++;
+      else if (o.status === "variant_unavailable") res.variant_unavailable++;
       else if (o.status === "scheduled") res.scheduled++;
       else if (o.status === "postponed") res.postponed++;
       else if (o.status === "delivered") res.delivered++;
@@ -320,42 +326,45 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
   const tabs = [
     { key: "all" as const, label: "Toutes", count: counts.all },
-    { key: "pending" as const, label: "À traiter", count: counts.pending, color: "bg-blue-50 text-blue-700" },
-    { key: "pending_stock" as const, label: "En attente de stock", count: counts.pending_stock, color: "bg-amber-100 text-amber-900 border border-amber-300" },
-    { key: "unreachable" as const, label: "Injoignables / Je vous reviens", count: counts.unreachable, color: "bg-orange-50 text-orange-700" },
-    { key: "scheduled" as const, label: "Programmées", count: counts.scheduled, color: "bg-purple-50 text-purple-700" },
-    { key: "postponed" as const, label: "Reportées", count: counts.postponed, color: "bg-yellow-50 text-yellow-800" },
-    { key: "delivered" as const, label: "Livrées", count: counts.delivered, color: "bg-emerald-50 text-emerald-800" },
-    { key: "rejected_cancelled" as const, label: "Rejetées / Annulées", count: counts.rejected_cancelled, color: "bg-rose-50 text-rose-700" },
+    { key: "pending" as const, label: "À traiter", count: counts.pending },
+    { key: "pending_stock" as const, label: "En attente de stock", count: counts.pending_stock },
+    { key: "unreachable" as const, label: "Injoignables", count: counts.unreachable },
+    { key: "no_answer" as const, label: "Sans réponse", count: counts.no_answer },
+    { key: "scheduled" as const, label: "Programmées", count: counts.scheduled },
+    { key: "postponed" as const, label: "Reportées", count: counts.postponed },
+    { key: "variant_unavailable" as const, label: "Variante non disponible", count: counts.variant_unavailable },
+    { key: "duplicate" as const, label: "Doubles commandes", count: counts.duplicate },
+    { key: "delivered" as const, label: "Livrées", count: counts.delivered },
+    { key: "rejected_cancelled" as const, label: "Rejetées ou annulées", count: counts.rejected_cancelled },
   ];
 
   const columns: Column<Order>[] = [
     {
       key: "orderNumber",
-      header: "N° Commande",
+      header: "Commande",
       className: "w-28",
       render: (order) => (
-        <span className="font-mono text-xs font-bold text-[#111111]">
+        <span className="num text-[13px] font-semibold text-[#111111]">
           {order.orderNumber}
         </span>
       ),
     },
     {
       key: "customer",
-      header: "Client & Contact",
+      header: "Client",
       render: (order) => (
         <div className="flex items-center gap-3">
           <InitialsAvatar name={order.customerName} size="sm" />
           <div className="min-w-0">
             <p className="font-bold text-xs text-[#111111] truncate">{order.customerName}</p>
-            <p className="font-mono text-[11px] text-[#666660]">{order.customerPhone}</p>
+            <p className="num text-xs text-[#4A5A4F]">{order.customerPhone}</p>
           </div>
         </div>
       ),
     },
     {
       key: "location",
-      header: "Ville & Pays",
+      header: "Ville",
       className: "w-36",
       render: (order) => (
         <div className="text-xs">
@@ -368,7 +377,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     },
     {
       key: "products",
-      header: "Produit(s)",
+      header: "Produits",
       render: (order) => (
         <div className="flex items-center gap-2">
           <ProductThumb
@@ -381,7 +390,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               {order.items[0]?.productName}
             </p>
             <p className="text-[11px] text-[#888880]">
-              {order.items[0]?.variant} • Qté : {order.items[0]?.quantity}
+              {order.items[0]?.variant}, quantité {order.items[0]?.quantity}
               {order.items.length > 1 && ` (+${order.items.length - 1} autre)`}
             </p>
           </div>
@@ -394,11 +403,11 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       className: "w-32",
       render: (order) => (
         <div className="text-xs">
-          <p className="font-black text-[#111111]">
+          <p className="num font-bold text-[#111111]">
             <Money value={order.totalAmount} />
           </p>
-          <p className="text-[10px] text-[#888880]">
-            Frais : <Money value={order.shippingFee} />
+          <p className="text-xs text-[#6B7A70]">
+            Livraison : <Money value={order.shippingFee} />
           </p>
         </div>
       ),
@@ -428,7 +437,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                     ? "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
                     : rcp.status === "sent"
                     ? "text-blue-700 bg-blue-50 hover:bg-blue-100"
-                    : "text-amber-700 bg-amber-50 hover:bg-amber-100 animate-pulse"
+                    : "text-amber-700 bg-amber-50 hover:bg-amber-100"
                 )}
                 title={`Reçu ${rcp.receiptNumber} : ${
                   rcp.status === "viewed"
@@ -455,7 +464,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="p-1.5 rounded-lg text-white bg-[#25D366] hover:bg-[#20ba5a] transition-all shadow-2xs"
+                className="p-1.5 rounded-lg text-white bg-[#25D366] hover:bg-[#20ba5a] transition-colors shadow-2xs"
                 title="Message WhatsApp client (En attente de stock)"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -467,7 +476,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               value={order.status}
               onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
               onClick={(e) => e.stopPropagation()}
-              className="opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer text-[10px] bg-white border border-black/10 rounded px-1 py-0.5 text-[#111111]"
+              className="opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer text-xs bg-white border border-black/10 rounded px-1 py-0.5 text-[#111111]"
               title="Changer rapidement de statut"
             >
               {ORDER_STATUSES.filter((st) => (activeRole !== "closer" || st !== "delivered") && (!HIDDEN_MANUAL_STATUSES.includes(st) || st === order.status)).map((st) => (
@@ -482,15 +491,15 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     },
     {
       key: "assignments",
-      header: "Closeuse / Livreur",
+      header: "Équipe",
       className: "w-36",
       render: (order) => (
         <div className="text-[11px] text-[#666660] space-y-0.5">
           <p className="truncate">
-            <span className="text-[#888880]">Cl. :</span> {order.assignedCloser?.name || "Non assigné"}
+            <span className="text-[#6B7A70]">Closeuse :</span> {order.assignedCloser?.name || "Non assigné"}
           </p>
           <p className="truncate">
-            <span className="text-[#888880]">Liv. :</span> {order.assignedRider?.name || "Non assigné"}
+            <span className="text-[#6B7A70]">Livreur :</span> {order.assignedRider?.name || "Non assigné"}
           </p>
         </div>
       ),
@@ -508,7 +517,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     {
       key: "actions",
       header: "Actions",
-      className: "w-28 text-right",
+      className: "w-52 text-right",
       render: (order) => (
         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
           <PhoneActions
@@ -532,12 +541,12 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   const renderMobileCard = (order: Order) => (
     <div
       onClick={() => router.push(`/app/${storeSlug}/commandes/${order.orderNumber}`)}
-      className="rounded-[20px] border border-black/[0.08] bg-white p-4 shadow-sm space-y-3 cursor-pointer hover:border-black/20 transition-all"
+      className="rounded-[20px] border border-black/[0.08] bg-white p-4 shadow-sm space-y-3 cursor-pointer hover:border-black/20 transition-colors"
     >
       {/* Ligne 1 : Numéro, Statut et Date */}
       <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold text-[#111111]">{order.orderNumber}</span>
+          <span className="num text-[13px] font-semibold text-[#111111]">{order.orderNumber}</span>
           <CountryChip code={order.country} showName={false} />
         </div>
         <StatusBadge status={order.status} size="sm" />
@@ -554,7 +563,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-sm font-black text-[#111111]">
+          <div className="text-sm num font-bold text-[#111111]">
             <Money value={order.totalAmount} />
           </div>
           <span className="text-[10px] text-[#666660]">À encaisser</span>
@@ -611,58 +620,57 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       <ScrollReveal delay={0}>
         <PageHeader
           title="Commandes"
-          description="Gérez les flux de commandes COD, confirmez avec les closeuses et organisez les livraisons."
+          description="Confirmez les commandes, assignez les livreurs et suivez les livraisons."
           badge={
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF8F5] text-[#111111] border border-black/[0.08] shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              {counts.all} commandes enregistrées
+            <span className="num hidden sm:inline-flex items-center rounded-full border border-[color:var(--nv-line)] bg-white px-3 py-1 text-sm font-semibold text-[#10261A]">
+              {counts.all} commande{counts.all > 1 ? "s" : ""}
             </span>
           }
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/app/${storeSlug}/commandes/recus`}
                 id="btn-goto-receipts"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
               >
-                <ReceiptIcon className="h-3.5 w-3.5 text-emerald-600" />
+                <ReceiptIcon className="h-4 w-4 text-[#1F3A26]" />
                 <span>Reçus</span>
               </Link>
               <Link
                 href={`/app/${storeSlug}/commandes/point-du-jour`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
               >
-                <CalendarDays className="h-3.5 w-3.5 text-emerald-600" />
+                <CalendarDays className="h-4 w-4 text-[#1F3A26]" />
                 <span>Point du jour</span>
               </Link>
-              <Link href={`/app/${storeSlug}/commandes/statistiques`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer">
+              <Link href={`/app/${storeSlug}/commandes/statistiques`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer">
                 <span>Statistiques</span>
               </Link>
-              <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer">
+              <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer">
                 <span>Équipe</span>
               </Link>
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
               >
-                <Download className="h-3.5 w-3.5" />
-                <span>Exporter (CSV)</span>
+                <Download className="h-4 w-4" />
+                <span>Exporter</span>
               </button>
               {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
               <>
               <Link
                 href={`/app/${storeSlug}/commandes/rapide`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all shadow-2xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                <span>Commande rapide (IA)</span>
+                <Sparkles className="h-4 w-4 text-[#1F3A26]" aria-hidden="true" />
+                <span>Commande rapide</span>
               </Link>
               <Link
                 href={`/app/${storeSlug}/commandes/nouvelle`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1F3A26] text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-all shadow-2xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] bg-[#1F3A26] px-4 text-[14px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px cursor-pointer"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 <span>Nouvelle commande</span>
               </Link>
               </>
@@ -675,41 +683,33 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       {/* Bannière RLS Mode Closeuse */}
       {activeRole === "closer" && (
         <div className="p-3.5 rounded-2xl bg-blue-50/90 border border-blue-200 text-xs text-blue-950 flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse shrink-0" />
-            <p>
-              <strong>Vue Closeuse active :</strong> Vous visualisez uniquement vos commandes assignées ou de votre pays ({filteredOrders.length} affichée(s)). Conformément aux politiques RLS, les données de prix de revient et les commandes d'autres closeuses sont masquées, et le statut « Livrée » est réservé aux livreurs.
-            </p>
-          </div>
+          <p className="text-sm">
+            <strong>Vue closeuse.</strong> Vous voyez vos commandes et celles de votre pays ({filteredOrders.length} affichée{filteredOrders.length > 1 ? "s" : ""}). Le statut « Livrée » est réservé aux livreurs.
+          </p>
         </div>
       )}
 
-      {/* Onglets de Statut avec compteurs */}
+      {/* Statuts avec compteurs */}
       <ScrollReveal delay={50}>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div role="tablist" aria-label="Filtrer par statut" className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer select-none",
+                  "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-[14px] font-semibold transition-colors",
                   isActive
-                    ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs"
-                    : "bg-[#FAF8F5] border border-black/[0.08] text-[#555550] hover:text-[#111111] hover:bg-white"
+                    ? "border-[#1F3A26] bg-[#1F3A26] text-[#FAF8F5]"
+                    : "border-[color:var(--nv-line)] bg-white text-[#4A5A4F] hover:border-[#1F3A26]/40 hover:text-[#10261A]"
                 )}
               >
                 <span>{tab.label}</span>
-                <span
-                  className={cn(
-                    "px-1.5 py-0.2 rounded-full text-[10px] font-black",
-                    isActive
-                      ? "bg-[#FAF8F5] text-[#111111]"
-                      : tab.color || "bg-black/[0.06] text-[#111111]"
-                  )}
-                >
+                <span className={cn("num rounded-full px-2 text-[13px]", isActive ? "bg-[#FAF8F5]/15 text-[#FAF8F5]" : "bg-[#1F3A26]/[0.07] text-[#10261A]")}>
                   {tab.count}
                 </span>
               </button>
@@ -729,8 +729,8 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher par nom client, téléphone, ville, produit ou N° commande..."
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.12] transition-all"
+                placeholder="Nom, téléphone, ville, produit ou numéro de commande"
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.12] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -764,7 +764,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               type="button"
               onClick={() => setShowFilters(!showFilters)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer whitespace-nowrap",
+                "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap",
                 showFilters || hasActiveFilters
                   ? "bg-[#1F3A26] text-[#FAF8F5] border-[#111111]"
                   : "bg-white text-[#111111] border-black/[0.08] hover:bg-[#F3EFE6]"

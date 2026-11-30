@@ -15,6 +15,9 @@ export const ORDER_STATUSES = [
   "lost_unreachable", // Perdue - injoignable (cadence épuisée)
   "cancelled", // Annulée (avant expédition)
   "pending_stock", // En attente de stock (Prompt 16-b)
+  "no_answer", // Sans réponse (le client ne décroche pas)
+  "duplicate", // Double commande (même client, même produit)
+  "variant_unavailable", // Variante non disponible (taille ou couleur épuisée)
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -32,6 +35,9 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   lost_unreachable: "Perdue – injoignable",
   cancelled: "Annulée",
   pending_stock: "En attente de stock",
+  no_answer: "Sans réponse",
+  duplicate: "Double commande",
+  variant_unavailable: "Variante non disponible",
 };
 
 export type UserRole = "owner" | "admin" | "manager" | "closer" | "rider" | "courier" | "agency";

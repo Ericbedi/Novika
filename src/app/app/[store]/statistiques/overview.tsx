@@ -59,7 +59,7 @@ function computeRange(key: PeriodKey, customFrom: string, customTo: string) {
 /* ------------------------------------------------------------------ */
 
 const CONFIRMED: OrderStatus[] = ["confirmed", "prepared", "scheduled", "postponed", "delivered"];
-const LOST: OrderStatus[] = ["rejected", "rejected_invalid_number", "lost_unreachable", "cancelled"];
+const LOST: OrderStatus[] = ["rejected", "rejected_invalid_number", "lost_unreachable", "cancelled", "duplicate"];
 
 function summarize(orders: Order[]) {
   const total = orders.reduce((a, o) => a + o.totalAmount, 0);
@@ -261,6 +261,9 @@ const STATUS_COLOR: Record<string, string> = {
   lost_unreachable: "#6B6B64",
   cancelled: "#8F8F87",
   pending_stock: "#B07A3A",
+  no_answer: "#C8691F",
+  duplicate: "#8F8F87",
+  variant_unavailable: "#B07A3A",
 };
 
 /* ------------------------------------------------------------------ */

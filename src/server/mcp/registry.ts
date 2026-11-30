@@ -53,6 +53,7 @@ function listShape(key: string, filter?: (row: any, input: any) => boolean) {
 export const ORDER_STATUSES = [
   "pending", "confirmed", "scheduled", "prepared", "shipped", "delivered", "failed", "cancelled",
   "returned", "unreachable", "postponed", "rejected", "rejected_invalid_number", "lost_unreachable", "pending_stock",
+  "no_answer", "duplicate", "variant_unavailable",
 ] as const;
 
 export const MCP_TOOLS: McpToolDef[] = [

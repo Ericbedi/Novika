@@ -266,6 +266,7 @@ export async function POST(req: NextRequest) {
 const DB_STATUSES = [
   "pending", "confirmed", "prepared", "unreachable", "scheduled", "postponed", "shipped", "delivered",
   "failed", "cancelled", "returned", "rejected", "rejected_invalid_number", "lost_unreachable", "pending_stock",
+  "no_answer", "duplicate", "variant_unavailable",
 ];
 
 /** PATCH : changement de statut d'une commande (membres connectés uniquement). */

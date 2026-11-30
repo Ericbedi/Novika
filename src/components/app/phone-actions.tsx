@@ -46,76 +46,55 @@ export function PhoneActions({
   };
 
   const buttonSizeClasses = {
-    sm: "h-7 w-7 text-xs",
-    md: "h-8 w-8 text-xs",
-    lg: "h-11 min-h-[44px] px-2.5 gap-1.5 text-sm min-w-0", // min 44px pour mobile
+    sm: "h-9 w-9",
+    md: "h-10 w-10",
+    lg: "h-12 gap-2 px-3 text-[15px] min-w-0",
   };
 
   const iconSizes = {
-    sm: "h-3.5 w-3.5",
-    md: "h-4 w-4",
-    lg: "h-4.5 w-4.5",
+    sm: "h-4 w-4",
+    md: "h-[18px] w-[18px]",
+    lg: "h-5 w-5",
   };
+
+  const base = "inline-flex items-center justify-center rounded-[10px] font-semibold transition-[background-color,color,border-color,transform] active:translate-y-px";
 
   return (
     <div className={cn("inline-flex items-center gap-1.5 min-w-0", className)}>
-      {showNumber && (
-        <span className="font-mono text-xs font-bold text-[#111111]">
-          {formattedNumber}
-        </span>
-      )}
+      {showNumber && <span className="num text-sm font-semibold text-[#111111]">{formattedNumber}</span>}
 
-      {/* Bouton WhatsApp */}
       <a
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        title="Contacter sur WhatsApp"
+        title="Écrire sur WhatsApp"
+        aria-label="Écrire au client sur WhatsApp"
         onClick={(e) => e.stopPropagation()}
-        className={cn(
-          "inline-flex items-center justify-center rounded-lg font-bold transition-all shadow-xs",
-          "bg-emerald-600 text-white hover:bg-emerald-500 active:scale-95",
-          size === "lg" && "flex-1",
-          buttonSizeClasses[size]
-        )}
+        className={cn(base, "bg-[#1F3A26] text-[#FAF8F5] hover:bg-[#17301F]", size === "lg" && "flex-1", buttonSizeClasses[size])}
       >
-        <MessageCircle className={iconSizes[size]} />
+        <MessageCircle className={iconSizes[size]} aria-hidden="true" />
         {size === "lg" && <span>WhatsApp</span>}
       </a>
 
-      {/* Bouton Appel téléphonique */}
       <a
         href={callUrl}
         title="Appeler le client"
+        aria-label="Appeler le client"
         onClick={(e) => e.stopPropagation()}
-        className={cn(
-          "inline-flex items-center justify-center rounded-lg font-bold transition-all border",
-          "border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] active:scale-95",
-          size === "lg" && "flex-1",
-          buttonSizeClasses[size]
-        )}
+        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#10261A] hover:border-[#1F3A26]/40", size === "lg" && "flex-1", buttonSizeClasses[size])}
       >
-        <Phone className={iconSizes[size]} />
+        <Phone className={iconSizes[size]} aria-hidden="true" />
         {size === "lg" && <span>Appeler</span>}
       </a>
 
-      {/* Bouton Copier */}
       <button
         type="button"
-        title={copied ? "Copié !" : "Copier le numéro"}
+        title={copied ? "Copié" : "Copier le numéro"}
+        aria-label={copied ? "Numéro copié" : "Copier le numéro"}
         onClick={handleCopy}
-        className={cn(
-          "inline-flex items-center justify-center rounded-lg font-medium transition-all border",
-          "border-black/[0.08] bg-white text-[#666660] hover:text-[#111111] hover:border-black/20 active:scale-95",
-          size === "lg" && "shrink-0 w-11 px-0",
-          buttonSizeClasses[size]
-        )}
+        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#4A5A4F] hover:border-[#1F3A26]/40 hover:text-[#10261A]", size === "lg" && "w-12 shrink-0 px-0", buttonSizeClasses[size])}
       >
-        {copied ? (
-          <Check className={cn(iconSizes[size], "text-emerald-600")} />
-        ) : (
-          <Copy className={iconSizes[size]} />
-        )}
+        {copied ? <Check className={cn(iconSizes[size], "text-[#1F3A26]")} aria-hidden="true" /> : <Copy className={iconSizes[size]} aria-hidden="true" />}
       </button>
     </div>
   );

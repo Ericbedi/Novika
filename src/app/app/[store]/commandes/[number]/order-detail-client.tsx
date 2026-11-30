@@ -365,13 +365,13 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         <div className="flex items-center gap-3">
           <Link
             href={`/app/${storeSlug}/commandes`}
-            className="p-2 rounded-xl border border-black/[0.08] bg-[#FAF8F5] text-[#111111] hover:bg-white transition-all shadow-2xs"
+            className="p-2 rounded-xl border border-black/[0.08] bg-[#FAF8F5] text-[#111111] hover:bg-white transition-colors shadow-2xs"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-black text-[#111111]">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#111111]">
                 Commande #{order.orderNumber}
               </h1>
               <StatusBadge status={order.status} size="md" />
@@ -389,7 +389,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             id="order-send-tracking-btn"
             aria-label="Lien de suivi client"
             onClick={() => setIsTrackingModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors shadow-2xs cursor-pointer"
           >
             <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
             <span>Lien de suivi client</span>
@@ -408,7 +408,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               setIsFailureMode(false);
               setIsStatusModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-2xs cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors shadow-2xs cursor-pointer"
           >
             Changer le statut
           </button>
@@ -417,7 +417,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           <button
             type="button"
             onClick={() => setIsDeleteModalOpen(true)}
-            className="p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-all cursor-pointer"
+            className="p-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
             title="Supprimer la commande"
           >
             <Trash2 className="h-4 w-4" />
@@ -432,7 +432,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <h3 className="text-xs font-black text-amber-900">
+              <h3 className="text-xs font-bold text-amber-900">
                 Commande en attente de stock prioritaire
               </h3>
               <p className="text-xs text-amber-800 leading-relaxed">
@@ -453,7 +453,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               target="_blank"
               rel="noopener noreferrer"
               data-testid="btn-whatsapp-pending-stock"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-black shadow-xs transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold shadow-xs transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>WhatsApp client en 1 clic</span>
@@ -498,7 +498,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-xs font-black text-[#111111]">
+                    <p className="text-xs font-bold text-[#111111]">
                       <Money value={item.totalPrice} />
                     </p>
                   </div>
@@ -516,7 +516,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 <span>Frais de livraison facturés au client</span>
                 <span className="font-semibold text-[#111111]"><Money value={order.shippingFee} /></span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-black/[0.06] text-sm font-black text-[#111111]">
+              <div className="flex justify-between pt-2 border-t border-black/[0.06] text-sm font-bold text-[#111111]">
                 <span>TOTAL À ENCAISSER (COD)</span>
                 <span className="text-base text-[#111111]"><Money value={order.totalAmount} /></span>
               </div>
@@ -574,7 +574,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <button
                 type="button"
                 onClick={() => showToast("Notes internes enregistrées avec succès")}
-                className="px-3.5 py-1.5 rounded-xl bg-white border border-black/[0.08] text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-black/[0.08] text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer shadow-2xs"
               >
                 Enregistrer la note
               </button>
@@ -596,7 +596,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <InitialsAvatar name={order.customerName} size="md" />
               <div>
                 <p className="font-bold text-sm text-[#111111]">{order.customerName}</p>
-                <p className="font-mono text-xs text-[#666660]">{order.customerPhone}</p>
+                <p className="num text-sm text-[#4A5A4F]">{order.customerPhone}</p>
               </div>
             </div>
 
@@ -638,12 +638,12 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 Assignation Équipe
               </h3>
               {(activeRole === "closer" || activeRole === "rider") && (
-                <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
                   Lecture seule (RLS)
                 </span>
               )}
               {activeRole === "agency" && (
-                <span className="text-[10px] font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full">
                   Livreurs agence
                 </span>
               )}
@@ -657,7 +657,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               {activeRole === "closer" || activeRole === "rider" || activeRole === "agency" ? (
                 <div className="p-2.5 text-xs rounded-xl border border-black/[0.08] bg-black/[0.03] text-[#333333] font-medium flex items-center justify-between">
                   <span>{order.assignedCloser?.name || "Non assignée"}</span>
-                  <span className="text-[10px] text-[#888880] italic">
+                  <span className="text-xs text-[#888880] italic">
                     {activeRole === "agency" ? "Assigné par propriétaire" : "Verrouillé"}
                   </span>
                 </div>
@@ -686,7 +686,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               {activeRole === "rider" ? (
                 <div className="p-2.5 text-xs rounded-xl border border-black/[0.08] bg-black/[0.03] text-[#333333] font-medium flex items-center justify-between">
                   <span>{order.assignedRider?.name || "Non assigné"}</span>
-                  <span className="text-[10px] text-[#888880] italic">Verrouillé</span>
+                  <span className="text-xs text-[#888880] italic">Verrouillé</span>
                 </div>
               ) : (
                 <select
@@ -715,7 +715,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             {activeRole === "closer" || activeRole === "rider" ? (
               <div className="p-3 rounded-xl bg-black/[0.02] border border-black/[0.06] text-center space-y-1">
                 <p className="text-xs font-bold text-[#666660]">Données UTM masquées</p>
-                <p className="text-[10px] text-[#888880]">
+                <p className="text-xs text-[#888880]">
                   Politique RLS : Les coûts et paramètres de tracking marketing sont réservés aux administrateurs.
                 </p>
               </div>
@@ -750,17 +750,17 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
               {receipt ? (
                 receipt.status === "viewed" ? (
-                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Eye className="w-3 h-3" />
                     Consulté ({receipt.viewsCount})
                   </span>
                 ) : receipt.status === "sent" ? (
-                  <span className="text-[10px] font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="text-xs font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Check className="w-3 h-3" />
                     Envoyé
                   </span>
                 ) : (
-                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     À envoyer
                   </span>
@@ -809,7 +809,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                             par <strong>{log.sentBy}</strong>
                           </span>
                           {log.resendReason && (
-                            <span className="text-[10px] text-[#888880] italic truncate max-w-[120px]">
+                            <span className="text-xs text-[#888880] italic truncate max-w-[120px]">
                               {log.resendReason}
                             </span>
                           )}
@@ -858,7 +858,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                       onClick={() => setIsResendModalOpen(true)}
                       id="btn-order-resend-receipt"
                       className={cn(
-                        "w-full py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-colors",
+                        "w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors",
                         (receipt.resendCount || 0) >= 3
                           ? "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
                           : "bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-2xs"
@@ -879,7 +879,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 <p className="text-xs font-medium text-[#666660]">
                   Généré automatiquement dès le passage à « Livrée ».
                 </p>
-                <p className="text-[10px] text-[#888880]">
+                <p className="text-xs text-[#888880]">
                   L'envoi WhatsApp restera soumis à votre confirmation manuelle.
                 </p>
               </div>
@@ -923,7 +923,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                   ))}
                 </select>
                 {activeRole === "closer" && (
-                  <p className="text-[10px] text-amber-800 mt-1">
+                  <p className="text-xs text-amber-800 mt-1">
                     * Règle de sécurité : Le statut &laquo; Livrée &raquo; ne peut être validé que par le livreur ou l'administrateur après encaissement effectif des espèces.
                   </p>
                 )}
@@ -933,11 +933,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               {selectedNewStatus === "delivered" && (
                 <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                       <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       Preuve de livraison obligatoire (K2)
                     </span>
-                    <span className="text-[10px] text-emerald-700 font-semibold">Protocole anti-fraude</span>
+                    <span className="text-xs text-emerald-700 font-semibold">Protocole anti-fraude</span>
                   </div>
 
                   {/* Mode de preuve configuré par la boutique */}
@@ -956,7 +956,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                           type="button"
                           onClick={() => setDeliveryProofType(item.id as any)}
                           className={cn(
-                            "py-1.5 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                            "py-1.5 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
                             deliveryProofType === item.id
                               ? "bg-[#1F3A26] text-[#FAF8F5] border-[#111111] shadow-2xs"
                               : "bg-white text-emerald-950 border-emerald-200 hover:bg-emerald-100/50"
@@ -974,7 +974,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                     <div className="space-y-1.5 pt-1">
                       <div className="flex justify-between items-center text-xs">
                         <label className="font-bold text-emerald-950">Code de confirmation client (4 chiffres) :</label>
-                        <span className="text-[10px] text-emerald-800">Tentatives : {codeAttempts}/3</span>
+                        <span className="text-xs text-emerald-800">Tentatives : {codeAttempts}/3</span>
                       </div>
                       <input
                         type="text"
@@ -983,9 +983,9 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                         value={enteredCode}
                         onChange={(e) => setEnteredCode(e.target.value.replace(/\D/g, ""))}
                         placeholder="Ex: 4821"
-                        className="w-full text-center font-mono tracking-widest text-base font-black py-2 rounded-xl border border-emerald-300 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full text-center num tracking-[0.2em] text-base font-bold py-2 rounded-xl border border-emerald-300 bg-white text-[#111111] focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       />
-                      <p className="text-[10px] text-emerald-800 leading-tight">
+                      <p className="text-xs text-emerald-800 leading-tight">
                         * Le client a reçu ce code par SMS/WhatsApp. Il doit le dicter au livreur contre remise du colis. (Code test : <strong>4821</strong>).
                       </p>
                     </div>
@@ -1002,7 +1002,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                           showToast("Photo de preuve enregistrée !");
                         }}
                         className={cn(
-                          "w-full py-2.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer",
+                          "w-full py-2.5 rounded-xl border-2 border-dashed flex items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer",
                           photoUploaded
                             ? "border-emerald-500 bg-emerald-100 text-emerald-900"
                             : "border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50"
@@ -1022,14 +1022,14 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                       onChange={(e) => setRiderGeoConsent(e.target.checked)}
                       className="mt-0.5 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500"
                     />
-                    <span className="text-[10px] text-emerald-900 leading-tight">
+                    <span className="text-xs text-emerald-900 leading-tight">
                       Le livreur consent à enregistrer sa position GPS pour la réconciliation (jamais exposée au client sans accord).
                     </span>
                   </label>
 
                   {/* Bouton déclarer un échec si la preuve n'est pas possible */}
                   <div className="pt-2 border-t border-emerald-200 flex justify-between items-center">
-                    <span className="text-[10px] text-emerald-800">Le client ne peut pas recevoir ?</span>
+                    <span className="text-xs text-emerald-800">Le client ne peut pas recevoir ?</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1149,7 +1149,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                   <Share2 className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111111]">Lien de suivi client (K1)</h3>
+                  <h3 className="text-sm font-bold text-[#111111]">Lien de suivi client (K1)</h3>
                   <p className="text-[11px] text-[#666660]">Lien public unique, non devinable et sécurisé</p>
                 </div>
               </div>
@@ -1180,7 +1180,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                     href={trackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-xl border border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] transition-all"
+                    className="p-2 rounded-xl border border-black/[0.08] bg-white text-[#111111] hover:bg-[#162B1C] hover:text-[#FAF8F5] transition-colors"
                     title="Ouvrir la page de suivi client"
                   >
                     <ExternalLink className="h-4 w-4" />
@@ -1200,7 +1200,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             </div>
 
             {/* Réassurance confidentialité */}
-            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[10px] text-emerald-900 flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>
                 <strong>Confidentialité garantie :</strong> Le nom complet, le numéro complet et l&apos;adresse précise sont masqués sur la page publique.
@@ -1212,7 +1212,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <button
                 type="button"
                 onClick={handleCopyTrackingMessage}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer shadow-2xs"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Copier le message</span>
@@ -1223,7 +1223,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#1EBE5D] transition-all shadow-md cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#1EBE5D] transition-colors shadow-md cursor-pointer"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Envoyer sur WhatsApp</span>
@@ -1309,7 +1309,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 type="button"
                 id="btn-confirm-resend"
                 onClick={handleResendReceipt}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Confirmer et ouvrir WhatsApp</span>
@@ -1324,11 +1324,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700">
-              <AlertTriangle className="w-6 h-6 animate-pulse" />
+              <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-base font-black text-[#111111]">
+              <h3 className="text-base font-bold text-[#111111]">
                 Stock insuffisant — Confirmation impossible
               </h3>
               <p className="text-xs text-[#555550] leading-relaxed">
@@ -1363,7 +1363,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setPendingStockAlertOpen(false)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-black shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold shadow-xs"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>Message WhatsApp client</span>

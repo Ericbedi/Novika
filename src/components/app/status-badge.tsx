@@ -77,6 +77,24 @@ const STATUS_STYLES: Record<OrderStatus, { bg: string; text: string; border: str
     border: "border-rose-200 dark:border-rose-800/60",
     dot: "bg-rose-500",
   },
+  no_answer: {
+    bg: "bg-orange-50 dark:bg-orange-950/50",
+    text: "text-orange-800 dark:text-orange-300",
+    border: "border-orange-200 dark:border-orange-800/60",
+    dot: "bg-orange-500",
+  },
+  duplicate: {
+    bg: "bg-neutral-100 dark:bg-neutral-900",
+    text: "text-neutral-700 dark:text-neutral-300",
+    border: "border-neutral-300 dark:border-neutral-700",
+    dot: "bg-neutral-500",
+  },
+  variant_unavailable: {
+    bg: "bg-amber-50 dark:bg-amber-950/50",
+    text: "text-amber-800 dark:text-amber-300",
+    border: "border-amber-200 dark:border-amber-800/60",
+    dot: "bg-amber-500",
+  },
   pending_stock: {
     bg: "bg-amber-50 dark:bg-amber-950/50",
     text: "text-amber-700 dark:text-amber-300",

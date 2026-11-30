@@ -13,7 +13,7 @@ type Mode = "closer" | "rider";
 const DELIVERED = ["delivered"];
 const FAILED = ["failed", "returned", "rejected", "rejected_invalid_number", "cancelled", "lost_unreachable"];
 const CONFIRMED = ["confirmed", "prepared", "shipped", "handed_over", "in_transit", "delivered"];
-const UNREACHABLE = ["unreachable", "lost_unreachable"];
+const UNREACHABLE = ["unreachable", "no_answer", "lost_unreachable"];
 const POSTPONED = ["postponed", "scheduled"];
 const REJECTED = ["rejected", "rejected_invalid_number", "cancelled"];
 
