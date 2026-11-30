@@ -1,7 +1,8 @@
 /** Une cellule CSV sûre : guillemets doublés, et neutralisation des formules (=, +, -, @) lues par Excel et Google Sheets. */
 export function csvCell(value: unknown): string {
   let s = value === null || value === undefined ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = `'${s}`;
+  // Les numéros de téléphone (+228 90 12 34 56) et les montants négatifs restent lisibles tels quels.
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 }
 

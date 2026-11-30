@@ -43,6 +43,7 @@ function isPublicApi(pathname: string, method: string): boolean {
   if (pathname === "/api/products" && m === "GET") return true;
   if (pathname === "/api/pixels" && m === "GET") return true;
   if (pathname === "/api/orders" && m === "POST") return true;
+  if (pathname === "/api/promo/check" && m === "POST") return true;
   if (pathname === "/api/carts" && m === "POST") return true;
   if (pathname === "/api/events" && m === "POST") return true;
   if (pathname === "/api/live/presence" && m === "POST") return true;

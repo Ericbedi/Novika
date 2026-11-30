@@ -171,6 +171,7 @@ export async function POST(req: NextRequest) {
         productId: targetProductId,
         quantity: orderQty,
         country: orderCountry,
+        promoCode: typeof body.promoCode === "string" ? body.promoCode.slice(0, 40) : undefined,
         ipInfo,
       },
     });
@@ -254,7 +255,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      order: { order_number: data.order_number, total_amount: data.total_amount, status: "pending" },
+      order: { order_number: data.order_number, total_amount: data.total_amount, discount: data.discount ?? 0, status: "pending" },
       closerWhatsapp,
     });
   } catch (err: unknown) {

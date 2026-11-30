@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { canUseAiProductGenerator } from "@/config/permissions";
-import { checkTrackingRateLimit } from "@/lib/tracking-security";
+import { createClient } from "@/lib/supabase/server";
+import { allowRequest } from "@/server/rate-limit";
 import { UserRole } from "@/server/data/types";
 import { getAuthFromRequest } from "./request-auth";
 
@@ -19,7 +20,9 @@ export async function guardAi(req: NextRequest): Promise<Guard> {
     return { ok: false, res: NextResponse.json({ success: false, error: "Accès refusé. Réservé à l'administrateur de la boutique." }, { status: 403 }) };
   }
   const key = auth.email.toLowerCase();
-  if (!checkTrackingRateLimit(`ai-min:${key}`, 15, 60) || !checkTrackingRateLimit(`ai-day:${key}`, 300, 86400)) {
+  // Limiteur partagé entre toutes les instances (en base) : 15 demandes par minute, 300 par jour et par compte
+  const supabase = await createClient();
+  if (!(await allowRequest(supabase, `ai-min:${key}`, 15, 60)) || !(await allowRequest(supabase, `ai-day:${key}`, 300, 86400))) {
     return { ok: false, res: NextResponse.json({ success: false, error: "Trop de demandes IA. Réessayez dans une minute." }, { status: 429 }) };
   }
   return { ok: true, role: auth.role, email: auth.email };

@@ -9,6 +9,7 @@ import {
   Package,
   Layers,
   FolderTree,
+  Tag,
   Store,
   Wallet,
   CheckCircle2,
@@ -289,6 +290,13 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             pathSuffix: "/produits/stock",
             icon: Layers,
             allowedRoles: ["owner", "admin", "manager"],
+          },
+          {
+            id: "item-promos",
+            name: "Codes promo",
+            pathSuffix: "/produits/promos",
+            icon: Tag,
+            allowedRoles: ["owner", "admin"],
           },
           {
             id: "item-collections",

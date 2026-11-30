@@ -242,8 +242,14 @@ export function StandardOrderForm({
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [confirmedDuplicateBypass, setConfirmedDuplicateBypass] = useState(false);
   const [successOrder, setSuccessOrder] = useState<
-    (OrderFormRecalculatedOrder & { zoneType?: string; paymentMode?: string; whatsAppUrl?: string | null }) | null
+    (OrderFormRecalculatedOrder & { zoneType?: string; paymentMode?: string; whatsAppUrl?: string | null; promoDiscount?: number }) | null
   >(null);
+  // Code promo : l'aperçu vient du serveur, la remise définitive est recalculée en base à la commande
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; discount: number } | null>(null);
+  const [promoMsg, setPromoMsg] = useState<string | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
   const [whatsAppDismissed, setWhatsAppDismissed] = useState(false);
 
   // Page de remerciement seule : la fiche produit derrière ne défile plus
@@ -287,7 +293,41 @@ export function StandardOrderForm({
 
   // RÈGLE ABSOLUE : La livraison est 100% GRATUITE pour le client
   const clientShippingFee = 0;
-  const estimatedTotal = activeOffer.totalPrice || 0;
+  const baseTotal = activeOffer.totalPrice || 0;
+  const promoDiscount = promo?.discount || 0;
+  const estimatedTotal = Math.max(baseTotal - promoDiscount, 0);
+
+  const checkPromo = async (code: string, silent = false) => {
+    const clean = code.trim();
+    if (!clean || baseTotal <= 0) return;
+    setPromoBusy(true);
+    try {
+      const res = await fetch("/api/promo/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store: storeSlug, code: clean, productId: product.id, subtotal: baseTotal }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.success) {
+        setPromo({ code: clean.toUpperCase(), discount: Number(d.discount) || 0 });
+        setPromoMsg(null);
+      } else {
+        setPromo(null);
+        setPromoMsg(d.error || "Ce code promo est invalide ou expiré.");
+      }
+    } catch {
+      if (!silent) setPromoMsg("Vérification impossible. Réessayez.");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
+
+  // Si le client change de formule, la remise est recalculée sur le nouveau montant
+  const appliedPromoCode = promo?.code;
+  useEffect(() => {
+    if (appliedPromoCode) void checkPromo(appliedPromoCode, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseTotal]);
 
   // Mise à jour de l'indicatif lors du changement de pays (Prompt 05-P)
   useEffect(() => {
@@ -431,6 +471,8 @@ export function StandardOrderForm({
 
       // Enregistrement RÉEL de la commande dans la base : la confirmation n'est affichée que si elle est bien reçue
       let closerWhatsapp: string | null = null;
+      let serverTotal: number | null = null;
+      let serverDiscount = 0;
       try {
         const saveRes = await fetch("/api/orders", {
           method: "POST",
@@ -447,6 +489,7 @@ export function StandardOrderForm({
             productId: product.id,
             quantity: activeOffer.quantity || 1,
             country: countryCode || undefined,
+            promoCode: promo?.code,
             // Pour l'envoi serveur à Meta : uniquement si le visiteur a accepté les cookies marketing
             meta: (() => {
               if (typeof window === "undefined") return undefined;
@@ -469,6 +512,9 @@ export function StandardOrderForm({
           return;
         }
         closerWhatsapp = typeof saveData.closerWhatsapp === "string" ? saveData.closerWhatsapp : null;
+        // Le montant et la remise définitifs sont ceux calculés par le serveur
+        serverTotal = Number(saveData.order?.total_amount) > 0 ? Number(saveData.order.total_amount) : null;
+        serverDiscount = Number(saveData.order?.discount) > 0 ? Number(saveData.order.discount) : 0;
       } catch {
         setErrorMessage("Votre commande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.");
         setIsSubmitting(false);
@@ -525,6 +571,8 @@ export function StandardOrderForm({
       setWhatsAppDismissed(false);
       setSuccessOrder({
         ...result.recalculatedOrder,
+        totalAmount: serverTotal ?? result.recalculatedOrder.totalAmount,
+        promoDiscount: serverDiscount,
         whatsAppUrl: waDigits ? `https://wa.me/${waDigits}?text=${result.recalculatedOrder.whatsAppMessage}` : null,
         zoneType: cityZone.zoneType,
         paymentMode: cityZone.paymentMode,
@@ -624,6 +672,12 @@ export function StandardOrderForm({
               <span className="num shrink-0 font-semibold">-{money(successOrder.savingsAmount)}</span>
             </div>
           )}
+          {(successOrder.promoDiscount || 0) > 0 && (
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--sf-ink,#12301A)]/75">Code promo</span>
+              <span className="num shrink-0 font-semibold">-{money(successOrder.promoDiscount || 0)}</span>
+            </div>
+          )}
           <div className="flex justify-between gap-4">
             <span className="text-[var(--sf-ink,#12301A)]/75">Livraison à {successOrder.city}</span>
             <span className="num shrink-0 font-semibold">{successOrder.shippingFee > 0 ? money(successOrder.shippingFee) : "Offerte"}</span>
@@ -693,6 +747,12 @@ export function StandardOrderForm({
               {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString("fr-FR")} F CFA
             </span>
           </div>
+          {promoDiscount > 0 && (
+            <div className="mt-2 flex items-center justify-between text-sm text-[var(--sf-ink,#12301A)]/80">
+              <span>Code {promo?.code}</span>
+              <span className="num">-{promoDiscount.toLocaleString("fr-FR")} F CFA</span>
+            </div>
+          )}
           <div className="mt-3 flex items-center justify-between font-semibold" style={{ color: GREEN }}>
             <span className="text-base">Total</span>
             <span className="text-lg">{estimatedTotal.toLocaleString("fr-FR")} F CFA</span>
@@ -1086,6 +1146,54 @@ export function StandardOrderForm({
             </span>
           </label>
         )}
+
+        {/* Code promo */}
+        <div style={{ order: 910 }} className="text-sm">
+          {promo ? (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--sf-ink,#12301A)]">
+              <span>Code {promo.code} appliqué, vous économisez {promo.discount.toLocaleString("fr-FR")} F CFA.</span>
+              <button
+                type="button"
+                onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(null); }}
+                className="min-h-[44px] cursor-pointer font-semibold underline underline-offset-4"
+              >
+                Retirer
+              </button>
+            </p>
+          ) : promoOpen ? (
+            <div className="space-y-1.5">
+              <label htmlFor={`${formId}-promo`} className="font-semibold text-[var(--sf-ink,#12301A)]">Code promo</label>
+              <div className="flex gap-2">
+                <input
+                  id={`${formId}-promo`}
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""))}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void checkPromo(promoInput); } }}
+                  autoComplete="off"
+                  maxLength={30}
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-white px-3 text-base"
+                />
+                <button
+                  type="button"
+                  onClick={() => void checkPromo(promoInput)}
+                  disabled={promoBusy || promoInput.length < 3}
+                  className="h-12 shrink-0 cursor-pointer rounded-xl border border-[var(--sf-primary,#0B4A14)] px-4 font-semibold text-[var(--sf-primary,#0B4A14)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {promoBusy ? "Vérification" : "Appliquer"}
+                </button>
+              </div>
+              {promoMsg && <p role="alert" className="text-rose-800">{promoMsg}</p>}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPromoOpen(true)}
+              className="min-h-[44px] cursor-pointer font-semibold text-[var(--sf-ink,#12301A)] underline underline-offset-4"
+            >
+              J&apos;ai un code promo
+            </button>
+          )}
+        </div>
 
         {/* Message d'erreur serveur */}
         {errorMessage && (
