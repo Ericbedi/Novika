@@ -829,14 +829,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       href: `/app/${storeSlug}/reglages/claude`,
       isExternalRoute: true,
     },
-    {
-      id: "mobile" as const,
-      label: "Mobile & PWA",
-      description: "Installation et hors-ligne",
-      icon: Smartphone,
-      href: `/app/${storeSlug}/reglages/mobile`,
-      isExternalRoute: true,
-    },
   ];
 
   return (
