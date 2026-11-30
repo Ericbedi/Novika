@@ -13,6 +13,7 @@ import { Product } from "@/server/data/types";
 import { StorefrontProductCard } from "@/components/storefront/product-card";
 import { isProductVisibleOnStorefront } from "@/lib/stock-settings-store";
 import { ResolvedStorefront } from "@/lib/storefront-resolver";
+import { useShopBrand } from "@/lib/use-shop-brand";
 
 interface CatalogueClientProps {
   storeSlug: string;
@@ -23,6 +24,7 @@ export function CatalogueClient({
   storeSlug,
   initialResolved,
 }: CatalogueClientProps) {
+  const waDigits = (useShopBrand(storeSlug).whatsapp || "").replace(/\D/g, "");
   const store = initialResolved.store;
 
   // La base de données fait foi : on n'affiche que des produits que la page
@@ -210,8 +212,9 @@ export function CatalogueClient({
             >
               Réinitialiser les filtres
             </button>
+            {waDigits && (
             <a
-              href={`https://wa.me/22890000000?text=${encodeURIComponent(
+              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
                 `Bonjour ${store.name}, je recherche un produit spécifique qui n'apparaît pas sur votre catalogue.`
               )}`}
               target="_blank"
@@ -220,6 +223,7 @@ export function CatalogueClient({
             >
               Demander sur WhatsApp
             </a>
+            )}
           </div>
         </div>
       ) : (

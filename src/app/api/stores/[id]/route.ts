@@ -1,151 +1,118 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  getStoreById,
-  updateStore,
-  deleteStore,
-} from "@/server/data/store-repository";
-import { UserRole } from "@/server/data/types";
-import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { createClient } from "@/lib/supabase/server";
 import { authorizeShop } from "@/server/auth/shop-access";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { getShopById, shopToStore } from "@/server/stores/shops-db";
+import { getCountryByCode } from "@/config/countries";
+import { canEditStore, canDeleteStore } from "@/config/permissions";
+import type { UserRole } from "@/server/data/types";
+
+export const dynamic = "force-dynamic";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const UpdateStoreSchema = z.object({
-  userRole: z.enum(["owner", "admin", "manager", "closer", "rider", "courier", "agency"]),
-  userId: z.string().min(1),
-  clientVersion: z.number().optional(),
-  name: z.string().min(2).max(60).optional(),
-  description: z.string().max(250).optional(),
-  slug: z.string().min(3).max(40).regex(/^[a-z0-9-]+$/).optional(),
-  whatsappNumber: z.string().min(8).max(20).optional(),
-  contactEmail: z.string().email().optional(),
-  logo: z.string().optional(),
+  name: z.string().trim().min(2).max(60).optional(),
+  description: z.string().trim().max(250).optional(),
+  whatsappNumber: z.string().trim().min(8).max(20).optional(),
   country: z.string().length(2).optional(),
-  status: z.enum(["active", "archived"]).optional(),
 });
 
-const DeleteStoreSchema = z.object({
-  userRole: z.enum(["owner", "admin", "manager", "closer", "rider", "courier", "agency"]),
-  confirmName: z.string().min(1),
-});
+const DeleteStoreSchema = z.object({ confirmName: z.string().min(1) });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+const fail = (error: string, status: number) => NextResponse.json({ success: false, error }, { status });
+
+/** Charge la boutique et vérifie que la session y a droit. */
+async function resolve(req: NextRequest, id: string) {
+  if (!UUID.test(id)) return { res: fail("Boutique introuvable.", 404) } as const;
+  const secret = process.env.PRODUCT_SYNC_SECRET;
+  if (!secret) return { res: fail("Serveur non configuré.", 500) } as const;
+  const auth = await getAuthFromRequest(req);
+  if (!auth) return { res: fail("Session absente ou expirée.", 401) } as const;
+  const supabase = await createClient();
+  const shop = await getShopById(supabase, secret, id);
+  if (!shop) return { res: fail("Boutique introuvable.", 404) } as const;
+  const access = await authorizeShop(req, shop.slug);
+  if (!access.ok) return { res: access.res } as const;
+  return { shop, auth, supabase, secret } as const;
+}
+
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const store = getStoreById(id);
-
-  if (!store) {
-    return NextResponse.json({ error: "Boutique introuvable" }, { status: 404 });
-  }
-  const access = await authorizeShop(req, store.slug);
-  if (!access.ok) return access.res;
-
-  return NextResponse.json({ store });
+  const r = await resolve(req, id);
+  if ("res" in r) return r.res;
+  return NextResponse.json({ store: shopToStore(r.shop, r.auth.role) });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const body = await req.json();
-    const parsed = UpdateStoreSchema.safeParse(body);
+    const r = await resolve(req, id);
+    if ("res" in r) return r.res;
+    if (!canEditStore(r.auth.role as UserRole)) return fail("Accès refusé : seuls le propriétaire et les administrateurs modifient la boutique.", 403);
 
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Données de modification invalides", details: parsed.error.format() },
-        { status: 400 }
-      );
+    const parsed = UpdateStoreSchema.safeParse(await req.json());
+    if (!parsed.success) return fail("Données de modification invalides.", 400);
+    const u = parsed.data;
+
+    const brand: Record<string, string> = {};
+    if (u.description !== undefined) brand.description = u.description;
+    if (u.whatsappNumber !== undefined) brand.whatsapp = u.whatsappNumber;
+
+    let currency: string | null = null;
+    if (u.country && u.country !== r.shop.country_code) {
+      const c = getCountryByCode(u.country);
+      if (!c) return fail("Pays non pris en charge.", 400);
+      currency = c.currency;
     }
 
-    const { clientVersion, ...updates } = parsed.data;
-    delete (updates as Record<string, unknown>).userRole;
-    delete (updates as Record<string, unknown>).userId;
-    // Identité et rôle viennent de la session signée, jamais du corps de la requête
-    const auth = await getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 });
-    const target = getStoreById(id);
-    if (target) {
-      const access = await authorizeShop(req, target.slug);
-      if (!access.ok) return access.res;
-    }
-    const userRole = auth.role;
-    const userId = auth.email;
-
-    const result = updateStore({
-      storeId: id,
-      userRole: userRole as UserRole,
-      userId,
-      clientVersion,
-      updates,
+    const { data, error } = await (r.supabase as any).rpc("shop_update_server", {
+      p_secret: r.secret,
+      p_id: id,
+      p_name: u.name ?? null,
+      p_country: u.country ?? null,
+      p_currency: currency,
+      p_brand: brand,
     });
-
-    if (!result.success) {
-      const isForbidden = result.error?.includes("Accès refusé");
-      const isConflict = result.error?.includes("modifiée par quelqu'un d'autre");
-      const statusCode = isForbidden ? 403 : isConflict ? 409 : 400;
-
-      return NextResponse.json({ error: result.error }, { status: statusCode });
+    if (error || !data?.success) {
+      if (data?.error === "country_locked") return fail("Le pays ne peut plus changer : la boutique a déjà des commandes.", 409);
+      return fail("Modification impossible pour le moment.", 400);
     }
 
+    const fresh = await getShopById(r.supabase, r.secret, id);
     return NextResponse.json({
       success: true,
-      store: result.store,
-      redirectCreated: result.redirectCreated,
-      message: "Boutique mise à jour avec succès",
+      store: fresh ? shopToStore(fresh, r.auth.role) : undefined,
+      message: "Boutique mise à jour.",
     });
-  } catch (err: unknown) {
-    const errorMessage = err instanceof Error ? err.message : "Erreur interne";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+  } catch {
+    return fail("Erreur interne.", 500);
   }
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+/** Suppression définitive : la boutique et toutes ses données. Réservée au propriétaire, avec confirmation du nom. */
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const body = await req.json();
-    const parsed = DeleteStoreSchema.safeParse(body);
+    const r = await resolve(req, id);
+    if ("res" in r) return r.res;
+    if (!canDeleteStore(r.auth.role as UserRole)) return fail("Accès refusé : seul le propriétaire supprime une boutique.", 403);
 
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Paramètres de confirmation invalides" },
-        { status: 400 }
-      );
-    }
+    const parsed = DeleteStoreSchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return fail("Saisissez le nom de la boutique pour confirmer.", 400);
 
-    const { confirmName } = parsed.data;
-    const auth = await getAuthFromRequest(req);
-    if (!auth) return NextResponse.json({ error: "Session absente ou expirée." }, { status: 401 });
-    const target = getStoreById(id);
-    if (target) {
-      const access = await authorizeShop(req, target.slug);
-      if (!access.ok) return access.res;
-    }
-    const userRole = auth.role;
-
-    const result = deleteStore({
-      storeId: id,
-      userRole: userRole as UserRole,
-      confirmName,
+    const { data, error } = await (r.supabase as any).rpc("shop_delete_server", {
+      p_secret: r.secret,
+      p_id: id,
+      p_confirm_name: parsed.data.confirmName,
     });
-
-    if (!result.success) {
-      const isForbidden = result.error?.includes("Accès refusé");
-      const statusCode = isForbidden ? 403 : 400;
-      return NextResponse.json({ error: result.error }, { status: statusCode });
+    if (error || !data?.success) {
+      if (data?.error === "name_mismatch") return fail("Le nom saisi ne correspond pas au nom de la boutique.", 400);
+      return fail("Suppression impossible pour le moment.", 400);
     }
-
-    return NextResponse.json({
-      success: true,
-      message: "Suppression traitée avec succès",
-    });
-  } catch (err: unknown) {
-    const errorMessage = err instanceof Error ? err.message : "Erreur interne";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    return NextResponse.json({ success: true, message: "Boutique supprimée définitivement." });
+  } catch {
+    return fail("Erreur interne.", 500);
   }
 }

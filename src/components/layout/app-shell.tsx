@@ -224,7 +224,7 @@ function AppShellInner({
             countryName: "Togo",
             flag: "🇹🇬",
             currency: "XOF",
-            whatsappNumber: "+22890000000",
+            whatsappNumber: "",
             role: "owner",
             status: "active",
           };
@@ -391,7 +391,7 @@ function AppShellInner({
       countryName: newStoreData.country === "TG" ? "Togo" : newStoreData.country,
       flag: "🌍",
       currency: newStoreData.currency,
-      whatsappNumber: newStoreData.whatsapp || "+22890000000",
+      whatsappNumber: newStoreData.whatsapp || "",
       role: "owner",
     };
 

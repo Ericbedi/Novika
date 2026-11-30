@@ -1,29 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useId } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   X,
   Lock,
   AlertTriangle,
-  CheckCircle2,
   Building2,
   Copy,
   ExternalLink,
   Paintbrush,
-  Upload,
-  Trash2,
-  RotateCcw,
   ShieldAlert,
   Loader2,
   Globe2,
   Phone,
-  Mail,
-  Check,
 } from "lucide-react";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { UserRole } from "@/server/data/types";
-import { canEditStore, canChangeStoreSlug, canChangeStoreCountry } from "@/config/permissions";
+import { canEditStore, canChangeStoreCountry } from "@/config/permissions";
 import { ALL_54_AFRICAN_COUNTRIES, getCountryByCode } from "@/config/countries";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { cn } from "@/lib/utils";
@@ -64,21 +58,13 @@ export function EditStoreDrawer({
   onDuplicateRequest,
   onRestoreRequest,
 }: EditStoreDrawerProps) {
-  const fileInputId = useId();
-
   // État local des champs du formulaire
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [logo, setLogo] = useState<string | undefined>(undefined);
-  const [slug, setSlug] = useState("");
   const [country, setCountry] = useState("TG");
   const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [status, setStatus] = useState<"active" | "archived" | "pending_deletion">("active");
 
   // Contrôles de validation et d'état
-  const [slugStatus, setSlugStatus] = useState<"idle" | "checking" | "available" | "unavailable" | "invalid">("idle");
-  const [slugError, setSlugError] = useState("");
   const [whatsappError, setWhatsappError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -90,14 +76,8 @@ export function EditStoreDrawer({
     if (store) {
       setName(store.name || "");
       setDescription(store.description || "");
-      setLogo(store.logo);
-      setSlug(store.slug || "");
       setCountry(store.country || "TG");
       setWhatsappNumber(store.whatsappNumber || "");
-      setContactEmail(store.contactEmail || "");
-      setStatus(store.status || "active");
-      setSlugStatus("idle");
-      setSlugError("");
       setWhatsappError("");
       setErrorMessage(null);
       setConflictError(false);
@@ -110,50 +90,10 @@ export function EditStoreDrawer({
     store &&
       (name !== (store.name || "") ||
         description !== (store.description || "") ||
-        logo !== store.logo ||
-        slug !== (store.slug || "") ||
         country !== (store.country || "TG") ||
-        whatsappNumber !== (store.whatsappNumber || "") ||
-        contactEmail !== (store.contactEmail || "") ||
-        status !== store.status)
+        whatsappNumber !== (store.whatsappNumber || ""))
   );
 
-  // Vérification de la disponibilité du slug en direct (avec debounce)
-  useEffect(() => {
-    if (!store || !isOpen) return;
-
-    const clean = slug.toLowerCase().trim();
-    if (clean === store.slug) {
-      setSlugStatus("available");
-      setSlugError("");
-      return;
-    }
-
-    if (!/^[a-z0-9-]{3,40}$/.test(clean)) {
-      setSlugStatus("invalid");
-      setSlugError("Le lien doit contenir entre 3 et 40 caractères minuscules, chiffres et tirets.");
-      return;
-    }
-
-    setSlugStatus("checking");
-    const timeoutId = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/stores/check-slug?slug=${encodeURIComponent(clean)}&storeId=${encodeURIComponent(store.id)}`);
-        const data = await res.json();
-        if (data.available) {
-          setSlugStatus("available");
-          setSlugError("");
-        } else {
-          setSlugStatus("unavailable");
-          setSlugError(data.error || "Ce lien est déjà utilisé par une autre boutique.");
-        }
-      } catch {
-        setSlugStatus("idle");
-      }
-    }, 350);
-
-    return () => clearTimeout(timeoutId);
-  }, [slug, store, isOpen]);
 
   // Validation du numéro WhatsApp avec libphonenumber-js
   const validatePhone = (phoneStr: string) => {
@@ -185,28 +125,6 @@ export function EditStoreDrawer({
     }
   };
 
-  // Gestion de l'upload d'image de logo
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setErrorMessage("Veuillez sélectionner un fichier image valide (PNG, JPG, WEBP, SVG).");
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("La taille du logo ne doit pas dépasser 2 Mo.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setLogo(reader.result as string);
-      setErrorMessage(null);
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Fermeture sécurisée (avec avertissement en cas de modifications non enregistrées)
   const handleAttemptClose = () => {
@@ -233,10 +151,6 @@ export function EditStoreDrawer({
       return;
     }
 
-    if (slugStatus === "unavailable" || slugStatus === "invalid") {
-      setErrorMessage("Veuillez corriger le lien (slug) de la boutique avant d'enregistrer.");
-      return;
-    }
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -244,16 +158,10 @@ export function EditStoreDrawer({
 
     try {
       const payload = {
-        userRole,
-        userId: "usr_current_admin",
         clientVersion: store.version ?? 1,
         name: name.trim(),
         description: description.trim(),
-        logo,
-        slug: slug.trim().toLowerCase(),
         whatsappNumber: whatsappNumber.trim().startsWith("+") ? whatsappNumber.trim() : `+${whatsappNumber.trim()}`,
-        contactEmail: contactEmail.trim() || undefined,
-        status,
         country: country !== store.country ? country : undefined,
       };
 
@@ -291,8 +199,7 @@ export function EditStoreDrawer({
   const isPendingDelete = store.status === "pending_deletion";
   const orderCount = store.orderCount ?? 0;
   const isCountryLocked = orderCount > 0;
-  const canOwnerEditSlug = canChangeStoreSlug(userRole);
-  const isReadOnly = isArchived || isPendingDelete;
+    const isReadOnly = isArchived || isPendingDelete;
 
   const selectedCountryObj = getCountryByCode(country) || {
     code: country,
@@ -416,60 +323,6 @@ export function EditStoreDrawer({
               </h3>
             </div>
 
-            {/* Logo de la boutique */}
-            <div>
-              <label className="block text-xs font-bold text-[#111111] mb-1.5">
-                Logo de la marque
-              </label>
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-2xl border border-black/[0.1] bg-[#FAF8F5] flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                  {logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={logo} alt="Logo de la boutique" className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="text-xl font-black text-[#888880]">
-                      {name.slice(0, 2).toUpperCase() || "NB"}
-                    </span>
-                  )}
-                </div>
-
-                {!isReadOnly && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <label
-                        htmlFor={fileInputId}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-black/[0.1] hover:border-black/25 text-xs font-bold text-[#111111] bg-white hover:bg-black/[0.02] cursor-pointer transition-colors shadow-2xs"
-                      >
-                        <Upload className="h-3.5 w-3.5 text-[#666660]" />
-                        <span>Changer le logo</span>
-                      </label>
-                      <input
-                        id={fileInputId}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                        className="hidden"
-                        onChange={handleLogoUpload}
-                      />
-
-                      {logo && (
-                        <button
-                          type="button"
-                          onClick={() => setLogo(undefined)}
-                          className="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
-                          title="Supprimer le logo"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[#888880]">
-                      Format PNG, JPG ou WEBP. Maximum 2 Mo. Ratio carré conseillé.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Nom de la boutique */}
             <div>
               <label className="block text-xs font-bold text-[#111111] mb-1">
@@ -508,79 +361,12 @@ export function EditStoreDrawer({
             </div>
           </div>
 
-          {/* SECTION 2 : LIEN DE LA BOUTIQUE (SLUG) */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-black/[0.06] pb-2">
-              <div className="flex items-center gap-2">
-                <Globe2 className="h-4 w-4 text-[#C2410C]" />
-                <h3 className="text-xs font-bold text-[#111111]">
-                  2. Lien de la boutique (Slug)
-                </h3>
-              </div>
-              {!canOwnerEditSlug && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                  <Lock className="h-3 w-3" />
-                  <span>Réservé au propriétaire</span>
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#111111] mb-1">
-                Adresse URL publique
-              </label>
-              <div className="flex items-center rounded-xl border border-black/[0.1] bg-[#FAF8F5] overflow-hidden focus-within:ring-2 focus-within:ring-black/15 focus-within:bg-white transition-all">
-                <span className="px-3 text-xs font-mono text-[#888880] select-none border-r border-black/[0.06] bg-black/[0.02] py-2">
-                  /boutique/
-                </span>
-                <input
-                  type="text"
-                  value={slug}
-                  disabled={isReadOnly || !canOwnerEditSlug}
-                  onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
-                  placeholder="nom-de-boutique"
-                  className="flex-1 px-3 py-2 text-xs font-mono font-bold text-[#111111] bg-transparent focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                />
-                <div className="pr-3 flex items-center">
-                  {slugStatus === "checking" && <Loader2 className="h-4 w-4 text-[#888880] animate-spin" />}
-                  {slugStatus === "available" && <Check className="h-4 w-4 text-emerald-600" />}
-                  {(slugStatus === "unavailable" || slugStatus === "invalid") && (
-                    <AlertTriangle className="h-4 w-4 text-rose-500" />
-                  )}
-                </div>
-              </div>
-
-              {slugError && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1 flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3 shrink-0" />
-                  <span>{slugError}</span>
-                </p>
-              )}
-
-              {slugStatus === "available" && slug !== store.slug && (
-                <p className="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
-                  <CheckCircle2 className="h-3 w-3 shrink-0" />
-                  <span>Ce lien est disponible.</span>
-                </p>
-              )}
-
-              {/* Message d'avertissement de redirection 301 pendant 90 jours */}
-              {slug !== store.slug && slugStatus === "available" && (
-                <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-                  <strong>Redirection automatique (301) :</strong> Si vous modifiez ce lien, l'ancienne adresse{" "}
-                  <code className="font-mono text-amber-950 font-bold">/boutique/{store.slug}</code> redirigera
-                  automatiquement vers le nouveau lien pendant <strong>90 jours</strong> pour ne pas casser vos campagnes publicitaires ni vos liens WhatsApp existants.
-                </div>
-              )}
-            </div>
-          </div>
-
           {/* SECTION 3 : CONTACT (WHATSAPP & EMAIL) */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
               <Phone className="h-4 w-4 text-[#C2410C]" />
               <h3 className="text-xs font-bold text-[#111111]">
-                3. Contact et Commandes COD
+                2. Contact et Commandes COD
               </h3>
             </div>
 
@@ -610,22 +396,6 @@ export function EditStoreDrawer({
                 </p>
               )}
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-[#111111] mb-1">
-                E-mail de contact
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  value={contactEmail}
-                  disabled={isReadOnly}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="contact@maboutique.com"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-black/[0.1] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/15 transition-all text-[#111111] disabled:opacity-60 disabled:cursor-not-allowed"
-                />
-              </div>
-            </div>
           </div>
 
           {/* SECTION 4 : PAYS ET DEVISE (RÈGLES STRICTES D'INTÉGRITÉ) */}
@@ -634,7 +404,7 @@ export function EditStoreDrawer({
               <div className="flex items-center gap-2">
                 <CountryFlag code={country} width={20} height={14} />
                 <h3 className="text-xs font-bold text-[#111111]">
-                  4. Pays d'Opération et Devise
+                  3. Pays d'Opération et Devise
                 </h3>
               </div>
               {isCountryLocked && (
@@ -701,62 +471,6 @@ export function EditStoreDrawer({
             )}
           </div>
 
-          {/* SECTION 5 : STATUT DE LA BOUTIQUE */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
-              <RotateCcw className="h-4 w-4 text-[#C2410C]" />
-              <h3 className="text-xs font-bold text-[#111111]">
-                5. Statut d'Activité
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <label
-                className={cn(
-                  "flex items-start gap-2.5 p-3 rounded-xl border transition-all cursor-pointer",
-                  status === "active"
-                    ? "border-emerald-500 bg-emerald-50/30 text-emerald-950 ring-1 ring-emerald-500/30"
-                    : "border-black/[0.08] bg-[#FAF8F5] text-[#666660] hover:border-black/20"
-                )}
-              >
-                <input
-                  type="radio"
-                  name="store_status"
-                  value="active"
-                  checked={status === "active"}
-                  onChange={() => setStatus("active")}
-                  className="mt-0.5 accent-emerald-600"
-                />
-                <div>
-                  <span className="text-xs font-black block">Active</span>
-                  <span className="text-[10px] text-[#666660]">Vitrine ouverte et commandes COD actives</span>
-                </div>
-              </label>
-
-              <label
-                className={cn(
-                  "flex items-start gap-2.5 p-3 rounded-xl border transition-all cursor-pointer",
-                  status === "archived"
-                    ? "border-amber-500 bg-amber-50/30 text-amber-950 ring-1 ring-amber-500/30"
-                    : "border-black/[0.08] bg-[#FAF8F5] text-[#666660] hover:border-black/20"
-                )}
-              >
-                <input
-                  type="radio"
-                  name="store_status"
-                  value="archived"
-                  checked={status === "archived"}
-                  onChange={() => setStatus("archived")}
-                  className="mt-0.5 accent-amber-600"
-                />
-                <div>
-                  <span className="text-xs font-black block">Archivée</span>
-                  <span className="text-[10px] text-[#666660]">Mise en sommeil sans nouvelle commande</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
           {/* SECTION 6 : LIEN VITRINE & THÈME */}
           <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-black/[0.08] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -811,10 +525,10 @@ export function EditStoreDrawer({
                 type="button"
                 id="btn-save-store-edits"
                 onClick={handleSubmit}
-                disabled={!isDirty || isSubmitting || slugStatus === "checking" || slugStatus === "invalid" || slugStatus === "unavailable" || !!whatsappError}
+                disabled={!isDirty || isSubmitting || !!whatsappError}
                 className={cn(
                   "px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer",
-                  !isDirty || isSubmitting || slugStatus === "checking" || slugStatus === "invalid" || slugStatus === "unavailable" || !!whatsappError
+                  !isDirty || isSubmitting || !!whatsappError
                     ? "bg-black/20 text-white/70 cursor-not-allowed"
                     : "bg-[#1F3A26] text-[#FAF8F5] hover:bg-[#162B1C]"
                 )}

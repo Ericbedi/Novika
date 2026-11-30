@@ -75,7 +75,7 @@ export default function DemarrerAssistantPage() {
       slug: newStoreData.slug,
       country: newStoreData.country,
       currency: newStoreData.currency,
-      whatsappNumber: newStoreData.whatsapp || "+22890000000",
+      whatsappNumber: newStoreData.whatsapp || "",
       role: "owner",
     };
 

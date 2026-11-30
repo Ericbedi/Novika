@@ -226,7 +226,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
   // ÉCRAN DE CONFIRMATION DE COMMANDE VALIDÉE
   if (completedOrder) {
-    const rawWaNumber = (storefront.contact?.whatsappNumber || "+22890000000").replace(/[^0-9]/g, "");
+    const rawWaNumber = (storefront.contact?.whatsappNumber || "").replace(/[^0-9]/g, "");
     const waText = encodeURIComponent(
       `Bonjour ${store.name}, je viens de valider ma commande ${completedOrder.orderNumber} d'un montant de ${completedOrder.totalAmount} FCFA. Pouvez-vous me confirmer le créneau de livraison ? Merci !`
     );
@@ -275,6 +275,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           {/* Boutons d'action */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            {rawWaNumber && (
             <a
               href={`https://wa.me/${rawWaNumber}?text=${waText}`}
               target="_blank"
@@ -284,6 +285,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
               <MessageCircle className="w-4 h-4" />
               <span>Confirmer sur WhatsApp</span>
             </a>
+            )}
           </div>
 
           <div className="pt-4">
