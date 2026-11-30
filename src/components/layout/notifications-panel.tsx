@@ -155,7 +155,7 @@ export function NotificationsPanel({
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-black/[0.08] shrink-0">
         <div className="flex items-center gap-2">
           <Bell className="h-4 w-4 text-[#111111]" />
-          <h4 className="text-xs font-black uppercase tracking-wider">
+          <h4 className="text-sm font-bold">
             Notifications {unreadCount > 0 && `(${unreadCount})`}
           </h4>
         </div>
@@ -195,7 +195,7 @@ export function NotificationsPanel({
 
           return (
             <div key={cat.type} className="space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block px-1">
+              <span className="text-[12px] font-semibold text-[#4A5A4F] block px-1">
                 {cat.label}
               </span>
               <div className="space-y-1">

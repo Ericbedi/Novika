@@ -1,3 +1,5 @@
+/* Hallmark · v2.0.0 · theme: custom (Novika, vert forêt et papier) · genre: modern-minimal · shape: workbench · job: piloter les commandes · nav: sidebar · footer: none · signature: la phrase d'accueil de la connexion · deal: manual */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V3 · weakest: S, la connexion pouvait être celle de n'importe quel outil; on a mis la promesse du produit (de la commande à l'argent encaissé) en grand */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -7,9 +9,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", monospace;
-  --font-heading: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --color-ivory: #F8F7F2;
   --color-linen: #FFFFFF;
   --color-charcoal: #111111;
@@ -48,7 +50,7 @@
 
 /* Thème Kelio : fond crème clair, vert forêt (#1F3A26), accent vert citron (#C8F26B) */
 :root {
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --background: #F8F7F2; /* Fond principal : Crème doux / Ivoire chaud */
   --foreground: #111111; /* Textes : Noir charbon profond */
   --card: #FFFFFF;       /* Fond secondaire / Cartes : Blanc cassé / Lin clair */
@@ -86,17 +88,66 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
   }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
 }
+
+/* ======================================================== */
+/* SURFACES DU NAVIGATEUR : sélection, curseur, défilement, focus, chiffres */
+/* ======================================================== */
+:root {
+  --nv-ink: #10261A;        /* texte fort, vert très sombre */
+  --nv-ink-soft: #4A5A4F;   /* texte secondaire, contraste 7:1 sur le papier */
+  --nv-paper: #FAF8F5;
+  --nv-paper-deep: #F3EFE6;
+  --nv-line: rgba(16, 38, 26, 0.12);
+  --nv-signal: #C8F26B;     /* le seul accent vif : citron */
+  --nv-focus: #1F3A26;
+}
+
+::selection { background: var(--nv-signal); color: var(--nv-ink); }
+input, textarea, [contenteditable] { caret-color: var(--nv-focus); }
+
+/* Barres de défilement fines, de la couleur du papier */
+* { scrollbar-width: thin; scrollbar-color: rgba(16, 38, 26, 0.28) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 38, 26, 0.22);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(16, 38, 26, 0.4); background-clip: content-box; border: 3px solid transparent; }
+
+/* Anneau de focus clavier : net, instantané, 3:1 minimum sur le papier */
+:focus-visible {
+  outline: 2px solid var(--nv-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+/* Chiffres alignés dans les tableaux et les montants */
+table, .num, [data-num] { font-variant-numeric: tabular-nums; }
+
+/* Unique moment de mouvement de l'espace de travail : le contenu de la page se pose en 220 ms */
+@keyframes nv-settle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.nv-settle { animation: nv-settle 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .nv-settle { animation: none; } }
 
 /* Animations de rotation et de flottement pour le globe */
 @keyframes spin-globe {
@@ -291,15 +342,8 @@
   color: var(--navy-900) !important;
 }
 
-/* Pulse discret logo */
-@keyframes logoPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
-}
-
-.logo-pulse {
-  animation: logoPulse 4s ease-in-out infinite;
-}
+/* Le logo reste immobile : seul le contenu de la page porte du mouvement */
+.logo-pulse { animation: none; }
 
 /* Accessibilité et Mode Léger */
 @media (prefers-reduced-motion: reduce) {

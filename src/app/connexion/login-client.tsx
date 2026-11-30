@@ -1,20 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { InstallAppCard } from "@/components/pwa/install-app-card";
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  AlertTriangle,
-  Clock,
-  CheckCircle2,
-  ShieldCheck,
-  RefreshCw,
-} from "lucide-react";
+import { Eye, EyeOff, AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { getAuthMessage } from "@/content";
 import { sanitizeInternalRedirect } from "@/config/spaces";
@@ -89,12 +79,12 @@ export function LoginClient() {
     setError(null);
 
     if (lockoutSeconds > 0) {
-      setError(`Trop de tentatives échouées. Veuillez patienter ${lockoutSeconds} secondes.`);
+      setError(`Trop de tentatives. Réessayez dans ${lockoutSeconds} secondes.`);
       return;
     }
 
     if (!email.trim() || !password.trim()) {
-      setError("Veuillez renseigner votre adresse e-mail et votre mot de passe.");
+      setError("Saisissez votre adresse e-mail et votre mot de passe.");
       return;
     }
 
@@ -135,7 +125,7 @@ export function LoginClient() {
       // Connexion réussie
       handleSuccessLogin(data.user);
     } catch {
-      setError("Une erreur de communication est survenue. Veuillez réessayer.");
+      setError("Connexion impossible pour le moment. Vérifiez votre réseau puis réessayez.");
       setIsLoading(false);
     }
   };
@@ -154,9 +144,9 @@ export function LoginClient() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setError(data.error || "Impossible d'envoyer un nouveau code 2FA.");
+        setError(data.error || "Le nouveau code n'a pas pu être envoyé. Réessayez dans un instant.");
       } else {
-        setResendSuccess("Un nouveau code a été envoyé par e-mail.");
+        setResendSuccess("Nouveau code envoyé par e-mail.");
         setResendCooldown(60);
       }
     } catch (e: unknown) {
@@ -172,7 +162,7 @@ export function LoginClient() {
     setError(null);
 
     if (!twoFactorCode.trim() || twoFactorCode.trim().length !== 6) {
-      setError("Veuillez saisir le code de sécurité à 6 chiffres.");
+      setError("Saisissez les 6 chiffres du code reçu par e-mail.");
       return;
     }
 
@@ -191,14 +181,14 @@ export function LoginClient() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Code de validation incorrect.");
+        setError(data.error || "Ce code est incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.");
         setIsLoading(false);
         return;
       }
 
       handleSuccessLogin(data.user);
     } catch {
-      setError("Une erreur de vérification 2FA est survenue.");
+      setError("La vérification a échoué. Réessayez dans un instant.");
       setIsLoading(false);
     }
   };
@@ -219,201 +209,231 @@ export function LoginClient() {
     router.replace(target);
   };
 
+  const fieldCls =
+    "h-12 w-full rounded-[12px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[15px] text-[color:var(--nv-ink)] placeholder:text-[#7A8A7F] transition-colors hover:border-[#1F3A26]/40 focus:border-[#1F3A26]";
+
+  const primaryBtn =
+    "h-12 w-full rounded-[12px] bg-[#1F3A26] px-4 text-[15px] font-semibold text-[#FAF8F5] transition-[background-color,transform] hover:bg-[#17301F] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#1F3A26]/55 flex items-center justify-center gap-2";
+
   return (
-    <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4 selection:bg-[#F26522]/20">
-      <div className="w-full max-w-sm rounded-3xl bg-white border border-black/[0.08] p-7 shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-5">
-        {/* En-tête sobre : Logo Kelio & Titre */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <Logo variant="full" tone="light" size={32} />
-          <h1 className="text-base font-bold text-[#111111] tracking-tight">
-            {is2faRequired ? "Double authentification (2FA)" : "Connexion"}
-          </h1>
-          <p className="text-xs text-[#777770]">
-            {is2faRequired
-              ? "Entrez le code à 6 chiffres pour valider votre identité."
-              : "Accès réservé au propriétaire et à l'équipe."}
+    <div className="min-h-screen bg-[color:var(--nv-paper)] text-[color:var(--nv-ink)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Panneau de marque : visible à partir de 1024 px */}
+      <aside className="relative hidden flex-col justify-between bg-[#1F3A26] p-14 text-[#F3EFE6] lg:flex">
+        <Logo variant="full" tone="dark" size={32} className="-ml-1 self-start" />
+
+        <div className="max-w-[30rem]">
+          <p className="text-[clamp(2.5rem,3.6vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+            De la commande à l&apos;argent encaissé.
+          </p>
+          <p className="mt-6 max-w-[26rem] text-[17px] leading-relaxed text-[#D9E2D2]">
+            Boutique, commandes, livreurs, stock et finances au même endroit, pour vendre en paiement à la livraison.
           </p>
         </div>
 
-        {/* Message d'état de session / déconnexion (masqué sur l'écran 2FA pour éviter d'afficher "déconnecté" en vert) */}
-        {statusMessage && !is2faRequired && (
-          <div
-            id="auth-session-status-message"
-            className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2.5"
-          >
-            <CheckCircle2 className="h-4 w-4 text-amber-700 shrink-0" />
-            <p className="font-semibold">{statusMessage}</p>
-          </div>
-        )}
+        <ol className="max-w-[30rem] divide-y divide-[#F3EFE6]/15 border-y border-[#F3EFE6]/15 text-[15px] text-[#D9E2D2]">
+          <li className="py-3">Le client commande sur votre boutique</li>
+          <li className="py-3">Une closeuse confirme la commande</li>
+          <li className="py-3">Un livreur remet le colis</li>
+          <li className="py-3">L&apos;argent encaissé est reversé et comptabilisé</li>
+        </ol>
+      </aside>
 
-        {isJustVerified && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-            <p className="font-bold">E-mail validé avec succès. Vous pouvez vous connecter.</p>
+      <main className="flex min-h-screen flex-col justify-center px-5 py-10 sm:px-10 lg:min-h-0">
+        <div className="nv-settle mx-auto w-full max-w-[400px]">
+          {/* Logo seul sur téléphone et tablette */}
+          <div className="mb-10 lg:hidden">
+            <Logo variant="full" tone="light" size={32} className="-ml-1" />
           </div>
-        )}
 
-        {/* ÉTAPE 1 : FORMULAIRE IDENTIFIANTS */}
-        {!is2faRequired ? (
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div>
-              <div className="relative flex items-center rounded-2xl bg-white border border-black/[0.1] focus-within:border-[#111111] focus-within:ring-1 focus-within:ring-[#111111] px-3.5 py-1.5 transition-all">
-                <Mail className="h-4 w-4 text-[#888880] shrink-0 mr-2.5" />
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em]">
+            {is2faRequired ? "Vérification en deux étapes" : "Connexion"}
+          </h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--nv-ink-soft)]">
+            {is2faRequired
+              ? "Saisissez le code à 6 chiffres envoyé à votre adresse e-mail."
+              : "Réservé au propriétaire et à l'équipe de la boutique."}
+          </p>
+
+          {/* État de session (déconnexion, session expirée, inscription fermée) */}
+          {statusMessage && !is2faRequired && (
+            <div
+              id="auth-session-status-message"
+              role="status"
+              className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-[#E7D9A6] bg-[#FBF5DC] p-3.5 text-[14px] text-[#5C4A0E]"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p>{statusMessage}</p>
+            </div>
+          )}
+
+          {isJustVerified && (
+            <div role="status" className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-[#BFD9C4] bg-[#E8F3EA] p-3.5 text-[14px] text-[#17432A]">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p>Adresse e-mail confirmée. Vous pouvez vous connecter.</p>
+            </div>
+          )}
+
+          {/* ÉTAPE 1 : identifiants */}
+          {!is2faRequired ? (
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+              <div>
+                <label htmlFor="login-email" className="mb-1.5 block text-[14px] font-semibold">
+                  Adresse e-mail
+                </label>
                 <input
+                  id="login-email"
                   type="email"
                   required
                   autoComplete="email"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Adresse e-mail"
-                  className="w-full text-xs font-semibold text-[#111111] bg-transparent focus:outline-none placeholder:text-[#999990] py-2"
+                  placeholder="vous@exemple.com"
+                  className={fieldCls}
                 />
               </div>
-            </div>
 
-            <div>
-              <div className="relative flex items-center rounded-2xl bg-white border border-black/[0.1] focus-within:border-[#111111] focus-within:ring-1 focus-within:ring-[#111111] px-3.5 py-1.5 transition-all">
-                <Lock className="h-4 w-4 text-[#888880] shrink-0 mr-2.5" />
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                  <label htmlFor="login-password" className="block text-[14px] font-semibold">
+                    Mot de passe
+                  </label>
+                  <Link
+                    href="/auth/mot-de-passe-oublie"
+                    className="rounded text-[13px] font-medium text-[color:var(--nv-ink-soft)] underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#1F3A26]"
+                  >
+                    Mot de passe oublié
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={`${fieldCls} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[12px] text-[color:var(--nv-ink-soft)] transition-colors hover:text-[color:var(--nv-ink)]"
+                  >
+                    {showPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-[12px] border border-[#EBC4C4] bg-[#FBEDED] p-3.5 text-[14px] text-[#7A1F1F]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {lockoutSeconds > 0 && (
+                <p role="status" className="text-[14px] text-[color:var(--nv-ink-soft)]">
+                  Connexion bloquée par sécurité. Nouvel essai possible dans <span className="num font-semibold text-[color:var(--nv-ink)]">{lockoutSeconds} s</span>.
+                </p>
+              )}
+
+              <button type="submit" disabled={isLoading || lockoutSeconds > 0} className={primaryBtn}>
+                {isLoading ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF8F5] border-t-transparent" aria-hidden="true" />
+                    <span>Connexion en cours</span>
+                  </>
+                ) : (
+                  <span>Se connecter</span>
+                )}
+              </button>
+            </form>
+          ) : (
+            /* ÉTAPE 2 : code à 6 chiffres */
+            <form onSubmit={handle2faSubmit} className="mt-8 space-y-5" noValidate>
+              <p className="rounded-[12px] border border-[color:var(--nv-line)] bg-white p-3.5 text-[14px] leading-relaxed text-[color:var(--nv-ink-soft)]">
+                Code envoyé à <span className="break-all font-semibold text-[color:var(--nv-ink)]">{temp2faEmail}</span>. Il reste valable quelques minutes.
+              </p>
+
+              <div>
+                <label htmlFor="login-code" className="mb-1.5 block text-[14px] font-semibold">
+                  Code à 6 chiffres
+                </label>
                 <input
-                  type={showPassword ? "text" : "password"}
+                  id="login-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mot de passe"
-                  className="w-full text-xs font-semibold text-[#111111] bg-transparent focus:outline-none placeholder:text-[#999990] py-2"
+                  maxLength={6}
+                  autoFocus
+                  value={twoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="000000"
+                  className={`${fieldCls} num text-center text-[22px] font-semibold tracking-[0.35em]`}
                 />
+              </div>
+
+              {resendSuccess && (
+                <div role="status" className="flex items-start gap-2.5 rounded-[12px] border border-[#BFD9C4] bg-[#E8F3EA] p-3.5 text-[14px] text-[#17432A]">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{resendSuccess}</span>
+                </div>
+              )}
+
+              {error && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-[12px] border border-[#EBC4C4] bg-[#FBEDED] p-3.5 text-[14px] text-[#7A1F1F]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button type="submit" disabled={isLoading || twoFactorCode.length !== 6} className={primaryBtn}>
+                {isLoading ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF8F5] border-t-transparent" aria-hidden="true" />
+                    <span>Vérification en cours</span>
+                  </>
+                ) : (
+                  <span>Valider le code</span>
+                )}
+              </button>
+
+              <div className="flex flex-col items-start gap-3 pt-1 text-[14px]">
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="p-1 text-[#888880] hover:text-[#111111] transition-colors"
-                  tabIndex={-1}
+                  id="btn-resend-2fa"
+                  onClick={handleResendCode}
+                  disabled={resendCooldown > 0 || isResending}
+                  className="flex items-center gap-2 rounded font-semibold underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:decoration-[#1F3A26] disabled:cursor-not-allowed disabled:text-[color:var(--nv-ink-soft)] disabled:no-underline"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  <RefreshCw className={`h-3.5 w-3.5 ${isResending ? "animate-spin" : ""}`} aria-hidden="true" />
+                  <span className="num">{resendCooldown > 0 ? `Renvoyer un code dans ${resendCooldown} s` : "Renvoyer un code"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIs2faRequired(false);
+                    setTwoFactorCode("");
+                    setError(null);
+                    setResendSuccess(null);
+                  }}
+                  className="rounded text-[color:var(--nv-ink-soft)] underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#1F3A26]"
+                >
+                  Changer d&apos;adresse e-mail
                 </button>
               </div>
-            </div>
+            </form>
+          )}
 
-            {error && (
-              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                <span className="leading-snug">{error}</span>
-              </div>
-            )}
-
-            {lockoutSeconds > 0 && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-                <span>
-                  Sécurité active : réessayez dans <strong>{lockoutSeconds}s</strong>
-                </span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading || lockoutSeconds > 0}
-              className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#111111] text-white text-xs font-bold hover:bg-black active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isLoading ? (
-                <span className="flex items-center gap-2">
-                  <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Vérification...
-                </span>
-              ) : (
-                <span className="flex items-center gap-2">
-                  <span>Se connecter</span>
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              )}
-            </button>
-          </form>
-        ) : (
-          /* ÉTAPE 2 : CODE 2FA */
-          <form onSubmit={handle2faSubmit} className="space-y-4">
-            <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-black/[0.06] text-center space-y-1">
-              <ShieldCheck className="h-6 w-6 text-[#111111] mx-auto" />
-              <p className="text-xs font-bold text-[#111111]">Code envoyé par e-mail</p>
-              <p className="text-[11px] text-[#777770]">
-                Un code à 6 chiffres a été généré pour <strong>{temp2faEmail}</strong>
-              </p>
-            </div>
-
-            <div>
-              <input
-                type="text"
-                required
-                maxLength={6}
-                autoFocus
-                value={twoFactorCode}
-                onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ""))}
-                placeholder="000000"
-                className="w-full text-center text-lg font-black tracking-widest text-[#111111] bg-[#FAF8F5] border border-black/[0.1] rounded-2xl py-3 focus:outline-none focus:border-[#111111]"
-              />
-            </div>
-
-            {resendSuccess && (
-              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>{resendSuccess}</span>
-              </div>
-            )}
-
-            {error && (
-              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading || twoFactorCode.length !== 6}
-              className="w-full min-h-[46px] py-2.5 px-4 rounded-xl bg-[#111111] text-white text-xs font-bold hover:bg-black transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isLoading ? "Validation du code..." : "Confirmer l'accès"}
-            </button>
-
-            {/* Bouton Renvoyer le code avec délai 60s */}
-            <div className="flex items-center justify-center pt-1">
-              <button
-                type="button"
-                id="btn-resend-2fa"
-                onClick={handleResendCode}
-                disabled={resendCooldown > 0 || isResending}
-                className="text-xs font-semibold text-[#111111] hover:underline disabled:text-[#888880] disabled:no-underline transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5"
-              >
-                <RefreshCw className={`h-3 w-3 ${isResending ? "animate-spin" : ""}`} />
-                <span>
-                  {resendCooldown > 0
-                    ? `Renvoyer le code (${resendCooldown}s)`
-                    : "Renvoyer le code"}
-                </span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIs2faRequired(false);
-                setTwoFactorCode("");
-                setError(null);
-                setResendSuccess(null);
-              }}
-              className="w-full text-center text-xs text-[#777770] hover:text-[#111111] transition-colors pt-2"
-            >
-              Retour à la saisie du mot de passe
-            </button>
-          </form>
-        )}
-
-        <InstallAppCard />
-      </div>
-
-      {/* Mention sobre et discrète en bas */}
-      <div className="text-center text-[11px] text-[#999990] mt-6">
-        Kelio &copy; {new Date().getFullYear()} &middot; Accès restreint
-      </div>
+          <div className="mt-10 border-t border-[color:var(--nv-line)] pt-6">
+            <InstallAppCard />
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -6,13 +6,13 @@
 export const AUTH_MESSAGES = {
   logged_out: "Vous êtes déconnecté.",
   all_devices_logged_out: "Vous avez été déconnecté de tous vos appareils.",
-  session_expired: "Votre session a expiré, reconnectez-vous.",
-  unauthorized: "Veuillez vous connecter pour accéder à cet espace.",
-  account_suspended: "Votre compte a été suspendu ou retiré de l'équipe.",
-  password_changed: "Votre mot de passe a été modifié, reconnectez-vous.",
-  signup_closed: "Les inscriptions publiques sont fermées. L'accès à la plateforme se fait uniquement sur invitation.",
+  session_expired: "Votre session a expiré. Reconnectez-vous pour continuer.",
+  unauthorized: "Connectez-vous pour accéder à cet espace.",
+  account_suspended: "Votre accès a été suspendu ou retiré de l'équipe. Rapprochez-vous du propriétaire de la boutique.",
+  password_changed: "Votre mot de passe a changé. Reconnectez-vous avec le nouveau.",
+  signup_closed: "L'inscription est fermée : l'accès se fait uniquement sur invitation.",
   invalid_credentials: "Identifiants incorrects.",
-  two_factor_required: "Un code de validation 2FA à 6 chiffres est requis pour sécuriser votre accès.",
+  two_factor_required: "Un code à 6 chiffres est requis pour sécuriser votre accès.",
 } as const;
 
 export type AuthMessageKey = keyof typeof AUTH_MESSAGES;

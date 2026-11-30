@@ -11,34 +11,27 @@ test.describe("Boutique en Ligne, Éditeur CMS, Assistant d'Installation & Sécu
         localStorage.setItem("afribuilder_active_role", "owner");
       }
       localStorage.removeItem("afribuilder_onboarding_dismissed_lome-glow");
+      localStorage.removeItem("novika_onboarding_dismissed_lome-glow");
     });
   });
 
-  test("1. Carte « Pour commencer » : Progression Dynamique, 7 Étapes & Masquer/Rouvrir", async ({ page }) => {
+  test("1. Guide de démarrage : étapes réelles, masquer et rouvrir", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${BASE_URL}`);
 
-    // Vérifier la présence de la carte d'installation en haut du dashboard
-    await expect(page.getByText("Pour commencer")).toBeVisible();
-    await expect(page.getByText("Complétez ces étapes pour configurer votre boutique")).toBeVisible();
-    await expect(page.getByText(/sur 7 terminées/i)).toBeVisible();
-    await expect(page.getByText("Progression globale")).toBeVisible();
+    // La carte n'existe que tant que la boutique a des étapes à terminer (données réelles)
+    const title = page.getByRole("heading", { name: "Démarrez votre boutique" });
+    if (await title.isVisible({ timeout: 8000 }).catch(() => false)) {
+      await expect(page.getByText(/sur 4 terminées?/i)).toBeVisible();
+      await expect(page.getByText("Pays et devise")).toBeVisible();
+      await expect(page.getByText("Premier produit")).toBeVisible();
+      await expect(page.getByText("Numéro WhatsApp de la boutique")).toBeVisible();
+      await expect(page.getByText("Première commande")).toBeVisible();
 
-    // Vérifier les 7 étapes
-    await expect(page.getByText("Pays et devise")).toBeVisible();
-    await expect(page.getByText("Ajoutez votre premier produit")).toBeVisible();
-    await expect(page.getByText("Créez votre page d'accueil")).toBeVisible();
-    await expect(page.getByText("Personnalisez votre thème")).toBeVisible();
-    await expect(page.getByText("WhatsApp et contact")).toBeVisible();
-    await expect(page.getByText("Ajoutez un domaine personnalisé")).toBeVisible();
-    await expect(page.getByText("Optionnel")).toBeVisible();
-    await expect(page.getByText("Passez une commande test, puis publiez")).toBeVisible();
-
-    // Tester la simulation de commande test
-    const testOrderBtn = page.getByRole("button", { name: "Simuler commande test" });
-    if (await testOrderBtn.isVisible()) {
-      await testOrderBtn.click();
-      await expect(page.getByText(/Commande test simulée avec succès/i)).toBeVisible();
+      await page.getByRole("button", { name: "Masquer le guide de démarrage" }).click();
+      await expect(page.getByRole("button", { name: /Revoir le guide de démarrage/ })).toBeVisible();
+      await page.getByRole("button", { name: /Revoir le guide de démarrage/ }).click();
+      await expect(title).toBeVisible();
     }
 
     await page.screenshot({ path: `${ARTIFACT_DIR}/st-01-onboarding-card-dashboard.png` });

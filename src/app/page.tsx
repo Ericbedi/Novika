@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-xs text-[#777770]">Chargement...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F5]" aria-busy="true" />}>
       <LoginClient />
     </Suspense>
   );

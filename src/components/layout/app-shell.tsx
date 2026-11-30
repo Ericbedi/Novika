@@ -538,7 +538,7 @@ function AppShellInner({
         <aside
           aria-label="Barre latérale"
           className={cn(
-            "hidden md:flex md:flex-col md:fixed md:inset-y-0 md:z-40 border-r border-black/[0.08] bg-[#FAF8F5] transition-all duration-300 overflow-x-hidden min-w-0 select-none",
+            "hidden md:flex md:flex-col md:fixed md:inset-y-0 md:z-40 border-r border-black/[0.08] bg-[#FAF8F5] overflow-x-hidden min-w-0 select-none",
             isSidebarCollapsed ? "w-[72px]" : "md:w-[72px] lg:w-[256px]"
           )}
         >
@@ -727,7 +727,7 @@ function AppShellInner({
                   <div className="p-2 border-b border-black/[0.08] bg-white/70 rounded-xl mb-1.5">
                     <p className="text-xs font-black text-[#111111] truncate">{currentUser.name}</p>
                     <p className="text-[10px] text-[#666660] truncate">{currentUser.email}</p>
-                    <div className="flex items-center gap-1.5 mt-1.5 text-[10px] font-bold text-[#111111]">
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] font-semibold text-[#111111]">
                       <span className="px-1.5 py-0.5 rounded bg-black/[0.06]">
                         {USER_ROLE_LABELS[activeRole]}
                       </span>
@@ -806,7 +806,7 @@ function AppShellInner({
                   {/* Switcher de rôle pour tests (propriétaire uniquement) */}
                   {!roleLocked && (
                   <div className="my-1.5 pt-1.5 border-t border-black/[0.08]">
-                    <div className="flex items-center gap-1 px-1 mb-1 text-[9px] font-bold text-[#888880] uppercase tracking-wider">
+                    <div className="flex items-center gap-1 px-1 mb-1 text-[11px] font-semibold text-[#4A5A4F]">
                       <ShieldCheck className="h-3 w-3 text-[#111111]" />
                       <span>Rôle d'équipe</span>
                     </div>
@@ -1050,7 +1050,7 @@ function AppShellInner({
                 </button>
               </div>
             ) : (
-              children
+              <div key={pathname} className="nv-settle">{children}</div>
             )}
           </main>
         </div>

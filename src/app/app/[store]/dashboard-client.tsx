@@ -198,13 +198,7 @@ export function DashboardClient({ storeSlug }: { storeSlug: string }) {
       <ScrollReveal delay={0}>
         <PageHeader
           title="Tableau de bord"
-          description={`Bienvenue sur le centre de commande de ${activeStore.name}. Analysez vos flux COD, vos livraisons et votre bénéfice net réel.`}
-          badge={
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF8F5] text-[#111111] border border-black/[0.08] shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Télémétrie en direct
-            </span>
-          }
+          description={`Commandes, livraisons et bénéfice net de ${activeStore.name}.`}
         />
       </ScrollReveal>
 
@@ -248,14 +242,9 @@ export function DashboardClient({ storeSlug }: { storeSlug: string }) {
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-black uppercase tracking-wider text-amber-950 flex items-center gap-2">
-                  <span>Alerte Réappro · Commandes en attente de stock</span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-bold">
-                    Action requise
-                  </span>
-                </p>
+                <p className="text-sm font-bold text-amber-950">Commandes en attente de stock</p>
                 <p className="text-xs text-amber-800 mt-0.5">
-                  {orders.filter((o) => o.status === "pending_stock").length} commande(s) COD bloquée(s) par manque de stock physique. Cliquez pour traiter ou lancer un réapprovisionnement.
+                  {orders.filter((o) => o.status === "pending_stock").length} commande(s) bloquée(s) faute de stock. Ouvrez-les pour réapprovisionner ou les traiter.
                 </p>
               </div>
             </div>

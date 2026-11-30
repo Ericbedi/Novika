@@ -54,7 +54,7 @@ export function BetaInfoModal({
                 <h3 id="beta-modal-title" className="text-base font-black tracking-tight">
                   Kelio Bêta
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-[#C2410C] border border-orange-200">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-[#C2410C] border border-orange-200">
                   v0.9.4
                 </span>
               </div>
@@ -73,7 +73,7 @@ export function BetaInfoModal({
 
         {/* Nouveautés de la version */}
         <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] space-y-2 text-xs">
-          <span className="font-bold text-[#111111] block uppercase text-[10px] tracking-wider">
+          <span className="font-bold text-[#111111] block text-[12px]">
             Nouveautés de cette mise à jour :
           </span>
           <ul className="space-y-1.5 text-[11px] text-[#555550]">

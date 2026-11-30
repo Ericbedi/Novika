@@ -205,7 +205,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Commandes */}
               {matchedOrders.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#888880] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
                     <ShoppingBag className="h-3 w-3 text-[#C2410C]" />
                     <span>Commandes</span>
                   </div>
@@ -252,7 +252,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Clients */}
               {matchedCustomers.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#888880] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
                     <User className="h-3 w-3 text-blue-600" />
                     <span>Clients</span>
                   </div>
@@ -299,7 +299,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Produits */}
               {matchedProducts.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#888880] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
                     <Package className="h-3 w-3 text-emerald-600" />
                     <span>Produits</span>
                   </div>

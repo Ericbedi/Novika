@@ -164,7 +164,7 @@ export function SidebarNav({
     <nav
       aria-label="Menu principal"
       className={cn(
-        "flex flex-col select-none overflow-x-hidden min-w-0 transition-all duration-200",
+        "flex flex-col select-none overflow-x-hidden min-w-0",
         isCollapsed ? "w-[72px]" : "w-full",
         className
       )}
@@ -199,7 +199,7 @@ export function SidebarNav({
           }}
           title={isCollapsed ? "Rechercher (Ctrl K)" : undefined}
           className={cn(
-            "w-full h-11 flex items-center gap-3 px-2.5 rounded-xl text-[14px] font-semibold text-[#111111] hover:bg-black/[0.04] transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer text-left min-w-0",
+            "w-full h-11 flex items-center gap-3 px-2.5 rounded-xl text-[14px] font-semibold text-[#111111] hover:bg-black/[0.04] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer text-left min-w-0",
             isCollapsed && "justify-center px-0"
           )}
         >
@@ -222,7 +222,7 @@ export function SidebarNav({
           onClick={handleNotificationsClick}
           title={isCollapsed ? `Notifications (${effectiveUnreadNotifications})` : undefined}
           className={cn(
-            "w-full h-11 flex items-center gap-3 px-2.5 rounded-xl text-[14px] font-semibold text-[#111111] hover:bg-black/[0.04] transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer text-left relative min-w-0",
+            "w-full h-11 flex items-center gap-3 px-2.5 rounded-xl text-[14px] font-semibold text-[#111111] hover:bg-black/[0.04] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer text-left relative min-w-0",
             isNotificationsOpen && "bg-black/[0.06]",
             isCollapsed && "justify-center px-0"
           )}
@@ -275,7 +275,7 @@ export function SidebarNav({
                 <div
                   key={item.id}
                   className={cn(
-                    "flex items-center justify-between rounded-xl transition-all group min-w-0 pr-1.5",
+                    "flex items-center justify-between rounded-xl transition-colors group min-w-0 pr-1.5",
                     itemHeightClass,
                     isActive
                       ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs font-bold"
@@ -323,7 +323,7 @@ export function SidebarNav({
                 aria-current={isActive ? "page" : undefined}
                 title={item.name}
                 className={cn(
-                  "flex items-center gap-2.5 px-2.5 rounded-xl text-[14px] font-semibold transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
+                  "flex items-center gap-2.5 px-2.5 rounded-xl text-[14px] font-semibold transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
                   itemHeightClass,
                   isActive
                     ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs font-bold"
@@ -355,7 +355,7 @@ export function SidebarNav({
                   aria-expanded={isOpen}
                   title={group.name}
                   className={cn(
-                    "w-full flex items-center gap-2.5 px-2.5 rounded-xl text-[12px] font-bold uppercase tracking-wider text-[#666660] hover:text-[#111111] hover:bg-black/[0.03] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer min-w-0",
+                    "w-full flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-semibold text-[#4A5A4F] hover:text-[#111111] hover:bg-black/[0.03] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer min-w-0",
                     itemHeightClass,
                     isCollapsed ? "justify-center px-0" : "justify-between"
                   )}
@@ -399,7 +399,7 @@ export function SidebarNav({
                           aria-current={isActive ? "page" : undefined}
                           title={item.name}
                           className={cn(
-                            "flex items-center justify-between gap-2 px-2.5 rounded-xl text-[13px] font-medium transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
+                            "flex items-center justify-between gap-2 px-2.5 rounded-xl text-[13px] font-medium transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
                             itemHeightClass,
                             isActive
                               ? "bg-[#1F3A26] text-[#FAF8F5] font-bold shadow-2xs"
