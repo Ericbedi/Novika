@@ -25,7 +25,6 @@ import {
 import { StorefrontCountrySelector } from "@/components/storefront/StorefrontCountrySelector";
 import { MOCK_STORES } from "@/mock-data/stores";
 import { MOCK_STOREFRONT_LOME } from "@/mock-data/storefront-data";
-import { MOCK_SHOP_BANNER_ITEMS } from "@/mock-data/product-page-data";
 import { ShopBannerItem } from "@/server/data/product-page-types";
 import { resolveStorefrontData } from "@/lib/storefront-resolver";
 import { applyHomeConfig, buildHomeConfig, sanitizeHomeConfig, storefrontFontStack, type HomeConfig } from "@/lib/storefront-home-config";
@@ -100,8 +99,8 @@ export function StorefrontLayoutClient({
   void brandIntro;
 
   // Bandeau déroulant identique pour toutes les boutiques : l'annonce de la boutique (si elle l'a activée)
-  // puis les engagements propres à la vente à la livraison. Aucun avis client n'est inventé : les avis
-  // du bandeau ne s'affichent que pour la boutique de démonstration qui les a déjà.
+  // puis les engagements propres à la vente à la livraison. Aucun avis client n'est inventé : seuls
+  // ceux saisis par la boutique elle-même s'affichent.
   const ownReviews: ShopBannerItem[] = (storefront.bannerReviews || []).map((r) => ({
     id: r.id,
     storeId: storeSlug,
@@ -113,10 +112,7 @@ export function StorefrontLayoutClient({
     isEnabled: true,
     isVerifiedBuyer: false,
   }));
-  const bannerItems: ShopBannerItem[] =
-    storeSlug === "kelio" && ownReviews.length === 0
-      ? MOCK_SHOP_BANNER_ITEMS
-      : [
+  const bannerItems: ShopBannerItem[] = [
           ...(storefront.announcementBar?.isEnabled && storefront.announcementBar.text
             ? [
                 {
@@ -143,7 +139,7 @@ export function StorefrontLayoutClient({
             isEnabled: true,
           },
           ...ownReviews,
-        ];
+  ];
 
   // Modal Signaler cette boutique
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
