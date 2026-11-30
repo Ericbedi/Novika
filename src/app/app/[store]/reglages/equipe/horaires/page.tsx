@@ -1,11 +1,6 @@
-import React from "react";
-import { SchedulesClient } from "./schedules-client";
+import { redirect } from "next/navigation";
 
-interface PageProps {
-  params: Promise<{ store: string }>;
-}
-
-export default async function SchedulesPage({ params }: PageProps) {
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-  return <SchedulesClient storeSlug={store} />;
+  redirect(`/app/${store}/reglages/equipe`);
 }

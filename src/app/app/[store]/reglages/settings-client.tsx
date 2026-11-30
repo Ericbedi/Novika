@@ -48,7 +48,6 @@ import {
 } from "lucide-react";
 import { canDeleteAccount, canManagePixels, canViewPixels } from "@/config/permissions";
 import { getOwnerEmail, isOwnerEmail } from "@/config/owner";
-import { MOCK_PRODUCTS } from "@/mock-data/products";
 import {
   ShopPixel,
   StorePixelSettings,
@@ -56,7 +55,6 @@ import {
   canAddPixel,
   metaPixelsStore,
 } from "@/lib/meta-pixels";
-import { MOCK_TEAM } from "@/mock-data/team";
 import { TeamMember, UserRole, USER_ROLE_LABELS } from "@/server/data/types";
 import { CountryChip } from "@/components/app/bits";
 import { cn } from "@/lib/utils";
@@ -175,7 +173,18 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [smsDeliveryAlert, setSmsDeliveryAlert] = useState(true);
 
   // Équipe & Rôles
-  const [team, setTeam] = useState<TeamMember[]>(MOCK_TEAM);
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  const [shopProducts, setShopProducts] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => {
+    fetch(`/api/products?store=${encodeURIComponent(storeSlug)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.products)) {
+          setShopProducts(d.products.filter((p: any) => p?.id).map((p: any) => ({ id: String(p.id), title: String(p.title || p.name || "Produit") })));
+        }
+      })
+      .catch(() => undefined);
+  }, [storeSlug]);
   const [teamFilterRole, setTeamFilterRole] = useState<"all" | UserRole>("all");
   const [teamSearch, setTeamSearch] = useState("");
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
@@ -2226,14 +2235,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                 >
                   <span>Closeuses & commissions</span>
                 </Link>
-                <Link
-                  href={`/app/${storeSlug}/reglages/equipe/horaires`}
-                  id="link-to-team-schedules"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-black/[0.1] text-[#111111] text-xs font-bold hover:bg-black/[0.04] transition-all shadow-2xs"
-                >
-                  <Clock className="h-4 w-4 text-[#C2410C]" />
-                  <span>Horaires de travail</span>
-                </Link>
 
                 <button
                   type="button"
@@ -2737,7 +2738,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                       Sélectionnez les produits concernés :
                     </span>
                     <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
-                      {MOCK_PRODUCTS.slice(0, 8).map((p) => {
+                      {shopProducts.map((p) => {
                         const isChecked = pixelFormProductIds.includes(p.id);
                         return (
                           <label
@@ -2757,7 +2758,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                               }}
                               className="h-3.5 w-3.5 accent-[#111111]"
                             />
-                            <span className="text-[11px] text-[#111111] truncate">{p.name}</span>
+                            <span className="text-[11px] text-[#111111] truncate">{p.title}</span>
                           </label>
                         );
                       })}

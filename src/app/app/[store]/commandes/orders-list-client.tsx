@@ -650,13 +650,6 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
               <>
               <Link
-                href={`/app/${storeSlug}/commandes/rapide`}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
-              >
-                <Sparkles className="h-4 w-4 text-[#1F3A26]" aria-hidden="true" />
-                <span>Commande rapide</span>
-              </Link>
-              <Link
                 href={`/app/${storeSlug}/commandes/nouvelle`}
                 className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] bg-[#1F3A26] px-4 text-[14px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px cursor-pointer"
               >
