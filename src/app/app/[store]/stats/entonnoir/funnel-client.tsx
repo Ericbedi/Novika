@@ -2,25 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import {
-  Filter,
-  ArrowDown,
-  Smartphone,
-  Monitor,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
-  HelpCircle,
-  BarChart3,
-  Globe2,
-  Share2,
-  TrendingUp,
-  ShieldCheck,
-  ShieldAlert,
-  Info,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { Filter, ArrowDown, Calendar, ShieldCheck, ShieldAlert, Sparkles } from "lucide-react";
 import { useApp } from "@/components/layout/app-shell";
 import { canViewFunnel, canManageFunnel } from "@/config/permissions";
 import { cn } from "@/lib/utils";
@@ -38,9 +20,6 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
 
   // Filtres
   const [periodFilter, setPeriodFilter] = useState<"7d" | "30d" | "today">("7d");
-  const [deviceFilter, setDeviceFilter] = useState<"all" | "mobile" | "desktop">("all");
-  const [sourceFilter, setSourceFilter] = useState<"all" | "meta_ads" | "tiktok" | "whatsapp" | "direct">("all");
-  const [productFilter, setProductFilter] = useState<string>("all");
 
   // Chiffres réels : visites enregistrées par la vitrine + commandes de la boutique
   const [real, setReal] = useState<{ visitors: number; product: number; checkout: number; orders: number; delivered: number } | null>(null);
@@ -80,82 +59,6 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
       { id: "step_delivered", label: "5. Commande livrée", count: delivered, percentOfTotal: pct(delivered), dropOffCount: 0, dropOffPercent: 0, hint: "Commandes livrées sur la période." },
     ];
   }, [real]);
-
-  // Analyse d'abandon par champ
-  const fieldDropoffs = useMemo(() => {
-    return [
-      {
-        fieldName: "Téléphone (WhatsApp / Appel)",
-        fieldKey: "phone",
-        dropOffPercent: 0,
-        errorTypes: ["Numéro incomplet (< 8 chiffres)", "Indicatif absent", "Client hésitant"],
-        color: "bg-rose-500",
-      },
-      {
-        fieldName: "Ville & Quartier de livraison",
-        fieldKey: "city",
-        dropOffPercent: 0,
-        errorTypes: ["Champ laissé vide", "Ville non reconnue dans la zone"],
-        color: "bg-amber-500",
-      },
-      {
-        fieldName: "Prénom & Nom",
-        fieldKey: "name",
-        dropOffPercent: 0,
-        errorTypes: ["Un seul mot saisi", "Caractères invalides"],
-        color: "bg-blue-500",
-      },
-      {
-        fieldName: "Choix de variante / Pack",
-        fieldKey: "variant",
-        dropOffPercent: 0,
-        errorTypes: ["Taille XXL sélectionnée en rupture"],
-        color: "bg-slate-400",
-      },
-    ];
-  }, []);
-
-  // Comparaison par source de trafic
-  const sourcesComparison = useMemo(() => {
-    return [
-      {
-        source: "Meta Ads (Facebook / Instagram)",
-        badge: "Meta Ads",
-        visitors: 0,
-        orders: 0,
-        conversionRate: "0 %",
-        estimatedCpa: "0.00 $",
-        closingRate: "0 %",
-      },
-      {
-        source: "TikTok Ads",
-        badge: "TikTok",
-        visitors: 0,
-        orders: 0,
-        conversionRate: "0 %",
-        estimatedCpa: "0.00 $",
-        closingRate: "0 %",
-      },
-      {
-        source: "WhatsApp & Recommandations",
-        badge: "WhatsApp",
-        visitors: 0,
-        orders: 0,
-        conversionRate: "0 %",
-        estimatedCpa: "0.00 $",
-        closingRate: "0 %",
-      },
-      {
-        source: "Trafic Direct & Organique",
-        badge: "Direct",
-        visitors: 0,
-        orders: 0,
-        conversionRate: "0 %",
-        estimatedCpa: "0.00 $",
-        closingRate: "0 %",
-      },
-    ];
-  }, []);
 
   // RLS : Closeuse, Livreur, Agence n'ont pas accès
   if (!canView) {
@@ -207,7 +110,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
         <div className="flex items-center gap-2 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
           <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
           <span className="text-[11px] font-semibold">
-            Conforme RGPD / APDP · 100 % Anonyme (Zéro PII ni IP)
+            Visiteurs comptés sans cookie ni adresse IP
           </span>
         </div>
       </div>
@@ -228,41 +131,11 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
               <option value="30d">30 derniers jours</option>
             </select>
           </div>
-
-          {/* Appareil */}
-          <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-black/10">
-            <Smartphone className="h-3.5 w-3.5 text-[#666660]" />
-            <select
-              value={deviceFilter}
-              onChange={(e) => setDeviceFilter(e.target.value as any)}
-              className="bg-transparent font-bold text-[#111111] focus:outline-none cursor-pointer"
-            >
-              <option value="all">Tous les appareils</option>
-              <option value="mobile">Mobiles seulement (85 %)</option>
-              <option value="desktop">Ordinateurs (15 %)</option>
-            </select>
-          </div>
-
-          {/* Source de trafic */}
-          <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-black/10">
-            <Globe2 className="h-3.5 w-3.5 text-[#666660]" />
-            <select
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value as any)}
-              className="bg-transparent font-bold text-[#111111] focus:outline-none cursor-pointer"
-            >
-              <option value="all">Toutes les sources de trafic</option>
-              <option value="meta_ads">Meta Ads (Facebook / Insta)</option>
-              <option value="tiktok">TikTok Ads</option>
-              <option value="whatsapp">WhatsApp Direct</option>
-              <option value="direct">Accès direct</option>
-            </select>
-          </div>
         </div>
 
-        <div className="text-[11px] text-[#888880] font-mono">
-          Rétention des données : 90 jours
-        </div>
+        <p className="text-[11px] text-[#666660]">
+          Visites sans cookie ni adresse IP, commandes réelles de la boutique.
+        </p>
       </div>
 
       {/* ======================================================== */}
@@ -304,9 +177,9 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
                 <div
                   className={cn(
                     "h-full rounded-lg transition-all duration-500",
-                    idx === 5
+                    idx === 4
                       ? "bg-emerald-600"
-                      : idx >= 3
+                      : idx === 3
                         ? "bg-[#1F3A26]"
                         : "bg-[#666660]"
                   )}
@@ -319,7 +192,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
                 <div className="pl-4 py-0.5 flex items-center gap-2 text-[10px] text-rose-700 font-medium">
                   <ArrowDown className="h-3 w-3 shrink-0" />
                   <span>
-                    Perte de <strong>{step.dropOffCount.toLocaleString("fr-FR")} visiteurs</strong> ({step.dropOffPercent} % de déperdition)
+                    {idx === 3 ? "Non livrées" : "Perte de"} <strong>{step.dropOffCount.toLocaleString("fr-FR")} {idx >= 3 ? "commandes" : "visiteurs"}</strong> ({step.dropOffPercent} %)
                   </span>
                 </div>
               )}
@@ -337,96 +210,6 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
             <p className="text-[#666660] leading-relaxed">
               {funnelData[0].count > 0 ? "Des constats d'optimisation apparaîtront ici à partir de vos données réelles de parcours." : "Aucune donnée pour le moment : l'entonnoir se remplira dès que des visiteurs réels passeront par votre vitrine."}
             </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 2. ABANDON PAR CHAMP DE FORMULAIRE                       */}
-      {/* ======================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-600" />
-            <span>Abandon par Champ de Saisie</span>
-          </h2>
-          <p className="text-xs text-[#666660]">
-            Proportion des abandons enregistrés lors de la saisie du bon de commande COD (sans jamais stocker la valeur tapée).
-          </p>
-
-          <div className="space-y-4 pt-2">
-            {fieldDropoffs.map((item) => (
-              <div key={item.fieldKey} className="space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold">
-                  <span className="text-[#111111]">{item.fieldName}</span>
-                  <span className="font-mono font-bold text-rose-700">{item.dropOffPercent} % des abandons</span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-black/[0.06] overflow-hidden">
-                  <div
-                    className={cn("h-full rounded-full", item.color)}
-                    style={{ width: `${item.dropOffPercent}%` }}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-1 mt-1">
-                  {item.errorTypes.map((err, i) => (
-                    <span
-                      key={i}
-                      className="text-[9px] bg-white border border-black/[0.06] px-2 py-0.5 rounded-md text-[#666660]"
-                    >
-                      {err}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ======================================================== */}
-        {/* 3. PERFORMANCE PAR SOURCE DE TRAFIC (Meta vs TikTok)     */}
-        {/* ======================================================== */}
-        <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
-            <span>Rentabilité par Source de Trafic</span>
-          </h2>
-          <p className="text-xs text-[#666660]">
-            Comparaison du volume de trafic, du taux de conversion et du coût moyen par commande générée.
-          </p>
-
-          <div className="space-y-3 pt-2">
-            {sourcesComparison.map((sc, i) => (
-              <div
-                key={i}
-                className="p-3.5 rounded-2xl border border-black/[0.08] bg-white shadow-2xs space-y-2 text-xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#111111]">{sc.source}</span>
-                  <span className="font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md text-[10px]">
-                    Conv : {sc.conversionRate}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-4 gap-2 text-[10px] pt-1 border-t border-black/[0.04]">
-                  <div>
-                    <span className="text-[#888880] block">Visiteurs</span>
-                    <span className="font-mono font-bold text-[#111111]">{sc.visitors}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#888880] block">Commandes</span>
-                    <span className="font-mono font-bold text-[#111111]">{sc.orders}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#888880] block">CPA Est.</span>
-                    <span className="font-mono font-bold text-[#111111]">{sc.estimatedCpa}</span>
-                  </div>
-                  <div>
-                    <span className="text-[#888880] block">Closing</span>
-                    <span className="font-mono font-bold text-emerald-700">{sc.closingRate}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </div>
