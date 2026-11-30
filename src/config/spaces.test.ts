@@ -40,10 +40,11 @@ describe("Configuration des espaces et validation anti-redirection (Prompt 06-L)
       expect(isPathAllowedForRole("/app/kelio/finances/caisse", "agency")).toBe(false);
       expect(isPathAllowedForRole("/app/kelio/finances/reversements", "closer")).toBe(false);
     });
-    it("lecture seule sur l'API des remises", () => {
+    it("consulte et enregistre, sans suppression, sur l'API des remises", () => {
       expect(isApiAllowedForRole("/api/finance/remittances", "GET", "agency")).toBe(true);
-      expect(isApiAllowedForRole("/api/finance/remittances", "POST", "agency")).toBe(false);
+      expect(isApiAllowedForRole("/api/finance/remittances", "POST", "agency")).toBe(true);
       expect(isApiAllowedForRole("/api/finance/remittances", "DELETE", "agency")).toBe(false);
+      expect(isApiAllowedForRole("/api/finance/remittances", "POST", "closer")).toBe(false);
       expect(isApiAllowedForRole("/api/finance/remittances", "GET", "closer")).toBe(false);
       expect(isApiAllowedForRole("/api/finance/remittances", "GET", "rider")).toBe(false);
     });

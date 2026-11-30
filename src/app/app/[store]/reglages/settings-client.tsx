@@ -90,31 +90,40 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     }
   }, [initialSection]);
 
-  // Profil
-  const [profileName, setProfileName] = useState("Promises Bedi");
-  const [profileEmail, setProfileEmail] = useState(getOwnerEmail());
-  const [profilePhone, setProfilePhone] = useState("+22890001122");
+  // Profil : identité réelle de la session
+  const [currentUserRole, setCurrentUserRole] = useState<UserRole>("owner");
+  const [sessionEmail, setSessionEmail] = useState("");
+  const [sessionRole, setSessionRole] = useState("");
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j?.success) {
+          setSessionEmail(String(j.email || ""));
+          setSessionRole(String(j.role || ""));
+          if (j.role && j.role in USER_ROLE_LABELS) setCurrentUserRole(j.role as UserRole);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
-  // Général
-  const [storeName, setStoreName] = useState(
-    storeSlug === "abidjan-bio" ? "BioSanté Abidjan" : "Lomé Luxe & Vitalité"
-  );
-  const [storeDescription, setStoreDescription] = useState(
-    "Boutique e-commerce COD spécialisée en santé naturelle et cosmétique premium en Afrique de l'Ouest."
-  );
-  const [mainCountry, setMainCountry] = useState(storeSlug === "abidjan-bio" ? "CI" : "TG");
-
-  // WhatsApp
-  const [waNumber, setWaNumber] = useState("+22890123456");
-  const [waConfirmTemplate, setWaConfirmTemplate] = useState(
-    "Bonjour {nom}, votre commande #{commande} pour {produit} d'un montant de {montant} a bien été reçue. Êtes-vous disponible aujourd'hui pour être livré à {ville} ?"
-  );
-  const [waDeliveryTemplate, setWaDeliveryTemplate] = useState(
-    "Bonjour {nom}, le livreur {livreur} est en route avec votre colis #{commande}. Préparez le montant exact de {montant}. Merci de le joindre au {tel_livreur}."
-  );
-  const [waFollowupTemplate, setWaFollowupTemplate] = useState(
-    "Bonjour {nom}, nous avons tenté de vous joindre sans succès pour votre commande #{commande}. Quand pouvons-nous vous livrer à {ville} ?"
-  );
+  // WhatsApp : numéro réel de la boutique (brand.whatsapp)
+  const [waNumber, setWaNumber] = useState("");
+  const [waLoading, setWaLoading] = useState(true);
+  const [waSaving, setWaSaving] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/shop-brand?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (alive) setWaNumber(String(d?.brand?.whatsapp || ""));
+      })
+      .catch(() => undefined)
+      .finally(() => alive && setWaLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [storeSlug]);
 
   // Pixels & Analytics
   // Prompt 05-Px : Jusqu'à 3 pixels Facebook (Meta) par boutique
@@ -147,30 +156,11 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [clarityProjectId, setClarityProjectId] = useState("clarity_cod_9823");
   const [clarityMaskingStrict, setClarityMaskingStrict] = useState(true);
 
-  // 2FA & Sessions (Prompt 05-A)
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [activeSessions, setActiveSessions] = useState([
-    { id: "sess_1", device: "Chrome 122 · Windows 11", location: "Lomé, Togo", current: true, date: "Aujourd'hui à 07:15" },
-    { id: "sess_2", device: "Safari Mobile · iPhone 13", location: "Lomé, Togo", current: false, date: "Hier à 21:40" },
-  ]);
-
-  // Suppression de compte (Prompt 05-D)
-  const [currentUserRole, setCurrentUserRole] = useState<UserRole>("owner");
-  const [deleteBlockedReason, setDeleteBlockedReason] = useState<string | null>(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [deleteStep, setDeleteStep] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [deletePassword, setDeletePassword] = useState("");
-  const [deleteOtp, setDeleteOtp] = useState("");
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [deleteAgreementChecked, setDeleteAgreementChecked] = useState(false);
-  const [isAccountInGracePeriod, setIsAccountInGracePeriod] = useState(false);
-  const [gracePeriodEndDate, setGracePeriodEndDate] = useState<string | null>(null);
-
   // Notifications
   const [soundOnNewOrder, setSoundOnNewOrder] = useState(true);
-  const [notifySellerWa, setNotifySellerWa] = useState(true);
-  const [dailyDigestEmail, setDailyDigestEmail] = useState(true);
-  const [smsDeliveryAlert, setSmsDeliveryAlert] = useState(true);
+  useEffect(() => {
+    setSoundOnNewOrder(notificationSound.isEnabled());
+  }, []);
 
   // Équipe & Rôles
   const [team, setTeam] = useState<TeamMember[]>([]);
@@ -283,74 +273,53 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleSaveGeneral = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Paramètres généraux enregistrés !");
-  };
-
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Profil mis à jour !");
-  };
-
   const handleLogoutAllSessions = async () => {
-    setActiveSessions((prev) => prev.filter((s) => s.current));
     try {
-      await fetch("/api/auth/logout", {
+      const res = await fetch("/api/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ allDevices: true, reason: "settings_profile" }),
       });
-    } catch {}
-    showToast("Toutes les autres sessions ont été révoquées avec succès !");
-  };
-
-  const handleExportMyData = () => {
-    showToast("Export de vos données (JSON/CSV) téléchargé avec succès.");
-  };
-
-  const handleInitiateDeletion = () => {
-    const deleteCheck = canDeleteAccount(currentUserRole, team.length);
-    if (!deleteCheck.allowed) {
-      setDeleteBlockedReason(deleteCheck.reason || null);
-      return;
+      if (!res.ok) throw new Error("logout");
+      window.location.href = "/connexion";
+    } catch {
+      showToast("Déconnexion impossible pour le moment. Réessayez.");
     }
-    setDeleteBlockedReason(null);
-    setDeleteStep(1);
-    setIsDeleteModalOpen(true);
   };
 
-  const handleConfirmDeletion = () => {
-    if (deleteConfirmText.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmText.trim() !== profileEmail) {
-      showToast("Veuillez taper le mot 'SUPPRIMER' pour confirmer.");
-      return;
-    }
-    if (!deleteAgreementChecked) {
-      showToast("Veuillez cocher la case attestant de votre compréhension.");
-      return;
-    }
-
-    const endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString("fr-FR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-
-    setIsAccountInGracePeriod(true);
-    setGracePeriodEndDate(endDate);
-    setIsDeleteModalOpen(false);
-    showToast("Demande enregistrée. E-mail de confirmation envoyé. Délai de grâce de 14 jours activé.");
-  };
-
-  const handleCancelDeletion = () => {
-    setIsAccountInGracePeriod(false);
-    setGracePeriodEndDate(null);
-    showToast("Suppression annulée. Votre compte et vos boutiques restent actifs sans interruption !");
-  };
-
-  const handleSaveWhatsApp = (e: React.FormEvent) => {
+  const handleSaveWhatsApp = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Modèles WhatsApp enregistrés !");
+    const raw = waNumber.trim();
+    const digits = raw.replace(/\D/g, "");
+    if (raw && (digits.length < 8 || digits.length > 15)) {
+      showToast("Numéro invalide : ajoutez l'indicatif du pays, par exemple +228 90 00 00 00.");
+      return;
+    }
+    setWaSaving(true);
+    try {
+      const res = await fetch("/api/stores/brand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: storeSlug, brand: { whatsapp: raw ? `+${digits}` : "" } }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (j?.success) {
+        if (raw) setWaNumber(`+${digits}`);
+        showToast("Numéro WhatsApp enregistré.");
+      } else {
+        showToast(j?.error || "Enregistrement impossible. Réessayez.");
+      }
+    } catch {
+      showToast("Erreur réseau : numéro non enregistré.");
+    } finally {
+      setWaSaving(false);
+    }
+  };
+
+  const handleSaveNotifications = (e: React.FormEvent) => {
+    e.preventDefault();
+    notificationSound.setEnabled(soundOnNewOrder);
+    showToast(soundOnNewOrder ? "Son de nouvelle commande activé sur cet appareil." : "Son de nouvelle commande coupé sur cet appareil.");
   };
 
   // Gestion des Pixels Meta (Prompt 05-Px)
@@ -551,10 +520,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
     showToast("Pixels de tracking et Conversions API activés !");
   };
 
-  const handleSaveNotifications = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Préférences de notifications enregistrées !");
-  };
 
   const handleAddTeamMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1112,532 +1077,47 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
               </Link>
             </div>
           </div>
-
-          {/* Préférences opérationnelles générales */}
-          <form onSubmit={handleSaveGeneral} className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-5">
-            <h2 className="text-xs font-bold text-[#111111]">
-              Préférences opérationnelles de la boutique
-            </h2>
-
-            <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-[#111111] mb-1">
-                    Fuseau horaire de référence
-                  </label>
-                  <select
-                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] text-xs font-medium focus:outline-none"
-                    defaultValue="Africa/Lome"
-                  >
-                    <option value="Africa/Lome">Afrique de l'Ouest (GMT+0, Lomé / Abidjan / Dakar)</option>
-                    <option value="Africa/Porto-Novo">Afrique Centrale (GMT+1, Cotonou / Douala / Libreville)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-[#111111] mb-1">
-                    Délai de grâce avant émission des reçus
-                  </label>
-                  <select
-                    className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] text-xs font-medium focus:outline-none"
-                    defaultValue="15"
-                  >
-                    <option value="0">Immédiat au statut « Livrée »</option>
-                    <option value="15">15 minutes après livraison (recommandé)</option>
-                    <option value="30">30 minutes après livraison</option>
-                    <option value="60">1 heure après livraison</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-black/[0.06] space-y-3">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    defaultChecked
-                    className="h-4 w-4 rounded text-[#111111] accent-[#111111] cursor-pointer"
-                  />
-                  <span className="font-semibold text-[#111111]">
-                    Filtre anti-doublon intelligent (24 heures sur le même numéro de téléphone)
-                  </span>
-                </label>
-                <p className="text-[11px] text-[#666660] pl-6">
-                  Avertit automatiquement si un client tente de passer 2 fois la même commande dans la même journée pour éviter les colis refusés.
-                </p>
-              </div>
-            </div>
-
-            <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
-              >
-                <Save className="h-4 w-4" />
-                <span>Enregistrer les préférences</span>
-              </button>
-            </div>
-          </form>
         </div>
       )}
 
       {/* 2. ONGLET PROFIL */}
       {activeTab === "profile" && (
-        <form onSubmit={handleSaveProfile} className="max-w-2xl space-y-6">
+        <div className="max-w-2xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold text-[#111111]">
-              Votre Profil Vendeur
-            </h2>
-
-            <div className="space-y-3.5 text-xs">
+            <h2 className="text-xs font-bold text-[#111111]">Votre compte</h2>
+            <dl className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Nom complet
-                </label>
-                <input
-                  type="text"
-                  value={profileName}
-                  onChange={(e) => setProfileName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] font-bold focus:outline-none"
-                />
+                <dt className="block font-semibold text-[#111111] mb-1">Adresse email de connexion</dt>
+                <dd className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] font-bold break-all">
+                  {sessionEmail || "Chargement…"}
+                </dd>
               </div>
-
               <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Adresse email
-                </label>
-                <input
-                  type="email"
-                  value={profileEmail}
-                  onChange={(e) => setProfileEmail(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
-                />
+                <dt className="block font-semibold text-[#111111] mb-1">Rôle sur le compte</dt>
+                <dd className="p-2.5 rounded-xl bg-black/[0.04] text-[#111111] font-bold">
+                  {sessionRole ? USER_ROLE_LABELS[sessionRole as UserRole] || sessionRole : "Chargement…"}
+                </dd>
               </div>
-
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Téléphone WhatsApp principal
-                </label>
-                <input
-                  type="tel"
-                  value={profilePhone}
-                  onChange={(e) => setProfilePhone(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] font-mono focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Rôle sur le compte
-                </label>
-                <div className="p-2.5 rounded-xl bg-black/[0.04] text-[#111111] font-bold flex items-center justify-between">
-                  <span>Propriétaire Fondateur</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-purple-100 text-purple-900 border border-purple-200">
-                    Accès Total
-                  </span>
-                </div>
-              </div>
-            </div>
+            </dl>
           </div>
 
-          {/* SÉCURITÉ & 2FA (Prompt 05-A) */}
-          <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
+          <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-3">
             <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <KeyRound className="h-4 w-4 text-[#C2410C]" />
-              <span>Sécurité du Compte & Sessions</span>
+              <span>Sécurité</span>
             </h2>
-
-            <div className="space-y-4 text-xs">
-              {/* Authentification à deux facteurs (2FA) */}
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-between gap-4">
-                <div>
-                  <span className="font-bold text-sm text-[#111111] block">
-                    Authentification à deux facteurs (2FA)
-                  </span>
-                  <p className="text-[11px] text-[#666660] mt-0.5">
-                    Protégez votre compte avec une application d'authentification (Google Authenticator, Authy). Fortement recommandée pour les administrateurs et co-admins.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  id="toggle-2fa"
-                  onClick={() => {
-                    setTwoFactorEnabled(!twoFactorEnabled);
-                    showToast(
-                      twoFactorEnabled
-                        ? "2FA désactivé sur votre compte."
-                        : "2FA activé avec succès ! Votre compte est sécurisé."
-                    );
-                  }}
-                  className={cn(
-                    "px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0",
-                    twoFactorEnabled
-                      ? "bg-emerald-600 text-white"
-                      : "bg-black/[0.06] text-[#666660] hover:bg-black/[0.1]"
-                  )}
-                >
-                  {twoFactorEnabled ? "Activé" : "Activer"}
-                </button>
-              </div>
-
-              {/* Sessions actives */}
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-sm text-[#111111] block">
-                      Appareils & Sessions Connectées
-                    </span>
-                    <p className="text-[11px] text-[#666660]">
-                      Liste des navigateurs actuellement connectés à votre compte.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    id="btn-logout-all-sessions"
-                    onClick={handleLogoutAllSessions}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>Déconnecter partout</span>
-                  </button>
-                </div>
-
-                <div className="space-y-2 pt-1" id="active-sessions-list">
-                  {activeSessions.map((sess) => (
-                    <div
-                      key={sess.id}
-                      className="p-2.5 rounded-xl bg-[#FAF8F5] border border-black/[0.04] flex items-center justify-between text-xs"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#111111]">{sess.device}</span>
-                          {sess.current && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800">
-                              Cet appareil
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-[#888880]">
-                          {sess.location} · {sess.date}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ZONE DANGEREUSE : SUPPRESSION DE COMPTE (Prompt 05-D) */}
-          <div
-            id="danger-zone-account-deletion"
-            className="rounded-[24px] border border-rose-200 bg-rose-50/40 p-6 shadow-2xs space-y-4"
-          >
-            <div className="flex items-center gap-2 text-rose-950 font-bold text-xs">
-              <AlertTriangle className="h-4 w-4 text-rose-600" />
-              <span>Zone dangereuse</span>
-            </div>
-
-            {deleteBlockedReason && (
-              <div id="delete-account-blocked-notice" className="p-3.5 rounded-2xl bg-rose-100 border border-rose-300 text-rose-950 text-xs font-semibold space-y-2 animate-in fade-in duration-150">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-rose-700 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold">Suppression impossible : Transfert de propriété requis</p>
-                    <p className="text-[11px] text-rose-900 mt-0.5 leading-relaxed">{deleteBlockedReason}</p>
-                  </div>
-                </div>
-                <div className="pt-1 flex items-center gap-2">
-                  <button
-                    type="button"
-                    id="btn-simulate-solo-member-delete"
-                    onClick={() => {
-                      setCurrentUserRole("admin");
-                      setDeleteBlockedReason(null);
-                      setDeleteStep(1);
-                      setIsDeleteModalOpen(true);
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-800 text-white font-bold text-[10px] hover:bg-rose-900 cursor-pointer shadow-2xs"
-                  >
-                    Simuler en tant que Co-admin ou Membre sans équipe
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {isAccountInGracePeriod ? (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 space-y-3">
-                <div className="flex items-start gap-2">
-                  <Clock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-bold text-sm">Compte en cours de suppression (Délai de grâce actif)</h3>
-                    <p className="text-xs text-amber-900 mt-0.5">
-                      Votre demande a bien été enregistrée. Votre compte sera définitivement purgé le{" "}
-                      <strong>{gracePeriodEndDate}</strong> (14 jours). Durant cette période, vos boutiques sont suspendues mais entièrement récupérables en un clic.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  id="btn-cancel-account-deletion"
-                  onClick={handleCancelDeletion}
-                  className="px-4 py-2 rounded-xl bg-amber-800 text-white font-bold text-xs hover:bg-amber-900 transition-colors shadow-2xs cursor-pointer"
-                >
-                  Annuler la suppression et réactiver mon compte
-                </button>
-              </div>
-            ) : currentUserRole === "owner" ? (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h3 className="font-bold text-xs text-rose-950">
-                    Supprimer définitivement mon compte
-                  </h3>
-                  <p className="text-[11px] text-rose-800 mt-0.5 max-w-xl">
-                    Supprime votre accès, vos identifiants et vos données personnelles. Délai de grâce de 14 jours réversible. Les administrateurs avec équipe doivent transférer la propriété au préalable.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  id="btn-delete-account-trigger"
-                  onClick={handleInitiateDeletion}
-                  className="shrink-0 px-4 py-2.5 rounded-xl border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-bold transition-all shadow-2xs cursor-pointer min-h-[40px]"
-                >
-                  Supprimer mon compte
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h3 className="font-bold text-xs text-[#111111]">
-                    Demander le retrait de l'équipe
-                  </h3>
-                  <p className="text-[11px] text-[#777770] mt-0.5 max-w-xl">
-                    En tant que collaborateur, vous ne pouvez pas supprimer le compte de la boutique. Pour vous retirer de l'équipe, adressez une demande au propriétaire.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  id="btn-request-team-removal"
-                  onClick={() => showToast("Demande de retrait transmise à l'administrateur propriétaire.")}
-                  className="shrink-0 px-4 py-2.5 rounded-xl border border-black/10 bg-white hover:bg-black/5 text-[#111111] text-xs font-bold transition-all shadow-2xs cursor-pointer min-h-[40px]"
-                >
-                  Demander le retrait
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
+            <p className="text-xs text-[#666660]">
+              Si vous avez connecté votre compte sur un appareil qui ne vous appartient pas, déconnectez tous les appareils : vous devrez vous reconnecter partout.
+            </p>
             <button
-              type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
+              type="button"
+              id="btn-logout-all-sessions"
+              onClick={handleLogoutAllSessions}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-black/[0.12] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] cursor-pointer"
             >
-              <Save className="h-4 w-4" />
-              <span>Enregistrer le profil</span>
+              <LogOut className="h-4 w-4" />
+              <span>Déconnecter tous les appareils</span>
             </button>
-          </div>
-        </form>
-      )}
-
-      {/* MODALE MULTI-ÉTAPES DE SUPPRESSION DE COMPTE (Prompt 05-D) */}
-      {isDeleteModalOpen && (
-        <div
-          id="modal-account-deletion"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-        >
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-black/10 shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-black/[0.08] pb-3">
-              <div className="flex items-center gap-2 text-rose-600 font-bold text-sm">
-                <AlertTriangle className="h-5 w-5" />
-                <span>Suppression de Compte · Étape {deleteStep}/4</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="p-1 rounded-lg text-[#666660] hover:bg-black/[0.04]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Étape 1 : Explications claires */}
-            {deleteStep === 1 && (
-              <div className="space-y-4 text-xs">
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 space-y-2">
-                  <p className="font-bold">Ce qui sera supprimé après le délai de 14 jours :</p>
-                  <ul className="list-disc pl-5 space-y-1 text-rose-900">
-                    <li>Votre profil, identifiants de connexion, téléphone et avatar.</li>
-                    <li>Vos sessions actives, codes 2FA et jetons de notifications push.</li>
-                    <li>Les fichiers, médias et bannières associés à votre compte.</li>
-                  </ul>
-                  <p className="font-bold pt-1">Ce qui sera conservé :</p>
-                  <p className="text-[11px] text-rose-800">
-                    Les factures légales et justificatifs fiscaux sont archivés de manière restreinte et dissociés de votre profil pour la durée légale obligatoire.
-                  </p>
-                </div>
-
-                <div className="flex justify-between items-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsDeleteModalOpen(false)}
-                    className="px-4 py-2 text-xs font-bold text-[#666660] hover:text-[#111111]"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(2)}
-                    className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C]"
-                  >
-                    Suivant : Exporter mes données
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Étape 2 : Export des données */}
-            {deleteStep === 2 && (
-              <div className="space-y-4 text-xs">
-                <p className="text-[#666660] leading-relaxed">
-                  Avant de procéder à la suppression, nous vous recommandons fortement de télécharger une copie complète de vos commandes, produits et clients.
-                </p>
-
-                <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-black/[0.08] flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Download className="h-4 w-4 text-[#C2410C]" />
-                    <span className="font-bold text-[#111111]">Archive de vos données (JSON / CSV)</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleExportMyData}
-                    className="px-3 py-1.5 rounded-xl border border-black/10 bg-white text-xs font-bold text-[#111111] hover:bg-black/[0.02] shadow-2xs"
-                  >
-                    Télécharger
-                  </button>
-                </div>
-
-                <div className="flex justify-between items-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(1)}
-                    className="px-4 py-2 text-xs font-bold text-[#666660]"
-                  >
-                    Retour
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(3)}
-                    className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C]"
-                  >
-                    Suivant : Réauthentification
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Étape 3 : Réauthentification mot de passe & 2FA */}
-            {deleteStep === 3 && (
-              <div className="space-y-4 text-xs">
-                <p className="text-[#666660]">
-                  Pour des raisons strictes de sécurité, veuillez ressaisir votre mot de passe pour confirmer votre identité.
-                </p>
-
-                <div>
-                  <label className="block font-bold text-[#111111] mb-1">Mot de passe actuel</label>
-                  <input
-                    type="password"
-                    id="input-delete-reauth-password"
-                    value={deletePassword}
-                    onChange={(e) => setDeletePassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full px-3 py-2 rounded-xl border border-black/10 bg-white text-[#111111] font-mono"
-                  />
-                </div>
-
-                {twoFactorEnabled && (
-                  <div>
-                    <label className="block font-bold text-[#111111] mb-1">Code 2FA (6 chiffres)</label>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={deleteOtp}
-                      onChange={(e) => setDeleteOtp(e.target.value)}
-                      placeholder="123456"
-                      className="w-full px-3 py-2 rounded-xl border border-black/10 bg-white text-[#111111] font-mono tracking-widest"
-                    />
-                  </div>
-                )}
-
-                <div className="flex justify-between items-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(2)}
-                    className="px-4 py-2 text-xs font-bold text-[#666660]"
-                  >
-                    Retour
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(4)}
-                    className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C]"
-                  >
-                    Suivant : Confirmation
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Étape 4 : Confirmation textuelle & case à cocher */}
-            {deleteStep === 4 && (
-              <div className="space-y-4 text-xs">
-                <p className="text-[#666660]">
-                  Pour valider définitivement la demande, veuillez taper le mot <strong>SUPPRIMER</strong> ci-dessous.
-                </p>
-
-                <div>
-                  <input
-                    type="text"
-                    id="input-delete-confirm-word"
-                    value={deleteConfirmText}
-                    onChange={(e) => setDeleteConfirmText(e.target.value)}
-                    placeholder="Tapez SUPPRIMER"
-                    className="w-full px-3 py-2 rounded-xl border border-black/10 bg-white font-mono font-bold text-rose-700"
-                  />
-                </div>
-
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    id="checkbox-delete-agreement"
-                    checked={deleteAgreementChecked}
-                    onChange={(e) => setDeleteAgreementChecked(e.target.checked)}
-                    className="h-4 w-4 rounded accent-rose-600 mt-0.5"
-                  />
-                  <span className="text-[11px] text-[#444440]">
-                    Je comprends que mon compte sera désactivé immédiatement et entrera dans un délai de grâce de 14 jours avant purge définitive.
-                  </span>
-                </label>
-
-                <div className="flex justify-between items-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteStep(3)}
-                    className="px-4 py-2 text-xs font-bold text-[#666660]"
-                  >
-                    Retour
-                  </button>
-                  <button
-                    type="button"
-                    id="btn-confirm-account-deletion"
-                    onClick={handleConfirmDeletion}
-                    className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-colors shadow-sm cursor-pointer"
-                  >
-                    Confirmer la suppression
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -1646,71 +1126,35 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {activeTab === "whatsapp" && (
         <form onSubmit={handleSaveWhatsApp} className="max-w-3xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold text-[#111111]">
-              Paramètres WhatsApp & Modèles de Closing
-            </h2>
+            <h2 className="text-xs font-bold text-[#111111]">Numéro WhatsApp de la boutique</h2>
             <p className="text-xs text-[#666660]">
-              Ces modèles s'insèrent automatiquement lorsque vos closeuses cliquent sur le bouton WhatsApp d'une commande.
+              Ce numéro s&apos;affiche sur votre vitrine (boutons de contact, page de confirmation). Écrivez-le avec l&apos;indicatif du pays, par exemple +228 90 00 00 00.
             </p>
-
-            <div className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Numéro WhatsApp de Support / Vente
-                </label>
-                <input
-                  type="text"
-                  value={waNumber}
-                  onChange={(e) => setWaNumber(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] font-mono focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Modèle 1 : Confirmation immédiate de commande
-                </label>
-                <textarea
-                  rows={3}
-                  value={waConfirmTemplate}
-                  onChange={(e) => setWaConfirmTemplate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Modèle 2 : Avis de passage du livreur
-                </label>
-                <textarea
-                  rows={3}
-                  value={waDeliveryTemplate}
-                  onChange={(e) => setWaDeliveryTemplate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#111111] mb-1">
-                  Modèle 3 : Relance client injoignable
-                </label>
-                <textarea
-                  rows={3}
-                  value={waFollowupTemplate}
-                  onChange={(e) => setWaFollowupTemplate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
-                />
-              </div>
+            <div className="text-xs">
+              <label htmlFor="wa-number" className="block font-semibold text-[#111111] mb-1">
+                Numéro WhatsApp de support et de vente
+              </label>
+              <input
+                id="wa-number"
+                type="tel"
+                inputMode="tel"
+                value={waNumber}
+                onChange={(e) => setWaNumber(e.target.value)}
+                disabled={waLoading}
+                placeholder="+228 90 00 00 00"
+                className="w-full p-2.5 rounded-xl border border-black/[0.08] bg-white text-[#111111] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A26]/40 disabled:opacity-60"
+              />
             </div>
           </div>
 
           <div className="sticky bottom-0 z-20 -mx-1 flex justify-end rounded-2xl border border-black/10 bg-white/95 px-3 py-3 backdrop-blur-sm sm:mx-0">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
+              disabled={waLoading || waSaving}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
-              <span>Enregistrer les modèles WhatsApp</span>
+              <span>{waSaving ? "Enregistrement…" : "Enregistrer"}</span>
             </button>
           </div>
         </form>
@@ -2104,9 +1548,9 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
               <div className="p-4 rounded-xl bg-white border border-black/[0.06] space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-[#111111] block">Son de nouvelle commande (Prompt 05-S)</span>
+                    <span className="font-bold text-[#111111] block">Son de nouvelle commande</span>
                     <span className="text-[10px] text-[#888880]">
-                      Son unique pour toute l'équipe (Admin, Closeuse, Livreur, Agence). Anti-rafale 3s actif.
+                      S&apos;applique à cet appareil. Un seul son à la fois, même si plusieurs commandes arrivent ensemble.
                     </span>
                   </div>
                   <input
@@ -2115,7 +1559,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                     checked={soundOnNewOrder}
                     onChange={(e) => {
                       setSoundOnNewOrder(e.target.checked);
-                      notificationSound.setEnabled(e.target.checked);
                     }}
                     className="h-4 w-4 accent-[#111111] cursor-pointer"
                   />
@@ -2123,14 +1566,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
                 {soundOnNewOrder && (
                   <div className="pt-2 border-t border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F5] p-2.5 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <Volume2 className="h-4 w-4 text-[#888880]" />
-                      <span className="text-[11px] font-bold text-[#111111]">Fichier :</span>
-                      <code className="text-[10px] bg-white px-2 py-0.5 rounded border border-black/[0.08]">
-                        public/sounds/novika-order.mp3
-                      </code>
-                    </div>
-
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -2152,45 +1587,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                   </div>
                 )}
               </div>
-
-              <div className="p-3.5 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-[#111111] block">Alerte WhatsApp vendeur instantanée</span>
-                  <span className="text-[10px] text-[#888880]">Recevoir un récapitulatif WhatsApp à chaque commande reçue</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={notifySellerWa}
-                  onChange={(e) => setNotifySellerWa(e.target.checked)}
-                  className="h-4 w-4 accent-[#111111] cursor-pointer"
-                />
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-[#111111] block">Rapport financier quotidien par email</span>
-                  <span className="text-[10px] text-[#888880]">Chaque soir à 21h00 : total encaissé, colis livrés et bénéfice net</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={dailyDigestEmail}
-                  onChange={(e) => setDailyDigestEmail(e.target.checked)}
-                  className="h-4 w-4 accent-[#111111] cursor-pointer"
-                />
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-[#111111] block">SMS automatique au client (Départ livreur)</span>
-                  <span className="text-[10px] text-[#888880]">Prévient le client par SMS avec le numéro direct du coursier</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={smsDeliveryAlert}
-                  onChange={(e) => setSmsDeliveryAlert(e.target.checked)}
-                  className="h-4 w-4 accent-[#111111] cursor-pointer"
-                />
-              </div>
             </div>
           </div>
 
@@ -2200,7 +1596,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm cursor-pointer"
             >
               <Save className="h-4 w-4" />
-              <span>Enregistrer les préférences</span>
+              <span>Enregistrer</span>
             </button>
           </div>
         </form>

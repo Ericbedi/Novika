@@ -1,24 +1,21 @@
 import React from "react";
-import { Metadata } from "next";
-import { getTrackingOrderByToken } from "@/server/data/tracking-store";
+import type { Metadata } from "next";
+import { loadPublicTracking } from "@/server/tracking/public-tracking";
 import { TrackingClient } from "./tracking-client";
 
-export const metadata: Metadata = {
-  title: "Suivi de commande en direct",
-  description: "Suivez en temps réel l'acheminement de votre colis étape par étape.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const dynamic = "force-dynamic";
 
-export default async function PublicTrackingPage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
-  const initialOrder = getTrackingOrderByToken(token);
+  const view = await loadPublicTracking(token);
+  return {
+    title: view ? `${view.lang === "en" ? "Order" : "Commande"} ${view.orderNumber} · ${view.shopName}` : "Suivi de commande",
+    robots: { index: false, follow: false },
+  };
+}
 
-  return <TrackingClient token={token} initialOrder={initialOrder} />;
+export default async function PublicTrackingPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const initial = await loadPublicTracking(token);
+  return <TrackingClient token={token} initial={initial} />;
 }

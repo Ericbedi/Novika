@@ -139,7 +139,8 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
   const readOnly = ["/api/shop-brand", "/api/shop-home", "/api/theme", "/api/pages", "/api/shop", "/api/products", "/api/riders", "/api/closers", "/api/delivery-rates", "/api/corridors"];
   if ((m === "GET" || m === "HEAD") && readOnly.some(under)) return true;
   if ((r === "closer" || r === "agency") && under("/api/customers")) return true;
-  if (r === "agency" && (m === "GET" || m === "HEAD") && under("/api/finance/remittances")) return true;
+  // Remises : l'agence consulte et enregistre pour ses livreurs ; la suppression reste à la direction
+  if (r === "agency" && (m === "GET" || m === "HEAD" || m === "POST") && under("/api/finance/remittances")) return true;
   if (r === "closer" && (under("/api/followups") || under("/api/carts"))) return true;
   return false;
 }

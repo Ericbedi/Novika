@@ -16,6 +16,7 @@ export function mapApiOrder(o: any): Order {
   return {
     id: o.id || o.order_number,
     orderNumber: o.order_number || o.orderNumber,
+    trackingToken: o.tracking_token || o.trackingToken || undefined,
     customerName: o.customer_name || o.customerName,
     customerPhone: o.customer_phone || o.customerPhone,
     city: o.city,

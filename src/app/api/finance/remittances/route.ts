@@ -25,12 +25,15 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const a = await authorizeShop(req, body.store || "");
   if (!a.ok) return a.res;
-  if (!ALLOWED.includes(a.role)) return denied();
+  // La direction enregistre pour tous ; une agence seulement pour ses propres livreurs (contrôlé en base)
+  const agency = a.role === "agency";
+  if (!ALLOWED.includes(a.role) && !agency) return denied();
   const x = body.remittance || {};
   if (!UUID.test(String(x.rider_id || ""))) return NextResponse.json({ success: false, error: "Choisissez un livreur." }, { status: 400 });
   const { data, error } = await (a.supabase as any).rpc("remittance_add_server", {
     p_secret: a.secret,
     p_slug: body.store,
+    p_agency: agency ? a.email.toLowerCase() || "-" : null,
     p_remittance: {
       rider_id: x.rider_id,
       amount: Math.round(Number(x.amount) || 0),

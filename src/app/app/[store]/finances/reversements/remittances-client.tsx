@@ -30,8 +30,9 @@ const field =
 
 export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
   const { activeRole } = useApp();
-  // L'agence consulte seulement les remises de ses livreurs
-  const readOnly = activeRole === "agency";
+  // L'agence enregistre les remises de ses livreurs mais ne peut pas les supprimer
+  const isAgency = activeRole === "agency";
+  const canDelete = !isAgency;
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [error, setError] = useState("");
@@ -102,7 +103,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
 
       {riders && riders.length === 0 && (
         <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#4A5A4F]">
-          {readOnly ? "Aucun livreur ne vous est encore rattaché. La direction de la boutique les associe à votre agence." : "Aucun livreur pour cette boutique. Ajoutez vos livreurs dans l&apos;équipe, puis assignez-leur des commandes."}
+          {isAgency ? "Aucun livreur ne vous est encore rattaché. La direction de la boutique les associe à votre agence." : "Aucun livreur pour cette boutique. Ajoutez vos livreurs dans l&apos;équipe, puis assignez-leur des commandes."}
         </p>
       )}
 
@@ -126,7 +127,6 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                     <p className={`text-lg font-bold ${r.balance > 0 ? "text-[#10261A]" : "text-[#4A5A4F]"}`}>
                       <Money value={r.balance} />
                     </p>
-                    {!readOnly && (
                     <button
                         type="button"
                         onClick={() => pick(r)}
@@ -134,14 +134,12 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                       >
                         Enregistrer une remise
                       </button>
-                    )}
                   </div>
                 </li>
               ))}
             </ul>
           </section>
 
-          {!readOnly && (
           <section aria-labelledby="add-title" className="space-y-3">
             <h2 id="add-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
               Enregistrer une remise
@@ -181,7 +179,6 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
               </div>
             </form>
           </section>
-          )}
 
           <section aria-labelledby="hist-title" className="space-y-3">
             <h2 id="hist-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
@@ -202,7 +199,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                         {h.note ? `, ${h.note}` : ""}
                       </p>
                     </div>
-                    {!readOnly && (
+                    {canDelete && (
                     <button
                       type="button"
                       onClick={() => remove(h)}
