@@ -29,6 +29,7 @@ import { ShopBannerItem } from "@/server/data/product-page-types";
 import { resolveStorefrontData } from "@/lib/storefront-resolver";
 import { applyHomeConfig, buildHomeConfig, sanitizeHomeConfig, storefrontFontStack, type HomeConfig } from "@/lib/storefront-home-config";
 import { loadShopBrand } from "@/lib/use-shop-brand";
+import { makeTr, normalizeLang, type StoreLang } from "@/lib/storefront-i18n";
 import { brandConfig, APP_NAME } from "@/config/brand";
 import { useStudioDraft, postStudioBase } from "@/lib/studio-bridge";
 import { AnnouncementBanner } from "@/components/storefront/announcement-banner";
@@ -75,13 +76,19 @@ export function StorefrontLayoutClient({
   // Personnalisation enregistrée en base (textes, police, couleurs) : identique sur mobile et navigateur
   const [homeConfig, setHomeConfig] = useState<HomeConfig>(initialHomeConfig || {});
   const [brandIntro, setBrandIntro] = useState<{ tagline?: string; description?: string }>({});
+  const [lang, setLang] = useState<StoreLang>("fr");
+  const tr = makeTr(lang);
   React.useEffect(() => {
     let alive = true;
     fetch(`/api/shop-home?store=${encodeURIComponent(storeSlug)}`)
       .then((r) => r.json())
       .then((d) => alive && d?.config && setHomeConfig(sanitizeHomeConfig(d.config)))
       .catch(() => {});
-    loadShopBrand(storeSlug).then((b) => alive && setBrandIntro({ tagline: b.tagline, description: b.description }));
+    loadShopBrand(storeSlug).then((b) => {
+      if (!alive) return;
+      setBrandIntro({ tagline: b.tagline, description: b.description });
+      setLang(normalizeLang(b.lang));
+    });
     return () => {
       alive = false;
     };
@@ -128,14 +135,14 @@ export function StorefrontLayoutClient({
             id: "ann_cod_1",
             storeId: storeSlug,
             type: "guarantee" as const,
-            content: "Paiement à la livraison — vous ne payez qu'après réception",
+            content: tr("Paiement à la livraison — vous ne payez qu'après réception"),
             isEnabled: true,
           },
           {
             id: "ann_cod_2",
             storeId: storeSlug,
             type: "guarantee" as const,
-            content: "Vérifiez votre colis devant le livreur avant de payer",
+            content: tr("Vérifiez votre colis devant le livreur avant de payer"),
             isEnabled: true,
           },
           ...ownReviews,
@@ -323,7 +330,7 @@ export function StorefrontLayoutClient({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#20bd5a] transition-all shadow-xs shrink-0"
-              title="Discuter sur WhatsApp"
+              title={tr("Discuter sur WhatsApp")}
             >
               <MessageCircle className="h-4 w-4" />
               <span className="hidden sm:inline">WhatsApp</span>

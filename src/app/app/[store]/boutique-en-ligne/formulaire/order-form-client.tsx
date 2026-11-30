@@ -1,5 +1,6 @@
 "use client";
 
+import { STORE_LANGS, normalizeLang, type StoreLang } from "@/lib/storefront-i18n";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -24,6 +25,8 @@ const cap = "block text-xs font-black text-[#666660] mb-1.5";
 export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
   const [cfg, setCfg] = useState<OrderFormConfig>(defaultFormConfig());
   const [saved, setSaved] = useState("");
+  const [lang, setLang] = useState<StoreLang>("fr");
+  const [savedLang, setSavedLang] = useState<StoreLang>("fr");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -44,6 +47,8 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
         if (!b.formConfig) next = { ...next, name: b.formTitle || "", buttonText: b.formButton || next.buttonText, buttonColor: typeof b.color === "string" && /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : next.buttonColor };
         setCfg(next);
         setSaved(JSON.stringify(next));
+        setLang(normalizeLang(b.lang));
+        setSavedLang(normalizeLang(b.lang));
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -55,7 +60,7 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
     return () => document.removeEventListener("mousedown", h);
   }, []);
 
-  const dirty = loaded && JSON.stringify(cfg) !== saved;
+  const dirty = loaded && (JSON.stringify(cfg) !== saved || lang !== savedLang);
   const upd = (patch: Partial<OrderFormConfig>) => setCfg((c) => ({ ...c, ...patch }));
   const updField = (id: string, patch: Partial<FormFieldDef>) => setCfg((c) => ({ ...c, fields: c.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
   const move = (id: string, dir: -1 | 1) => setCfg((c) => {
@@ -93,12 +98,13 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // formTitle / formButton restent synchronisés pour les anciennes pages produit
-        body: JSON.stringify({ slug: storeSlug, brand: { formConfig: clean, formTitle: clean.name, formButton: clean.buttonText } }),
+        body: JSON.stringify({ slug: storeSlug, brand: { formConfig: clean, formTitle: clean.name, formButton: clean.buttonText, lang } }),
       });
       const d = await r.json();
       if (!d?.success) throw new Error(d?.error || "Enregistrement impossible.");
       setCfg(clean);
       setSaved(JSON.stringify(clean));
+      setSavedLang(lang);
       setMsg({ ok: true, text: "Enregistré. Le formulaire de la boutique est à jour (mobile et navigateur)." });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Enregistrement impossible." });
@@ -126,6 +132,17 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
           <section className="rounded-3xl border border-black/[0.08] bg-white p-5">
             <label className={cap}>Nom du formulaire</label>
             <input className={inp} placeholder="Ex : Formulaire de commande" value={cfg.name} onChange={(e) => upd({ name: e.target.value })} />
+          </section>
+
+          {/* Langue de la vitrine */}
+          <section className="rounded-3xl border border-black/[0.08] bg-white p-5 space-y-2">
+            <label className={cap} htmlFor="store-lang">Langue de la boutique</label>
+            <select id="store-lang" className={inp} value={lang} onChange={(e) => setLang(normalizeLang(e.target.value))}>
+              {STORE_LANGS.map((l) => (
+                <option key={l.value} value={l.value}>{l.label}</option>
+              ))}
+            </select>
+            <p className="text-xs text-[#888880]">Traduit les textes du formulaire et de la page de confirmation. Vos fiches produits, vos titres et vos étiquettes restent tels que vous les écrivez.</p>
           </section>
 
           {/* Pays acceptés */}

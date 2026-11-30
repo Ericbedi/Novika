@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 
 export interface ShopBrand {
   color?: string;
+  /** Langue de la vitrine : « fr » (défaut) ou « en » */
+  lang?: string;
   style?: string;
   tagline?: string;
   description?: string;

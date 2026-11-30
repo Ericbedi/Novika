@@ -39,6 +39,7 @@ import { formatFcfa } from "@/lib/money";
 import { ProductPageTemplateType } from "@/lib/theme-engine/types";
 import { cn } from "@/lib/utils";
 import { useShopBrand } from "@/lib/use-shop-brand";
+import { makeTr, normalizeLang } from "@/lib/storefront-i18n";
 
 // Masqué par réglage : quantité, « Ajouter au panier » et « Je commande ».
 // La commande se fait via le formulaire intégré. Repasser à true pour réafficher.
@@ -108,6 +109,7 @@ export function NovikaProductPage({
   );
   const [copiedLink, setCopiedLink] = useState(false);
   const shopBrandForButton = useShopBrand(storeSlug);
+  const tr = makeTr(normalizeLang(shopBrandForButton.lang));
   const [addedToCartAnim, setAddedToCartAnim] = useState(false);
 
   const handleAddToCart = () => {
@@ -251,7 +253,7 @@ export function NovikaProductPage({
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm sm:text-base font-semibold text-[#121212]">
-                    {product.benefits.title || "Pourquoi vous allez l'aimer"}
+                    {product.benefits.title || tr("Pourquoi vous allez l'aimer")}
                   </h3>
                 </div>
 
@@ -290,7 +292,7 @@ export function NovikaProductPage({
             <div className="space-y-2.5">
               <label className="text-sm font-semibold text-[#121212] flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5 text-[var(--sf-primary,#C2410C)]" />
-                <span>Choisissez votre formule</span>
+                <span>{tr("Choisissez votre formule")}</span>
               </label>
               <div className="space-y-2">
                 {quantityOffers.map((offer) => {
@@ -467,19 +469,19 @@ export function NovikaProductPage({
           {/* FAQ Accordion */}
           <Reveal className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
             <h3 className="text-lg sm:text-xl font-semibold text-[#121212] tracking-tight">
-              Questions fréquentes
+              {tr("Questions fréquentes")}
             </h3>
             <div className="space-y-3">
               <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-sm font-semibold text-[#121212]">Comment fonctionne le paiement à la livraison ?</h4>
+                <h4 className="text-sm font-semibold text-[#121212]">{tr("Comment fonctionne le paiement à la livraison ?")}</h4>
                 <p className="text-[13px] text-[#666660] leading-relaxed">
-                  Vous passez commande via le formulaire sans payer d'avance. Notre livreur vous contacte avant son passage. Vous vérifiez le produit et vous payez en espèces ou par Mobile Money.
+                  {tr("Vous passez commande via le formulaire sans payer d'avance. Notre livreur vous contacte avant son passage. Vous vérifiez le produit et vous payez en espèces ou par Mobile Money.")}
                 </p>
               </div>
               <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-sm font-semibold text-[#121212]">Puis-je changer d'avis ?</h4>
+                <h4 className="text-sm font-semibold text-[#121212]">{tr("Puis-je changer d'avis ?")}</h4>
                 <p className="text-[13px] text-[#666660] leading-relaxed">
-                  Oui, notre équipe de suivi vous appelle pour valider vos disponibilités et votre adresse. Vous pouvez confirmer ou annuler sans aucun frais.
+                  {tr("Oui, notre équipe de suivi vous appelle pour valider vos disponibilités et votre adresse. Vous pouvez confirmer ou annuler sans aucun frais.")}
                 </p>
               </div>
             </div>
@@ -488,12 +490,10 @@ export function NovikaProductPage({
       )}
 
       {/* Bandeau de réassurance : en bas de toutes les fiches produit, aux couleurs de la boutique */}
-      <section aria-label="Nos engagements" className="mt-12 grid grid-cols-1 min-[460px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section aria-label={tr("Nos engagements")} className="mt-12 grid grid-cols-1 min-[460px]:grid-cols-2 gap-3 sm:gap-4">
         {[
-          { Icon: Truck, title: "Livraison en 12 h", text: "Le livreur vous appelle avant de passer" },
-          { Icon: CreditCard, title: "Paiement à la livraison", text: "Vous payez en espèces à la réception" },
-          { Icon: Undo2, title: "Satisfait ou remboursé", text: "Sous 7 jours, sans complication" },
-          { Icon: BadgeCheck, title: "Qualité contrôlée", text: "Un produit sélectionné pour vous" },
+          { Icon: CreditCard, title: tr("Paiement à la livraison"), text: tr("Vous payez à la réception") },
+          { Icon: BadgeCheck, title: tr("Vérifiez avant de payer"), text: tr("Vous voyez le colis avant de régler") },
         ].map(({ Icon, title, text }, i) => (
           <Reveal key={title} delay={i * 70} className="flex items-start gap-4 rounded-2xl border border-black/[0.08] bg-white p-4 sm:p-5 shadow-[0_6px_20px_-12px_rgba(0,0,0,0.18)]">
             <span
