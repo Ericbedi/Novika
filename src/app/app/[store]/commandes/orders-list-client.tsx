@@ -38,10 +38,8 @@ function formatOrderDate(raw: string): string {
 }
 
 const HIDDEN_MANUAL_STATUSES: OrderStatus[] = ["prepared", "pending_stock"];
-import { MOCK_ORDERS } from "@/mock-data/orders";
+import { SheetsFeedButton } from "@/components/orders/sheets-feed-button";
 import { mapApiOrder, persistOrderStatus } from "@/lib/orders-api";
-import { MOCK_RIDERS } from "@/mock-data/deliveries";
-import { MOCK_RECEIPTS_DATA } from "@/mock-data/receipts";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Money } from "@/components/app/money";
@@ -137,6 +135,17 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedCloser, setSelectedCloser] = useState<string>("all");
   const [selectedRider, setSelectedRider] = useState<string>("all");
+  // Closeuses et livreurs réellement assignés dans les commandes de la boutique
+  const closerOptions = React.useMemo(() => {
+    const m = new Map<string, string>();
+    orders.forEach((o) => o.assignedCloser?.id && m.set(o.assignedCloser.id, o.assignedCloser.name || "Closeuse"));
+    return Array.from(m, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [orders]);
+  const riderOptions = React.useMemo(() => {
+    const m = new Map<string, string>();
+    orders.forEach((o) => o.assignedRider?.id && m.set(o.assignedRider.id, o.assignedRider.name || "Livreur"));
+    return Array.from(m, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [orders]);
   const [selectedProduct, setSelectedProduct] = useState<string>("all");
   const [selectedPreset, setSelectedPreset] = useState<PeriodPreset>("allTime");
   const [selectedRange, setSelectedRange] = useState<DateRange>(() =>
@@ -423,39 +432,9 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       header: "Statut",
       className: "w-36",
       render: (order) => {
-        const rcp = MOCK_RECEIPTS_DATA.find(
-          (r) => r.orderId === order.id || r.orderNumber === order.orderNumber
-        );
-
         return (
           <div className="flex items-center gap-1.5">
             <StatusBadge status={order.status} size="sm" />
-
-            {/* Pastille / Icône de reçu si livrée ou reçu existant */}
-            {rcp && (
-              <Link
-                href={`/app/${storeSlug}/commandes/recus`}
-                onClick={(e) => e.stopPropagation()}
-                id={`receipt-badge-${order.orderNumber}`}
-                className={cn(
-                  "p-1 rounded-md text-[10px] font-bold inline-flex items-center gap-0.5 transition-colors",
-                  rcp.status === "viewed"
-                    ? "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                    : rcp.status === "sent"
-                    ? "text-blue-700 bg-blue-50 hover:bg-blue-100"
-                    : "text-amber-700 bg-amber-50 hover:bg-amber-100"
-                )}
-                title={`Reçu ${rcp.receiptNumber} : ${
-                  rcp.status === "viewed"
-                    ? "Consulté"
-                    : rcp.status === "sent"
-                    ? "Envoyé"
-                    : "À envoyer"
-                }`}
-              >
-                <ReceiptIcon className="w-3 h-3" />
-              </Link>
-            )}
 
             {/* Action 1-clic WhatsApp pour les commandes en attente de stock (Prompt 16-b) */}
             {order.status === "pending_stock" && (
@@ -665,6 +644,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                   <span>Exporter</span>
                 </button>
               )}
+              {(activeRole === "owner" || activeRole === "admin") && <SheetsFeedButton storeSlug={storeSlug} />}
               {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
               <>
               <Link
@@ -872,8 +852,9 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                     className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
                   >
                     <option value="all">Toutes les closeuses</option>
-                    <option value="cls_01">Aïcha Diallo</option>
-                    <option value="cls_02">Esther Lawson</option>
+                    {closerOptions.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -888,10 +869,8 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                     className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
                   >
                     <option value="all">Tous les livreurs</option>
-                    {MOCK_RIDERS.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} ({r.city})
-                      </option>
+                    {riderOptions.map((r) => (
+                      <option key={r.id} value={r.id}>{r.name}</option>
                     ))}
                   </select>
                 </div>

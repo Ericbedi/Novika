@@ -3,10 +3,43 @@ import { guardAi } from "@/server/auth/ai-guard";
 import { z } from "zod";
 import { validateProductSheet, ProductSheetContent } from "@/lib/product-sheet-validator";
 import { buildProductSheetUserPrompt, PRODUCT_SHEET_SYSTEM_PROMPT } from "@/ai/prompts/product-sheet.fr";
-import { AI_CONFIG } from "@/config/ai";
+import { AI_CONFIG, getGeminiApiKey } from "@/config/ai";
 
 // Suivi d'usage et quotas en mémoire par boutique
 const storeMonthlyUsage = new Map<string, number>();
+
+export const maxDuration = 60;
+
+/** Rédige la fiche avec Gemini. Renvoie null si la réponse n'est pas exploitable. */
+async function generateWithGemini(key: string, userPrompt: string): Promise<ProductSheetContent | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 50000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${AI_CONFIG.DEFAULT_MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: PRODUCT_SHEET_SYSTEM_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.6 },
+        }),
+        signal: ctrl.signal,
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const raw: string = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const j = JSON.parse(raw);
+    if (!j || typeof j.seoTitle !== "string" || !Array.isArray(j.headlines) || !j.blocks || typeof j.blocks !== "object") return null;
+    return { ...j, selectedHeadline: j.selectedHeadline || j.headlines[0] } as ProductSheetContent;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const GenerateSchema = z.object({
   storeSlug: z.string().default("kelio"),
@@ -74,7 +107,7 @@ export async function POST(req: NextRequest) {
       ? ""
       : `Retours authentiques vérifiés : « ${data.realProofs} »`;
 
-    const generatedSheet: ProductSheetContent = {
+    const templateSheet: ProductSheetContent = {
       seoTitle: `${data.productName} | ${data.brandName || "Kelio"} Officiel`.slice(0, 60),
       metaDescription: `Découvrez ${data.productName}. Paiement sécurisé à la livraison à ${data.targetMarket}. Commandez en ligne simplement.`.slice(0, 150),
       headlines: [
@@ -121,6 +154,27 @@ export async function POST(req: NextRequest) {
       },
     };
 
+    // IA réelle si la clé est configurée ; sinon fiche construite à partir des champs saisis (sans IA)
+    let apiKey = "";
+    try {
+      apiKey = getGeminiApiKey();
+    } catch {
+      apiKey = "";
+    }
+    let generatedSheet = templateSheet;
+    let mode: "ai" | "template" = "template";
+    if (apiKey) {
+      const ai = await generateWithGemini(apiKey, buildProductSheetUserPrompt(data as Parameters<typeof buildProductSheetUserPrompt>[0]));
+      if (!ai) {
+        return NextResponse.json(
+          { success: false, error: "L'assistant IA est indisponible pour le moment. Réessayez dans un instant." },
+          { status: 502 }
+        );
+      }
+      generatedSheet = ai;
+      mode = "ai";
+    }
+
     // 4. Exécuter la validation des garde-fous
     const validation = validateProductSheet(generatedSheet, {
       realProofs: data.realProofs,
@@ -153,7 +207,11 @@ export async function POST(req: NextRequest) {
         total: AI_CONFIG.DEFAULT_MONTHLY_QUOTA,
         remaining: AI_CONFIG.DEFAULT_MONTHLY_QUOTA - (currentUsage + 1),
       },
-      disclaimer: "Texte généré par IA : relisez avant de publier.",
+      mode,
+      disclaimer:
+        mode === "ai"
+          ? "Texte généré par IA : relisez-le avant de publier."
+          : "Fiche construite à partir de vos réponses, sans IA (la clé de l'assistant n'est pas encore configurée). Relisez et complétez avant de publier.",
     });
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Erreur interne lors de la génération";

@@ -1,22 +1,6 @@
-import React, { Suspense } from "react";
-import { ReceiptsListClient } from "./receipts-list-client";
+import { redirect } from "next/navigation";
 
-interface PageProps {
-  params: Promise<{ store: string }>;
-}
-
-export default async function ReceiptsPage({ params }: PageProps) {
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-
-  return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-xs text-[#888880]">
-          Chargement des reçus de livraison...
-        </div>
-      }
-    >
-      <ReceiptsListClient storeSlug={store} />
-    </Suspense>
-  );
+  redirect(`/app/${store}/commandes`);
 }

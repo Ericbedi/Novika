@@ -1,11 +1,6 @@
-import React from "react";
-import { CollectionsClient } from "./collections-client";
+import { redirect } from "next/navigation";
 
-export default async function CollectionsPage({
-  params,
-}: {
-  params: Promise<{ store: string }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ store: string }> }) {
   const { store } = await params;
-  return <CollectionsClient storeSlug={store} />;
+  redirect(`/app/${store}/produits`);
 }

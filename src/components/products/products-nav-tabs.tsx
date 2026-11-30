@@ -78,15 +78,6 @@ export function ProductsNavTabs({ storeSlug }: ProductsNavTabsProps) {
       badgeColor: "bg-[#EAE4D9] text-[#111111]",
     },
     {
-      id: "collections",
-      label: "Collections",
-      href: `/app/${storeSlug}/produits/collections`,
-      aliases: [`/app/${storeSlug}/collections`],
-      icon: FolderTree,
-      badge: tabCounts.collections,
-      badgeColor: "bg-[#EAE4D9] text-[#111111]",
-    },
-    {
       id: "stock",
       label: "Inventaire",
       href: `/app/${storeSlug}/produits/stock`,

@@ -17,7 +17,6 @@ import { ProductsNavTabs } from "@/components/products/products-nav-tabs";
 import { useApp } from "@/components/layout/app-shell";
 import { canViewProductFinancials } from "@/config/permissions";
 import { getShopProductsRaw } from "@/lib/products-store";
-import { MOCK_ORDERS } from "@/mock-data/orders";
 import { formatFcfa } from "@/lib/money";
 import {
   calculateProductIndicators,
@@ -51,9 +50,6 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
           const parsed = JSON.parse(savedOrders);
           if (Array.isArray(parsed)) ords = parsed;
         } catch {}
-      }
-      if (ords.length === 0 && isFounderDemoStore) {
-        ords = MOCK_ORDERS;
       }
       setOrders(ords);
     }

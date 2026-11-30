@@ -14,9 +14,11 @@ import {
   MapPin,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MOCK_ORDERS } from "@/mock-data/orders";
-import { MOCK_CUSTOMERS } from "@/mock-data/customers";
-import { MOCK_PRODUCTS } from "@/mock-data/products";
+import { mapApiOrder } from "@/lib/orders-api";
+import type { Order } from "@/server/data/types";
+
+interface PaletteCustomer { id: string; name: string; phone?: string; city?: string }
+interface PaletteProduct { id: string; name: string; category?: string; salePrice?: number }
 
 interface SearchResultItem {
   id: string;
@@ -39,6 +41,29 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Données réelles de la boutique, chargées à l'ouverture
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [customers, setCustomers] = useState<PaletteCustomer[]>([]);
+  const [products, setProducts] = useState<PaletteProduct[]>([]);
+  const store = basePath.split("/").filter(Boolean)[1] || "";
+  useEffect(() => {
+    if (!isOpen || !store) return;
+    let alive = true;
+    const q = encodeURIComponent(store);
+    fetch(`/api/orders?store=${q}`).then((r) => r.json()).then((d) => {
+      if (alive && Array.isArray(d?.orders)) setOrders(d.orders.map(mapApiOrder));
+    }).catch(() => {});
+    fetch(`/api/customers?store=${q}`).then((r) => r.json()).then((d) => {
+      if (alive && Array.isArray(d?.customers)) setCustomers(d.customers);
+    }).catch(() => {});
+    fetch(`/api/products?store=${q}`).then((r) => r.json()).then((d) => {
+      if (alive && d?.source === "supabase" && Array.isArray(d?.products)) setProducts(d.products);
+    }).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, store]);
 
   // Focus automatique à l'ouverture
   useEffect(() => {
@@ -79,7 +104,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
   // Filtrage des résultats groupés
   const q = debouncedQuery.toLowerCase();
 
-  const matchedOrders: SearchResultItem[] = MOCK_ORDERS.filter(
+  const matchedOrders: SearchResultItem[] = orders.filter(
     (o) =>
       o.orderNumber.toLowerCase().includes(q) ||
       o.customerName.toLowerCase().includes(q) ||
@@ -88,26 +113,26 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
   ).slice(0, 4).map((o) => ({
     id: o.id,
     category: "Commandes",
-    title: `#${o.orderNumber} — ${o.customerName}`,
-    subtitle: `${o.totalAmount.toLocaleString("fr-FR")} FCFA · ${o.city || "Lomé"}`,
-    href: `${basePath}/commandes/${o.id}`,
+    title: `#${o.orderNumber}, ${o.customerName}`,
+    subtitle: [`${o.totalAmount.toLocaleString("fr-FR")} ${o.currency === "XOF" ? "FCFA" : o.currency}`, o.city].filter(Boolean).join(", "),
+    href: `${basePath}/commandes/${o.orderNumber}`,
     badge: o.status,
   }));
 
-  const matchedCustomers: SearchResultItem[] = (MOCK_CUSTOMERS || []).filter(
-    (c: any) =>
+  const matchedCustomers: SearchResultItem[] = customers.filter(
+    (c) =>
       c.name.toLowerCase().includes(q) ||
       (c.phone && c.phone.includes(q)) ||
       (c.city && c.city.toLowerCase().includes(q))
-  ).slice(0, 3).map((c: any) => ({
+  ).slice(0, 3).map((c) => ({
     id: c.id,
     category: "Clients",
     title: c.name,
-    subtitle: `${c.phone || ""} · ${c.city || "Abidjan"}`,
+    subtitle: [c.phone, c.city].filter(Boolean).join(", "),
     href: `${basePath}/commandes?customer=${encodeURIComponent(c.name)}`,
   }));
 
-  const matchedProducts: SearchResultItem[] = MOCK_PRODUCTS.filter(
+  const matchedProducts: SearchResultItem[] = products.filter(
     (p) =>
       p.name.toLowerCase().includes(q) ||
       (p.category && p.category.toLowerCase().includes(q))
@@ -115,7 +140,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
     id: p.id,
     category: "Produits",
     title: p.name,
-    subtitle: `${(p.salePrice || 0).toLocaleString("fr-FR")} FCFA · ${p.category || "Beauté"}`,
+    subtitle: [`${(p.salePrice || 0).toLocaleString("fr-FR")} FCFA`, p.category].filter(Boolean).join(", "),
     href: `${basePath}/produits/${p.id}`,
   }));
 

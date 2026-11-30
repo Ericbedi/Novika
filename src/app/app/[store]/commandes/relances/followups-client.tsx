@@ -22,7 +22,6 @@ import {
   TrendingDown,
   RefreshCw,
 } from "lucide-react";
-import { MOCK_ORDERS } from "@/mock-data/orders";
 import { formatFcfa } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
