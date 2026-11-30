@@ -38,7 +38,6 @@ import {
 import { recalculateOrderOnServer, checkOrder24hDuplicate } from "@/lib/order-form-security";
 import {
   MOCK_CITY_ZONES,
-  MOCK_SELLER_PAYMENT_METHODS,
   getZoneByCity,
   getCarrierById,
   getPickupPointById,
@@ -257,13 +256,6 @@ export function StandardOrderForm({
       document.body.style.overflow = prev;
     };
   }, [successOrder]);
-
-  // Soumission de preuve de paiement (pour commandes prépayées)
-  const [proofSubmitted, setProofSubmitted] = useState(false);
-  const [proofTxnRef, setProofTxnRef] = useState("");
-  const [proofSenderPhone, setProofSenderPhone] = useState("");
-  const [proofMethod, setProofMethod] = useState("tmoney");
-  const [proofError, setProofError] = useState<string | null>(null);
 
   // Offre sélectionnée : par la page produit (formule en haut) si elle la pilote, sinon dans le formulaire
   const isOfferControlled = typeof controlledQuantity === "number" && controlledQuantity > 0;
@@ -563,16 +555,6 @@ export function StandardOrderForm({
     }
   };
 
-  const handleProofSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!proofTxnRef.trim()) {
-      setProofError("Veuillez indiquer le numéro de transaction de votre transfert.");
-      return;
-    }
-    setProofSubmitted(true);
-    setProofError(null);
-  };
-
   const primaryColor = fc?.buttonColor || themePalette?.primary || "#121212";
   const contrastTextColor = fc?.buttonColor ? readableTextColor(fc.buttonColor) : themePalette?.contrastText || "#FFFFFF";
 
@@ -581,166 +563,97 @@ export function StandardOrderForm({
   // ========================================================
   if (successOrder) {
     const isOrderPrepaid = successOrder.paymentMode === "prepaid" || successOrder.zoneType === "expedition";
+    const money = (n: number) => `${n.toLocaleString("fr-FR")} ${successOrder.currency}`;
+    const steps = isOrderPrepaid
+      ? [
+          { title: "Nous vous appelons", text: `Au ${successOrder.customerPhone}, pour confirmer la commande et vous indiquer comment régler ${money(successOrder.totalAmount)}.` },
+          { title: "Vous réglez avant l'envoi", text: `Le colis part pour ${successOrder.city} une fois le paiement reçu.` },
+          { title: "Vous récupérez le colis", text: "Il vous attend au point relais de votre ville." },
+        ]
+      : [
+          { title: "Nous vous appelons", text: `Au ${successOrder.customerPhone}, pour confirmer la commande et la livraison. Gardez votre téléphone à portée de main.` },
+          { title: "Nous vous livrons", text: `Le livreur apporte votre colis à ${successOrder.city}.` },
+          { title: "Vous payez à la réception", text: `Vous réglez ${money(successOrder.totalAmount)} au livreur, après avoir vu le produit.` },
+        ];
 
     const thankYouCard = (
-      <div
-        id={formId}
-        className="rounded-lg border border-black/[0.08] bg-white p-6 sm:p-8 shadow-xl text-center space-y-6 animate-in fade-in zoom-in-95 duration-200"
-      >
-        <div className="mx-auto h-16 w-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-inner">
-          <CheckCircle2 className="h-10 w-10" />
-        </div>
-
-        <div className="space-y-1">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-black/[0.06] text-[#121212]">
-            Commande Confirmée #{successOrder.orderNumber}
+      <div id={formId} className="rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white p-6 text-[var(--sf-ink,#12301A)] sm:p-8 space-y-6">
+        <div className="space-y-3">
+          <span
+            className="flex h-12 w-12 items-center justify-center rounded-full text-[var(--sf-on-primary,#fff)]"
+            style={{ backgroundColor: "var(--sf-primary, #0B4A14)" }}
+          >
+            <Check className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
           </span>
-          <h3 className="text-xl sm:text-2xl font-semibold text-[#121212] tracking-tight">
-            Commande confirmée avec succès !
-          </h3>
-          <p className="text-sm font-bold text-[#121212]">
-            Merci, {successOrder.customerName}
-          </p>
-          <p className="text-xs text-[#666660]">
-            {isOrderPrepaid
-              ? "Expédition interurbaine avec paiement avant envoi."
-              : "Notre équipe prépare votre colis pour la livraison avec paiement à la remise."}
-          </p>
-        </div>
-
-        {/* Instructions spéciales si commande prépayée en expédition */}
-        {isOrderPrepaid ? (
-          <div className="text-left rounded-md border border-amber-300 bg-amber-50/80 p-5 space-y-4">
-            <div className="flex items-start gap-2.5">
-              <Clock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-xs font-semibold text-amber-950">
-                  Étape obligatoire : Paiement avant expédition
-                </h4>
-                <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">
-                  Pour expédier votre colis vers <strong>{successOrder.city}</strong> en point relais sécurisé, veuillez transférer le montant de <strong>{successOrder.totalAmount.toLocaleString("fr-FR")} {successOrder.currency}</strong> (Livraison Gratuite).
-                </p>
-              </div>
-            </div>
-
-            {/* Comptes de paiement du vendeur */}
-            <div className="space-y-2 bg-white p-3.5 rounded-md border border-amber-200 text-xs">
-              <span className="font-bold text-[#121212] block mb-1">Comptes officiels de la boutique :</span>
-              {MOCK_SELLER_PAYMENT_METHODS.map((pm) => (
-                <div key={pm.id} className="p-2 rounded-lg bg-black/[0.03] flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-[#121212]">{pm.providerName} :</span>{" "}
-                    <span className="font-mono font-bold text-[#C2410C]">{pm.accountNumber}</span>
-                    <p className="text-[10px] text-[#666660]">Titulaire : {pm.accountName}</p>
-                  </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                    Actif
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Dépôt de preuve de paiement */}
-            {!proofSubmitted ? (
-              <form onSubmit={handleProofSubmit} className="space-y-3 pt-1">
-                <span className="text-xs font-bold text-[#121212] block">
-                  Déclarer votre paiement effectué :
-                </span>
-                {proofError && (
-                  <p className="text-xs text-rose-700 font-semibold">{proofError}</p>
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <input
-                    type="text"
-                    required
-                    placeholder="N° de transaction SMS (Ex: TXN-98421)"
-                    value={proofTxnRef}
-                    onChange={(e) => setProofTxnRef(e.target.value)}
-                    className="px-3 py-2 rounded-md border border-black/10 bg-white font-mono text-base sm:text-xs"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Numéro expéditeur (optionnel)"
-                    value={proofSenderPhone}
-                    onChange={(e) => setProofSenderPhone(e.target.value)}
-                    className="px-3 py-2 rounded-md border border-black/10 bg-white font-mono text-base sm:text-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full py-2.5 px-4 rounded-md bg-[#C2410C] text-white font-bold text-xs hover:bg-[#9A3412] transition-colors"
-                >
-                  Valider ma preuve de paiement
-                </button>
-              </form>
-            ) : (
-              <div className="p-3 rounded-md bg-emerald-100 border border-emerald-300 text-xs text-emerald-950 font-bold flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-700" />
-                <span>Preuve enregistrée (Réf : {proofTxnRef}). Notre équipe vérifie et expédie sous 24h.</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="p-4 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1 text-left">
-            <div className="flex items-center gap-2 font-bold">
-              <Clock className="h-4 w-4 text-amber-700 shrink-0" />
-              <span>Notre équipe vous appelle dans les 15 à 30 minutes</span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-amber-900">
-              Pour vérifier votre créneau horaire et donner les instructions au livreur avant son départ.
-              Gardez votre téléphone <strong>{successOrder.customerPhone}</strong> à portée de main.
+          <div className="space-y-1">
+            <h3 className="text-2xl font-bold tracking-[-0.02em]">Merci {successOrder.customerName}, votre commande est enregistrée</h3>
+            <p className="text-[15px] text-[var(--sf-ink,#12301A)]/70">
+              Commande n° <span className="num font-semibold text-[var(--sf-ink,#12301A)]">{successOrder.orderNumber}</span>
             </p>
           </div>
-        )}
+        </div>
 
-        {/* Récapitulatif financier certifié par le serveur (Livraison Gratuite) */}
-        <div className="rounded-md border border-black/[0.08] bg-[#FAF8F5] p-4 space-y-2 text-xs text-left">
-          <div className="flex justify-between">
-            <span className="text-[#666660]">Article :</span>
-            <span className="font-bold text-[#121212]">{successOrder.productTitle} × {successOrder.quantity}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#666660]">Sous-total articles :</span>
-            <span className="font-semibold text-[#121212]">{successOrder.subtotal.toLocaleString("fr-FR")} {successOrder.currency}</span>
-          </div>
-          <div className="flex justify-between items-center text-emerald-800 font-bold">
-            <span className="flex items-center gap-1">
-              <Truck className="h-3.5 w-3.5" />
-              Livraison ({successOrder.city}) :
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[11px]">GRATUITE</span>
+        <div>
+          <h4 className="text-lg font-bold">Et maintenant ?</h4>
+          <ol className="mt-3 space-y-4">
+            {steps.map((st, i) => (
+              <li key={st.title} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="num mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--sf-line,#B9D6BE)] text-sm font-semibold"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold">{st.title}</p>
+                  <p className="mt-0.5 text-[15px] leading-snug text-[var(--sf-ink,#12301A)]/75">{st.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="rounded-xl bg-[var(--sf-soft2,#F7FAF8)] p-4 text-[15px] space-y-2">
+          <div className="flex justify-between gap-4">
+            <span className="min-w-0 break-words text-[var(--sf-ink,#12301A)]/75">{successOrder.productTitle} × {successOrder.quantity}</span>
+            <span className="num shrink-0 font-semibold">{money(successOrder.subtotal)}</span>
           </div>
           {successOrder.savingsAmount > 0 && (
-            <div className="flex justify-between text-emerald-700 font-bold">
-              <span>Économie formule :</span>
-              <span>-{successOrder.savingsAmount.toLocaleString("fr-FR")} {successOrder.currency}</span>
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--sf-ink,#12301A)]/75">Économie sur la formule</span>
+              <span className="num shrink-0 font-semibold">-{money(successOrder.savingsAmount)}</span>
             </div>
           )}
-          <div className="pt-2 border-t border-black/[0.08] flex justify-between items-center text-sm font-semibold text-[#121212]">
-            <span>TOTAL À PAYER À LA LIVRAISON :</span>
-            <span className="text-base text-emerald-700">{successOrder.totalAmount.toLocaleString("fr-FR")} {successOrder.currency}</span>
+          <div className="flex justify-between gap-4">
+            <span className="text-[var(--sf-ink,#12301A)]/75">Livraison à {successOrder.city}</span>
+            <span className="num shrink-0 font-semibold">{successOrder.shippingFee > 0 ? money(successOrder.shippingFee) : "Offerte"}</span>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 border-t border-[var(--sf-line,#B9D6BE)] pt-3">
+            <span className="font-bold">{isOrderPrepaid ? "Total à régler avant l'envoi" : "Total à payer à la livraison"}</span>
+            <span className="num text-xl font-bold" style={{ color: "var(--sf-primary, #0B4A14)" }}>{money(successOrder.totalAmount)}</span>
           </div>
         </div>
 
-        {/* Confirmation WhatsApp avec la closeuse du pays — fermable si le client préfère attendre l'appel */}
+        {/* Confirmation WhatsApp avec la closeuse du pays : fermable si le client préfère attendre l'appel */}
         {successOrder.whatsAppUrl && !whatsAppDismissed && (
-          <div className="relative pt-2">
+          <div className="relative">
             <a
               href={successOrder.whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[48px] py-3 pl-4 pr-12 rounded-md bg-[#25D366] text-white font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#1EBE5D] transition-all cursor-pointer"
+              className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 pl-4 pr-14 text-base font-bold text-[var(--sf-on-primary,#fff)] transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "var(--sf-primary, #0B4A14)" }}
             >
-              <MessageCircle className="h-4 w-4" />
-              <span>Confirmer instantanément sur WhatsApp</span>
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              <span>Confirmer sur WhatsApp</span>
             </a>
             <button
               type="button"
               onClick={() => setWhatsAppDismissed(true)}
-              aria-label="Fermer, je confirmerai plus tard"
-              className="absolute right-1 top-1/2 mt-1 -translate-y-1/2 h-10 w-10 rounded-md flex items-center justify-center text-white/90 hover:bg-black/10 transition-colors"
+              aria-label="Fermer, j'attends l'appel"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--sf-on-primary,#fff)]/90 transition-colors hover:bg-black/10"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -749,7 +662,7 @@ export function StandardOrderForm({
     // Après la commande, le client ne voit QUE la page de remerciement (plein écran, au-dessus de la fiche produit)
     if (typeof document === "undefined") return thankYouCard;
     return createPortal(
-      <div className="fixed inset-0 z-[1000] overflow-y-auto bg-[#F6F5F2]" role="dialog" aria-modal="true" aria-label="Merci pour votre commande">
+      <div className="fixed inset-0 z-[1000] overflow-y-auto bg-[var(--sf-soft,#F6F5F2)]" role="dialog" aria-modal="true" aria-label="Merci pour votre commande">
         <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-8 sm:py-12">
           <div className="w-full max-w-lg">{thankYouCard}</div>
         </div>
@@ -798,10 +711,10 @@ export function StandardOrderForm({
       {/* 1. Titre & Avertissement optionnel */}
       <div className={cn("space-y-1.5", compact && "hidden")}>
         <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[var(--sf-ink,#0A1F10)]">
-          👇 Veuillez remplir le formulaire pour confirmer votre commande ci-dessous.
+          Remplissez ce formulaire pour commander
         </h3>
         {settings.isWarningEnabled && settings.warningText && (
-          <div className="p-3 rounded-md bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex items-start gap-2">
+          <div className="p-3 rounded-md bg-amber-50/80 border border-amber-200 text-sm text-amber-950 flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <p className="leading-snug">{settings.warningText}</p>
           </div>
@@ -811,8 +724,8 @@ export function StandardOrderForm({
       {/* 2. Variantes du produit (Prompt 05-V : Taille, Couleur, Pointure, etc.) */}
       {!isVariantControlled && product.variants && product.variants.length > 0 && (
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-[#121212]">
-            Sélectionnez votre variante :
+          <label className="block text-sm font-bold text-[#121212]">
+            Choisissez votre variante
           </label>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((variant) => {
@@ -825,7 +738,7 @@ export function StandardOrderForm({
                   disabled={isOutOfStock}
                   onClick={() => setSelectedVariantId(variant.id)}
                   className={cn(
-                    "px-3.5 py-2 rounded-md text-xs font-bold transition-all border flex items-center gap-1.5 cursor-pointer min-h-[40px]",
+                    "px-3.5 py-2 rounded-md text-sm font-bold transition-colors border flex items-center gap-1.5 cursor-pointer min-h-[40px]",
                     isSelected
                       ? "border-2 border-[#121212] bg-[#121212] text-[#FAF8F5]"
                       : isOutOfStock
@@ -834,12 +747,8 @@ export function StandardOrderForm({
                   )}
                 >
                   <span>{variant.name}</span>
-                  {isOutOfStock ? (
-                    <span className="text-[9px] font-normal px-1 py-0.2 rounded bg-rose-100 text-rose-800">
-                      Rupture
-                    </span>
-                  ) : variant.price && variant.price !== product.price ? (
-                    <span className="text-[10px] opacity-80">
+                  {variant.price && variant.price !== product.price ? (
+                    <span className="text-[13px] opacity-80">
                       ({variant.price.toLocaleString("fr-FR")} F)
                     </span>
                   ) : null}
@@ -853,7 +762,7 @@ export function StandardOrderForm({
       {/* 3. Offres de quantité (si configurées) */}
       {!isOfferControlled && quantityOffers.length > 1 && (
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-[#121212]">
+          <label className="block text-sm font-bold text-[#121212]">
             Sélectionnez votre formule :
           </label>
           <div className="grid grid-cols-1 gap-2">
@@ -864,7 +773,7 @@ export function StandardOrderForm({
                   key={offer.id}
                   onClick={() => setSelectedOfferId(offer.id)}
                   className={cn(
-                    "flex items-center justify-between p-3 rounded-md border text-xs cursor-pointer select-none transition-all",
+                    "flex items-center justify-between p-3 rounded-md border text-sm cursor-pointer select-none transition-colors",
                     isSelected
                       ? "border-2 border-[#121212] bg-black/[0.02] font-bold"
                       : "border-black/[0.08] hover:border-black/20 bg-white"
@@ -881,7 +790,7 @@ export function StandardOrderForm({
                     <div>
                       <span className="text-[#121212] block font-extrabold">{offer.label}</span>
                       {offer.savingsAmount > 0 && (
-                        <span className="text-[10px] text-emerald-700 font-bold">
+                        <span className="text-[13px] text-emerald-700 font-bold">
                           Économisez {offer.savingsAmount.toLocaleString("fr-FR")} FCFA
                         </span>
                       )}
@@ -901,19 +810,19 @@ export function StandardOrderForm({
 
       {/* Avertissement anti-doublon 24h si détecté */}
       {duplicateWarning && (
-        <div className="p-4 rounded-md bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5 animate-in fade-in">
+        <div className="p-4 rounded-md bg-amber-50 border border-amber-300 text-sm text-amber-950 space-y-2.5">
           <div className="flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Commande similaire déjà enregistrée aujourd'hui</p>
-              <p className="text-[11px] mt-0.5 leading-relaxed">{duplicateWarning}</p>
+              <p className="text-[13px] mt-0.5 leading-relaxed">{duplicateWarning}</p>
             </div>
           </div>
           <div className="flex gap-2 justify-end pt-1">
             <button
               type="button"
               onClick={() => setDuplicateWarning(null)}
-              className="px-3 py-1.5 rounded-md border border-black/[0.1] bg-white text-[11px] font-bold text-[#666660]"
+              className="px-3 py-1.5 rounded-md border border-black/[0.1] bg-white text-[13px] font-bold text-[#666660]"
             >
               Modifier mes informations
             </button>
@@ -923,25 +832,10 @@ export function StandardOrderForm({
                 setConfirmedDuplicateBypass(true);
                 setDuplicateWarning(null);
               }}
-              className="px-3 py-1.5 rounded-md bg-amber-700 text-white text-[11px] font-bold"
+              className="px-3 py-1.5 rounded-md bg-amber-700 text-white text-[13px] font-bold"
             >
               Confirmer ce 2ème colis
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Bannière Rupture de stock si épuisé (Prompt 16-b) */}
-      {effectiveOutOfStock && (
-        <div className="p-4 rounded-md bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <h4 className="text-xs font-semibold text-rose-950">
-              Rupture de stock
-            </h4>
-            <p className="text-xs text-rose-800 leading-relaxed">
-              Ce produit est actuellement en rupture de stock. Les commandes sont temporairement désactivées jusqu'au réapprovisionnement.
-            </p>
           </div>
         </div>
       )}
@@ -964,7 +858,7 @@ export function StandardOrderForm({
         {/* Nom & Prénom */}
         <div style={{ order: ordOf(fName?.id, 10) }}>
           <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">
-            {fName?.label || "Nom Complet"} <span className="text-rose-600">*</span>
+            {fName?.label || "Nom complet"} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
             <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: GREEN }} />
@@ -989,7 +883,7 @@ export function StandardOrderForm({
             {/* Sélecteur de pays compact ~96px avec drapeau SVG + indicatif */}
             <div className="relative flex items-center shrink-0 w-[104px] bg-[#D5E8D9] pl-4 pr-2.5 h-[52px]">
               <CountryFlag code={countryCode} width={18} height={12} className="shrink-0" />
-              <span className="text-xs font-mono font-bold text-[#121212] ml-1.5">{phonePrefix}</span>
+              <span className="text-sm font-mono font-bold text-[#121212] ml-1.5">{phonePrefix}</span>
               <ChevronDown className="h-3 w-3 text-[#888880] ml-auto shrink-0 pointer-events-none" />
               <select
                 value={countryCode}
@@ -1020,7 +914,7 @@ export function StandardOrderForm({
 
           {/* Règle Prompt 05-P #3 : Si pays désactivé pour la boutique */}
           {!shopEnabledCountries.some((c) => c.code === countryCode) && (
-            <div className="p-3 mt-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-amber-950 flex items-center justify-between gap-2">
+            <div className="p-3 mt-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-sm text-amber-950 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Cette boutique ne livre pas encore dans ce pays ({getCountryByCode(countryCode)?.name || countryCode}).</span>
@@ -1031,7 +925,7 @@ export function StandardOrderForm({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-bold text-[11px] shrink-0 hover:bg-[#1EBE5D] flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-bold text-[13px] shrink-0 hover:bg-[#1EBE5D] flex items-center gap-1"
               >
                 <MessageCircle className="w-3.5 h-3.5 fill-white" />
                 <span>WhatsApp</span>
@@ -1060,7 +954,7 @@ export function StandardOrderForm({
               className={fieldCls}
             />
             {isCheckingZone && (
-              <span className="absolute right-4 top-4 text-[10px] text-[var(--sf-ink,#12301A)]/50">
+              <span className="absolute right-4 top-4 text-[13px] text-[var(--sf-ink,#12301A)]/50">
                 Vérification...
               </span>
             )}
@@ -1069,11 +963,11 @@ export function StandardOrderForm({
         </div>
         {/* Bannière informative spécifique selon la zone de livraison */}
         {isExpedition && (
-          <div style={{ order: ordOf(fCity?.id, 30) + 1 }} className="p-3.5 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+          <div style={{ order: ordOf(fCity?.id, 30) + 1 }} className="p-3.5 rounded-md bg-amber-50 border border-amber-200 text-sm text-amber-950 flex items-start gap-2.5">
             <Truck className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
             <div>
               <strong className="block font-bold">Zone d'expédition interurbaine (3 à 5 jours)</strong>
-              <p className="text-[11px] text-amber-900 mt-0.5 leading-snug">
+              <p className="text-[13px] text-amber-900 mt-0.5 leading-snug">
                 Livraison <strong>GRATUITE</strong> en point relais sécurisé. Un paiement préalable par Mobile Money est requis avant l'expédition du colis.
               </p>
             </div>
@@ -1081,11 +975,11 @@ export function StandardOrderForm({
         )}
 
         {isNotServed && (
-          <div style={{ order: ordOf(fCity?.id, 30) + 1 }} className="p-3.5 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-950 flex items-start gap-2.5">
+          <div style={{ order: ordOf(fCity?.id, 30) + 1 }} className="p-3.5 rounded-md bg-rose-50 border border-rose-200 text-sm text-rose-950 flex items-start gap-2.5">
             <AlertTriangle className="h-4 w-4 text-rose-700 shrink-0 mt-0.5" />
             <div>
               <strong className="block font-bold text-rose-900">Livraison indisponible dans cette ville</strong>
-              <p className="text-[11px] text-rose-800 mt-0.5 leading-snug">
+              <p className="text-[13px] text-rose-800 mt-0.5 leading-snug">
                 Nous ne desservons pas encore cette localité. Veuillez sélectionner une ville voisine ou nous contacter directement sur WhatsApp.
               </p>
             </div>
@@ -1095,7 +989,7 @@ export function StandardOrderForm({
         {/* Adresse ou point de repère précis */}
         {showAddress && (
         <div style={{ order: ordOf(fAddress?.id, 50) }}>
-          <label className="block text-xs font-bold text-[#121212] mb-1">
+          <label className="block text-sm font-bold text-[#121212] mb-1">
             {fAddress?.label || "Adresse exacte ou point de repère"} {(!fAddress || fAddress.required) && <span className="text-rose-600">*</span>}
           </label>
           <input
@@ -1104,7 +998,7 @@ export function StandardOrderForm({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder={fAddress?.placeholder || "Ex: Près de la Pharmacie de la Paix, maison clôturée..."}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-xs rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-md border border-black/[0.1] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
           />
         </div>
         )}
@@ -1146,7 +1040,7 @@ export function StandardOrderForm({
         {/* Note */}
         {!hasNoteExtra && (
         <div style={{ order: 70 }}>
-          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">Note</label>
+          <label className="block text-sm font-semibold text-[var(--sf-ink,#0A1F10)] mb-1.5">Précisions pour la livraison</label>
           <div className="relative">
             <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4" style={{ color: GREEN }} />
             <textarea
@@ -1162,7 +1056,7 @@ export function StandardOrderForm({
         {/* E-mail optionnel */}
         {settings.showEmailField && (
           <div style={{ order: 80 }}>
-            <label className="block text-xs font-bold text-[#666660] mb-1">
+            <label className="block text-sm font-bold text-[#666660] mb-1">
               Adresse e-mail (Facultatif)
             </label>
             <input
@@ -1170,7 +1064,7 @@ export function StandardOrderForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Pour recevoir votre reçu par e-mail"
-              className="w-full min-h-[40px] px-3 py-2 text-xs rounded-md border border-black/[0.08] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none"
+              className="w-full min-h-[40px] px-3 py-2 text-sm rounded-md border border-black/[0.08] bg-white text-[#121212] placeholder:text-[#888880] focus:outline-none"
             />
           </div>
         )}
@@ -1185,7 +1079,7 @@ export function StandardOrderForm({
               onChange={(e) => setCommitmentChecked(e.target.checked)}
               className="h-4 w-4 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer shrink-0"
             />
-            <span className="text-xs font-semibold text-[#121212] leading-relaxed">
+            <span className="text-sm font-semibold text-[#121212] leading-relaxed">
               {isExpedition
                 ? "Je confirme ma commande et je m'engage à payer sous 24h par Mobile Money pour que mon colis soit expédié."
                 : settings.commitmentCheckboxText}
@@ -1195,7 +1089,7 @@ export function StandardOrderForm({
 
         {/* Message d'erreur serveur */}
         {errorMessage && (
-          <div style={{ order: 920 }} className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+          <div style={{ order: 920 }} className="p-3 rounded-md bg-rose-50 border border-rose-200 text-sm text-rose-800 font-medium">
             {errorMessage}
           </div>
         )}
@@ -1210,25 +1104,25 @@ export function StandardOrderForm({
             backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : `var(--sf-primary, ${fc?.buttonColor || "#0B4A14"})`,
             color: `var(--sf-on-primary, ${fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF"})`,
           }}
-          className={cn("sf-order-btn w-full min-h-[46px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-black/10 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
+          className={cn("sf-order-btn w-full min-h-[52px] py-3 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 hover:opacity-95 active:translate-y-px transition-[opacity,transform] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer")}
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
               <span className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              Validation en cours...
+              Envoi de la commande
             </span>
           ) : isNotServed ? (
             <span>Livraison indisponible dans cette ville</span>
           ) : (
             <>
               <ShoppingCart className="h-4 w-4 shrink-0" />
-              <span>{isExpedition ? "Commander (paiement avant expédition)" : `Commandez & payez à la livraison - ${estimatedTotal.toLocaleString("fr-FR")} F CFA`}</span>
+              <span>{isExpedition ? "Commander et payer avant expédition" : `Commander, payer à la livraison (${estimatedTotal.toLocaleString("fr-FR")} F CFA)`}</span>
             </>
           )}
         </button>
 
         {/* Réassurance */}
-        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--sf-ink,#12301A)]/70">
+        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-sm text-[var(--sf-ink,#12301A)]/70">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>Utilisées uniquement pour votre livraison.</span>
         </p>
@@ -1263,7 +1157,7 @@ export function StickyMobileOrderBar({
       className="fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 backdrop-blur-md border-t border-black/[0.08] lg:hidden shadow-2xl flex items-center justify-between gap-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <div>
-        <span className="text-xs font-bold text-emerald-700 block">Paiement à la livraison</span>
+        <span className="text-sm font-bold text-emerald-700 block">Paiement à la livraison</span>
         <span className="text-base font-semibold text-[#121212]">
           {productPrice.toLocaleString("fr-FR")} FCFA
         </span>
@@ -1275,10 +1169,10 @@ export function StickyMobileOrderBar({
           backgroundColor: `var(--sf-primary, ${primaryColor})`,
           color: `var(--sf-on-primary, ${contrastTextColor})`,
         }}
-        className="min-h-[46px] px-6 py-2.5 rounded-md font-semibold text-xs tracking-wide flex items-center gap-2 cursor-pointer"
+        className="min-h-[46px] px-6 py-2.5 rounded-md font-semibold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
       >
         <ShoppingBag className="h-4 w-4" />
-        <span>Commander · {productPrice.toLocaleString("fr-FR")} FCFA</span>
+        <span>Commander, {productPrice.toLocaleString("fr-FR")} FCFA</span>
       </button>
     </aside>
   );
