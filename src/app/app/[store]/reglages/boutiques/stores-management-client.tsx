@@ -129,7 +129,7 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
             <ShieldAlert className="h-7 w-7" />
           </div>
           <div>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-rose-100 text-rose-700">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-700">
               403 · Accès Refusé
             </span>
             <h1 className="text-xl font-black text-[#111111] mt-2">
@@ -357,19 +357,19 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
       {/* Cartes de synthèse */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <p className="text-[10px] font-bold text-[#666660] uppercase tracking-wider">Total Boutiques</p>
+          <p className="text-xs font-bold text-[#666660]">Total Boutiques</p>
           <p className="text-2xl font-black text-[#111111] mt-1">{storeList.length}</p>
         </div>
         <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <p className="text-[10px] font-bold text-[#666660] uppercase tracking-wider">Actives</p>
+          <p className="text-xs font-bold text-[#666660]">Actives</p>
           <p className="text-2xl font-black text-emerald-600 mt-1">{activeCount}</p>
         </div>
         <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <p className="text-[10px] font-bold text-[#666660] uppercase tracking-wider">Archivées</p>
+          <p className="text-xs font-bold text-[#666660]">Archivées</p>
           <p className="text-2xl font-black text-[#666660] mt-1">{archivedCount}</p>
         </div>
         <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <p className="text-[10px] font-bold text-[#666660] uppercase tracking-wider">Pays Desservis</p>
+          <p className="text-xs font-bold text-[#666660]">Pays Desservis</p>
           <div className="flex items-center gap-1.5 mt-1.5">
             {Array.from(new Set(storeList.map((s) => s.country))).map((c) => (
               <CountryFlag key={c} code={c} width={24} height={16} />
@@ -457,7 +457,7 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border border-black/[0.08] rounded-xl overflow-hidden">
-              <thead className="bg-[#FAF8F5] text-[#666660] font-bold text-[10px] uppercase tracking-wider">
+              <thead className="bg-[#FAF8F5] text-[#666660] font-bold text-xs">
                 <tr>
                   <th className="p-3">Boutique</th>
                   <th className="p-3">Pays & Devise</th>
@@ -564,17 +564,17 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
                         )}
 
                         {isCurrentActive && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#1F3A26] text-[#FAF8F5]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-black bg-[#1F3A26] text-[#FAF8F5]">
                             Boutique Active
                           </span>
                         )}
                         {isArchived && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/[0.06] text-[#666660]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-black/[0.06] text-[#666660]">
                             Archivée
                           </span>
                         )}
                         {isPendingDelete && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700 border border-rose-200">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">
                             Suppression le {store.deletionDate}
                           </span>
                         )}

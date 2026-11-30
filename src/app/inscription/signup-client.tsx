@@ -199,7 +199,7 @@ export function SignupClient() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-black/[0.08]" />
             </div>
-            <div className="relative flex justify-center text-[10px] uppercase tracking-wider font-bold">
+            <div className="relative flex justify-center text-xs font-bold">
               <span className="bg-white px-3 text-[#888880]">ou par e-mail</span>
             </div>
           </div>
@@ -325,7 +325,7 @@ export function SignupClient() {
 
             {/* Instagram facultatif */}
             <div>
-              <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+              <label className="block text-xs font-bold text-[#666660] mb-1">
                 Compte Instagram ou Page Facebook (Facultatif)
               </label>
               <div className="relative">

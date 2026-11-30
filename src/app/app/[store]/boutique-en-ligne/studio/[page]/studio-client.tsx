@@ -51,7 +51,7 @@ function FieldInput({ f, value, onChange, pick }: { f: Field; value: unknown; on
   const str = typeof value === "string" ? value : value == null ? "" : String(value);
   return (
     <div className="space-y-1.5">
-      {f.kind !== "toggle" && <label className="text-[11px] font-black uppercase tracking-wide text-[#666660]">{f.label}</label>}
+      {f.kind !== "toggle" && <label className="text-xs font-black text-[#666660]">{f.label}</label>}
       {f.kind === "text" && <input className={inputCls} value={str} onChange={(e) => onChange(e.target.value)} />}
       {f.kind === "url" && <input className={inputCls} inputMode="url" placeholder="https://… ou /boutique/…" value={str} onChange={(e) => onChange(e.target.value)} />}
       {f.kind === "textarea" && <textarea className={`${inputCls} min-h-[96px]`} value={str} onChange={(e) => onChange(e.target.value)} />}
@@ -325,7 +325,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
           ))}
           {selDef.items && (
             <div className="space-y-3">
-              <p className="text-[11px] font-black uppercase tracking-wide text-[#666660]">{selDef.items.label}</p>
+              <p className="text-xs font-black text-[#666660]">{selDef.items.label}</p>
               {items.map((it, i) => (
                 <div key={String(it.id ?? i)} className="rounded-2xl border border-black/[0.1] p-3 space-y-3 bg-[#FAFAF8]">
                   <div className="flex items-center justify-between">
@@ -354,7 +354,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
         <div className="p-4 space-y-4">
           <h2 className="text-base font-black">Titre et statut</h2>
           <div className="space-y-1.5">
-            <label className="text-[11px] font-black uppercase tracking-wide text-[#666660]">Titre de la page</label>
+            <label className="text-xs font-black text-[#666660]">Titre de la page</label>
             <input className={inputCls} value={page.title} onChange={(e) => { setPage({ ...page, title: e.target.value }); setDirty(true); }} />
           </div>
           <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">

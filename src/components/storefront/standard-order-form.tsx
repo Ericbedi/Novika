@@ -592,7 +592,7 @@ export function StandardOrderForm({
         </div>
 
         <div className="space-y-1">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/[0.06] text-[#121212]">
+          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-black/[0.06] text-[#121212]">
             Commande Confirmée #{successOrder.orderNumber}
           </span>
           <h3 className="text-xl sm:text-2xl font-semibold text-[#121212] tracking-tight">
@@ -614,7 +614,7 @@ export function StandardOrderForm({
             <div className="flex items-start gap-2.5">
               <Clock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-950">
+                <h4 className="text-xs font-semibold text-amber-950">
                   Étape obligatoire : Paiement avant expédition
                 </h4>
                 <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">
@@ -811,7 +811,7 @@ export function StandardOrderForm({
       {/* 2. Variantes du produit (Prompt 05-V : Taille, Couleur, Pointure, etc.) */}
       {!isVariantControlled && product.variants && product.variants.length > 0 && (
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-[#121212] uppercase tracking-wider">
+          <label className="block text-xs font-bold text-[#121212]">
             Sélectionnez votre variante :
           </label>
           <div className="flex flex-wrap gap-2">
@@ -853,7 +853,7 @@ export function StandardOrderForm({
       {/* 3. Offres de quantité (si configurées) */}
       {!isOfferControlled && quantityOffers.length > 1 && (
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-[#121212] uppercase tracking-wider">
+          <label className="block text-xs font-bold text-[#121212]">
             Sélectionnez votre formule :
           </label>
           <div className="grid grid-cols-1 gap-2">
@@ -936,7 +936,7 @@ export function StandardOrderForm({
         <div className="p-4 rounded-md bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-950">
+            <h4 className="text-xs font-semibold text-rose-950">
               Rupture de stock
             </h4>
             <p className="text-xs text-rose-800 leading-relaxed">
@@ -1162,7 +1162,7 @@ export function StandardOrderForm({
         {/* E-mail optionnel */}
         {settings.showEmailField && (
           <div style={{ order: 80 }}>
-            <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+            <label className="block text-xs font-bold text-[#666660] mb-1">
               Adresse e-mail (Facultatif)
             </label>
             <input
@@ -1210,7 +1210,7 @@ export function StandardOrderForm({
             backgroundColor: effectiveOutOfStock || isNotServed ? "#888880" : `var(--sf-primary, ${fc?.buttonColor || "#0B4A14"})`,
             color: `var(--sf-on-primary, ${fc?.buttonColor ? readableTextColor(fc.buttonColor) : "#FFFFFF"})`,
           }}
-          className={cn("sf-order-btn w-full min-h-[46px] py-2.5 px-4 rounded-xl font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-md shadow-black/10 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
+          className={cn("sf-order-btn w-full min-h-[46px] py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-black/10 hover:opacity-95 active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer", !(isSubmitting || isNotServed || effectiveOutOfStock) && "sf-order-btn-anim")}
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
@@ -1263,7 +1263,7 @@ export function StickyMobileOrderBar({
       className="fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 backdrop-blur-md border-t border-black/[0.08] lg:hidden shadow-2xl flex items-center justify-between gap-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <div>
-        <span className="text-[10px] font-bold text-emerald-700 uppercase block">Paiement à la livraison</span>
+        <span className="text-xs font-bold text-emerald-700 block">Paiement à la livraison</span>
         <span className="text-base font-semibold text-[#121212]">
           {productPrice.toLocaleString("fr-FR")} FCFA
         </span>

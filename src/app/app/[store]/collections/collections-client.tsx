@@ -149,7 +149,7 @@ export function CollectionsClient({ storeSlug }: { storeSlug: string }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Organisation du Catalogue
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#1F3A26]/[0.05] text-[#111111]">
@@ -224,7 +224,7 @@ export function CollectionsClient({ storeSlug }: { storeSlug: string }) {
               {/* Règle si automatique */}
               {col.type === "automated" && col.rules && col.rules.length > 0 && (
                 <div className="mt-3 p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/50 text-[11px] text-purple-900 font-semibold space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-purple-700 block">Condition appliquée :</span>
+                  <span className="text-xs font-bold text-purple-700 block">Condition appliquée :</span>
                   <div>
                     {col.rules[0].field} {col.rules[0].operator === "equals" ? "=" : col.rules[0].operator === "greater_than" ? ">" : "contient"}{" "}
                     <span className="font-bold underline">{col.rules[0].value}</span>

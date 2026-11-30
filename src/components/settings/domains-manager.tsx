@@ -214,7 +214,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Réglages boutique · Domaines
             </span>
           </div>
@@ -264,7 +264,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
             <span className="text-xs font-bold text-[#111111]">Adresse par défaut Kelio (Secours)</span>
           </div>
           {primaryDomain && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/5 text-[#666660]">
+            <span className="px-2 py-0.5 rounded-full text-xs font-black bg-black/5 text-[#666660]">
               noindex actif
             </span>
           )}
@@ -298,7 +298,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
 
       {/* Liste des domaines configurés */}
       <div className="space-y-3">
-        <h2 className="text-xs font-black uppercase tracking-wider text-[#666660]">
+        <h2 className="text-xs font-black text-[#666660]">
           Domaines connectés ({domains.length})
         </h2>
 
@@ -353,7 +353,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-sm font-black text-[#111111]">{dom.domain}</span>
                           {dom.isPrimary ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#1F3A26] text-white">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black bg-[#1F3A26] text-white">
                               <Star className="h-3 w-3 fill-current" />
                               Principal
                             </span>
@@ -435,7 +435,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border border-[#E6E0D4] rounded-xl overflow-hidden bg-[#FAF8F5]">
                           <thead>
-                            <tr className="bg-black/5 text-[#666660] font-bold text-[10px] uppercase tracking-wider">
+                            <tr className="bg-black/5 text-[#666660] font-bold text-xs">
                               <th className="p-2">Type</th>
                               <th className="p-2">Nom / Hôte</th>
                               <th className="p-2">Valeur cible</th>
@@ -485,7 +485,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
       <div className="p-5 rounded-2xl bg-white border border-[#E6E0D4] space-y-3">
         <div className="flex items-center gap-2">
           <HelpCircle className="h-4 w-4 text-[#666660]" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+          <h3 className="text-xs font-bold text-[#111111]">
             Guide pratique de configuration chez votre registrar
           </h3>
         </div>

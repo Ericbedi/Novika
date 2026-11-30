@@ -166,7 +166,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Analyses & Performances
             </span>
           </div>
@@ -295,7 +295,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Ventes par Catégorie */}
             <div className="lg:col-span-6 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-              <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+              <h2 className="text-sm font-black text-[#111111]">
                 Ventes par Catégorie
               </h2>
               <div className="space-y-3">
@@ -323,7 +323,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
 
             {/* Ventes par Pays & Ville */}
             <div className="lg:col-span-6 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-              <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+              <h2 className="text-sm font-black text-[#111111]">
                 Répartition par Pays & Ville
               </h2>
               <div className="space-y-2.5">
@@ -354,7 +354,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4 overflow-hidden">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+                <h2 className="text-sm font-black text-[#111111]">
                   Tableau des Campagnes & Tracking UTM
                 </h2>
                 <p className="text-xs text-[#666660]">
@@ -366,7 +366,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-black/[0.08] text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                  <tr className="border-b border-black/[0.08] text-xs font-bold text-[#666660]">
                     <th className="py-2.5 pl-2">Campagne UTM</th>
                     <th className="py-2.5 px-3">Source</th>
                     <th className="py-2.5 px-3">Visiteurs</th>
@@ -409,7 +409,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
       {activeTab === "closing" && (
         <div className="space-y-6">
           <div className="p-5 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-            <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+            <h2 className="text-sm font-black text-[#111111]">
               Performance de l'Équipe de Closing WhatsApp
             </h2>
             <p className="text-xs text-[#666660] mt-0.5">
@@ -462,7 +462,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                 </div>
 
                 <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between text-xs">
-                  <span className="text-[10px] text-[#888880] uppercase font-bold">
+                  <span className="text-xs text-[#888880] font-bold">
                     CA Livré Encaissé
                   </span>
                   <span className="font-black text-[#111111]">

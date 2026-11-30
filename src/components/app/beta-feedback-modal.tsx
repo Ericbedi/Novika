@@ -57,7 +57,7 @@ export function BetaFeedbackModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-black text-[#111111]">Avis & Signalement Bêta</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#C2410C] text-white uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-[#C2410C] text-white">
                   Bêta
                 </span>
               </div>
@@ -86,7 +86,7 @@ export function BetaFeedbackModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Choix de la catégorie */}
             <div>
-              <label className="block text-[11px] font-bold text-[#666660] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#666660] mb-1.5">
                 Type de retour
               </label>
               <div className="grid grid-cols-4 gap-1.5 text-xs">
@@ -118,7 +118,7 @@ export function BetaFeedbackModal({
             {/* Note satisfaction rapide */}
             {category === "satisfaction" && (
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#666660] mb-1.5">
                   Votre note globale sur la fluidité (1 à 5 étoiles)
                 </label>
                 <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function BetaFeedbackModal({
 
             {/* Message */}
             <div>
-              <label className="block text-[11px] font-bold text-[#666660] uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-[#666660] mb-1">
                 Description de votre observation
               </label>
               <textarea

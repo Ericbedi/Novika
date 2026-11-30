@@ -180,7 +180,7 @@ export function TrackingClient({ token, initialOrder }: TrackingClientProps) {
               </div>
             )}
             <div className="min-w-0">
-              <span className="text-[11px] font-semibold tracking-wider text-[#888880] uppercase block">
+              <span className="text-xs font-semibold text-[#888880] block">
                 Suivi de livraison
               </span>
               <h1 className="text-lg sm:text-xl font-black text-[#111111] truncate">
@@ -275,7 +275,7 @@ export function TrackingClient({ token, initialOrder }: TrackingClientProps) {
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 space-y-2">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-950">
+                <span className="text-xs font-bold text-amber-950">
                   Preuve de livraison
                 </span>
               </div>
@@ -317,7 +317,7 @@ export function TrackingClient({ token, initialOrder }: TrackingClientProps) {
         {/* 3. Frise Chronologique Étape par Étape (Prompt 05-T # Frise des statuts) */}
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-black/[0.08] shadow-sm space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-[#111111] uppercase tracking-wider">
+            <h2 className="text-sm font-extrabold text-[#111111]">
               Acheminement du colis
             </h2>
             <span className="text-xs text-[#888880]">6 étapes</span>
@@ -396,7 +396,7 @@ export function TrackingClient({ token, initialOrder }: TrackingClientProps) {
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-black/[0.08] shadow-sm space-y-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-[#888880]" />
-            <h2 className="text-sm font-extrabold text-[#111111] uppercase tracking-wider">
+            <h2 className="text-sm font-extrabold text-[#111111]">
               Contenu du colis ({order.items.reduce((acc, i) => acc + i.quantity, 0)} article{order.items.reduce((acc, i) => acc + i.quantity, 0) > 1 ? "s" : ""})
             </h2>
           </div>

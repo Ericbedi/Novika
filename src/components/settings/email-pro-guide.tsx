@@ -65,13 +65,13 @@ export function EmailProGuide({ storeSlug }: { storeSlug: string }) {
         <>
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#666660]">Domaine</span>
+              <span className="text-xs font-black text-[#666660]">Domaine</span>
               <select value={domain} onChange={(e) => { setDomain(e.target.value); setResult(null); }} className="w-full min-h-[44px] px-3 rounded-xl border border-black/[0.12] bg-white text-base sm:text-sm">
                 {domains.map((d) => <option key={d.id} value={d.domain}>{d.domain}</option>)}
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#666660]">Région de votre compte Zoho</span>
+              <span className="text-xs font-black text-[#666660]">Région de votre compte Zoho</span>
               <select value={region} onChange={(e) => { setRegion(e.target.value as ZohoRegion); setResult(null); }} className="w-full min-h-[44px] px-3 rounded-xl border border-black/[0.12] bg-white text-base sm:text-sm">
                 <option value="com">Mondial (zoho.com)</option>
                 <option value="eu">Europe (zoho.eu)</option>
@@ -86,7 +86,7 @@ export function EmailProGuide({ storeSlug }: { storeSlug: string }) {
               <strong>3. Ajoutez ces enregistrements chez votre registrar</strong> (là où vous avez acheté le domaine) :
               <div className="mt-2 overflow-x-auto rounded-2xl border border-black/[0.08]">
                 <table className="w-full min-w-[520px]">
-                  <thead><tr className="text-left text-[10px] font-black uppercase tracking-wider text-[#888880] bg-[#FAF8F5]"><th className="px-3 py-2">Type</th><th className="px-3 py-2">Nom</th><th className="px-3 py-2">Valeur</th><th className="px-3 py-2">Priorité</th><th className="px-3 py-2" /></tr></thead>
+                  <thead><tr className="text-left text-xs font-black text-[#888880] bg-[#FAF8F5]"><th className="px-3 py-2">Type</th><th className="px-3 py-2">Nom</th><th className="px-3 py-2">Valeur</th><th className="px-3 py-2">Priorité</th><th className="px-3 py-2" /></tr></thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.key} className="border-t border-black/[0.05]">

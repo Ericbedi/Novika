@@ -495,7 +495,7 @@ export function ProductGallery({
                   {isItemVideo ? (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-[#111111] text-white">
                       <Play className="w-5 h-5 fill-white text-white" />
-                      <span className="text-[8px] font-bold mt-0.5 uppercase tracking-wider">Vidéo</span>
+                      <span className="text-[8px] font-bold mt-0.5">Vidéo</span>
                     </div>
                   ) : item.url ? (
                     <ProductImage

@@ -60,7 +60,7 @@ function SectionEditorDrawerContent({
         {/* En-tête du panneau */}
         <div className="p-5 border-b border-black/[0.08] flex items-center justify-between bg-[#FAF8F5]">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
               Mode Édition Admin
             </span>
             <h2 className="text-base font-black text-[#111111] mt-1">{section.title}</h2>

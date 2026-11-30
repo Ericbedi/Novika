@@ -306,7 +306,7 @@ export function DepensesClient({ storeSlug }: DepensesClientProps) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 shadow-2xs">
             <div className="flex items-center justify-between text-rose-900">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Dépenses</span>
+              <span className="text-xs font-bold">Total Dépenses</span>
               <TrendingDown className="h-4 w-4 text-rose-600" />
             </div>
             <div className="mt-2 text-2xl font-black text-rose-950">
@@ -317,7 +317,7 @@ export function DepensesClient({ storeSlug }: DepensesClientProps) {
 
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-2xs">
             <div className="flex items-center justify-between text-emerald-900">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Revenus Encaissés</span>
+              <span className="text-xs font-bold">Total Revenus Encaissés</span>
               <TrendingUp className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-black text-emerald-950">
@@ -328,7 +328,7 @@ export function DepensesClient({ storeSlug }: DepensesClientProps) {
 
           <div className="rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">
+              <span className="text-xs font-bold">
                 Charges Récurrentes Mensuelles
               </span>
               <Clock className="h-4 w-4 text-[#111111]" />

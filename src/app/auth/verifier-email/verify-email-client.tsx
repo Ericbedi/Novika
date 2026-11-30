@@ -170,7 +170,7 @@ export function VerifyEmailClient() {
               </div>
 
               <div>
-                <label className="block text-center text-xs font-bold text-[#666660] uppercase tracking-wider mb-2">
+                <label className="block text-center text-xs font-bold text-[#666660] mb-2">
                   Code de sécurité (6 chiffres)
                 </label>
                 <input

@@ -69,7 +69,7 @@ export function SectionWrapper({
             onClick={onEdit}
             className="border-2 border-dashed border-amber-400/80 bg-amber-50/50 rounded-3xl p-8 text-center space-y-2 cursor-pointer hover:bg-amber-100/50 transition-all shadow-xs"
           >
-            <div className="text-xs font-black text-amber-900 uppercase tracking-wider">
+            <div className="text-xs font-black text-amber-900">
               + Configurer {sectionName || "cette section"}
             </div>
             <p className="text-xs text-amber-800/90 max-w-md mx-auto">

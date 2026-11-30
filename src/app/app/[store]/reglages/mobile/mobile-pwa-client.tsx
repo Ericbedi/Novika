@@ -243,7 +243,7 @@ export function MobilePwaClient({ storeSlug }: MobilePwaClientProps) {
         {/* Liste des actions en attente */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-black text-[#666660]">
               Actions locales en file d&apos;attente ({offlineQueue.length})
             </span>
             <span className="text-[10px] text-[#888880] flex items-center gap-1">

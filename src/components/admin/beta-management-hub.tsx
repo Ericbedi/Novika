@@ -254,7 +254,7 @@ export function BetaManagementHub() {
       {activeTab === "requests" && (
         <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-black/[0.06] flex items-center justify-between bg-[#FAF8F5]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <span className="text-xs font-bold text-[#111111]">
               File d'approbation (Adresses avec OTP confirmé)
             </span>
             <div className="flex items-center gap-2 text-xs">
@@ -324,7 +324,7 @@ export function BetaManagementHub() {
       {activeTab === "invitations" && (
         <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-black/[0.06] bg-[#FAF8F5]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <span className="text-xs font-bold text-[#111111]">
               Invitations distribuées (En attente d'activation par l'invité)
             </span>
           </div>
@@ -386,7 +386,7 @@ export function BetaManagementHub() {
       {activeTab === "activated" && (
         <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-black/[0.06] bg-[#FAF8F5]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <span className="text-xs font-bold text-[#111111]">
               Vendeurs ayant finalisé leur inscription
             </span>
           </div>
@@ -413,7 +413,7 @@ export function BetaManagementHub() {
       {activeTab === "rejected" && (
         <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs overflow-hidden">
           <div className="p-4 border-b border-black/[0.06] bg-[#FAF8F5]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <span className="text-xs font-bold text-[#111111]">
               Rejets, Adresses introuvables & Expirations
             </span>
           </div>
@@ -443,7 +443,7 @@ export function BetaManagementHub() {
       {activeTab === "batch" && (
         <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs p-5 space-y-4">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h3 className="text-xs font-bold text-[#111111]">
               Envoi direct d'invitations par lot
             </h3>
             <p className="text-xs text-[#666660] mt-0.5">

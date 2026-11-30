@@ -83,7 +83,7 @@ export function FeaturedProductSection({
       </div>
 
       <div className="space-y-4">
-        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">
           <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
           <span>Produit vedette</span>
         </div>

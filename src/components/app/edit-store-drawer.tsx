@@ -411,7 +411,7 @@ export function EditStoreDrawer({
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
               <Building2 className="h-4 w-4 text-[#C2410C]" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <h3 className="text-xs font-bold text-[#111111]">
                 1. Informations Générales
               </h3>
             </div>
@@ -513,7 +513,7 @@ export function EditStoreDrawer({
             <div className="flex items-center justify-between border-b border-black/[0.06] pb-2">
               <div className="flex items-center gap-2">
                 <Globe2 className="h-4 w-4 text-[#C2410C]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <h3 className="text-xs font-bold text-[#111111]">
                   2. Lien de la boutique (Slug)
                 </h3>
               </div>
@@ -579,7 +579,7 @@ export function EditStoreDrawer({
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
               <Phone className="h-4 w-4 text-[#C2410C]" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <h3 className="text-xs font-bold text-[#111111]">
                 3. Contact et Commandes COD
               </h3>
             </div>
@@ -633,7 +633,7 @@ export function EditStoreDrawer({
             <div className="flex items-center justify-between border-b border-black/[0.06] pb-2">
               <div className="flex items-center gap-2">
                 <CountryFlag code={country} width={20} height={14} />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <h3 className="text-xs font-bold text-[#111111]">
                   4. Pays d'Opération et Devise
                 </h3>
               </div>
@@ -705,7 +705,7 @@ export function EditStoreDrawer({
           <div className="space-y-3">
             <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
               <RotateCcw className="h-4 w-4 text-[#C2410C]" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <h3 className="text-xs font-bold text-[#111111]">
                 5. Statut d'Activité
               </h3>
             </div>

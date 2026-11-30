@@ -23,7 +23,7 @@ export function StorePreparationScreen({
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#888880] px-3 py-1 rounded-full bg-black/[0.04]">
+          <span className="text-xs font-bold text-[#888880] px-3 py-1 rounded-full bg-black/[0.04]">
             {storeName}
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">

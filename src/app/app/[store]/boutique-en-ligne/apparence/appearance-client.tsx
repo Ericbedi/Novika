@@ -108,7 +108,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Bannières d&apos;accueil ({banners.filter((b) => b.imageUrl).length}/5)</h2>
+          <h2 className="text-xs font-black text-[#666660]">Bannières d&apos;accueil ({banners.filter((b) => b.imageUrl).length}/5)</h2>
           <button type="button" onClick={addBanner} disabled={banners.length >= 5} className="min-h-[40px] px-3 rounded-xl bg-[#111111] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer">
             <ImagePlus className="h-4 w-4" /> Ajouter une bannière
           </button>
@@ -140,7 +140,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Autres images</h2>
+        <h2 className="text-xs font-black text-[#666660]">Autres images</h2>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => setPicker({ kind: "logo" })} className="relative aspect-[16/9] rounded-xl border border-dashed border-black/[0.2] bg-white overflow-hidden flex items-center justify-center text-[11px] font-bold text-[#666660] cursor-pointer">
             {cfg.header?.logoUrl ? (
@@ -162,7 +162,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Styles prêts à l&apos;emploi</h2>
+        <h2 className="text-xs font-black text-[#666660]">Styles prêts à l&apos;emploi</h2>
         <div className="grid grid-cols-3 gap-2">
           {PRESETS.map((p) => (
             <button
@@ -179,7 +179,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Police</h2>
+        <h2 className="text-xs font-black text-[#666660]">Police</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {HOME_FONTS.map((f) => (
             <button
@@ -196,7 +196,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Couleur principale de la boutique</h2>
+        <h2 className="text-xs font-black text-[#666660]">Couleur principale de la boutique</h2>
         <p className="text-[11px] text-[#666660]">Choisissez la couleur de votre marque : elle s&apos;applique à la bannière défilante, aux boutons, aux choix de variantes et au formulaire de commande, sur mobile et ordinateur.</p>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {SUGGESTED_PRIMARIES.map((c) => {
@@ -236,7 +236,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Bandeau d&apos;annonce</h2>
+        <h2 className="text-xs font-black text-[#666660]">Bandeau d&apos;annonce</h2>
         <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
           <input type="checkbox" className="h-5 w-5 accent-emerald-600" checked={ann.isEnabled !== false} onChange={(e) => set({ announcementBar: { ...ann, isEnabled: e.target.checked } })} />
           Afficher le bandeau en haut de la vitrine
@@ -250,7 +250,7 @@ export function AppearanceClient({ storeSlug }: { storeSlug: string }) {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-black uppercase tracking-wide text-[#666660]">Avis dans le bandeau ({reviews.length}/10)</h2>
+          <h2 className="text-xs font-black text-[#666660]">Avis dans le bandeau ({reviews.length}/10)</h2>
           <button type="button" onClick={addReview} disabled={reviews.length >= 10} className="min-h-[40px] px-3 rounded-xl bg-[#111111] text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
             Ajouter un avis
           </button>

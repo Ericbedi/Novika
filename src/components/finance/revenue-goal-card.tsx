@@ -179,7 +179,7 @@ export function RevenueGoalCard({
       {/* Ligne d'analyse d'allure et projection */}
       <div className="p-3 rounded-xl bg-[#FAF8F5] border border-black/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div>
-          <span className="text-[#888880] block text-[10px] uppercase font-bold">Temps restant</span>
+          <span className="text-[#888880] block text-xs font-bold">Temps restant</span>
           <span className="font-bold text-[#111111] flex items-center gap-1 mt-0.5">
             <Clock className="h-3.5 w-3.5 text-[#666660]" />
             <span>{pace.daysRemaining} jours restants</span>
@@ -187,14 +187,14 @@ export function RevenueGoalCard({
         </div>
 
         <div>
-          <span className="text-[#888880] block text-[10px] uppercase font-bold">Rythme nécessaire</span>
+          <span className="text-[#888880] block text-xs font-bold">Rythme nécessaire</span>
           <span className="font-bold text-[#111111] mt-0.5 block font-mono">
             {formatAmount(pace.requiredDailyRate)} {currency} / j
           </span>
         </div>
 
         <div>
-          <span className="text-[#888880] block text-[10px] uppercase font-bold">Projection fin de mois</span>
+          <span className="text-[#888880] block text-xs font-bold">Projection fin de mois</span>
           <span className="font-bold text-emerald-800 mt-0.5 block font-mono">
             {formatAmount(progress.projectedTotal)} {currency} ({progress.projectedPercent}%)
           </span>

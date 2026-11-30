@@ -1202,7 +1202,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
       {/* ======================================================== */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+          <span className="text-xs font-bold text-[#7A7A7A]">
             Indicateurs de performance (commandes livrées)
           </span>
 
@@ -1578,7 +1578,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
           <div className="hidden sm:block overflow-x-hidden">
             <table className="w-full text-left border-collapse" id="table-products-list">
               <thead>
-                <tr className="border-b border-[#E6E0D4] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-wider text-[#7A7A7A]">
+                <tr className="border-b border-[#E6E0D4] bg-[#FAF8F5] text-xs font-bold text-[#7A7A7A]">
                   <th className="py-3.5 pl-5 pr-2 w-8">
                     <input
                       type="checkbox"
@@ -2588,22 +2588,22 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-0.5">
-                <span className="text-[10px] font-bold text-[#7A7A7A] uppercase">Total analysé</span>
+                <span className="text-xs font-bold text-[#7A7A7A]">Total analysé</span>
                 <p className="text-xl font-black text-[#111111]">{syncReport.total_received}</p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 space-y-0.5">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase">Insérés en base</span>
+                <span className="text-xs font-bold text-emerald-800">Insérés en base</span>
                 <p className="text-xl font-black text-emerald-700">{syncReport.synced_count}</p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200/80 space-y-0.5">
-                <span className="text-[10px] font-bold text-blue-800 uppercase">Déjà en base</span>
+                <span className="text-xs font-bold text-blue-800">Déjà en base</span>
                 <p className="text-xl font-black text-blue-700">{syncReport.existing_count}</p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 space-y-0.5">
-                <span className="text-[10px] font-bold text-rose-800 uppercase">Erreurs</span>
+                <span className="text-xs font-bold text-rose-800">Erreurs</span>
                 <p className="text-xl font-black text-rose-700">{syncReport.error_count}</p>
               </div>
             </div>

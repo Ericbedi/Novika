@@ -192,7 +192,7 @@ export default function SearchPage({
       {query.trim() === "" ? (
         /* État initial : Suggestions populaires */
         <div className="p-8 rounded-3xl bg-white border border-black/[0.08] space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-black uppercase text-[#888880] tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-black text-[#888880]">
             <Sparkles className="w-4 h-4 text-amber-500" />
             <span>Recherches fréquentes</span>
           </div>
@@ -243,7 +243,7 @@ export default function SearchPage({
           {/* Produits correspondants */}
           {(activeTab === "all" || activeTab === "products") && matchedProducts.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-xs font-black uppercase text-[#888880] tracking-wider">
+              <h2 className="text-xs font-black text-[#888880]">
                 Produits ({matchedProducts.length})
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -263,7 +263,7 @@ export default function SearchPage({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="text-[10px] font-bold uppercase text-[#888880] block truncate">
+                      <span className="text-xs font-bold text-[#888880] block truncate">
                         {p.category}
                       </span>
                       <h3 className="text-xs font-black text-[#111111] truncate group-hover:text-emerald-700">
@@ -290,7 +290,7 @@ export default function SearchPage({
           {/* Articles de blog correspondants */}
           {(activeTab === "all" || activeTab === "blog") && matchedBlogPosts.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-xs font-black uppercase text-[#888880] tracking-wider">
+              <h2 className="text-xs font-black text-[#888880]">
                 Articles du Blog ({matchedBlogPosts.length})
               </h2>
               <div className="space-y-2">
@@ -315,7 +315,7 @@ export default function SearchPage({
           {/* Pages d'information correspondantes */}
           {(activeTab === "all" || activeTab === "pages") && matchedPages.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-xs font-black uppercase text-[#888880] tracking-wider">
+              <h2 className="text-xs font-black text-[#888880]">
                 Pages d'information ({matchedPages.length})
               </h2>
               <div className="space-y-2">

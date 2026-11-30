@@ -56,7 +56,7 @@ export function DataTable<T>({
       <div className="hidden md:block overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-black/[0.06] bg-[#F3EFE6]/70 text-xs font-bold uppercase tracking-wider text-[#666660]">
+            <thead className="border-b border-black/[0.06] bg-[#F3EFE6]/70 text-xs font-bold text-[#666660]">
               <tr>
                 {columns.map((col) => (
                   <th key={col.key} className={cn("px-4 py-3.5", col.className)}>

@@ -559,7 +559,7 @@ export function RichDescriptionEditor({
     const theadRow = table.querySelector("thead tr");
     if (theadRow) {
       const th = document.createElement("th");
-      th.className = "p-2.5 border-r border-[#E6E0D4] font-bold text-xs uppercase";
+      th.className = "p-2.5 border-r border-[#E6E0D4] font-bold text-xs";
       th.innerHTML = "Colonne";
       theadRow.appendChild(th);
     }

@@ -41,7 +41,7 @@ export function FeaturedBlogPostsSection({
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-emerald-800">
+          <div className="inline-flex items-center gap-1 text-xs font-black text-emerald-800">
             <BookOpen className="w-3 h-3" />
             <span>Blog & Conseils</span>
           </div>

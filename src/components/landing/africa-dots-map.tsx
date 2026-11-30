@@ -35,7 +35,7 @@ export function AfricaDotsMap() {
     <div className="bg-white rounded-3xl border border-black/[0.08] shadow-sm p-6 sm:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] block mb-1">
+          <span className="text-xs font-bold text-[#C2410C] block mb-1">
             Réseau Logistique COD
           </span>
           <h3 className="text-lg sm:text-xl font-black text-[#111111] tracking-tight">

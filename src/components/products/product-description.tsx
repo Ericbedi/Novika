@@ -89,7 +89,7 @@ export function ProductDescription({
         // Tableaux responsives avec défilement horizontal automatique sur mobile
         "[&_table]:w-full [&_table]:border-collapse [&_table]:my-5 [&_table]:text-left [&_table]:text-xs sm:[&_table]:text-sm",
         "[&_thead]:bg-[#F9F7F2] [&_thead]:border-b-2 [&_thead]:border-[#E6E0D4]",
-        "[&_th]:py-3 [&_th]:px-3.5 [&_th]:font-bold [&_th]:text-[#111111] [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-[11px]",
+        "[&_th]:py-3 [&_th]:px-3.5 [&_th]:font-bold [&_th]:text-[#111111] [&_th]: [&_th]: [&_th]:text-xs",
         "[&_td]:py-2.5 [&_td]:px-3.5 [&_td]:border-b [&_td]:border-[#E6E0D4]/70",
         "[&_tr:last-child>td]:border-b-0",
         "[&_tbody>tr:hover]:bg-[#FAF8F5]/60",

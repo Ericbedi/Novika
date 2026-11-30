@@ -297,7 +297,7 @@ export function ProductCanonicalDetailPageClient({
           </div>
 
           <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100/60 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-black text-amber-800 bg-amber-100/60 px-2.5 py-1 rounded-full">
               Non disponible
             </span>
             <h1 className="text-xl sm:text-2xl font-black text-[#111111] tracking-tight">
@@ -384,7 +384,7 @@ export function ProductCanonicalDetailPageClient({
           </div>
 
           <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#C2410C] bg-orange-100/60 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-black text-[#C2410C] bg-orange-100/60 px-2.5 py-1 rounded-full">
               Disponibilité
             </span>
             <h1 className="text-xl sm:text-2xl font-black text-[#111111] tracking-tight">

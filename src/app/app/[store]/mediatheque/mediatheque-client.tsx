@@ -284,15 +284,15 @@ export function MediathequeClient({ storeSlug }: MediathequeClientProps) {
           <div className="grid grid-cols-3 gap-2 text-center pt-2">
             <div className="p-2 bg-white rounded-xl border border-blue-100">
               <div className="text-lg font-black text-blue-900">{migrationReport.totalScanned}</div>
-              <div className="text-[10px] text-blue-600 uppercase font-bold">Examinées</div>
+              <div className="text-xs text-blue-600 font-bold">Examinées</div>
             </div>
             <div className="p-2 bg-white rounded-xl border border-blue-100">
               <div className="text-lg font-black text-emerald-700">{migrationReport.migrated}</div>
-              <div className="text-[10px] text-emerald-600 uppercase font-bold">Rapatriées</div>
+              <div className="text-xs text-emerald-600 font-bold">Rapatriées</div>
             </div>
             <div className="p-2 bg-white rounded-xl border border-blue-100">
               <div className="text-lg font-black text-rose-700">{migrationReport.failed}</div>
-              <div className="text-[10px] text-rose-600 uppercase font-bold">Échecs</div>
+              <div className="text-xs text-rose-600 font-bold">Échecs</div>
             </div>
           </div>
         </div>
@@ -410,7 +410,7 @@ export function MediathequeClient({ storeSlug }: MediathequeClientProps) {
             <>
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-[#111111]">Détails du fichier</h3>
-                <span className="text-[11px] font-bold text-stone-500 uppercase">{selectedItem.mimeType.replace("image/", "")}</span>
+                <span className="text-xs font-bold text-stone-500">{selectedItem.mimeType.replace("image/", "")}</span>
               </div>
 
               {/* Aperçu grand format */}
@@ -492,7 +492,7 @@ export function MediathequeClient({ storeSlug }: MediathequeClientProps) {
                         <span className="font-bold text-[#111111] truncate max-w-[160px]">
                           {use.title || use.id}
                         </span>
-                        <span className="text-[10px] font-bold text-stone-500 uppercase px-1.5 py-0.5 rounded bg-white border border-[#E6E0D4]">
+                        <span className="text-xs font-bold text-stone-500 px-1.5 py-0.5 rounded bg-white border border-[#E6E0D4]">
                           {use.type}
                         </span>
                       </div>

@@ -331,7 +331,7 @@ export function ActiviteClient({ storeSlug }: ActiviteClientProps) {
           <div className="rounded-3xl border border-black/[0.08] bg-white overflow-hidden shadow-2xs">
             <div className="p-4 border-b border-black/[0.06] bg-[#FAF8F5] flex items-center justify-between">
               <div>
-                <h3 className="font-black text-xs uppercase tracking-wider text-[#111111]">
+                <h3 className="font-black text-xs text-[#111111]">
                   Gestion des Jetons d'Invitation à Usage Unique
                 </h3>
                 <p className="text-[11px] text-[#666660]">

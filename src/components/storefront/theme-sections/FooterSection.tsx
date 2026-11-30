@@ -50,7 +50,7 @@ export function FooterSection({
           {/* Colonne 2 : Navigation */}
           {validLinks.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-wider opacity-60">Navigation</h4>
+              <h4 className="text-xs font-black opacity-60">Navigation</h4>
               <ul className="space-y-2 text-xs font-bold">
                 {validLinks.map((link) => (
                   <li key={link.id}>
@@ -68,7 +68,7 @@ export function FooterSection({
 
           {/* Colonne 3 : Sécurité & Paiement COD */}
           <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider opacity-60">
+            <h4 className="text-xs font-black opacity-60">
               Garantie & Règlements
             </h4>
             <div className="space-y-2 text-xs font-medium opacity-80">

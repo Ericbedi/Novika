@@ -48,7 +48,7 @@ export default function NotFound() {
           </div>
 
           <div className="space-y-2">
-            <span className="font-mono text-xs font-black uppercase tracking-wider text-[#888880]">
+            <span className="font-mono text-xs font-black text-[#888880]">
               Erreur 404
             </span>
             <h1 className="text-2xl font-black tracking-tight text-[#111111]">

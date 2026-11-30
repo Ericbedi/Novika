@@ -547,7 +547,7 @@ export function StoreWizard() {
                 </div>
 
                 <div className="rounded-2xl border border-black/[0.08] p-4 bg-[#FAF8F5]">
-                  <div className="text-[10px] uppercase tracking-wider text-[#9A9A94] mb-1.5">Aperçu</div>
+                  <div className="text-xs text-[#9A9A94] mb-1.5">Aperçu</div>
                   <div className={cn("text-lg text-[#111111]", styleDef.titleClass)}>{name.trim() || "Ma boutique"}</div>
                   <div className="text-xs text-[#666660] mb-3">{what.trim() || "Mes produits"}</div>
                   <span className="inline-block px-4 py-2 text-xs font-bold" style={{ background: color, color: brandText, borderRadius: styleDef.radius }}>

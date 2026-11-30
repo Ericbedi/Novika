@@ -219,7 +219,7 @@ export function PlatformAdminClient() {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#AAAAAA] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#AAAAAA] mb-1.5">
                 Code Authenticator (6 chiffres)
               </label>
               <input
@@ -268,7 +268,7 @@ export function PlatformAdminClient() {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-black text-sm tracking-tight">AfriBuilder Platform Admin</span>
-              <span className="px-2 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-950 text-rose-300 border border-rose-800">
+              <span className="px-2 py-0.2 rounded-full text-xs font-black bg-rose-950 text-rose-300 border border-rose-800">
                 Super Admin
               </span>
             </div>
@@ -414,7 +414,7 @@ export function PlatformAdminClient() {
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] bg-orange-50 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-[#C2410C] bg-orange-50 px-2 py-0.5 rounded-full">
                         {flag.category}
                       </span>
                       <span className="font-mono text-[10px] text-[#888880]">
@@ -552,7 +552,7 @@ export function PlatformAdminClient() {
         {activeTab === "invitations" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-black/[0.08] space-y-4 shadow-sm">
-              <h3 className="text-xs font-black text-[#111111] uppercase tracking-wider pb-2 border-b border-black/[0.06]">
+              <h3 className="text-xs font-black text-[#111111] pb-2 border-b border-black/[0.06]">
                 Générer un Code d'Invitation Bêta
               </h3>
               <form onSubmit={handleCreateInvitation} className="space-y-3.5">
@@ -566,7 +566,7 @@ export function PlatformAdminClient() {
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value.toUpperCase())}
                     placeholder="Ex: VIP-DAKAR-2026"
-                    className="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-black/10 bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-black uppercase"
+                    className="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-black/10 bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-black"
                   />
                 </div>
 
@@ -624,7 +624,7 @@ export function PlatformAdminClient() {
             </div>
 
             <div className="lg:col-span-7 p-5 rounded-2xl bg-white border border-black/[0.08] space-y-3 shadow-sm">
-              <h3 className="text-xs font-black text-[#111111] uppercase tracking-wider pb-2 border-b border-black/[0.06]">
+              <h3 className="text-xs font-black text-[#111111] pb-2 border-b border-black/[0.06]">
                 Codes d'Invitation Actifs ({invitations.length})
               </h3>
 
@@ -674,7 +674,7 @@ export function PlatformAdminClient() {
         {activeTab === "waitlist" && (
           <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-4 shadow-sm">
             <div className="flex items-center justify-between pb-2 border-b border-black/[0.06]">
-              <h3 className="text-xs font-black text-[#111111] uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#111111]">
                 Candidats inscrits sur liste d'attente ({waitlist.length})
               </h3>
               <span className="text-xs text-[#666660]">
@@ -685,7 +685,7 @@ export function PlatformAdminClient() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-black/[0.08] text-[10px] uppercase font-bold text-[#888880]">
+                  <tr className="border-b border-black/[0.08] text-xs font-bold text-[#888880]">
                     <th className="py-2.5">Nom & Contact</th>
                     <th>Pays</th>
                     <th>Secteur</th>
@@ -744,7 +744,7 @@ export function PlatformAdminClient() {
         {activeTab === "audit" && (
           <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-4 shadow-sm">
             <div className="flex items-center justify-between pb-2 border-b border-black/[0.06]">
-              <h3 className="text-xs font-black text-[#111111] uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#111111]">
                 Journal d'Audit Immuable de la Plateforme (Sans PII)
               </h3>
               <span className="text-xs text-[#666660]">

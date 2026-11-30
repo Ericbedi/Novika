@@ -270,7 +270,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
       {/* ======================================================== */}
       <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+          <h2 className="text-xs font-bold text-[#111111]">
             Progression des Visiteurs dans l'Entonnoir
           </h2>
           <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
@@ -346,7 +346,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+          <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600" />
             <span>Abandon par Champ de Saisie</span>
           </h2>
@@ -386,7 +386,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
         {/* 3. PERFORMANCE PAR SOURCE DE TRAFIC (Meta vs TikTok)     */}
         {/* ======================================================== */}
         <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+          <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-emerald-600" />
             <span>Rentabilité par Source de Trafic</span>
           </h2>

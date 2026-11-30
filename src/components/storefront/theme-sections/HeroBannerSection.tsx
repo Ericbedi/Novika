@@ -125,7 +125,7 @@ export function HeroBannerSection({
       >
         {badgeText && (
           <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black tracking-wide uppercase shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black shadow-xs"
             style={{
               backgroundColor: hasImage ? "rgba(255,255,255,0.2)" : palette.accent,
               color: hasImage ? "#FFFFFF" : "#FFFFFF",

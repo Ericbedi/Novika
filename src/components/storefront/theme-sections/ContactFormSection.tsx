@@ -88,7 +88,7 @@ export function ContactFormSection({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1 opacity-70">
+              <label className="block text-xs font-bold mb-1 opacity-70">
                 Votre nom complet
               </label>
               <input
@@ -101,7 +101,7 @@ export function ContactFormSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1 opacity-70">
+              <label className="block text-xs font-bold mb-1 opacity-70">
                 Numéro WhatsApp
               </label>
               <input
@@ -116,7 +116,7 @@ export function ContactFormSection({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider mb-1 opacity-70">
+            <label className="block text-xs font-bold mb-1 opacity-70">
               Votre message ou question
             </label>
             <textarea

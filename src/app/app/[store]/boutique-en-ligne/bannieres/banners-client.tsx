@@ -153,7 +153,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
             <h1 className="text-2xl font-black text-[#111111] tracking-tight">
               Bannières d'images & Carrousel
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-[#C2410C] border border-orange-200">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#C2410C] border border-orange-200">
               Vitrine
             </span>
           </div>
@@ -230,7 +230,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
           {/* Liste des diapositives de l'emplacement */}
           <div className="p-4 rounded-2xl bg-white border border-black/[0.08] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#111111]">
                 Diapositives ({placementSlides.length} / 5)
               </span>
               <button
@@ -306,7 +306,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
           {/* Éditeur de la diapositive active */}
           {activeSlide && (
             <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-4">
-              <h3 className="text-xs font-bold text-[#111111] uppercase tracking-wider pb-2 border-b border-black/[0.08]">
+              <h3 className="text-xs font-bold text-[#111111] pb-2 border-b border-black/[0.08]">
                 Contenu & Visuel de la diapositive
               </h3>
 
@@ -451,7 +451,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
           {/* Bibliothèque média & Quota */}
           <div className="p-4 rounded-2xl bg-white border border-black/[0.08] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#111111]">
                 Bibliothèque Média & Quota de stockage
               </span>
               <span className="text-[11px] font-bold text-[#666660]">
@@ -492,7 +492,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
         {/* Colonne Droite : Aperçu en Direct Bureau & Mobile (5 colonnes) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
               <Eye className="h-4 w-4 text-[#888880]" />
               <span>Aperçu de la bannière</span>
             </div>

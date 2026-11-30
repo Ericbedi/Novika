@@ -231,7 +231,7 @@ export function CaisseClient({ storeSlug }: CaisseClientProps) {
           {/* 1. Trésorerie Globale */}
           <div className="rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Trésorerie Totale</span>
+              <span className="text-xs font-bold">Trésorerie Totale</span>
               <Wallet className="h-4 w-4 text-[#111111]" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -243,7 +243,7 @@ export function CaisseClient({ storeSlug }: CaisseClientProps) {
           {/* 2. Mobile Money */}
           <div className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Mobile Money</span>
+              <span className="text-xs font-bold">Mobile Money</span>
               <Smartphone className="h-4 w-4 text-amber-600" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -255,7 +255,7 @@ export function CaisseClient({ storeSlug }: CaisseClientProps) {
           {/* 3. Banque */}
           <div className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Comptes Bancaires</span>
+              <span className="text-xs font-bold">Comptes Bancaires</span>
               <Building2 className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -267,7 +267,7 @@ export function CaisseClient({ storeSlug }: CaisseClientProps) {
           {/* 4. Cash livreurs en transit */}
           <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-2xs">
             <div className="flex items-center justify-between text-amber-900">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Cash Livreurs (Transit)</span>
+              <span className="text-xs font-bold">Cash Livreurs (Transit)</span>
               <Truck className="h-4 w-4 text-amber-700" />
             </div>
             <div className="mt-2 text-2xl font-black text-amber-950">
@@ -361,7 +361,7 @@ export function CaisseClient({ storeSlug }: CaisseClientProps) {
 
                 {/* Solde du compte */}
                 <div className="bg-[#FAF8F5] rounded-xl p-3 border border-black/[0.06]">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                  <p className="text-xs font-bold text-[#666660]">
                     Solde Actuel
                   </p>
                   <p className="text-xl font-black text-[#111111] mt-0.5">

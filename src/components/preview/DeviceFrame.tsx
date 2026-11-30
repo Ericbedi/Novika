@@ -48,7 +48,7 @@ export function DeviceFrame({
               {urlLabel || "https://novika.africa/boutique"}
             </div>
           </div>
-          <div className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+          <div className="text-xs font-bold text-[#888880]">
             {width} × {height}
           </div>
         </div>

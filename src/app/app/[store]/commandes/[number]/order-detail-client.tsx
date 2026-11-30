@@ -432,7 +432,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <h3 className="text-xs font-black uppercase tracking-wider text-amber-900">
+              <h3 className="text-xs font-black text-amber-900">
                 Commande en attente de stock prioritaire
               </h3>
               <p className="text-xs text-amber-800 leading-relaxed">
@@ -478,7 +478,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
           {/* 1. Lignes de commande & Total à encaisser */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
-            <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider">
+            <h3 className="text-sm font-bold text-[#111111]">
               Articles commandés ({order.items.length})
             </h3>
 
@@ -526,7 +526,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           {/* 2. Historique des statuts horodaté (Audit Trail) */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
                 <Clock className="h-4 w-4 text-[#666660]" />
                 Historique des statuts horodaté
               </h3>
@@ -555,7 +555,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           {/* 3. Notes internes */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
                 <FileText className="h-4 w-4 text-[#666660]" />
                 Notes Internes de Closing
               </h3>
@@ -587,7 +587,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         <div className="lg:col-span-4 space-y-6">
           {/* A. Fiche Client */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
-            <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
               <User className="h-4 w-4 text-[#666660]" />
               Client & Contact
             </h3>
@@ -613,7 +613,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
             <div className="space-y-2 pt-2 border-t border-black/[0.06] text-xs">
               <div>
-                <p className="text-[10px] font-bold text-[#666660] uppercase">Pays & Ville</p>
+                <p className="text-xs font-bold text-[#666660]">Pays & Ville</p>
                 <div className="flex items-center gap-2 mt-0.5">
                   <CountryChip code={order.country} />
                   <span className="font-semibold text-[#111111]">{order.city}</span>
@@ -621,7 +621,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               </div>
 
               <div>
-                <p className="text-[10px] font-bold text-[#666660] uppercase">Adresse de livraison</p>
+                <p className="text-xs font-bold text-[#666660]">Adresse de livraison</p>
                 <p className="text-xs text-[#111111] font-medium mt-0.5 leading-relaxed bg-white p-2.5 rounded-xl border border-black/[0.06]">
                   <MapPin className="h-3.5 w-3.5 inline mr-1 text-[#666660]" />
                   {order.deliveryAddress}
@@ -633,7 +633,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           {/* B. Assignation de l'équipe (Closeuse & Livreur) */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
                 <Users className="h-4 w-4 text-[#666660]" />
                 Assignation Équipe
               </h3>
@@ -651,7 +651,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
             {/* Select Closeuse */}
             <div>
-              <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+              <label className="block text-xs font-bold text-[#666660] mb-1">
                 Closeuse responsable
               </label>
               {activeRole === "closer" || activeRole === "rider" || activeRole === "agency" ? (
@@ -680,7 +680,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
             {/* Select Livreur */}
             <div>
-              <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+              <label className="block text-xs font-bold text-[#666660] mb-1">
                 Livreur assigné
               </label>
               {activeRole === "rider" ? (
@@ -708,7 +708,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
           {/* C. Infos Campagne (UTM) */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
               <Share2 className="h-4 w-4 text-[#666660]" />
               Traçabilité Campagne (UTM)
             </h3>
@@ -743,7 +743,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-3.5"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#111111] flex items-center gap-2">
                 <ReceiptIcon className="h-4 w-4 text-[#666660]" />
                 Reçu de livraison
               </h3>
@@ -790,7 +790,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 {/* Historique des envois */}
                 {receipt.sendLogs && receipt.sendLogs.length > 0 && (
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+                    <span className="text-xs font-bold text-[#888880]">
                       Historique des envois :
                     </span>
                     <div className="space-y-1">
@@ -942,7 +942,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
                   {/* Mode de preuve configuré par la boutique */}
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-900 mb-1">
+                    <label className="block text-xs font-bold text-emerald-900 mb-1">
                       Type de preuve requis par la boutique :
                     </label>
                     <div className="grid grid-cols-3 gap-2">
@@ -1166,7 +1166,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             {/* URL de suivi (seulement si un lien existe pour cette commande) */}
             {trackingUrl && (
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                <label className="block text-xs font-bold text-[#666660]">
                   Lien public de suivi (Expire après 30 jours)
                 </label>
                 <div className="flex items-center gap-2">
@@ -1191,7 +1191,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
             {/* Message WhatsApp personnalisé */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+              <label className="block text-xs font-bold text-[#666660]">
                 Message prêt à envoyer au client
               </label>
               <div className="p-3.5 rounded-2xl bg-white border border-black/[0.08] text-xs text-[#111111] leading-relaxed whitespace-pre-wrap font-sans">

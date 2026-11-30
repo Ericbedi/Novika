@@ -231,7 +231,7 @@ export function PubliciteClient({ storeSlug }: PubliciteClientProps) {
           {/* 1. Dépense Pub Totale */}
           <div className="rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Budget Pub Dépensé</span>
+              <span className="text-xs font-bold">Budget Pub Dépensé</span>
               <Megaphone className="h-4 w-4 text-[#111111]" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -243,7 +243,7 @@ export function PubliciteClient({ storeSlug }: PubliciteClientProps) {
           {/* 2. Commandes Livrées Réelles */}
           <div className="rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xs">
             <div className="flex items-center justify-between text-[#666660]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Commandes Livrées</span>
+              <span className="text-xs font-bold">Commandes Livrées</span>
               <Truck className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -255,7 +255,7 @@ export function PubliciteClient({ storeSlug }: PubliciteClientProps) {
           {/* 3. CPA Réel Moyen (pub / livrées) */}
           <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 shadow-2xs">
             <div className="flex items-center justify-between text-blue-900">
-              <span className="text-[11px] font-bold uppercase tracking-wider">CPA Réel Moyen</span>
+              <span className="text-xs font-bold">CPA Réel Moyen</span>
               <Percent className="h-4 w-4 text-blue-700" />
             </div>
             <div className="mt-2 text-2xl font-black text-blue-950">
@@ -267,7 +267,7 @@ export function PubliciteClient({ storeSlug }: PubliciteClientProps) {
           {/* 4. ROAS Net */}
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-2xs">
             <div className="flex items-center justify-between text-emerald-900">
-              <span className="text-[11px] font-bold uppercase tracking-wider">ROAS Net Livré</span>
+              <span className="text-xs font-bold">ROAS Net Livré</span>
               <TrendingUp className="h-4 w-4 text-emerald-700" />
             </div>
             <div className="mt-2 text-2xl font-black text-emerald-950">
@@ -284,7 +284,7 @@ export function PubliciteClient({ storeSlug }: PubliciteClientProps) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#111111]" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-[#111111]">
+              <h3 className="font-bold text-xs text-[#111111]">
                 Performance & Part par Plateforme Publicitaire
               </h3>
             </div>

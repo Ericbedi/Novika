@@ -28,7 +28,7 @@ export function RichTextSection({ settings, palette }: RichTextSectionProps) {
     >
       {badge && (
         <span
-          className="inline-flex px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-2xs"
+          className="inline-flex px-3 py-1 rounded-full text-xs font-black shadow-2xs"
           style={{
             backgroundColor: `${palette.accent}20`,
             color: palette.accent,

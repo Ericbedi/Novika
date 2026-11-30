@@ -362,7 +362,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Approvisionnements & Importations
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#1F3A26]/[0.05] text-[#111111]">
@@ -400,7 +400,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
       {/* 5 COMPTEURS SOURCING (Section C1 : En stock, En attente, Commandés, Expédiés, Coût total) */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             En stock
           </span>
           <div className="mt-1 text-xl font-black text-[#111111]">
@@ -410,7 +410,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             En attente du fournisseur
           </span>
           <div className="mt-1 text-xl font-black text-amber-700">
@@ -420,7 +420,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             Commandés
           </span>
           <div className="mt-1 text-xl font-black text-blue-700">
@@ -430,7 +430,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             Expédiés
           </span>
           <div className="mt-1 text-xl font-black text-purple-700">
@@ -440,7 +440,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-3.5 shadow-2xs col-span-2 sm:col-span-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             Coût total
           </span>
           <div className="mt-1 text-xl font-black text-[#111111]">
@@ -461,7 +461,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
       {/* INDICATEURS EN HAUT */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             Commandes en Transit / Cours
           </span>
           <div className="mt-2 flex items-baseline gap-2">
@@ -474,7 +474,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#666660] block">
+          <span className="text-xs font-bold text-[#666660] block">
             Total Frais d'Approche
           </span>
           <div className="mt-2 flex items-baseline gap-2">
@@ -486,7 +486,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
         </div>
 
         <div className="rounded-[20px] border border-black/[0.08] bg-emerald-50/70 border-emerald-200/60 p-5 shadow-2xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
+          <span className="text-xs font-bold text-emerald-800 block">
             Règle de Réception & PUMP
           </span>
           <div className="mt-2 text-xs font-bold text-emerald-950">
@@ -706,14 +706,14 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
 
                 {/* Tableau des Articles & Prorata Frais d'Approche */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#666660] mb-2.5">
+                  <h3 className="text-xs font-bold text-[#666660] mb-2.5">
                     Articles Commandés & Coût Réel Rendu (PUMP)
                   </h3>
 
                   <div className="rounded-xl border border-black/[0.08] bg-white overflow-hidden">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-black/[0.08] bg-black/[0.02] text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                        <tr className="border-b border-black/[0.08] bg-black/[0.02] text-xs font-bold text-[#666660]">
                           <th className="py-2.5 pl-4 pr-2">Article</th>
                           <th className="py-2.5 px-3">Qté Cmd / Reçue</th>
                           <th className="py-2.5 px-3">Coût Brut</th>
@@ -793,7 +793,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
 
                   <div className="rounded-xl border border-black/[0.06] bg-[#1F3A26] text-white p-4 space-y-2 flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-white/70 block mb-1">
+                      <span className="text-xs font-bold text-white/70 block mb-1">
                         Montant Total Engagé
                       </span>
                       <div className="text-2xl font-black text-white">
@@ -812,7 +812,7 @@ export function PurchaseOrdersClient({ storeSlug }: PurchaseOrdersClientProps) {
 
                 {/* Historique des événements du bon */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#666660] mb-2.5">
+                  <h3 className="text-xs font-bold text-[#666660] mb-2.5">
                     Historique & Événements
                   </h3>
                   <div className="space-y-2">

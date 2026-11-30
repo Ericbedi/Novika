@@ -531,7 +531,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Closing & Relances Automatiques
             </span>
             {tabData.dueNow.length > 0 && (
@@ -638,7 +638,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-black/[0.06] text-[#888880] text-[10px] uppercase tracking-wider">
+                <tr className="border-b border-black/[0.06] text-[#888880] text-xs">
                   <th className="py-2.5 px-3">Closeuse</th>
                   <th className="py-2.5 px-3">Assignées</th>
                   <th className="py-2.5 px-3">Confirmées</th>
@@ -857,7 +857,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
                 {/* 5 ISSUES D'APPEL STRICTES (Prompt 05-RL) */}
                 <div className="space-y-1.5 pt-2 border-t border-black/[0.06]">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-[#888880]">
+                  <label className="block text-xs font-black text-[#888880]">
                     Issue de cet appel (Cocher une issue) :
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
@@ -1161,7 +1161,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Motif du report (Obligatoire) :
                 </label>
                 <select
@@ -1181,7 +1181,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Date prévue :
                   </label>
                   <input
@@ -1193,7 +1193,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Heure (07:00 – 18:00) :
                   </label>
                   <input
@@ -1207,7 +1207,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Note interne d&apos;appel :
                 </label>
                 <textarea
@@ -1267,7 +1267,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Motif obligatoire de refus du client :
                 </label>
                 <select
@@ -1291,7 +1291,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Précisions / Note :
                 </label>
                 <textarea
@@ -1351,7 +1351,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Nouveau numéro fourni par le client (Si correction) :
                 </label>
                 <input
@@ -1365,7 +1365,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#666660] uppercase mb-1">
+                <label className="block text-xs font-bold text-[#666660] mb-1">
                   Motif de réouverture (Journal d&apos;audit) :
                 </label>
                 <input
@@ -1417,7 +1417,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
             {/* Sélecteur rapide de modèle */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-[#666660] uppercase">
+              <label className="block text-xs font-bold text-[#666660]">
                 Changer de modèle pré-formaté :
               </label>
               <div className="grid grid-cols-2 gap-2 text-[10px]">
@@ -1474,7 +1474,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
 
             {/* Texte modifiable avant envoi */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-[#666660] uppercase">
+              <label className="block text-xs font-bold text-[#666660]">
                 Aperçu et personnalisation du message :
               </label>
               <textarea

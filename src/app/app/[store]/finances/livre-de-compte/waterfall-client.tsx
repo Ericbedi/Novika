@@ -135,7 +135,7 @@ export function WaterfallClient({ storeSlug }: WaterfallClientProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border border-black/[0.08] bg-[#FAF8F5]">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-[#111111]" />
-            <span className="text-xs font-black uppercase tracking-wider text-[#111111]">
+            <span className="text-xs font-black text-[#111111]">
               Périmètre d'analyse :
             </span>
           </div>
@@ -256,7 +256,7 @@ export function WaterfallClient({ storeSlug }: WaterfallClientProps) {
         <div className="rounded-3xl border border-black/[0.1] bg-white p-6 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.08] pb-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#666660]">
+              <span className="text-xs font-black text-[#666660]">
                 Cascade Financière & Rentabilité Réelle
               </span>
               <h2 className="text-xl font-black text-[#111111]">
@@ -324,7 +324,7 @@ export function WaterfallClient({ storeSlug }: WaterfallClientProps) {
 
             {/* SOUS-TOTAL : MARGE BRUTE */}
             <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-black/[0.03] border-l-4 border-l-emerald-600 font-sans">
-              <span className="font-black text-xs text-[#111111] uppercase tracking-wider">
+              <span className="font-black text-xs text-[#111111]">
                 = Marge Brute Commerciale
               </span>
               <div className="text-right font-mono">
@@ -378,7 +378,7 @@ export function WaterfallClient({ storeSlug }: WaterfallClientProps) {
 
             {/* SOUS-TOTAL : MARGE VARIABLE NETTE */}
             <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-black/[0.03] border-l-4 border-l-blue-600 font-sans">
-              <span className="font-black text-xs text-[#111111] uppercase tracking-wider">
+              <span className="font-black text-xs text-[#111111]">
                 = Marge Nette sur Coûts Variables
               </span>
               <div className="text-right font-mono">
@@ -417,7 +417,7 @@ export function WaterfallClient({ storeSlug }: WaterfallClientProps) {
             {/* TOTAL FINAL : BÉNÉFICE NET EN POCHE */}
             <div className="flex items-center justify-between p-5 rounded-3xl bg-[#1F3A26] text-[#FAF8F5] shadow-lg font-sans">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block">
+                <span className="text-xs font-black text-emerald-400 block">
                   RÉSULTAT NET RÉEL EN POCHE
                 </span>
                 <p className="text-xs text-[#FAF8F5]/70 mt-0.5">

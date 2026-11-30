@@ -445,7 +445,7 @@ export function ReceiptsListClient({ storeSlug }: ReceiptsListClientProps) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Info Destinataire */}
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+                    <span className="text-xs font-bold text-[#888880]">
                       Client livré
                     </span>
                     <p className="text-sm font-bold text-[#111111]">
@@ -457,7 +457,7 @@ export function ReceiptsListClient({ storeSlug }: ReceiptsListClientProps) {
 
                   {/* Articles inclus */}
                   <div className="md:col-span-2 space-y-2">
-                    <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+                    <span className="text-xs font-bold text-[#888880]">
                       Articles du reçu ({receipt.items.length})
                     </span>
 

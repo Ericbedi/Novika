@@ -174,7 +174,7 @@ export function ThemePalettePicker({
                   style={{ backgroundColor: selectedHex }}
                 />
                 <div>
-                  <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-[#111111]">
                     Couleur extraite de votre photo produit
                   </h4>
                   <p className="text-xs text-[#666660]">
@@ -195,7 +195,7 @@ export function ThemePalettePicker({
           {mode === "custom" && (
             <div className="p-5 rounded-2xl bg-white border border-black/[0.08] space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#111111] mb-1.5">
                   Code couleur hexadécimal (#RRGGBB)
                 </label>
                 <div className="flex items-center gap-3">
@@ -213,7 +213,7 @@ export function ThemePalettePicker({
                     value={customInput}
                     onChange={(e) => handleCustomChange(e.target.value)}
                     placeholder="#C2410C"
-                    className="font-mono text-sm px-3.5 py-2 rounded-xl border border-black/10 bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C2410C]/30 focus:border-[#C2410C] w-48 uppercase"
+                    className="font-mono text-sm px-3.5 py-2 rounded-xl border border-black/10 bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C2410C]/30 focus:border-[#C2410C] w-48"
                   />
                   {!isValidHexColor(customInput) && (
                     <span className="text-xs font-semibold text-red-600">
@@ -276,7 +276,7 @@ export function ThemePalettePicker({
         {/* Colonne Droite : Aperçu en Direct (5 colonnes) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
               <Eye className="h-4 w-4 text-[#888880]" />
               <span>Aperçu en direct</span>
             </div>
@@ -327,7 +327,7 @@ export function ThemePalettePicker({
                   className="p-4 rounded-2xl text-white space-y-2 shadow-xs"
                   style={{ backgroundColor: selectedHex }}
                 >
-                  <span className="text-[9px] font-bold uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full">
                     Offre Spéciale
                   </span>
                   <h5 className="text-sm font-black leading-tight">

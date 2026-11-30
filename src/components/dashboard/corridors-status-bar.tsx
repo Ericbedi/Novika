@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Zap, Globe2 } from "lucide-react";
+import { Globe2 } from "lucide-react";
 import { CountryFlagSvg } from "@/components/app/bits";
 import { cn } from "@/lib/utils";
 
@@ -71,33 +71,25 @@ export function CorridorsStatusBar({ className, storeSlug }: { className?: strin
   return (
     <div
       className={cn(
-        "rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-3 px-4 shadow-[0_2px_10px_rgba(17,17,17,0.02)] flex flex-wrap items-center justify-between gap-3",
+        "rounded-2xl border border-[color:var(--nv-line)] bg-[#FAF8F5] p-3 px-4 flex flex-wrap items-center justify-between gap-3",
         className
       )}
     >
-      <div className="flex items-center gap-2.5 shrink-0">
-        <span
-          className={cn(
-            "flex h-2.5 w-2.5 rounded-full",
-            corridors.length > 0 ? "bg-emerald-500 animate-pulse" : "bg-black/20"
-          )}
-        />
-        <span className="text-xs font-bold text-[#111111]">Corridors COD :</span>
-      </div>
+      <span className="shrink-0 text-sm font-semibold text-[color:var(--nv-ink)]">Pays actifs aujourd'hui</span>
 
       <div className="flex flex-wrap items-center gap-2">
         {corridors.length === 0 && (
-          <span className="flex items-center gap-1.5 text-xs text-[#666660]">
-            <Globe2 className="h-3.5 w-3.5" />
-            Aucun corridor actif pour le moment
+          <span className="flex items-center gap-1.5 text-sm text-[color:var(--nv-ink-soft)]">
+            <Globe2 className="h-4 w-4" aria-hidden="true" />
+            Aucune commande aujourd'hui
           </span>
         )}
         {corridors.map((c) => {
           const info = HUB_INFO[c.code] || { city: c.code, tz: "UTC" };
           const label =
             c.ordersToday > 0
-              ? `${c.ordersToday} commande${c.ordersToday > 1 ? "s" : ""} · ${c.deliveredToday} livrée${c.deliveredToday > 1 ? "s" : ""}`
-              : "0 commande aujourd'hui";
+              ? `${c.ordersToday} commande${c.ordersToday > 1 ? "s" : ""}, ${c.deliveredToday} livrée${c.deliveredToday > 1 ? "s" : ""}`
+              : "aucune commande";
           return (
             <div
               key={c.code}
@@ -106,23 +98,16 @@ export function CorridorsStatusBar({ className, storeSlug }: { className?: strin
               <CountryFlagSvg code={c.code} className="h-3.5 w-4.5" />
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#111111]">
-                  {c.code} · {info.city}
+                  {info.city}
                 </span>
                 <span className="text-[11px] text-[#666660]">({label})</span>
                 <span className="text-[11px] text-[#888880]">{localTime(info.tz, now)}</span>
               </div>
-              <span
-                className={cn("h-1.5 w-1.5 rounded-full shrink-0", c.ordersToday > 0 ? "bg-emerald-500" : "bg-black/20")}
-              />
             </div>
           );
         })}
       </div>
 
-      <div className="hidden xl:flex items-center gap-2 text-xs text-[#666660] font-medium shrink-0">
-        <Zap className="h-3.5 w-3.5 text-emerald-600" />
-        <span>Actualisé toutes les 30 s</span>
-      </div>
     </div>
   );
 }

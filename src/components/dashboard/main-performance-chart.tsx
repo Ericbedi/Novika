@@ -85,7 +85,7 @@ export function MainPerformanceChart({ data, className }: MainPerformanceChartPr
             type="button"
             onClick={() => setActiveTab("sales")}
             className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all",
+              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors",
               activeTab === "sales"
                 ? "bg-[#1F3A26] text-[#FAF8F5] font-extrabold shadow-2xs"
                 : "text-[#666660] hover:text-[#111111]"
@@ -97,7 +97,7 @@ export function MainPerformanceChart({ data, className }: MainPerformanceChartPr
             type="button"
             onClick={() => setActiveTab("volume")}
             className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all",
+              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors",
               activeTab === "volume"
                 ? "bg-[#1F3A26] text-[#FAF8F5] font-extrabold shadow-2xs"
                 : "text-[#666660] hover:text-[#111111]"
@@ -109,7 +109,7 @@ export function MainPerformanceChart({ data, className }: MainPerformanceChartPr
             type="button"
             onClick={() => setActiveTab("all")}
             className={cn(
-              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all",
+              "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors",
               activeTab === "all"
                 ? "bg-[#1F3A26] text-[#FAF8F5] font-extrabold shadow-2xs"
                 : "text-[#666660] hover:text-[#111111]"

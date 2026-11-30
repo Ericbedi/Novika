@@ -341,7 +341,7 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
                       {country.currency}
                     </span>
                     <span>{country.dialCode}</span>
-                    <span className="text-[10px] text-muted-foreground/70 uppercase">({country.code})</span>
+                    <span className="text-xs text-muted-foreground/70">({country.code})</span>
                   </div>
                 </div>
               </div>

@@ -356,7 +356,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
           <div className="h-8 w-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold">
             <FileSpreadsheet className="h-4 w-4" />
           </div>
-          <span className="text-xs font-black uppercase tracking-wider text-emerald-950">
+          <span className="text-xs font-black text-emerald-950">
             Principe d'intégration en lecture seule
           </span>
         </div>
@@ -375,7 +375,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <span
-                className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                   activeSource.status === "connected"
                     ? "bg-emerald-100 text-emerald-800 border-emerald-200"
                     : activeSource.status === "paused"
@@ -435,7 +435,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
               <div className="h-10 w-10 rounded-2xl bg-[#96bf48] text-white flex items-center justify-center">
                 <ShoppingBag className="h-5 w-5" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
                 Prochainement
               </span>
             </div>
@@ -461,7 +461,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
               <div className="h-10 w-10 rounded-2xl bg-[#9B5C8F] text-white flex items-center justify-center">
                 <ShoppingBag className="h-5 w-5" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
                 Prochainement
               </span>
             </div>
@@ -487,7 +487,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
               <div className="h-10 w-10 rounded-2xl bg-[#1F3A26] text-white flex items-center justify-center">
                 <Webhook className="h-5 w-5" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-black/5 text-[#666660]">
                 Prochainement
               </span>
             </div>
@@ -521,7 +521,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
         <div className="overflow-x-auto rounded-3xl border border-black/10 bg-white shadow-2xs">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-black/[0.08] bg-[#FAF8F5] text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+              <tr className="border-b border-black/[0.08] bg-[#FAF8F5] text-xs font-bold text-[#666660]">
                 <th className="p-4">Date & Heure</th>
                 <th className="p-4">Statut</th>
                 <th className="p-4">Lignes Lues</th>
@@ -587,7 +587,7 @@ export function IntegrationsClient({ storeSlug }: IntegrationsClientProps) {
                   <FileSpreadsheet className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                  <span className="text-xs font-bold text-emerald-800">
                     Assistant de liaison
                   </span>
                   <h3 className="text-lg font-black text-[#111111]">Connecter une Google Sheet</h3>

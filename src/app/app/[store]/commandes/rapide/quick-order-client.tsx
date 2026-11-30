@@ -159,7 +159,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
           {/* Bloc de collage de conversation */}
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-[#111111] flex items-center gap-1.5">
+              <span className="text-xs font-black text-[#111111] flex items-center gap-1.5">
                 <MessageSquare className="h-4 w-4 text-emerald-600" />
                 1. Coller la conversation du client
               </span>
@@ -240,7 +240,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 {/* Nom */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Nom du client</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Nom du client</label>
                   <input
                     type="text"
                     required
@@ -253,7 +253,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Téléphone */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Téléphone (WhatsApp)</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Téléphone (WhatsApp)</label>
                   <input
                     type="text"
                     required
@@ -266,7 +266,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Produit du catalogue */}
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Article associé au catalogue :
                   </label>
                   <select
@@ -287,7 +287,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Variante */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Variante / Pack</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Variante / Pack</label>
                   <input
                     type="text"
                     value={extractedData.variantName || ""}
@@ -299,7 +299,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Quantité */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Quantité</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Quantité</label>
                   <input
                     type="number"
                     min={1}
@@ -312,7 +312,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Ville */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Ville & Commune</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Ville & Commune</label>
                   <input
                     type="text"
                     required
@@ -325,7 +325,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
 
                 {/* Adresse / Repère */}
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Adresse ou Repère</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Adresse ou Repère</label>
                   <input
                     type="text"
                     value={extractedData.address}
@@ -364,7 +364,7 @@ export function QuickOrderClient({ storeSlug }: QuickOrderClientProps) {
         <div className="lg:col-span-5 space-y-6">
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-[#111111] flex items-center gap-1.5">
+              <span className="text-xs font-black text-[#111111] flex items-center gap-1.5">
                 <MessageSquare className="h-4 w-4 text-[#25D366]" />
                 Modèles de réponses rapides
               </span>

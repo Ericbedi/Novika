@@ -217,7 +217,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
         <div className="lg:col-span-8 space-y-6">
           {/* 1. Informations Client */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h3 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <User className="h-4 w-4 text-[#666660]" />
               Coordonnées du Client
             </h3>
@@ -306,7 +306,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
 
           {/* Détails de la commande : source */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">Détails de la commande</h3>
+            <h3 className="text-xs font-bold text-[#111111]">Détails de la commande</h3>
             <div>
               <label className="block text-xs font-semibold text-[#111111] mb-1">Source</label>
               <select
@@ -336,7 +336,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
           {/* 2. Sélection de produits dynamique */}
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+              <h3 className="text-xs font-bold text-[#111111] flex items-center gap-2">
                 <ShoppingBag className="h-4 w-4 text-[#666660]" />
                 Articles Commandés
               </h3>
@@ -362,7 +362,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
                     className="p-3.5 rounded-2xl border border-black/[0.06] bg-white space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
+                      <span className="text-xs font-bold text-[#888880]">
                         Ligne #{idx + 1}
                       </span>
                       {items.length > 1 && (
@@ -427,7 +427,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
         {/* Colonne Droite : Récapitulatif et Boutons d'enregistrement */}
         <div className="lg:col-span-4 space-y-6">
           <div className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h3 className="text-xs font-bold text-[#111111]">
               Calcul Total COD
             </h3>
 
@@ -452,7 +452,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
               </div>
 
               <div className="pt-3 border-t border-black/[0.08] flex justify-between items-center">
-                <span className="font-black text-xs text-[#111111] uppercase">À encaisser</span>
+                <span className="font-black text-xs text-[#111111]">À encaisser</span>
                 <span className="text-lg font-black text-[#111111]">
                   {formatFcfa(totalAmount)}
                 </span>

@@ -124,7 +124,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#121212] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[#121212]">
                 Mon Panier
               </h2>
               <span className="text-[11px] font-semibold text-[#666660]">

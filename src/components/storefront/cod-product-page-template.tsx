@@ -288,7 +288,7 @@ export function CodProductPageTemplate({
         <section className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="rounded-3xl border border-black/[0.08] bg-white p-6 sm:p-8 shadow-md space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              <span className="text-xs font-bold text-emerald-700">
                 Diagnostic Rapide
               </span>
               <h2 className="text-lg sm:text-xl font-black text-[#111111]">
@@ -328,7 +328,7 @@ export function CodProductPageTemplate({
           <div className="rounded-3xl bg-[#111111] text-[#FAF8F5] p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 pb-6">
               <div className="text-center sm:text-left">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                <span className="text-xs font-bold text-emerald-400">
                   Fiabilité & Statistiques certifiées
                 </span>
                 <h2 className="text-xl font-black text-white">Adopté par des milliers de clients en Afrique de l'Ouest</h2>
@@ -369,7 +369,7 @@ export function CodProductPageTemplate({
       {/* 6. PROMESSE DU PRODUIT */}
       {promiseSection && (
         <section className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">
+          <span className="text-xs font-bold text-emerald-700">
             Notre Engagement
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-[#111111] leading-snug">
@@ -387,7 +387,7 @@ export function CodProductPageTemplate({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
             {/* Le problème */}
             <div className="p-6 rounded-3xl bg-rose-50/60 border border-rose-200/80 space-y-4">
-              <span className="text-xs font-black uppercase tracking-wider text-rose-800">
+              <span className="text-xs font-black text-rose-800">
                 Le Problème
               </span>
               <ul className="space-y-3 text-xs text-rose-950">
@@ -402,7 +402,7 @@ export function CodProductPageTemplate({
 
             {/* La solution */}
             <div className="p-6 rounded-3xl bg-emerald-50/60 border border-emerald-200/80 space-y-4">
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-800">
+              <span className="text-xs font-black text-emerald-800">
                 La Solution AfriBuilder
               </span>
               <p className="text-xs text-emerald-950 leading-relaxed">
@@ -417,7 +417,7 @@ export function CodProductPageTemplate({
       {benefitsSection && (
         <section className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="text-center space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Pourquoi nous choisir</span>
+            <span className="text-xs font-bold text-emerald-700">Pourquoi nous choisir</span>
             <h2 className="text-xl font-black text-[#111111]">6 Bénéfices concrets pour votre quotidien</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -597,7 +597,7 @@ export function CodProductPageTemplate({
       {repeatFormSection && (
         <section className="max-w-2xl mx-auto px-4 sm:px-6 pt-4">
           <div className="text-center mb-6 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Dernière étape</span>
+            <span className="text-xs font-bold text-emerald-700">Dernière étape</span>
             <h2 className="text-xl font-black text-[#111111]">Recevez votre colis à domicile</h2>
           </div>
           <StandardOrderForm
@@ -645,7 +645,7 @@ export function CodProductPageTemplate({
             ) : (
               <form onSubmit={handleReviewSubmit} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Jeton ou N° de commande livrée <span className="text-rose-600">*</span>
                   </label>
                   <input
@@ -663,7 +663,7 @@ export function CodProductPageTemplate({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Votre Nom</label>
+                    <label className="block text-xs font-bold text-[#666660] mb-1">Votre Nom</label>
                     <input
                       type="text"
                       required
@@ -674,7 +674,7 @@ export function CodProductPageTemplate({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Ville</label>
+                    <label className="block text-xs font-bold text-[#666660] mb-1">Ville</label>
                     <input
                       type="text"
                       required
@@ -687,7 +687,7 @@ export function CodProductPageTemplate({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Note (1 à 5 étoiles)</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Note (1 à 5 étoiles)</label>
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -706,7 +706,7 @@ export function CodProductPageTemplate({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-[#666660] uppercase mb-1">Votre commentaire</label>
+                  <label className="block text-xs font-bold text-[#666660] mb-1">Votre commentaire</label>
                   <textarea
                     rows={3}
                     required

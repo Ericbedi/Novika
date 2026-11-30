@@ -56,7 +56,7 @@ export function MarqueeSection({ settings, palette }: MarqueeSectionProps) {
       <div className={cn("inline-flex items-center gap-8 animate-marquee", speedClass)}>
         {validItems.concat(validItems).concat(validItems).map((text, idx) => (
           <span key={idx} className="inline-flex items-center gap-4">
-            <span className="uppercase tracking-wide">{text}</span>
+            <span className="">{text}</span>
             <IconComp
               className="h-4 w-4 shrink-0"
               style={{ color: palette.accent }}

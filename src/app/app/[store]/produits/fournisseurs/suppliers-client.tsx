@@ -228,7 +228,7 @@ export function SuppliersClient({ storeSlug }: SuppliersClientProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Approvisionnement & Sourcing
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#1F3A26]/[0.05] text-[#111111]">
@@ -386,7 +386,7 @@ export function SuppliersClient({ storeSlug }: SuppliersClientProps) {
 
                 {/* Scorecard de performance */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#666660] mb-3">
+                  <h3 className="text-xs font-bold text-[#666660] mb-3">
                     Tableau de Bord & Performance Réelle
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -471,7 +471,7 @@ export function SuppliersClient({ storeSlug }: SuppliersClientProps) {
                 {/* Tableau des articles fournis */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#666660]">
+                    <h3 className="text-xs font-bold text-[#666660]">
                       Articles Fournis ({(selectedSupplier.productsSupplied || []).length})
                     </h3>
                     <Link
@@ -486,7 +486,7 @@ export function SuppliersClient({ storeSlug }: SuppliersClientProps) {
                   <div className="rounded-xl border border-black/[0.08] bg-white overflow-hidden">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-black/[0.08] bg-black/[0.02] text-[10px] font-bold uppercase tracking-wider text-[#666660]">
+                        <tr className="border-b border-black/[0.08] bg-black/[0.02] text-xs font-bold text-[#666660]">
                           <th className="py-2.5 pl-4 pr-2">Article</th>
                           <th className="py-2.5 px-3">Prix d'Achat Unitaire</th>
                           <th className="py-2.5 pr-4 pl-2 text-right">MOQ Produit</th>

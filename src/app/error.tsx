@@ -110,7 +110,7 @@ export default function GlobalError({
           </div>
 
           <div className="space-y-2">
-            <span className="font-mono text-xs font-black uppercase tracking-wider text-rose-600">
+            <span className="font-mono text-xs font-black text-rose-600">
               Difficulté technique
             </span>
             <h1 className="text-2xl font-black tracking-tight text-[#111111]">
@@ -123,7 +123,7 @@ export default function GlobalError({
 
           {/* Bloc Code Incident (Prompt 14-A : Code court sans détail technique ni fuite de donnée sensible) */}
           <div className="rounded-2xl bg-[#FAF8F5] border border-black/[0.06] p-3 text-left space-y-1.5">
-            <span className="text-[10px] uppercase font-bold text-[#888880] tracking-wider block">
+            <span className="text-xs font-bold text-[#888880] block">
               Identifiant de l&apos;incident
             </span>
             <div className="flex items-center justify-between gap-2">

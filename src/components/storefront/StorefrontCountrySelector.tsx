@@ -104,7 +104,7 @@ export function StorefrontCountrySelector({
           role="listbox"
         >
           <div className="px-2 py-1.5 border-b border-black/[0.06] mb-1">
-            <span className="text-[10px] font-black uppercase text-[#888880] tracking-wider block">
+            <span className="text-xs font-black text-[#888880] block">
               Zone monétaire {storeCurrency}
             </span>
             <p className="text-[10px] text-[#666660]">

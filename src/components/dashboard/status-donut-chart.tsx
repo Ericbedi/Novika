@@ -91,7 +91,7 @@ export function StatusDonutChart({
           <span className="text-3xl font-black text-[#111111] tabular-nums">
             {totalOrders}
           </span>
-          <span className="text-[10px] font-bold text-[#666660] uppercase tracking-widest">
+          <span className="text-[13px] font-semibold text-[#4A5A4F]">
             Commandes
           </span>
         </div>

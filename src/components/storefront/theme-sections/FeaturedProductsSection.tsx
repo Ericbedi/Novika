@@ -137,13 +137,13 @@ export function FeaturedProductsSection({
                   {/* Badges calculés automatiquement (Prompt 12) */}
                   <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                     {hasDiscount && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black shadow-xs">
                         <Flame className="w-2.5 h-2.5" />
                         <span>Promo</span>
                       </span>
                     )}
                     {isLowStock && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-black text-[10px] font-black uppercase tracking-wider shadow-xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-black text-xs font-black shadow-xs">
                         <Clock className="w-2.5 h-2.5" />
                         <span>Stock bas ({stock})</span>
                       </span>
@@ -160,7 +160,7 @@ export function FeaturedProductsSection({
                       {product.title || product.name}
                     </Link>
                   {product.category && (
-                    <p className="text-[10px] uppercase font-bold tracking-wider opacity-60">
+                    <p className="text-xs font-bold opacity-60">
                       {product.category}
                     </p>
                   )}

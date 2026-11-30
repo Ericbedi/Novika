@@ -275,7 +275,7 @@ export function CreateStoreModal({
           {step === 1 && (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   1. Choisissez le pays principal d'opération (54 pays africains)
                 </label>
                 <p className="text-xs text-[#666660]">
@@ -333,7 +333,7 @@ export function CreateStoreModal({
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   2. Devise principale officielle (ISO 4217)
                 </label>
                 <p className="text-xs text-[#666660]">
@@ -386,7 +386,7 @@ export function CreateStoreModal({
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   3. Pays desservis dans la même zone monétaire
                 </label>
                 <p className="text-xs text-[#666660]">
@@ -449,7 +449,7 @@ export function CreateStoreModal({
           {step === 4 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Nom de la boutique <span className="text-[#C2410C]">*</span>
                 </label>
                 <input
@@ -467,7 +467,7 @@ export function CreateStoreModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Numéro WhatsApp commercial
                 </label>
                 <div className="flex gap-2">
@@ -486,7 +486,7 @@ export function CreateStoreModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Délai de livraison indicatif
                 </label>
                 <select

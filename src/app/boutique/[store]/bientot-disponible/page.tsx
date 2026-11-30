@@ -21,7 +21,7 @@ export default async function BoutiqueBientotDisponiblePage({
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/70 px-3 py-1 rounded-full">
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-100/70 px-3 py-1 rounded-full">
             Ouverture Prochaine
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">

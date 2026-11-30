@@ -47,11 +47,11 @@ export function CustomerDetailClient({
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+              <span className="text-xs font-bold text-[#666660]">
                 Fiche Client
               </span>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
+                className={`px-2 py-0.5 rounded text-xs font-black ${
                   customer.status === "vip"
                     ? "bg-amber-100 text-amber-900 border border-amber-300"
                     : customer.status === "regular"
@@ -97,7 +97,7 @@ export function CustomerDetailClient({
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Total Dépensé (Espèces)
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -109,7 +109,7 @@ export function CustomerDetailClient({
         </div>
 
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Commandes Passées
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -121,7 +121,7 @@ export function CustomerDetailClient({
         </div>
 
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Dernière Commande
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -136,7 +136,7 @@ export function CustomerDetailClient({
       {/* Info & Notes Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="p-6 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] space-y-4">
-          <h2 className="text-sm font-black text-[#111111] uppercase tracking-wider">
+          <h2 className="text-sm font-black text-[#111111]">
             Coordonnées & Localisation
           </h2>
 
@@ -173,7 +173,7 @@ export function CustomerDetailClient({
         </div>
 
         <div className="lg:col-span-2 p-6 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] space-y-4">
-          <h2 className="text-sm font-black text-[#111111] uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-sm font-black text-[#111111] flex items-center gap-2">
             <FileText className="h-4 w-4 text-[#888880]" />
             <span>Notes Internes de la Boutique & Closing</span>
           </h2>
@@ -189,7 +189,7 @@ export function CustomerDetailClient({
       {/* Orders History */}
       <div className="p-6 rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-black text-[#111111] uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-sm font-black text-[#111111] flex items-center gap-2">
             <ShoppingBag className="h-4 w-4" />
             <span>Historique des Commandes COD ({orders.length})</span>
           </h2>
@@ -203,7 +203,7 @@ export function CustomerDetailClient({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-black/[0.08] text-[11px] font-bold text-[#666660] uppercase">
+                <tr className="border-b border-black/[0.08] text-xs font-bold text-[#666660]">
                   <th className="pb-3">Numéro</th>
                   <th className="pb-3">Date</th>
                   <th className="pb-3">Produits</th>

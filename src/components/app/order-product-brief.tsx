@@ -11,7 +11,7 @@ export function OrderProductBrief({ items }: { storeSlug?: string; items: Item[]
     <div className="space-y-3">
       {items.map((it, idx) => (
         <div key={it.id || idx} className="rounded-[20px] border border-black/[0.08] bg-white shadow-2xs px-4 py-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Fiche produit</p>
+          <p className="text-xs font-bold text-emerald-700">Fiche produit</p>
           <p className="text-sm font-black text-[#111111] break-words">{it.productName || "Produit commandé"}</p>
         </div>
       ))}

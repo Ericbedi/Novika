@@ -173,7 +173,7 @@ export function ObjectivesClient({ storeSlug }: ObjectivesClientProps) {
           {/* Grille des paliers & primes associées */}
           {currentGoal && (
           <div className="rounded-2xl border border-black/[0.08] bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#888880]">
+            <h3 className="text-xs font-bold text-[#888880]">
               Paliers & Primes de l'objectif
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -230,7 +230,7 @@ export function ObjectivesClient({ storeSlug }: ObjectivesClientProps) {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF8F5] border-b border-black/[0.06] text-[#888880] uppercase text-[10px] font-bold">
+              <thead className="bg-[#FAF8F5] border-b border-black/[0.06] text-[#888880] text-xs font-bold">
                 <tr>
                   <th className="py-3 px-4">Période</th>
                   <th className="py-3 px-4">Cible</th>
@@ -269,7 +269,7 @@ export function ObjectivesClient({ storeSlug }: ObjectivesClientProps) {
             {/* Haut de modale */}
             <div className="p-5 border-b border-black/[0.08] flex items-center justify-between bg-[#FAF8F5]">
               <div>
-                <span className="text-[10px] font-bold text-[#D35400] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#D35400]">
                   Étape {wizardStep} sur 4
                 </span>
                 <h3 className="text-base font-black text-[#0B1521]">Créer un objectif de CA</h3>

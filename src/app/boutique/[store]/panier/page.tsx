@@ -239,7 +239,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           </div>
 
           <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold">
               Commande Enregistrée avec Succès
             </span>
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
@@ -373,7 +373,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
         <div className="lg:col-span-7 space-y-6">
           <div className="p-6 rounded-lg bg-white border border-black/[0.08] space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-black/[0.08]">
-              <h2 className="text-sm font-semibold text-[#121212] uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-[#121212]">
                 Articles commandés ({totalCount})
               </h2>
               <button
@@ -510,7 +510,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
         <div className="lg:col-span-5">
           <div className="p-6 sm:p-7 rounded-lg bg-white border border-black/[0.08] space-y-5 sticky top-24">
             <div className="space-y-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[var(--sf-primary,#C2410C)] text-[10px] font-semibold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-[var(--sf-primary,#C2410C)] text-xs font-semibold">
                 Paiement Cash / Mobile Money
               </span>
               <h2 className="text-base font-semibold text-[#121212] tracking-tight">

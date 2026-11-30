@@ -93,7 +93,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
                 <MessageCircle className="h-6 w-6" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#1e9d4d]">
+                <span className="text-xs font-bold text-[#1e9d4d]">
                   Le plus rapide
                 </span>
                 <h3 className="text-sm font-semibold text-[#121212]">Support WhatsApp Direct</h3>
@@ -153,7 +153,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-[#121212]">Horaires de Traitement</span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-semibold uppercase ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-xs font-semibold ${
                         openStatus.isOpen
                           ? "bg-emerald-100 text-emerald-800"
                           : "bg-black/[0.06] text-[#666660]"
@@ -286,7 +286,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
         <div className="overflow-x-auto rounded-lg border border-black/10 bg-white">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-black/[0.08] bg-[#FAF8F5] text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+              <tr className="border-b border-black/[0.08] bg-[#FAF8F5] text-xs font-bold text-[#666660]">
                 <th className="p-4">Pays</th>
                 <th className="p-4">Ville / Secteur</th>
                 <th className="p-4">Délai Estimé</th>

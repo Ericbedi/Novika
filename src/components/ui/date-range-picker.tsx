@@ -574,7 +574,7 @@ export function DateRangePicker({
 
                 {/* En-tête mobile avec titre et bouton fermer */}
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-black uppercase text-[#111111]">Sélectionner une période</span>
+                  <span className="text-xs font-black text-[#111111]">Sélectionner une période</span>
                   <button
                     type="button"
                     id="btn-close-mobile-date-sheet"
@@ -642,7 +642,7 @@ export function DateRangePicker({
                   {/* Champs de dates en dessous */}
                   <div className="grid grid-cols-2 gap-2 w-full mt-3">
                     <div className="h-11 px-3 rounded-xl border border-black/[0.08] bg-white flex flex-col justify-center">
-                      <span className="text-[9px] font-bold text-[#888880] uppercase">De</span>
+                      <span className="text-xs font-bold text-[#888880]">De</span>
                       <input
                         type="text"
                         value={inputFromText}
@@ -651,7 +651,7 @@ export function DateRangePicker({
                       />
                     </div>
                     <div className="h-11 px-3 rounded-xl border border-black/[0.08] bg-white flex flex-col justify-center">
-                      <span className="text-[9px] font-bold text-[#888880] uppercase">À</span>
+                      <span className="text-xs font-bold text-[#888880]">À</span>
                       <input
                         type="text"
                         value={inputToText}
@@ -709,7 +709,7 @@ export function DateRangePicker({
                 {/* COLONNE GAUCHE (232px) : SÉLECTION RAPIDE (12 choix sans scrollbar) */}
                 {/* ======================================================== */}
                 <div className="w-[232px] shrink-0 p-4 flex flex-col overflow-hidden bg-[#FAF8F5]">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#666660] mb-2 px-1">
+                  <span className="text-xs font-black text-[#666660] mb-2 px-1">
                     Sélection rapide
                   </span>
                   <div id="date-picker-presets-list" role="radiogroup" aria-label="Sélection rapide de période" className="space-y-0.5 overflow-hidden">
@@ -741,14 +741,14 @@ export function DateRangePicker({
                 {/* COLONNE DROITE : PLAGE PERSONNALISÉE (2 Champs 52px + 2 Calendriers) */}
                 {/* ======================================================== */}
                 <div className="flex-1 p-5 flex flex-col min-h-0 bg-[#FAF8F5]">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#666660] mb-3">
+                  <span className="text-xs font-black text-[#666660] mb-3">
                     Plage de dates personnalisée
                   </span>
 
                   {/* 2 Champs « De (début) » et « À (fin) » côte à côte (52px de haut, 16px rayon) */}
                   <div className="grid grid-cols-2 gap-3 mb-4 shrink-0">
                     <div className="h-[52px] rounded-2xl border border-black/[0.1] bg-white px-3.5 flex flex-col justify-center">
-                      <span className="text-[10px] font-bold text-[#888880] uppercase leading-none">
+                      <span className="text-xs font-bold text-[#888880] leading-none">
                         De (début)
                       </span>
                       <input
@@ -761,7 +761,7 @@ export function DateRangePicker({
                       />
                     </div>
                     <div className="h-[52px] rounded-2xl border border-black/[0.1] bg-white px-3.5 flex flex-col justify-center">
-                      <span className="text-[10px] font-bold text-[#888880] uppercase leading-none">
+                      <span className="text-xs font-bold text-[#888880] leading-none">
                         À (fin)
                       </span>
                       <input

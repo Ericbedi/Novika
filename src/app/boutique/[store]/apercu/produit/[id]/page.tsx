@@ -116,7 +116,7 @@ export default function ProductPreviewPage({
       >
         <div className="flex items-center gap-2">
           <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-          <span className="font-black uppercase tracking-wider text-amber-400">
+          <span className="font-black text-amber-400">
             Aperçu privé
           </span>
           <span className="hidden sm:inline text-white/70">·</span>

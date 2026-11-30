@@ -95,7 +95,7 @@ export function formatNumberFr(val: number): string {
 /**
  * Composant Carte de Statistiques standardisé.
  * - Rayon 16 px, padding 14px haut/bas, 16px gauche/droite, min-h 128px
- * - En-tête : label 11px majuscules tracking 0.04em, icône en pastille 28px
+ * - En-tête : label 13px, icône en pastille 28px
  * - Valeur : clamp(18px, 1.7vw, 24px) semi-gras, unité/devise 12px neutre
  * - Pastille variation : hauteur 20px, texte 11-12px, signe typographique (− / +), flèche, accessible
  * - Texte hint : affiché si largeur carte >= 240px, sinon en info-bulle sur la pastille
@@ -207,14 +207,14 @@ export function StatCard({
       data-card-narrow={isNarrowCard ? "true" : "false"}
       data-card-wide={isWideCard ? "true" : "false"}
       className={cn(
-        "stat-card-item group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.08] bg-white py-3.5 px-4 shadow-2xs min-h-[128px] h-full transition-all duration-200 hover:border-black/20 hover:shadow-xs select-none",
+        "stat-card-item group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.08] bg-white py-3.5 px-4 shadow-2xs min-h-[128px] h-full transition-colors duration-200 hover:border-black/20 select-none",
         className
       )}
     >
       {/* 1. En-tête : Étiquette de 11 px en majuscules + Icône dans pastille de 28 px */}
       <div className="flex items-center justify-between gap-2 relative z-10 min-w-0">
         <span
-          className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#666660] truncate"
+          className="text-[13px] font-semibold text-[#4A5A4F] truncate"
           title={label}
         >
           {label}

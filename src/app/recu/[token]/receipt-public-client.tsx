@@ -124,7 +124,7 @@ export function ReceiptPublicClient({ initialReceipt }: ReceiptPublicClientProps
 
               {/* Numéro et Date */}
               <div className="text-left sm:text-right space-y-1">
-                <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                <span className="inline-block text-xs font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                   Reçu de livraison
                 </span>
                 <p id="receipt-number" className="text-sm font-black font-mono text-[#111111]">
@@ -142,7 +142,7 @@ export function ReceiptPublicClient({ initialReceipt }: ReceiptPublicClientProps
             {/* Carte client (Prénom & Ville uniquement, sans adresse complète ni téléphone) */}
             <div className="mt-6 p-4 rounded-2xl bg-[#FAF8F5] border border-black/[0.05] flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-bold text-[#888880] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#888880]">
                   Destinataire
                 </span>
                 <p id="receipt-customer-name" className="text-sm font-black text-[#111111]">
@@ -154,7 +154,7 @@ export function ReceiptPublicClient({ initialReceipt }: ReceiptPublicClientProps
               </div>
 
               <div className="text-right">
-                <span className="text-[11px] font-bold text-[#888880] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[#888880]">
                   Mode de règlement
                 </span>
                 <p className="text-xs font-bold text-[#111111]">{receipt.paymentMethod}</p>
@@ -168,7 +168,7 @@ export function ReceiptPublicClient({ initialReceipt }: ReceiptPublicClientProps
 
           {/* Liste des articles livrés */}
           <div className="p-6 sm:p-8 space-y-6">
-            <h2 className="text-xs font-bold text-[#888880] uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-[#888880]">
               {receipt.scope === "single_item" ? "Article livré" : "Articles livrés"}
             </h2>
 

@@ -187,7 +187,7 @@ export function SchedulesClient({ storeSlug }: SchedulesClientProps) {
 
         {/* Sélecteur de rôle connecté pour tester la matrice d'autorisation */}
         <div className="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-black/[0.08] shadow-2xs">
-          <span className="text-[10px] font-bold uppercase text-[#888880] px-1">Rôle simulé :</span>
+          <span className="text-xs font-bold text-[#888880] px-1">Rôle simulé :</span>
           <select
             id="simulated-role-selector"
             value={currentRole}
@@ -329,7 +329,7 @@ export function SchedulesClient({ storeSlug }: SchedulesClientProps) {
           <div className="p-4 border-b border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F5]">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-[#888880]" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <h2 className="text-xs font-bold text-[#111111]">
                 Planning hebdomadaire (7 jours)
               </h2>
             </div>
@@ -459,7 +459,7 @@ export function SchedulesClient({ storeSlug }: SchedulesClientProps) {
       {/* Liste des membres et statut de service en direct */}
       <div className="bg-white rounded-2xl border border-black/[0.08] shadow-2xs p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+          <h3 className="text-xs font-bold text-[#111111]">
             Statut de service des membres en temps réel
           </h3>
           <span className="text-xs text-[#888880]">

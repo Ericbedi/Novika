@@ -128,7 +128,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
         <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-rose-950 flex items-start gap-4 shadow-2xs">
           <ShieldAlert className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h2 className="text-sm font-black uppercase tracking-wider text-rose-900">
+            <h2 className="text-sm font-black text-rose-900">
               Accès restreint aux administrateurs
             </h2>
             <p className="text-xs text-rose-800 leading-relaxed">
@@ -237,7 +237,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
         ========================================================================= */}
         <div className="rounded-3xl border border-black/[0.08] bg-white p-6 shadow-2xs space-y-5">
           <div className="space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#C2410C] bg-orange-50 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-black text-[#C2410C] bg-orange-50 px-2 py-0.5 rounded-md">
               Réglage 2 · Logistique COD
             </span>
             <h2 className="text-base font-black text-[#111111]">
@@ -382,7 +382,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
       <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#C2410C]" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-[#111111]">
+          <h3 className="text-xs font-black text-[#111111]">
             Aperçu dynamique de votre politique actuelle
           </h3>
         </div>
@@ -390,7 +390,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Ce que voit le client */}
           <div className="p-4 rounded-2xl bg-white border border-black/[0.08] space-y-2">
-            <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#888880]">
               Expérience client vitrine
             </span>
             <div className="space-y-1.5">
@@ -420,7 +420,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
 
           {/* Ce qui se passe en logistique */}
           <div className="p-4 rounded-2xl bg-white border border-black/[0.08] space-y-2">
-            <span className="text-[10px] font-bold text-[#888880] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#888880]">
               Cycle de vie logistique
             </span>
             <div className="space-y-1.5">
@@ -457,7 +457,7 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-[#666660]" />
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#111111]">
+            <h3 className="text-xs font-black text-[#111111]">
               Journal d'audit des réglages de stock
             </h3>
           </div>

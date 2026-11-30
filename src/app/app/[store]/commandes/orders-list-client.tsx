@@ -784,7 +784,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Option Calendrier / Date dans le tiroir */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660] mb-1 flex items-center gap-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1 flex items-center gap-1">
                     <Calendar className="h-3 w-3 text-[#111111]" />
                     <span>Période / Calendrier</span>
                   </label>
@@ -837,7 +837,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
                 {/* Filtre Pays */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660] mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Pays
                   </label>
                   <select
@@ -855,7 +855,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
                 {/* Filtre Closeuse */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660] mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Closeuse
                   </label>
                   <select
@@ -871,7 +871,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
                 {/* Filtre Livreur */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#666660] mb-1">
+                  <label className="block text-xs font-bold text-[#666660] mb-1">
                     Livreur
                   </label>
                   <select

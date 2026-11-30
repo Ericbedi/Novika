@@ -40,7 +40,7 @@ export function StorefrontAdminBar({
       <div className="flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
         <div className="hidden sm:block">
-          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 block">
+          <span className="text-xs font-black text-emerald-400 block">
             Mode Admin
           </span>
           <span className="text-[10px] text-white/70 block">

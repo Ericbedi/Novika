@@ -487,7 +487,7 @@ export function LiveStatsClient({ storeSlug }: { storeSlug: string }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Flame className="h-4 w-4 text-[#C2410C]" />
-                  <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#111111]">
                     Flux des commandes en direct
                   </span>
                 </div>
@@ -536,7 +536,7 @@ export function LiveStatsClient({ storeSlug }: { storeSlug: string }) {
         {/* Panneau 1 : Répartition des pages consultées */}
         <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <Eye className="h-3.5 w-3.5 text-[#111111]" />
               <span>Pages en cours de lecture</span>
             </h2>
@@ -605,7 +605,7 @@ export function LiveStatsClient({ storeSlug }: { storeSlug: string }) {
         {/* Panneau 2 : Nouveaux vs Récurrents */}
         <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-[#C2410C]" />
               <span>Nouveaux vs Récurrents</span>
             </h2>
@@ -654,7 +654,7 @@ export function LiveStatsClient({ storeSlug }: { storeSlug: string }) {
         {/* Panneau 3 : Pays d'origine complets */}
         <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <MapPin className="h-3.5 w-3.5 text-[#111111]" />
               <span>Origine géographique (Top 5)</span>
             </h2>

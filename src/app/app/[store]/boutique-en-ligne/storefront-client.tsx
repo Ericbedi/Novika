@@ -600,15 +600,15 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                 </select>
               )}
               {hasUnpublishedChanges ? (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
                   Brouillon non enregistré
                 </span>
               ) : storefront.isPublished ? (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
                   Publiée en ligne
                 </span>
               ) : (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
                   Brouillon
                 </span>
               )}
@@ -734,7 +734,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
           {/* ======================================================== */}
           {activeTab === "info" && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#111111]">
                 <Building2 className="h-4 w-4 text-[#C2410C]" />
                 <span>1. Informations Générales de la Vitrine</span>
               </div>
@@ -1102,7 +1102,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
 
               {/* Modèles de Thèmes Prédéfinis */}
               <div className="space-y-2.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#666660] block">
+                <label className="text-xs font-bold text-[#666660] block">
                   Modèles de thèmes prédéfinis
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -1136,7 +1136,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
 
               {/* Palette de couleurs */}
               <div className="space-y-3 pt-2 border-t border-black/[0.06]">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#666660] block">
+                <label className="text-xs font-bold text-[#666660] block">
                   Palette de couleurs
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -1180,7 +1180,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
 
               {/* Style des boutons */}
               <div className="space-y-2 pt-2 border-t border-black/[0.06]">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#666660] block">
+                <label className="text-xs font-bold text-[#666660] block">
                   Style des boutons COD
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1213,7 +1213,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
               <div className="space-y-3 pt-3 border-t border-black/[0.08]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#C2410C]" />
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#111111] block">
+                  <label className="text-xs font-bold text-[#111111] block">
                     En-tête & Protection Anti-Espion
                   </label>
                 </div>
@@ -1296,7 +1296,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
           {activeTab === "home" && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#666660]">
+                <label className="text-xs font-bold text-[#666660]">
                   Sections actives ({sections.filter((s) => s.isVisible).length})
                 </label>
                 <span className="text-[10px] text-[#888880]">Glissez ou utilisez les flèches</span>
@@ -1361,7 +1361,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                     {editingSectionId === sec.id && sec.id === "sec_hero" && (
                       <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Titre d&apos;accroche (H1)
                           </span>
                           <input
@@ -1379,7 +1379,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Texte descriptif du héro
                           </span>
                           <textarea
@@ -1398,7 +1398,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                            <span className="text-xs font-bold text-[#666660] block mb-1">
                               Texte du bouton CTA
                             </span>
                             <input
@@ -1416,7 +1416,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                             />
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                            <span className="text-xs font-bold text-[#666660] block mb-1">
                               Lien du bouton CTA
                             </span>
                             <input
@@ -1441,7 +1441,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                     {editingSectionId === sec.id && sec.id === "sec_benefits" && (
                       <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Titre de la section
                           </span>
                           <input
@@ -1459,7 +1459,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Sous-titre
                           </span>
                           <input
@@ -1477,7 +1477,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div className="space-y-2 pt-1">
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block">
+                          <span className="text-xs font-bold text-[#666660] block">
                             Les 4 Blocs d&apos;Avantages
                           </span>
                           {(sec.content?.items || []).map((item: any, bIdx: number) => (
@@ -1549,7 +1549,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                     {editingSectionId === sec.id && sec.id === "sec_customer_reviews" && (
                       <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Titre de la section
                           </span>
                           <input
@@ -1569,7 +1569,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
 
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase text-[#666660]">
+                            <span className="text-xs font-bold text-[#666660]">
                               Avis clients enregistrés ({reviews.length})
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -1708,7 +1708,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                     {editingSectionId === sec.id && sec.id === "sec_newsletter" && (
                       <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Titre de la newsletter
                           </span>
                           <input
@@ -1726,7 +1726,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Sous-titre / Message d&apos;invitation
                           </span>
                           <textarea
@@ -1744,7 +1744,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Texte du bouton d&apos;inscription
                           </span>
                           <input
@@ -1768,7 +1768,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                     {editingSectionId === sec.id && sec.id === "sec_brand_story" && (
                       <div className="mt-3 pt-3 border-t border-black/[0.06] space-y-3 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Titre de la section
                           </span>
                           <input
@@ -1786,7 +1786,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             Texte de « Notre Histoire »
                           </span>
                           <textarea
@@ -1804,7 +1804,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                           />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                          <span className="text-xs font-bold text-[#666660] block mb-1">
                             URL de la photo d&apos;illustration
                           </span>
                           <input
@@ -1823,7 +1823,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                            <span className="text-xs font-bold text-[#666660] block mb-1">
                               Texte du bouton
                             </span>
                             <input
@@ -1841,7 +1841,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                             />
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-[#666660] block mb-1">
+                            <span className="text-xs font-bold text-[#666660] block mb-1">
                               Lien du bouton
                             </span>
                             <input
@@ -2040,7 +2040,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
                 {sections.find((s) => s.id === "sec_featured_products" && s.isVisible) && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-[#111111]">
+                      <h3 className="text-xs font-black text-[#111111]">
                         Nos Meilleures Ventes
                       </h3>
                       <span className="text-[10px] text-emerald-700 font-bold">Voir tout →</span>

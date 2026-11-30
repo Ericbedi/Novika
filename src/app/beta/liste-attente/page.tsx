@@ -39,7 +39,7 @@ export default function WaitlistPage() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-[#C2410C] border border-orange-200">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#C2410C] border border-orange-200">
             Bêta Privée 2026
           </span>
         </div>
@@ -83,7 +83,7 @@ export default function WaitlistPage() {
             className="p-6 sm:p-8 rounded-3xl bg-white border border-black/10 shadow-lg space-y-4"
           >
             <div>
-              <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-[#111111] mb-1">
                 Nom complet ou nom commercial <span className="text-[#C2410C]">*</span>
               </label>
               <input
@@ -98,7 +98,7 @@ export default function WaitlistPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Numéro WhatsApp <span className="text-[#C2410C]">*</span>
                 </label>
                 <input
@@ -112,7 +112,7 @@ export default function WaitlistPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   E-mail professionnel <span className="text-[#C2410C]">*</span>
                 </label>
                 <input
@@ -128,7 +128,7 @@ export default function WaitlistPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Pays d'opération principal
                 </label>
                 <select
@@ -148,7 +148,7 @@ export default function WaitlistPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-[#111111] mb-1">
                   Secteur d'activité
                 </label>
                 <select
@@ -167,7 +167,7 @@ export default function WaitlistPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-[#111111] mb-1">
                 Volume de commandes mensuel estimé
               </label>
               <div className="grid grid-cols-4 gap-2">

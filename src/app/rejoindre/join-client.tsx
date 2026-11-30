@@ -148,7 +148,7 @@ export function JoinClient() {
             {/* E-mail invité (lecture seule) */}
             <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-black/[0.06] flex items-center justify-between">
               <div>
-                <p className="text-[10px] text-[#777770] font-bold uppercase tracking-wider">
+                <p className="text-xs text-[#777770] font-bold">
                   Adresse invitée
                 </p>
                 <p className="text-xs font-semibold text-[#111111] truncate max-w-[190px]">

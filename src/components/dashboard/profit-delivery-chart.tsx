@@ -153,7 +153,7 @@ export function ProfitDeliveryChart({ data, className }: ProfitDeliveryChartProp
             <div
               key={metric.key}
               className={cn(
-                "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold select-none transition-all",
+                "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold select-none transition-colors",
                 isChecked
                   ? "bg-white border-black/15 text-[#111111] shadow-2xs"
                   : "bg-[#F3EFE6]/60 border-black/8 text-[#666660] opacity-60 hover:opacity-100"

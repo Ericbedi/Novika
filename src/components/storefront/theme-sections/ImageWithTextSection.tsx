@@ -97,7 +97,7 @@ export function ImageWithTextSection({
       <div className={cn("w-full flex flex-col justify-center space-y-4", textColClass)}>
         {badge && (
           <span
-            className="inline-flex self-start px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider"
+            className="inline-flex self-start px-3 py-1 rounded-full text-xs font-black"
             style={{
               backgroundColor: `${palette.accent}20`,
               color: palette.accent,

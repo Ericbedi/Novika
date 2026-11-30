@@ -95,7 +95,7 @@ export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
             <h3 className="text-base font-black text-[#111111]">Pages</h3>
             <p className="text-xs text-[#666660]">Gérez toutes les pages de votre store</p>
           </div>
-          <dl className="text-[11px] font-mono uppercase tracking-wide text-[#666660] space-y-2">
+          <dl className="text-xs font-mono text-[#666660] space-y-2">
             <div className="flex justify-between"><dt>Total pages</dt><dd className="font-bold text-[#111111]">{pages === null ? "…" : total}</dd></div>
             <div className="flex justify-between"><dt>Publiées</dt><dd className="font-bold text-[#111111]">{pages === null ? "…" : published}</dd></div>
           </dl>

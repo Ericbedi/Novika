@@ -132,7 +132,7 @@ export function DescriptionComparisonModal({
           {/* Colonne Gauche : Description d'origine */}
           <div className="p-6 flex flex-col space-y-3 bg-[#FCFBF8]">
             <div className="flex items-center justify-between pb-2 border-b border-[#E6E0D4]/70">
-              <span className="text-xs font-black uppercase tracking-wider text-[#7A7A7A]">
+              <span className="text-xs font-black text-[#7A7A7A]">
                 Description d'origine (Source brute)
               </span>
               <span className="text-[11px] font-semibold text-[#8C827A] bg-[#F0EBE0] px-2 py-0.5 rounded-md">
@@ -157,7 +157,7 @@ export function DescriptionComparisonModal({
           {/* Colonne Droite : Rendu Kelio Assaini */}
           <div className="p-6 flex flex-col space-y-3 bg-white">
             <div className="flex items-center justify-between pb-2 border-b border-[#E6E0D4]/70">
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+              <span className="text-xs font-black text-emerald-700 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Rendu Kelio sécurisé (Vitrine)</span>
               </span>

@@ -174,7 +174,7 @@ function ThemeSectionEditorContent({
         <div className="p-4 sm:p-5 border-b border-black/[0.08] flex items-center justify-between bg-[#FAF8F5]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-200 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-black text-amber-900 bg-amber-200 px-2 py-0.5 rounded-full">
                 Édition Thème Kelio Simple
               </span>
               <span className="text-[10px] font-mono opacity-50">{section.type}</span>

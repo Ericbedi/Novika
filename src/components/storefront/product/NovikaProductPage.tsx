@@ -325,7 +325,7 @@ export function NovikaProductPage({
                             </span>
                             {offer.badge && (
                               <span
-                                className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-[9px] font-semibold uppercase tracking-wider"
+                                className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-xs font-semibold"
                                 style={offer.badgeColor ? { backgroundColor: offer.badgeColor, color: readableTextColor(offer.badgeColor) } : undefined}
                               >
                                 {offer.badge}
@@ -450,7 +450,7 @@ export function NovikaProductPage({
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
             <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
-              <h3 className="text-sm font-semibold text-[#121212] uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-[#121212]">
                 Description du produit
               </h3>
               <ProductDescription
@@ -470,17 +470,17 @@ export function NovikaProductPage({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Reveal delay={0} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <Truck className="w-6 h-6 text-[#121212] mx-auto" />
-              <h4 className="text-xs font-semibold uppercase tracking-wider">Livraison Express Gratuite</h4>
+              <h4 className="text-xs font-semibold">Livraison Express Gratuite</h4>
               <p className="text-[11px] text-[#666660]">Livré en 24h à 48h directement à votre domicile ou bureau.</p>
             </Reveal>
             <Reveal delay={90} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <ShieldCheck className="w-6 h-6 text-[#121212] mx-auto" />
-              <h4 className="text-xs font-semibold uppercase tracking-wider">Paiement après vérification</h4>
+              <h4 className="text-xs font-semibold">Paiement après vérification</h4>
               <p className="text-[11px] text-[#666660]">Ouvrez le colis, inspectez votre commande, puis payez le livreur.</p>
             </Reveal>
             <Reveal delay={180} className="p-5 rounded-md bg-white border border-black/[0.08] space-y-2 text-center">
               <CheckCircle2 className="w-6 h-6 text-[#121212] mx-auto" />
-              <h4 className="text-xs font-semibold uppercase tracking-wider">Garantie 100% Satisfait</h4>
+              <h4 className="text-xs font-semibold">Garantie 100% Satisfait</h4>
               <p className="text-[11px] text-[#666660]">Échange immédiat sans frais si le produit ne correspond pas.</p>
             </Reveal>
           </div>

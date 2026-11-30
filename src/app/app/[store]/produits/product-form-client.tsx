@@ -1180,7 +1180,7 @@ export function ProductFormClient({
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A7A7A]">
+              <span className="text-xs font-bold text-[#7A7A7A]">
                 {isEditing ? "Modification du produit" : "Nouveau produit"}
               </span>
               {initialProduct?.id && (
@@ -1550,7 +1550,7 @@ export function ProductFormClient({
 
               {isCategoryPickerOpen && (
                 <div className="absolute top-full left-0 right-0 mt-1.5 p-2 rounded-2xl border border-[#E6E0D4] bg-white shadow-xl z-30 max-h-48 overflow-y-auto">
-                  <div className="text-[10px] uppercase font-bold text-[#7A7A7A] px-2 py-1">
+                  <div className="text-xs font-bold text-[#7A7A7A] px-2 py-1">
                     Suggestions de catégories
                   </div>
                   {filteredCategories.map((cat) => (
@@ -1783,7 +1783,7 @@ export function ProductFormClient({
             {canViewFinancials ? (
               <div className="pt-3 border-t border-[#F0EBE0] bg-[#FAF8F5] -mx-6 -mb-6 p-6 rounded-b-3xl grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <span className="text-[10px] text-[#7A7A7A] block font-bold uppercase tracking-wider">
+                  <span className="text-xs text-[#7A7A7A] block font-bold">
                     Coût par article (Prix de revient)
                   </span>
                   <input
@@ -1796,7 +1796,7 @@ export function ProductFormClient({
                   />
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#7A7A7A] block font-bold uppercase tracking-wider">
+                  <span className="text-xs text-[#7A7A7A] block font-bold">
                     Bénéfice estimé
                   </span>
                   <div className="text-sm font-extrabold text-emerald-700 py-1.5">
@@ -1804,7 +1804,7 @@ export function ProductFormClient({
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#7A7A7A] block font-bold uppercase tracking-wider">
+                  <span className="text-xs text-[#7A7A7A] block font-bold">
                     Marge brute
                   </span>
                   <div className="text-sm font-extrabold text-emerald-700 py-1.5">
@@ -2022,7 +2022,7 @@ export function ProductFormClient({
             {/* Aperçu en direct du rendu sur la vitrine */}
             {(benefits.items || []).filter((b) => b.title.trim().length > 0).length > 0 && (
               <div className="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/60 space-y-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
                   <Eye className="w-3.5 h-3.5" />
                   <span>Aperçu sur la vitrine</span>
                 </div>
@@ -2811,7 +2811,7 @@ export function ProductFormClient({
             {/* Historique si déplié */}
             {showAuditTrail && (
               <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-[#E6E0D4] space-y-2 animate-in fade-in">
-                <span className="text-[10px] uppercase font-bold text-[#7A7A7A] block">
+                <span className="text-xs font-bold text-[#7A7A7A] block">
                   Journal d'audit du produit
                 </span>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">

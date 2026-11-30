@@ -25,17 +25,17 @@ export function RecentOrdersTable({
   const columns: Column<Order>[] = [
     {
       key: "orderNumber",
-      header: "N° Commande",
+      header: "Commande",
       className: "w-32",
       render: (order) => (
-        <span className="font-mono text-xs font-bold text-[#111111]">
+        <span className="num text-[13px] font-semibold text-[#111111]">
           {order.orderNumber}
         </span>
       ),
     },
     {
       key: "customer",
-      header: "Client & Contact",
+      header: "Client",
       render: (order) => (
         <div className="flex items-center gap-3">
           <InitialsAvatar name={order.customerName} size="sm" />
@@ -43,7 +43,7 @@ export function RecentOrdersTable({
             <p className="font-semibold text-xs text-[#111111]">
               {order.customerName}
             </p>
-            <p className="font-mono text-[11px] text-[#666660]">
+            <p className="num text-xs text-[#4A5A4F]">
               {order.customerPhone}
             </p>
           </div>
@@ -52,7 +52,7 @@ export function RecentOrdersTable({
     },
     {
       key: "product",
-      header: "Produit(s)",
+      header: "Produits",
       render: (order) => {
         const item = order.items[0];
         const hasMore = order.items.length > 1;
@@ -74,7 +74,7 @@ export function RecentOrdersTable({
     },
     {
       key: "location",
-      header: "Ville & Pays",
+      header: "Ville",
       render: (order) => (
         <div className="space-y-1">
           <p className="text-xs font-medium text-[#111111]">
@@ -105,13 +105,13 @@ export function RecentOrdersTable({
     },
     {
       key: "date",
-      header: "Date de réception",
+      header: "Reçue le",
       className: "text-xs text-[#666660] tabular-nums",
       render: (order) => order.createdAt,
     },
     {
       key: "actions",
-      header: "Actions rapides",
+      header: "Actions",
       className: "text-right w-36",
       render: (order) => (
         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -138,7 +138,7 @@ export function RecentOrdersTable({
       {/* Ligne 1 : Numéro, Statut et Date */}
       <div className="flex items-center justify-between border-b border-black/[0.06] pb-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold text-[#111111]">
+          <span className="num text-[13px] font-semibold text-[#111111]">
             {order.orderNumber}
           </span>
           <CountryChip code={order.country} showName={false} />

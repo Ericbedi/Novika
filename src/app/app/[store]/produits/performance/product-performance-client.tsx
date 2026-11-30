@@ -109,7 +109,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
           <div className="bg-white rounded-2xl border border-[#E6E0D4] p-6 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7A7A7A]">
+                <span className="text-xs font-semibold text-[#7A7A7A]">
                   Vélocité d'écoulement
                 </span>
                 <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
@@ -141,7 +141,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
           <div className="bg-white rounded-2xl border border-[#E6E0D4] p-6 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7A7A7A]">
+                <span className="text-xs font-semibold text-[#7A7A7A]">
                   Alerte Rupture
                 </span>
                 <span className={`p-2 rounded-xl ${indicators.runway.criticalCount > 0 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
@@ -173,7 +173,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
           <div className="bg-white rounded-2xl border border-[#E6E0D4] p-6 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7A7A7A]">
+                <span className="text-xs font-semibold text-[#7A7A7A]">
                   Répartition Pareto
                 </span>
                 <span className="p-2 rounded-xl bg-blue-50 text-blue-700">

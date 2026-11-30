@@ -268,7 +268,7 @@ export function PointClient({ storeSlug }: PointClientProps) {
                   {/* Compteur Cash en mains vs Plafond */}
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="bg-[#FAF8F5] p-3 rounded-xl border border-black/[0.06]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+                      <span className="text-xs font-bold text-[#666660] block">
                         Cash en Mains Actuel
                       </span>
                       <span className={cn("text-xl font-black mt-0.5 block", isOverLimit ? "text-rose-600" : "text-[#111111]")}>
@@ -277,7 +277,7 @@ export function PointClient({ storeSlug }: PointClientProps) {
                     </div>
 
                     <div className="bg-[#FAF8F5] p-3 rounded-xl border border-black/[0.06]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+                      <span className="text-xs font-bold text-[#666660] block">
                         Plafond Autorisé
                       </span>
                       <span className="text-xl font-black text-[#111111] mt-0.5 block">
@@ -288,7 +288,7 @@ export function PointClient({ storeSlug }: PointClientProps) {
 
                   {/* Liste des Arrêts de Tournée */}
                   <div className="space-y-2 pt-2 border-t border-black/[0.06]">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-[#666660]">
+                    <span className="text-xs font-black text-[#666660]">
                       Tournée du jour ({r.assignedStops.length} arrêts)
                     </span>
 
@@ -415,7 +415,7 @@ export function PointClient({ storeSlug }: PointClientProps) {
                   {/* Commissions Cumulées en direct */}
                   <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-black/[0.06] flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+                      <span className="text-xs font-bold text-[#666660] block">
                         Commissions Cumulées ({c.commissionPerDelivery} FCFA / colis livré)
                       </span>
                       <span className="text-2xl font-black text-emerald-700 mt-0.5 block">

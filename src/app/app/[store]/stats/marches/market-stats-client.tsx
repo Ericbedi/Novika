@@ -124,7 +124,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
         <div className="flex items-center gap-2">
           {/* Sélecteur de rôle simulé pour tester la sécurité d'accès Manager vs Admin */}
           <div className="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-black/[0.08] shadow-2xs">
-            <span className="text-[10px] font-bold uppercase text-[#888880] px-1">Rôle :</span>
+            <span className="text-xs font-bold text-[#888880] px-1">Rôle :</span>
             <select
               id="market-role-selector"
               value={currentRole}
@@ -166,7 +166,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
       {/* Cartes KPI de synthèse consolidée */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block mb-1">
+          <span className="text-xs font-bold text-[#888880] block mb-1">
             Marchés Actifs
           </span>
           <div className="text-xl font-black text-[#111111]">
@@ -178,7 +178,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block mb-1">
+          <span className="text-xs font-bold text-[#888880] block mb-1">
             Taux de Livraison Moyen
           </span>
           <div className="text-xl font-black text-[#16A34A]">
@@ -190,7 +190,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block mb-1">
+          <span className="text-xs font-bold text-[#888880] block mb-1">
             Marge Nette Consolidée
           </span>
           {isManager ? (
@@ -210,7 +210,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
         </div>
 
         <div className="p-4 rounded-2xl bg-white border border-black/[0.08] shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block mb-1">
+          <span className="text-xs font-bold text-[#888880] block mb-1">
             CPA Réel par Commande Livrée
           </span>
           {isManager ? (
@@ -246,7 +246,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BarChart2 className="h-4 w-4 text-[#888880]" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <h2 className="text-xs font-bold text-[#111111]">
                   Classement des Marchés par Rentabilité
                 </h2>
               </div>
@@ -366,7 +366,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
               {/* Décomposition de la marge en cascade (Waterfall) */}
               {!isManager && (
                 <div className="space-y-2 pt-1 text-xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880] block">
+                  <span className="text-xs font-bold text-[#888880] block">
                     Décomposition en cascade (P&L Marché)
                   </span>
 
@@ -433,7 +433,7 @@ export function MarketStatsClient({ storeSlug }: MarketStatsClientProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sliders className="h-4 w-4 text-[#C2410C]" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Simulateur Interactif de Marché COD (100 commandes types)
             </h2>
           </div>

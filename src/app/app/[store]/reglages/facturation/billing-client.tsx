@@ -86,7 +86,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
       <div className="p-5 rounded-3xl bg-gradient-to-r from-emerald-900 to-[#111111] text-[#FAF8F5] shadow-lg space-y-2 border border-emerald-500/20">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0" />
-          <h2 className="text-sm font-black uppercase tracking-wider text-emerald-300">
+          <h2 className="text-sm font-black text-emerald-300">
             Principe fondamental de facturation COD
           </h2>
         </div>
@@ -100,7 +100,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-black uppercase tracking-wider text-[#666660]">Formule actuelle :</span>
+              <span className="text-xs font-black text-[#666660]">Formule actuelle :</span>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-200">
                 {activePlanId === "usage" ? "Formule à l'Usage (20 offertes)" : activePlanId.toUpperCase()}
               </span>
@@ -111,7 +111,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] font-bold text-[#888880] uppercase">Facture estimée à ce jour</span>
+            <span className="text-xs font-bold text-[#888880]">Facture estimée à ce jour</span>
             <div className="text-xl font-black text-[#111111]">
               <Money value={MOCK_STORE_USAGE.currentCycleInvoiceAmount} currency="XOF" />
             </div>
@@ -261,7 +261,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
               )}
             >
               {plan.isPopular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#1F3A26] text-[#FAF8F5] shadow-sm">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-black bg-[#1F3A26] text-[#FAF8F5] shadow-sm">
                   Recommandé Volume
                 </span>
               )}
@@ -287,7 +287,7 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
                 </div>
 
                 <div className="pt-3 border-t border-black/[0.06] space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#888880]">Inclus :</span>
+                  <span className="text-xs font-black text-[#888880]">Inclus :</span>
                   {plan.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs text-[#333333]">
                       <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />

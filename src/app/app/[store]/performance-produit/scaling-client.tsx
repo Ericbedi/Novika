@@ -421,7 +421,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                 <div className="flex items-center justify-between pb-2 border-b border-black/[0.06]">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-[#C2410C]" />
-                    <span className="text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                    <span className="text-xs font-black text-[#111111]">
                       Cohortes Hebdomadaires (Weekly)
                     </span>
                   </div>
@@ -456,7 +456,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                               {week.shortLabel}
                             </span>
                             {week.isCurrent && (
-                              <span className={cn("px-1.5 py-0.2 rounded text-[9px] font-black uppercase", isSelected ? "bg-white/20 text-white" : "bg-[#C2410C]/10 text-[#C2410C]")}>
+                              <span className={cn("px-1.5 py-0.2 rounded text-xs font-black", isSelected ? "bg-white/20 text-white" : "bg-[#C2410C]/10 text-[#C2410C]")}>
                                 Actuelle
                               </span>
                             )}
@@ -584,7 +584,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-700" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-950">
+              <h2 className="text-xs font-bold text-emerald-950">
                 Simulateur de Rentabilité & Seuils de Décision (Sans impacter vos données réelles)
               </h2>
             </div>
@@ -726,7 +726,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#C2410C] block">
+                <span className="text-xs font-black text-[#C2410C] block">
                   Matrice de Performance Hebdomadaire (Weekly)
                 </span>
                 <h2 className="text-base font-black text-[#111111]">
@@ -789,7 +789,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                           </span>
                           <span
                             className={cn(
-                              "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border",
+                              "px-2 py-0.5 rounded-full text-xs font-black border",
                               analysis.healthBadgeClass
                             )}
                           >
@@ -855,7 +855,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-xs" id="table-weekly-comparison">
                 <thead>
-                  <tr className="border-b border-black/[0.08] text-[10px] uppercase tracking-wider text-[#666660]">
+                  <tr className="border-b border-black/[0.08] text-xs text-[#666660]">
                     <th className="py-2.5 px-3">Semaine</th>
                     <th className="py-2.5 px-3">Budget Ads ($)</th>
                     <th className="py-2.5 px-3">Commandes</th>
@@ -916,7 +916,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                         <td className="py-3 px-3">
                           <span
                             className={cn(
-                              "px-2.5 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider inline-block",
+                              "px-2.5 py-1 rounded-full text-xs font-black border inline-block",
                               analysis.healthBadgeClass
                             )}
                           >
@@ -951,7 +951,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                       <span className="font-black text-xs text-[#111111]">{week.shortLabel}</span>
                       <span
                         className={cn(
-                          "px-2 py-0.5 rounded-full text-[9px] font-black border uppercase tracking-wider",
+                          "px-2 py-0.5 rounded-full text-xs font-black border",
                           analysis.healthBadgeClass
                         )}
                       >
@@ -1004,7 +1004,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                     <AlertTriangle className="h-5 w-5 animate-pulse" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 block">
+                    <span className="text-xs font-black text-rose-700 block">
                       Diagnostic Scaling Hebdomadaire ({currentWeekSnapshot.shortLabel})
                     </span>
                     <h2 className="text-sm font-black text-rose-950">
@@ -1013,7 +1013,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black bg-rose-600 text-white uppercase tracking-wider">
+                  <span className="px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white">
                     Over-scaling Confirmé
                   </span>
                 </div>
@@ -1084,7 +1084,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-                  <h2 className="text-xs font-bold text-emerald-950 uppercase tracking-wider">
+                  <h2 className="text-xs font-bold text-emerald-950">
                     {weeklyAnalysis.healthLabel} — {weeklyAnalysis.summaryTitle}
                   </h2>
                 </div>
@@ -1105,7 +1105,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Info className="h-4 w-4 text-amber-700" />
-                  <h2 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                  <h2 className="text-xs font-bold text-amber-950">
                     {weeklyAnalysis.healthLabel} — {weeklyAnalysis.summaryTitle}
                   </h2>
                 </div>
@@ -1121,7 +1121,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
           {/* Cartes KPIs globales synchronisées */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="p-3.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+              <span className="text-xs font-bold text-[#666660] block">
                 Ads Spend
               </span>
               <div className="text-lg font-black text-[#111111] font-mono">
@@ -1133,7 +1133,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             </div>
 
             <div className="p-3.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+              <span className="text-xs font-bold text-[#666660] block">
                 Commandes
               </span>
               <div className="text-lg font-black text-[#111111] font-mono">
@@ -1147,7 +1147,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             </div>
 
             <div className="p-3.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+              <span className="text-xs font-bold text-[#666660] block">
                 Pièces livrées
               </span>
               <div className="text-lg font-black text-[#111111] font-mono">
@@ -1157,7 +1157,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             </div>
 
             <div className="p-3.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+              <span className="text-xs font-bold text-[#666660] block">
                 Taux de closing
               </span>
               <div className="text-lg font-black text-[#111111] font-mono">
@@ -1169,7 +1169,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             </div>
 
             <div className="p-3.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#666660] block">
+              <span className="text-xs font-bold text-[#666660] block">
                 CPA Réel Moyen
               </span>
               <div className="text-lg font-black text-[#111111] font-mono">
@@ -1188,7 +1188,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             >
               <span
                 className={cn(
-                  "text-[10px] font-bold uppercase tracking-wider block",
+                  "text-xs font-bold block",
                   aggregateMetrics.totalNetProfitFcfa < 0 ? "text-rose-900" : "text-emerald-900"
                 )}
               >
@@ -1217,7 +1217,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-5 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <h2 className="text-xs font-bold text-[#111111]">
                   Performance par Produit & Décisions de Scaling ({currentWeekSnapshot.shortLabel})
                 </h2>
               </div>
@@ -1233,7 +1233,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-xs" id="table-scaling-products">
                 <thead>
-                  <tr className="border-b border-black/[0.08] text-[10px] uppercase tracking-wider text-[#666660]">
+                  <tr className="border-b border-black/[0.08] text-xs text-[#666660]">
                     <th className="py-2.5 px-3">Produit</th>
                     <th className="py-2.5 px-3">Verdict</th>
                     <th className="py-2.5 px-3">Livrées / Cible</th>
@@ -1256,7 +1256,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                       <td className="py-3 px-3">
                         <span
                           className={cn(
-                            "px-2.5 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider inline-block",
+                            "px-2.5 py-1 rounded-full text-xs font-black border inline-block",
                             metrics.verdict.badgeClass
                           )}
                         >
@@ -1304,7 +1304,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                     </span>
                     <span
                       className={cn(
-                        "px-2 py-0.5 rounded-full text-[9px] font-black border uppercase tracking-wider shrink-0",
+                        "px-2 py-0.5 rounded-full text-xs font-black border shrink-0",
                         metrics.verdict.badgeClass
                       )}
                     >
@@ -1368,7 +1368,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                   </div>
                   <span
                     className={cn(
-                      "px-2.5 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider",
+                      "px-2.5 py-1 rounded-full text-xs font-black border",
                       metrics.verdict.badgeClass
                     )}
                   >
@@ -1431,7 +1431,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
       {activeTab === "objectives" && (
         <div className="max-w-2xl space-y-6">
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Objectifs Mensuels de Scaling & Marge Nette
             </h2>
             <div className="space-y-4 text-xs">
@@ -1456,7 +1456,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
       {activeTab === "settings" && (
         <div className="max-w-2xl space-y-6">
           <div className="rounded-3xl border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Paramètres du Moteur de Scaling
             </h2>
 

@@ -474,7 +474,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-xs font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
                 Prompt 07 • IA Gemini
               </span>
@@ -677,7 +677,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-5">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
                   Détecté par l'IA — à confirmer
                 </span>
               </div>
@@ -692,7 +692,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
+                <span className="text-xs font-bold text-[#888880]">
                   Nom probable détecté
                 </span>
                 <p className="text-sm font-black text-[#111111]">
@@ -704,7 +704,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
               </div>
 
               <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
+                <span className="text-xs font-bold text-[#888880]">
                   Catégorie probable
                 </span>
                 <p className="text-sm font-black text-[#111111]">
@@ -716,7 +716,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
               </div>
 
               <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
+                <span className="text-xs font-bold text-[#888880]">
                   Éléments & Accessoires visibles
                 </span>
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -729,7 +729,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
               </div>
 
               <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
+                <span className="text-xs font-bold text-[#888880]">
                   Variantes apparentes
                 </span>
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -882,7 +882,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
 
             {/* Réassurance réelle obligatoire pour éviter les [à préciser] */}
             <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-[#111111] flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5 text-amber-600" />
                 Informations réelles de réassurance client (COD)
               </h3>
@@ -1001,19 +1001,19 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
 
                   <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-white border border-black/[0.06] text-center">
                     <div>
-                      <span className="text-[10px] text-[#888880] block font-bold uppercase">Marge brute</span>
+                      <span className="text-xs text-[#888880] block font-bold">Marge brute</span>
                       <span className="text-sm font-black text-[#111111]">
                         {formatFcfa(calcMetrics.marginBeforeAds)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#888880] block font-bold uppercase">CPA Breakeven ($)</span>
+                      <span className="text-xs text-[#888880] block font-bold">CPA Breakeven ($)</span>
                       <span className="text-sm font-black text-amber-600">
                         ${calcMetrics.cpaBreakevenDollars.toFixed(2)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[#888880] block font-bold uppercase">CPA Cible ($)</span>
+                      <span className="text-xs text-[#888880] block font-bold">CPA Cible ($)</span>
                       <span className="text-sm font-black text-emerald-600">
                         ${calcMetrics.cpaTargetDollars ? calcMetrics.cpaTargetDollars.toFixed(2) : "0.00"}
                       </span>
@@ -1078,7 +1078,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
 
           {/* Panneau de validation des garde-fous */}
           <div className="p-5 rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] space-y-3">
-            <h3 className="text-xs font-black uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h3 className="text-xs font-black text-[#111111] flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-amber-600" />
               Contrôle automatique de conformité & Garde-fous (Prompt 07)
             </h3>
@@ -1119,7 +1119,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
 
           {/* Choix des 3 variantes de Headline */}
           <div className="p-5 rounded-[20px] border border-black/[0.08] bg-white space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#888880]">
+            <span className="text-xs font-bold text-[#888880]">
               Choisissez votre accroche principale (Headline) :
             </span>
             <div className="space-y-2">
@@ -1183,7 +1183,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
               return (
                 <div key={key} className="p-5 rounded-[20px] border border-black/[0.08] bg-white space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-[#111111] uppercase tracking-wide">
+                    <span className="text-xs font-black text-[#111111]">
                       {key.replace(/([A-Z])/g, " $1")}
                     </span>
                     <button
@@ -1215,7 +1215,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
           {/* Notes internes (Briefs visuels & Points à vérifier) */}
           <div className="p-5 rounded-[20px] border border-stone-300 bg-stone-100/60 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase tracking-wider text-stone-800 flex items-center gap-2">
+              <h3 className="text-xs font-black text-stone-800 flex items-center gap-2">
                 <Info className="w-4 h-4 text-stone-600" />
                 Notes internes pour votre équipe (Non publiées sur la boutique)
               </h3>

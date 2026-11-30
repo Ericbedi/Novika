@@ -149,7 +149,7 @@ export default function BlogPostDetailPage({
       {/* Boutons de partage social */}
       <div className="pt-6 border-t border-black/[0.08] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-black uppercase text-[#888880] tracking-wider">
+          <span className="text-xs font-black text-[#888880]">
             Partager l'article :
           </span>
           <button

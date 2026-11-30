@@ -146,7 +146,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+            <span className="text-xs font-bold text-[#666660]">
               Finances & Réconciliation COD
             </span>
           </div>
@@ -179,7 +179,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
       {/* 4 Cartes KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Total Espèces Encaissées
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -191,7 +191,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
         </div>
 
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Frais de Livraison Déduits
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
@@ -203,7 +203,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
         </div>
 
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Net Reversé au Propriétaire
           </span>
           <div className="mt-2 text-2xl font-black text-emerald-800">
@@ -215,7 +215,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
         </div>
 
         <div className="p-5 rounded-[22px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             En Attente de Confirmation
           </span>
           <div className="mt-2 text-2xl font-black text-amber-900">
@@ -291,7 +291,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-black/[0.08] bg-black/[0.02] text-[11px] font-bold text-[#666660] uppercase">
+              <tr className="border-b border-black/[0.08] bg-black/[0.02] text-xs font-bold text-[#666660]">
                 <th className="py-3 px-4">Référence</th>
                 <th className="py-3 px-4">Livreur / Agence</th>
                 <th className="py-3 px-4">Colis</th>

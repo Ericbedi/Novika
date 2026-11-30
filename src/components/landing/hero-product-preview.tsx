@@ -98,7 +98,7 @@ export function HeroProductPreview() {
                 <Bell className="w-3.5 h-3.5 anim-bell-ring" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D35400] block leading-none">
+                <span className="text-xs font-bold text-[#D35400] block leading-none">
                   Nouvelle commande reçue
                 </span>
                 <span className="text-xs font-bold text-[#111111] dark:text-white truncate block mt-0.5">
@@ -157,7 +157,7 @@ export function HeroProductPreview() {
 
           {/* Liste de commandes avec les 4 familles de couleurs du design */}
           <div className="space-y-1.5 pt-1">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#888880] px-1">
+            <div className="text-xs font-bold text-[#888880] px-1">
               Commandes récentes (Flux COD)
             </div>
 
@@ -256,7 +256,7 @@ export function HeroProductPreview() {
           {/* En-tête marque boutique */}
           <div className="flex items-center justify-between border-b border-black/[0.06] pb-2">
             <div>
-              <span className="text-[9px] font-semibold tracking-wider text-[#888880] uppercase block">
+              <span className="text-xs font-semibold text-[#888880] block">
                 Suivi colis
               </span>
               <span className="text-xs font-black text-[#111111] dark:text-white">

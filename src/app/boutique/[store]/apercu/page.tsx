@@ -22,7 +22,7 @@ export default async function StorefrontPreviewPage({
         className="sticky top-0 z-50 bg-[#111111] text-[#FAF8F5] px-4 py-2.5 flex items-center justify-between text-xs border-b border-white/10 shadow-md"
       >
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500 text-black">
+          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-black bg-amber-500 text-black">
             Aperçu privé
           </span>
           <span className="font-medium text-white/90">

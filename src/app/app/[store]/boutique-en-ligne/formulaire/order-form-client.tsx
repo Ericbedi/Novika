@@ -19,7 +19,7 @@ const ADDABLE: FormFieldKind[] = ["text", "textarea", "phone", "email", "select"
 const GEO: FormFieldKind[] = ["country", "region"];
 
 const inp = "w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-black/[0.1] bg-[#FAF8F5] focus:outline-none focus:border-[#2B4A2C]";
-const cap = "block text-[10px] font-black uppercase tracking-[0.15em] text-[#666660] mb-1.5";
+const cap = "block text-xs font-black text-[#666660] mb-1.5";
 
 export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
   const [cfg, setCfg] = useState<OrderFormConfig>(defaultFormConfig());
@@ -148,8 +148,8 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
                     <input autoFocus className={`${inp} pl-9`} placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
                   </div>
                   <div className="flex gap-2 px-2 pb-2">
-                    <button type="button" onClick={() => upd({ countries: COUNTRIES.map((c) => c.code) })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-[10px] font-black uppercase tracking-wider cursor-pointer">+ Tous les pays</button>
-                    <button type="button" onClick={() => upd({ countries: [] })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-[10px] font-black uppercase tracking-wider cursor-pointer">Tout effacer</button>
+                    <button type="button" onClick={() => upd({ countries: COUNTRIES.map((c) => c.code) })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-xs font-black cursor-pointer">+ Tous les pays</button>
+                    <button type="button" onClick={() => upd({ countries: [] })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-xs font-black cursor-pointer">Tout effacer</button>
                   </div>
                   <ul className="max-h-64 overflow-y-auto border-t border-black/[0.06]">
                     {filtered.map((c) => (
@@ -177,7 +177,7 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
                 {menu && (
                   <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-2xl border border-black/[0.1] bg-white shadow-xl p-2">
                     {ADDABLE.map((k) => <MenuItem key={k} kind={k} onPick={addField} />)}
-                    <p className="px-3 pt-3 pb-1 text-[9px] font-black uppercase tracking-[0.18em] text-[#888880]">Champs géographiques</p>
+                    <p className="px-3 pt-3 pb-1 text-xs font-black text-[#888880]">Champs géographiques</p>
                     {GEO.map((k) => <MenuItem key={k} kind={k} onPick={addField} />)}
                   </div>
                 )}
@@ -201,10 +201,10 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
                     <button type="button" onClick={() => setOpen(isOpen ? null : f.id)} className="flex items-center gap-3 flex-1 min-w-0 text-left min-h-[44px] cursor-pointer">
                       <span className="h-9 w-9 rounded-xl bg-[#F1EBE1] grid place-items-center shrink-0"><Icon className="h-4 w-4" /></span>
                       <span className="text-sm font-bold truncate">{f.label}</span>
-                      <span className="hidden sm:inline px-2 py-0.5 rounded bg-[#F1EBE1] text-[9px] font-black uppercase tracking-wider">{FIELD_KIND_LABELS[f.kind].label}</span>
-                      {f.system && <span className="hidden sm:inline px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[9px] font-black uppercase tracking-wider">Système</span>}
+                      <span className="hidden sm:inline px-2 py-0.5 rounded bg-[#F1EBE1] text-xs font-black">{FIELD_KIND_LABELS[f.kind].label}</span>
+                      {f.system && <span className="hidden sm:inline px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-xs font-black">Système</span>}
                     </button>
-                    {f.required && <span className="text-[9px] font-black uppercase tracking-wider text-rose-600">Requis</span>}
+                    {f.required && <span className="text-xs font-black text-rose-600">Requis</span>}
                     <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(f.id, -1)} className="h-9 w-8 grid place-items-center disabled:opacity-20 cursor-pointer"><ChevronUp className="h-4 w-4" /></button>
                     <button type="button" aria-label="Descendre" disabled={i === cfg.fields.length - 1} onClick={() => move(f.id, 1)} className="h-9 w-8 grid place-items-center disabled:opacity-20 cursor-pointer"><ChevronDown className="h-4 w-4" /></button>
                     <button type="button" aria-label="Supprimer" disabled={f.system} onClick={() => { setCfg((c) => ({ ...c, fields: c.fields.filter((x) => x.id !== f.id) })); setOpen(null); }} className="h-9 w-9 grid place-items-center disabled:opacity-20 text-[#666660] hover:text-rose-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
@@ -246,7 +246,7 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
                 <span className="text-xs text-[#666660]">Personnalisée :</span>
                 <input type="color" aria-label="Couleur personnalisée" value={cfg.buttonColor} onChange={(e) => upd({ buttonColor: e.target.value })} className="h-10 w-12 rounded-lg border border-black/10 cursor-pointer" />
                 <input className="w-28 min-h-[40px] px-3 rounded-lg border border-black/[0.1] bg-[#FAF8F5] font-mono text-sm" value={cfg.buttonColor} onChange={(e) => upd({ buttonColor: e.target.value })} />
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#888880]">✓ Texte {readableTextColor(cfg.buttonColor) === "#FFFFFF" ? "blanc" : "noir"}</span>
+                <span className="text-xs font-black text-[#888880]">✓ Texte {readableTextColor(cfg.buttonColor) === "#FFFFFF" ? "blanc" : "noir"}</span>
               </div>
             </div>
           </section>
@@ -254,7 +254,7 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
 
         {/* Aperçu en direct */}
         <aside className="lg:sticky lg:top-4 space-y-3">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#2B4A2C] flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-600" />Aperçu en direct</p>
+          <p className="text-xs font-black text-[#2B4A2C] flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-600" />Aperçu en direct</p>
           <p className="text-[11px] text-[#666660]">Voici exactement ce que verront vos clients sur la boutique.</p>
           <div className="rounded-3xl border border-black/[0.08] bg-white p-5 shadow-sm space-y-4">
             {cfg.name && <h3 className="text-base font-black">{cfg.name}</h3>}

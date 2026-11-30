@@ -843,7 +843,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {/* En-tête */}
       <div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#666660]">
+          <span className="text-xs font-bold text-[#666660]">
             Configuration de la Plateforme
           </span>
         </div>
@@ -863,7 +863,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
       {/* 1. Cadre déroulant mobile (< 640px) */}
       <div className="sm:hidden relative">
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666660] mb-1.5">
+        <label className="block text-xs font-bold text-[#666660] mb-1.5">
           Section des réglages
         </label>
         <button
@@ -1093,7 +1093,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <Store className="h-4 w-4 text-[#C2410C]" />
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  <h2 className="text-xs font-bold text-[#111111]">
                     Informations de la boutique
                   </h2>
                 </div>
@@ -1114,7 +1114,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
           {/* Préférences opérationnelles générales */}
           <form onSubmit={handleSaveGeneral} className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-5">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Préférences opérationnelles de la boutique
             </h2>
 
@@ -1183,7 +1183,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {activeTab === "profile" && (
         <form onSubmit={handleSaveProfile} className="max-w-2xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Votre Profil Vendeur
             </h2>
 
@@ -1240,7 +1240,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
           {/* SÉCURITÉ & 2FA (Prompt 05-A) */}
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
+            <h2 className="text-xs font-bold text-[#111111] flex items-center gap-2">
               <KeyRound className="h-4 w-4 text-[#C2410C]" />
               <span>Sécurité du Compte & Sessions</span>
             </h2>
@@ -1331,7 +1331,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
             id="danger-zone-account-deletion"
             className="rounded-[24px] border border-rose-200 bg-rose-50/40 p-6 shadow-2xs space-y-4"
           >
-            <div className="flex items-center gap-2 text-rose-950 font-bold text-xs uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-rose-950 font-bold text-xs">
               <AlertTriangle className="h-4 w-4 text-rose-600" />
               <span>Zone dangereuse</span>
             </div>
@@ -1645,7 +1645,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {activeTab === "whatsapp" && (
         <form onSubmit={handleSaveWhatsApp} className="max-w-3xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Paramètres WhatsApp & Modèles de Closing
             </h2>
             <p className="text-xs text-[#666660]">
@@ -1719,7 +1719,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {activeTab === "pixels" && (
         <form onSubmit={handleSavePixels} className="max-w-3xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Tracking Pixels & Conversions API
             </h2>
             <p className="text-xs text-[#666660]">
@@ -2095,7 +2095,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {activeTab === "notifications" && (
         <form onSubmit={handleSaveNotifications} className="max-w-2xl space-y-6">
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+            <h2 className="text-xs font-bold text-[#111111]">
               Alertes & Notifications en Temps Réel
             </h2>
 
@@ -2211,7 +2211,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
           <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-5 sm:p-6 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
+                <h2 className="text-sm font-black text-[#111111]">
                   Membres & Rôles de l'Équipe (Permissions RLS)
                 </h2>
                 <p className="text-xs text-[#666660]">

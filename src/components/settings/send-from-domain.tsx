@@ -55,9 +55,9 @@ export function SendFromDomain({ storeSlug, domains }: { storeSlug: string; doma
 
       {!sender ? (
         <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-          <label className="space-y-1"><span className="text-[10px] font-black uppercase tracking-wider text-[#666660]">Domaine</span>
+          <label className="space-y-1"><span className="text-xs font-black text-[#666660]">Domaine</span>
             <select className={input} value={domain} onChange={(e) => setDomain(e.target.value)}>{domains.filter((d) => !d.startsWith("www.")).map((d) => <option key={d}>{d}</option>)}</select></label>
-          <label className="space-y-1"><span className="text-[10px] font-black uppercase tracking-wider text-[#666660]">Adresse d'envoi</span>
+          <label className="space-y-1"><span className="text-xs font-black text-[#666660]">Adresse d'envoi</span>
             <div className="flex items-center gap-1"><input className={input} value={local} onChange={(e) => setLocal(e.target.value)} /><span className="text-xs text-[#666660] whitespace-nowrap">@{domain}</span></div></label>
           <button type="button" disabled={busy || !configured} onClick={() => call("setup")} className="min-h-[44px] px-4 rounded-xl bg-[#2B4A2C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer">{busy ? "…" : "Activer l'envoi"}</button>
         </div>
@@ -68,7 +68,7 @@ export function SendFromDomain({ storeSlug, domains }: { storeSlug: string; doma
             <div className="overflow-x-auto rounded-2xl border border-black/[0.08]">
               <p className="px-3 py-2 text-[11px] text-[#666660] bg-[#FAF8F5]">Ajoutez ces enregistrements chez votre registrar, puis cliquez « Vérifier ».</p>
               <table className="w-full min-w-[520px]">
-                <thead><tr className="text-left text-[10px] font-black uppercase tracking-wider text-[#888880]"><th className="px-3 py-2">Type</th><th className="px-3 py-2">Nom</th><th className="px-3 py-2">Valeur</th><th className="px-3 py-2">Priorité</th><th /></tr></thead>
+                <thead><tr className="text-left text-xs font-black text-[#888880]"><th className="px-3 py-2">Type</th><th className="px-3 py-2">Nom</th><th className="px-3 py-2">Valeur</th><th className="px-3 py-2">Priorité</th><th /></tr></thead>
                 <tbody>{sender.records.map((r, i) => (
                   <tr key={i} className="border-t border-black/[0.05]"><td className={cell}>{r.type}</td><td className={cell}>{r.name}</td><td className={cell}>{r.value}</td><td className={cell}>{r.priority ?? "—"}</td>
                     <td className="px-2"><button type="button" aria-label="Copier" onClick={() => copy(`r${i}`, r.value)} className="h-9 w-9 grid place-items-center rounded-lg hover:bg-black/[0.05] cursor-pointer">{copied === `r${i}` ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}</button></td></tr>

@@ -70,7 +70,7 @@ export function ProductEditContainer({
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
+          <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
             Erreur 404 — Boutique {storeSlug}
           </span>
           <h1 className="text-2xl font-extrabold text-[#111111] tracking-tight">

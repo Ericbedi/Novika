@@ -142,7 +142,7 @@ export default function DemarrerAssistantPage() {
             </div>
             <div className="text-right shrink-0">
               <span className="text-2xl font-black text-[#D35400] font-mono">{progressPercent}%</span>
-              <p className="text-[10px] text-[#888880] uppercase tracking-wider font-bold">Progression</p>
+              <p className="text-xs text-[#888880] font-bold">Progression</p>
             </div>
           </div>
 
