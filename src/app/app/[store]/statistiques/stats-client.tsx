@@ -21,7 +21,8 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { StatCard, StatCardsGrid } from "@/components/app/stat-card";
-import { MOCK_LIVE_STATS, type SalesOverview } from "@/mock-data/stats";
+import type { SalesOverview } from "@/mock-data/stats";
+import { StatsOverview } from "./overview";
 import { mapApiOrder } from "@/lib/orders-api";
 import type { CloserClosingStats, Order, UtmCampaignStats } from "@/server/data/types";
 import { formatFcfa } from "@/lib/money";
@@ -32,7 +33,31 @@ interface StatsClientProps {
 }
 
 export function StatsClient({ storeSlug }: StatsClientProps) {
-  const [activeTab, setActiveTab] = useState<"sales" | "closing" | "live">("sales");
+  const [activeTab, setActiveTab] = useState<"overview" | "sales" | "closing" | "live">("overview");
+  const [live, setLive] = useState<{
+    activeVisitors: number;
+    activeVisitors15: number;
+    todayOrdersCount: number;
+    todaySalesAmount: number;
+    pageViewsDistribution: { home: number; catalog: number; product: number; checkout: number };
+    countries: { code: string; name: string; flag: string; visitors: number }[];
+  } | null>(null);
+
+  // Visiteurs en direct : vraies données de la boutique, rafraîchies toutes les 20 secondes
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch(`/api/live/metrics?shopSlug=${encodeURIComponent(storeSlug)}`, { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => alive && d && !d.error && setLive(d))
+        .catch(() => {});
+    load();
+    const id = setInterval(load, 20_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [storeSlug]);
   const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
@@ -157,6 +182,19 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
         <div className="flex items-center gap-1.5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-1 shadow-2xs self-start sm:self-auto">
           <button
             type="button"
+            onClick={() => setActiveTab("overview")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
+              activeTab === "overview"
+                ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs"
+                : "text-[#666660] hover:text-[#111111]"
+            )}
+          >
+            <TrendingUp className="h-3.5 w-3.5" />
+            <span>Vue d&apos;ensemble</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("sales")}
             className={cn(
               "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5",
@@ -166,7 +204,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
             )}
           >
             <BarChart3 className="h-3.5 w-3.5" />
-            <span>Rapports de ventes</span>
+            <span>Détail des ventes</span>
           </button>
           <button
             type="button"
@@ -195,10 +233,12 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span>Live ({MOCK_LIVE_STATS.currentVisitors})</span>
+            <span>En direct{live ? ` (${live.activeVisitors})` : ""}</span>
           </button>
         </div>
       </div>
+
+      {activeTab === "overview" && <StatsOverview storeSlug={storeSlug} orders={orders} canSeeVisitors />}
 
       {/* CONTENU ONGLET 1 : RAPPORTS DE VENTES */}
       {activeTab === "sales" && (
@@ -435,79 +475,76 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
         </div>
       )}
 
-      {/* CONTENU ONGLET 3 : LIVE (VISITEURS EN DIRECT) */}
+      {/* CONTENU ONGLET 3 : EN DIRECT (vraies données) */}
       {activeTab === "live" && (
         <div className="space-y-6">
           <div className="p-6 rounded-[26px] border border-black/[0.08] bg-[#FAF8F5] shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                </span>
-                <h2 className="text-sm font-black text-[#111111] uppercase tracking-wide">
-                  Activité en Temps Réel
-                </h2>
-              </div>
-              <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
-                Rafraîchi il y a 2 secondes
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
               </span>
+              <h2 className="text-sm font-black text-[#111111]">Sur la boutique en ce moment</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
-                  Visiteurs Actuels sur la Boutique
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-[#111111]">
-                  {MOCK_LIVE_STATS.currentVisitors}
-                </div>
-                <span className="text-[10px] text-emerald-700 font-bold block">
-                  En train de consulter une offre
-                </span>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
-                  Paniers / Sélections Actives
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-[#111111]">
-                  {MOCK_LIVE_STATS.activeCarts}
-                </div>
-                <span className="text-[10px] text-[#666660] font-medium block">
-                  Pack choisi par le client
-                </span>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#888880]">
-                  Formulaires COD en Saisie
-                </span>
-                <div className="text-2xl sm:text-3xl font-black text-emerald-600">
-                  {MOCK_LIVE_STATS.checkoutsInProgress}
-                </div>
-                <span className="text-[10px] text-emerald-700 font-bold block">
-                  Commandes imminentes
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-black/[0.06]">
-              <span className="text-xs font-bold text-[#111111] uppercase tracking-wider block mb-2">
-                Répartition Géographique Live
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                {MOCK_LIVE_STATS.liveLocations.map((loc) => (
-                  <div
-                    key={loc.city}
-                    className="p-3 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between"
-                  >
-                    <span className="font-bold text-[#111111]">{loc.city}</span>
-                    <span className="font-black text-xs text-emerald-700">{loc.count} en ligne</span>
+            {!live ? (
+              <p className="text-sm text-[#666660]">Chargement…</p>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
+                    <span className="text-xs font-bold text-[#666660]">Visiteurs en ce moment</span>
+                    <div className="text-3xl font-black text-[#111111]">{live.activeVisitors}</div>
+                    <span className="text-xs text-[#666660] block">Actifs ces 5 dernières minutes ({live.activeVisitors15} sur 15 min)</span>
                   </div>
-                ))}
-              </div>
-            </div>
+                  <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
+                    <span className="text-xs font-bold text-[#666660]">Commandes aujourd&apos;hui</span>
+                    <div className="text-3xl font-black text-[#111111]">{live.todayOrdersCount}</div>
+                    <span className="text-xs text-[#666660] block">Reçues depuis minuit</span>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
+                    <span className="text-xs font-bold text-[#666660]">Valeur commandée aujourd&apos;hui</span>
+                    <div className="text-3xl font-black text-[#111111]">{formatFcfa(live.todaySalesAmount)}</div>
+                    <span className="text-xs text-[#666660] block">Toutes les commandes reçues</span>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-black/[0.06]">
+                  <span className="text-xs font-bold text-[#111111] block mb-2">Où sont les visiteurs en ce moment</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                    {[
+                      ["Accueil", live.pageViewsDistribution.home],
+                      ["Catalogue", live.pageViewsDistribution.catalog],
+                      ["Fiche produit", live.pageViewsDistribution.product],
+                      ["Formulaire", live.pageViewsDistribution.checkout],
+                    ].map(([label, pct]) => (
+                      <div key={label as string} className="p-3 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between">
+                        <span className="font-bold text-[#111111]">{label}</span>
+                        <span className="font-black text-xs text-emerald-700">{pct} %</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-black/[0.06]">
+                  <span className="text-xs font-bold text-[#111111] block mb-2">Pays des visiteurs</span>
+                  {live.countries.length === 0 ? (
+                    <p className="text-sm text-[#666660]">Personne en ligne pour le moment.</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                      {live.countries.map((c) => (
+                        <div key={c.code} className="p-3 rounded-xl bg-white border border-black/[0.06] flex items-center justify-between">
+                          <span className="font-bold text-[#111111]">
+                            {c.flag} {c.name}
+                          </span>
+                          <span className="font-black text-xs text-emerald-700">{c.visitors} en ligne</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

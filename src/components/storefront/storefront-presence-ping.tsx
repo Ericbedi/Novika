@@ -30,7 +30,17 @@ export function StorefrontPresencePing({ storeSlug }: StorefrontPresencePingProp
     else if (pathname.includes("/produit")) pageType = "product";
     else if (pathname.includes("/commande") || pathname.includes("/checkout")) pageType = "checkout";
 
-    const sendPing = async () => {
+    // Site d'origine et campagne : lus une seule fois, jamais stockés côté navigateur
+    let referrer = "";
+    let utmSource = "";
+    try {
+      referrer = document.referrer || "";
+      utmSource = new URLSearchParams(window.location.search).get("utm_source") || "";
+    } catch {
+      /* ignoré */
+    }
+
+    const sendPing = async (isView = false) => {
       // Si l'onglet est en arrière-plan, ne pas envoyer de signal inutile
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
         return;
@@ -44,6 +54,10 @@ export function StorefrontPresencePing({ storeSlug }: StorefrontPresencePingProp
             shopSlug: storeSlug,
             visitorId,
             pageType,
+            pathname,
+            referrer,
+            utmSource,
+            isView,
           }),
         });
       } catch {
@@ -51,15 +65,15 @@ export function StorefrontPresencePing({ storeSlug }: StorefrontPresencePingProp
       }
     };
 
-    // Ping initial
-    sendPing();
+    // Ping initial = une page vue
+    sendPing(true);
 
     // Répétition toutes les 30 secondes
-    const interval = setInterval(sendPing, 30_000);
+    const interval = setInterval(() => sendPing(false), 30_000);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        sendPing();
+        sendPing(false);
       }
     };
 

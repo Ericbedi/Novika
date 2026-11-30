@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { classifyVisitSource, normalizeVisitPath } from "@/lib/visit-source";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,17 @@ export async function POST(req: NextRequest) {
     const secret = process.env.PRODUCT_SYNC_SECRET;
     if (!secret) return NextResponse.json({ success: false });
     const supabase = await createClient();
-    await (supabase as any).rpc("visit_ping_server", { p_secret: secret, p_slug: shopSlug, p_visitor: visitorId, p_page: pageType, p_country: country });
+    const source = classifyVisitSource(
+      typeof body.referrer === "string" ? body.referrer.slice(0, 500) : "",
+      typeof body.utmSource === "string" ? body.utmSource.slice(0, 60) : "",
+      req.headers.get("host") || undefined
+    );
+    // Chemin sans paramètres ni caractères douteux, pour la liste des pages les plus vues
+    const path = normalizeVisitPath(typeof body.pathname === "string" ? body.pathname : "");
+    await (supabase as any).rpc("visit_ping_v2_server", {
+      p_secret: secret, p_slug: shopSlug, p_visitor: visitorId, p_page: pageType, p_country: country,
+      p_source: source, p_path: path, p_view: body.isView === true,
+    });
     return NextResponse.json({ success: true, timestamp: Date.now() });
   } catch {
     return NextResponse.json({ error: "Erreur traitement présence" }, { status: 500 });
