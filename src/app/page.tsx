@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ProductTour, type TourSlide } from "@/components/landing/product-tour";
 import { Reveal } from "@/components/landing/reveal";
@@ -35,6 +36,12 @@ const tourSlides: TourSlide[] = [
     tab: "Créer sa boutique",
     title: "Une boutique prête en trois étapes.",
     text: "Un nom, la description du produit, une photo : la page d'accueil est rédigée à partir de ce que vous avez écrit.",
+    mobile: {
+      src: "/landing/creation.webp",
+      alt: "Le formulaire de création d'une boutique sur téléphone : nom de la boutique, description du produit et photo à importer.",
+      width: 560,
+      height: 1212,
+    },
     fit: "tall",
     main: {
       src: "/landing/creation.webp",
@@ -48,6 +55,12 @@ const tourSlides: TourSlide[] = [
     tab: "La personnaliser",
     title: "Votre page d'accueil, à votre façon.",
     text: "Textes, images, ordre des sections et couleurs se modifient dans le Studio. Le bouton Enregistrer reste visible.",
+    mobile: {
+      src: "/landing/editeur-mobile.webp",
+      alt: "Le Studio sur téléphone : la liste des sections de la page d'accueil et le bouton Enregistrer en haut à droite.",
+      width: 560,
+      height: 1212,
+    },
     fit: "wide",
     main: {
       src: "/landing/editeur.webp",
@@ -61,6 +74,12 @@ const tourSlides: TourSlide[] = [
     tab: "Recevoir les commandes",
     title: "Chaque commande arrive, triée par statut.",
     text: "Vous confirmez, vous assignez un livreur, vous suivez. L'écran est le même sur ordinateur et sur mobile.",
+    mobile: {
+      src: "/landing/commandes-mobile.webp",
+      alt: "La liste des commandes sur un téléphone.",
+      width: 560,
+      height: 1212,
+    },
     fit: "wide",
     main: {
       src: "/landing/commandes.webp",
@@ -80,6 +99,12 @@ const tourSlides: TourSlide[] = [
     tab: "Livrer",
     title: "Chaque livreur a ses courses et son stock.",
     text: "Son chiffre d'affaires se calcule par client réellement livré, et le stock qui lui est confié se suit à part.",
+    mobile: {
+      src: "/landing/livreurs-mobile.webp",
+      alt: "La page des livreurs sur téléphone : le chiffre d'affaires des livreurs, le stock chez eux, puis une fiche par livreur.",
+      width: 560,
+      height: 1212,
+    },
     fit: "wide",
     main: {
       src: "/landing/livreurs.webp",
@@ -93,6 +118,12 @@ const tourSlides: TourSlide[] = [
     tab: "Encaisser",
     title: "Voir ce qui est vraiment encaissé.",
     text: "Les ventes passées et les ventes livrées sont séparées, jour après jour.",
+    mobile: {
+      src: "/landing/tableau-mobile.webp",
+      alt: "Le tableau de bord sur téléphone : visiteurs, ventes totales, ventes livrées, commandes reçues et taux de conversion.",
+      width: 560,
+      height: 1212,
+    },
     fit: "wide",
     main: {
       src: "/landing/tableau.webp",
@@ -127,8 +158,8 @@ export default function RootPage() {
       </header>
 
       <main>
-        {/* Ouverture : la promesse et le trajet réel d'une commande */}
-        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 pb-20 pt-10 sm:px-8 md:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:pt-16">
+        {/* Ouverture : la promesse, et l'écran réel des commandes */}
+        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 pb-20 pt-10 sm:px-8 md:pb-28 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:pt-12">
           <div className="nv-settle min-w-0">
             <h1 className="min-w-0 break-words text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
               Vendez en paiement à la livraison.
@@ -146,28 +177,37 @@ export default function RootPage() {
             </div>
           </div>
 
-          <div className="nv-settle min-w-0" style={{ animationDelay: "80ms" }}>
-            <h2 className="text-xl font-bold tracking-[-0.01em]">Le trajet d&apos;une commande</h2>
-            <ol className="mt-6">
-              {journey.map((step, i) => (
-                <li key={step.status} className="nv-step relative pb-8 pl-8 last:pb-0" style={{ "--i": i } as React.CSSProperties}>
-                  {i < journey.length - 1 && <span aria-hidden="true" className="nv-seg" />}
-                  <span
-                    aria-hidden="true"
-                    className={`nv-dot absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 bg-[#FAF8F5] ${
-                      i === journey.length - 1 ? "nv-dot--last" : "border-[#1F3A26]/40"
-                    }`}
-                  />
-                  <div className="nv-step-text">
-                    <p className="text-lg font-semibold">{step.status}</p>
-                    <p className="mt-0.5 text-[15px] leading-snug text-[#4A5A4F]">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 max-w-[30rem] text-[15px] leading-snug text-[#4A5A4F]">
-              Client injoignable, sans réponse, livraison reportée ou refusée : chaque cas a son statut, et rien ne se perd.
-            </p>
+          <div className="nv-hero min-w-0" aria-hidden="false">
+            <div className="nv-stage nv-hero-stage relative aspect-[5/4] w-full overflow-hidden rounded-3xl">
+              <div
+                className="nv-hero-screen absolute overflow-hidden rounded-l-xl bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)] ring-1 ring-white/15"
+                style={{ left: "6%", top: "9%", width: "118%" }}
+              >
+                <Image
+                  src="/landing/commandes.webp"
+                  alt="La liste des commandes de Kelio : le client, la ville, le produit, le montant, le statut et l'équipe de chaque commande."
+                  width={1600}
+                  height={1000}
+                  sizes="(min-width: 1200px) 720px, (min-width: 1024px) 55vw, 110vw"
+                  priority
+                  className="block h-auto w-full"
+                />
+              </div>
+              <div
+                className="nv-hero-phone absolute overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/20"
+                style={{ right: "7%", bottom: "-14%", width: "31%" }}
+              >
+                <Image
+                  src="/landing/commandes-mobile.webp"
+                  alt="La même liste de commandes sur un téléphone."
+                  width={560}
+                  height={1212}
+                  sizes="(min-width: 1024px) 160px, 28vw"
+                  priority
+                  className="block h-auto w-full"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -182,6 +222,39 @@ export default function RootPage() {
             <div className="mt-10 md:mt-14">
               <ProductTour slides={tourSlides} />
             </div>
+          </div>
+        </section>
+
+        {/* Le trajet d'une commande */}
+        <section>
+          <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+            <div className="min-w-0">
+              <h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+                Le trajet d&apos;une commande.
+              </h2>
+              <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#4A5A4F]">
+                Client injoignable, sans réponse, livraison reportée ou refusée : chaque cas a son statut, et rien ne se perd.
+              </p>
+            </div>
+            <Reveal className="nv-journey min-w-0">
+              <ol>
+                {journey.map((step, i) => (
+                  <li key={step.status} className="nv-step relative pb-8 pl-8 last:pb-0" style={{ "--i": i } as React.CSSProperties}>
+                    {i < journey.length - 1 && <span aria-hidden="true" className="nv-seg" />}
+                    <span
+                      aria-hidden="true"
+                      className={`nv-dot absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 bg-[#FAF8F5] ${
+                        i === journey.length - 1 ? "nv-dot--last" : "border-[#1F3A26]/40"
+                      }`}
+                    />
+                    <div className="nv-step-text">
+                      <p className="text-lg font-semibold">{step.status}</p>
+                      <p className="mt-0.5 text-[15px] leading-snug text-[#4A5A4F]">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
           </div>
         </section>
 

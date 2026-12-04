@@ -157,6 +157,23 @@ table, .num, [data-num] { font-variant-numeric: tabular-nums; }
   transition: opacity 640ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms), transform 640ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
 }
 
+/* Haut de page : l'écran des commandes se pose, le téléphone monte puis flotte à peine */
+@keyframes nv-hero-in { from { opacity: 0; transform: translateY(22px) scale(0.985); } }
+@keyframes nv-hero-phone-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes nv-float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.nv-hero-screen { animation: nv-hero-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards; }
+.nv-hero-phone {
+  animation:
+    nv-hero-phone-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 520ms backwards,
+    nv-float 5s ease-in-out 1.5s infinite alternate;
+}
+
+/* Trajet d'une commande : les étapes ne s'allument qu'une fois la section à l'écran */
+.nv-journey[data-reveal="pending"] .nv-step-text,
+.nv-journey[data-reveal="pending"] .nv-dot::after,
+.nv-journey[data-reveal="pending"] .nv-seg::after { animation-play-state: paused; }
+.nv-journey[data-reveal="pending"] { opacity: 1; transform: none; }
+
 /* Trajet d'une commande : les étapes s'allument l'une après l'autre. L'état final est l'état de base. */
 @keyframes nv-dot-in { from { transform: scale(0); } }
 @keyframes nv-seg-in { from { transform: scaleY(0); } }
@@ -217,7 +234,7 @@ table, .num, [data-num] { font-variant-numeric: tabular-nums; }
 .nv-tour-text { animation: nv-tour-text-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .nv-step-text, .nv-dot::after, .nv-seg::after, .nv-tour-text, .nv-slide[data-state="active"] .nv-slide-img { animation: none; }
+  .nv-hero-screen, .nv-hero-phone, .nv-step-text, .nv-dot::after, .nv-seg::after, .nv-tour-text, .nv-slide[data-state="active"] .nv-slide-img { animation: none; }
   .nv-slide, .nv-slide-extra { transition: none; }
 }
 

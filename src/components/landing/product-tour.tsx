@@ -21,6 +21,8 @@ export interface TourSlide {
   fit: "wide" | "tall";
   /** Capture mobile qui se pose par-dessus l'écran d'ordinateur. */
   extra?: TourImage;
+  /** Capture de téléphone montrée seule, en grand, sur petit écran. */
+  mobile?: TourImage;
 }
 
 const DURATION_MS = 7000;
@@ -93,7 +95,7 @@ export function ProductTour({ slides }: { slides: TourSlide[] }) {
       onBlur={() => setHeld(false)}
     >
       <div
-        className="nv-stage relative aspect-[4/3] w-full overflow-hidden rounded-2xl md:aspect-[16/10]"
+        className="nv-stage relative aspect-[4/5] w-full overflow-hidden rounded-2xl sm:aspect-[4/3] md:aspect-[16/10]"
         onPointerDown={onDown}
         onPointerUp={onUp}
         onPointerCancel={() => (drag.current = null)}
@@ -113,7 +115,7 @@ export function ProductTour({ slides }: { slides: TourSlide[] }) {
               data-state={state}
             >
               <div
-                className="nv-slide-img absolute overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,0.55)] ring-1 ring-white/15"
+                className={`nv-slide-img absolute overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,0.55)] ring-1 ring-white/15 ${s.mobile ? "hidden sm:block" : ""}`}
                 style={
                   wide
                     ? { left: s.extra ? "3%" : "4%", top: "5%", width: s.extra ? "80%" : "92%" }
@@ -130,9 +132,25 @@ export function ProductTour({ slides }: { slides: TourSlide[] }) {
                   priority={i === 0}
                 />
               </div>
+              {s.mobile && (
+                <div
+                  className="nv-slide-img absolute overflow-hidden rounded-t-xl bg-white shadow-[0_30px_60px_-24px_rgba(0,0,0,0.55)] ring-1 ring-white/15 sm:hidden"
+                  style={{ left: "7%", top: "6%", width: "86%" }}
+                >
+                  <Image
+                    src={s.mobile.src}
+                    alt={s.mobile.alt}
+                    width={s.mobile.width}
+                    height={s.mobile.height}
+                    sizes="(max-width: 639px) 86vw, 1px"
+                    className="block h-auto w-full"
+                    priority={i === 0}
+                  />
+                </div>
+              )}
               {s.extra && (
                 <div
-                  className="nv-slide-extra absolute overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/20"
+                  className="nv-slide-extra absolute hidden overflow-hidden sm:block rounded-xl bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/20"
                   style={{ right: "3%", top: "10%", width: "20%" }}
                 >
                   <Image src={s.extra.src} alt={s.extra.alt} width={s.extra.width} height={s.extra.height} sizes="240px" className="block h-auto w-full" />
