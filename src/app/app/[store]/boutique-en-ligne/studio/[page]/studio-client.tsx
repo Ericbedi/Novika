@@ -2,11 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import {
-  ArrowLeft, ChevronDown, ChevronUp, Eye, EyeOff, Monitor, Palette, Plus, Redo2, Smartphone, Tablet, Trash2, Undo2, X, Image as ImageIcon,
+  ArrowLeft, ChevronDown, ChevronUp, Eye, EyeOff, Monitor, Plus, Redo2, Smartphone, Tablet, Trash2, Undo2, X, Image as ImageIcon,
 } from "lucide-react";
 import { ImagePicker } from "@/components/media/ImagePicker";
-import { saveHomeConfig, sanitizeHomeConfig, type HomeConfig } from "@/lib/storefront-home-config";
+import { useSearchParams } from "next/navigation";
+import { HOME_FONTS, saveHomeConfig, sanitizeHomeConfig, storefrontFontStack, type HomeConfig } from "@/lib/storefront-home-config";
+import { SUGGESTED_PRIMARIES, readableOn, storefrontPaletteVars } from "@/lib/storefront-palette";
+import { APPEARANCE_PRESETS, FONT_LABELS } from "@/lib/studio-appearance";
 import { STUDIO_MESSAGE } from "@/lib/studio-bridge";
 import { newPageBlock, PAGE_BLOCK_LABELS, sanitizePageBlocks, type PageBlock, type PageBlockType } from "@/lib/page-sections";
 import {
@@ -82,6 +86,10 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
   const isSystem = pageId in SYSTEM_PAGES;
   const base = `/app/${storeSlug}/boutique-en-ligne`;
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  // L'éditeur occupe tout l'écran : il est rendu à la racine de la page, hors de l'interface d'administration
+  // (sinon un parent animé ou transformé réduit sa hauteur et les panneaux restent vides sur ordinateur).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // ----- état de la page -----
   const [cfg, setCfg] = useState<HomeConfig | null>(null);
@@ -93,9 +101,10 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
   const [toast, setToast] = useState<string | null>(null);
 
   // ----- navigation -----
-  const [selected, setSelected] = useState<string | null>(null);
+  const openSection = useSearchParams().get("section");
+  const [selected, setSelected] = useState<string | null>(openSection === "appearance" ? "__appearance" : null);
   const [device, setDevice] = useState<Device>("auto");
-  const [tab, setTab] = useState<MobileTab>("sections");
+  const [tab, setTab] = useState<MobileTab>(openSection === "appearance" ? "settings" : "sections");
   const [picker, setPicker] = useState<null | ((url: string) => void)>(null);
   const [adding, setAdding] = useState(false);
 
@@ -235,12 +244,15 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
   const title = isSystem ? SYSTEM_PAGES[pageId].label : page?.title || "Page";
   const frameWidth = device === "mobile" ? 390 : device === "tablet" ? 768 : undefined;
 
+  if (!mounted) return null;
+
   if (loadError) {
-    return (
+    return createPortal(
       <div className="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm font-bold">{loadError}</p>
         <Link href={`${base}/pages`} className="text-xs font-bold underline">Retour aux pages</Link>
-      </div>
+      </div>,
+      document.body
     );
   }
 
@@ -302,6 +314,14 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
       ) : (
         <p className="p-3 text-xs text-[#666660]">Chargement des sections…</p>
       )}
+      {isSystem && cfg && (
+        <div className="space-y-1">
+          <p className="px-2 text-[10px] font-black tracking-widest text-[#888880]">APPARENCE</p>
+          {([["__appearance", "Couleurs et police"], ["__reviews", "Avis du bandeau"]] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => { setSelected(id); setTab("settings"); }} className={`w-full min-h-[44px] px-3 rounded-xl text-left text-sm font-bold cursor-pointer ${selected === id ? "bg-[#EEF5EE] border border-[#1F3A26]" : "hover:bg-black/[0.04]"}`}>{label}</button>
+          ))}
+        </div>
+      )}
       {isSystem && pageId !== "home" && (
         <p className="px-2 text-[11px] text-[#888880]">Le contenu de cette page est géré automatiquement (produits, formulaire…). Vous pouvez personnaliser l'en-tête, la barre d'annonce et le pied de page.</p>
       )}
@@ -309,6 +329,88 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
   );
 
   const settingsPanel = (() => {
+    if (isSystem && cfg && selected === "__appearance") {
+      const font = cfg.typography?.fontFamily || "Inter";
+      const primary = cfg.colors?.primary || "#111111";
+      const background = cfg.colors?.background || "#FFFFFF";
+      return (
+        <div className="p-4 space-y-6">
+          <h2 className="text-base font-black">Couleurs et police</h2>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-[#666660]">Styles prêts à l&apos;emploi</p>
+            <div className="grid grid-cols-3 gap-2">
+              {APPEARANCE_PRESETS.map((p) => (
+                <button key={p.name} type="button" onClick={() => commit({ ...cfg, typography: { fontFamily: p.fontFamily, headingFont: p.fontFamily }, colors: { ...cfg.colors, primary: p.primary, background: p.background } })} className="rounded-xl border border-black/[0.12] bg-white p-2.5 text-left hover:border-black/30 cursor-pointer">
+                  <span className="block text-base font-bold" style={{ fontFamily: storefrontFontStack(p.fontFamily), color: p.primary }}>Aa</span>
+                  <span className="block text-[11px] font-bold mt-1">{p.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-[#666660]">Police</p>
+            <div className="space-y-2">
+              {HOME_FONTS.map((f) => (
+                <button key={f} type="button" onClick={() => commit({ ...cfg, typography: { fontFamily: f, headingFont: f } })} className={`w-full rounded-xl border p-3 text-left cursor-pointer ${font === f ? "border-[#1F3A26] bg-[#EEF5EE]" : "border-black/[0.12] bg-white"}`}>
+                  <span className="block text-base font-bold" style={{ fontFamily: storefrontFontStack(f) }}>Le confort que vous méritez</span>
+                  <span className="block text-[11px] text-[#666660]">{FONT_LABELS[f]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-black text-[#666660]">Couleur principale de la boutique</p>
+            <p className="text-[11px] text-[#888880]">Elle s&apos;applique à la bannière défilante, aux boutons, aux choix de variantes et au formulaire de commande, sur mobile et ordinateur.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {SUGGESTED_PRIMARIES.map((c) => {
+                const active = (cfg.colors?.primary || "").toLowerCase() === c.hex.toLowerCase();
+                return (
+                  <button key={c.hex} type="button" aria-pressed={active} onClick={() => commit({ ...cfg, colors: { ...cfg.colors, primary: c.hex } })} className={`rounded-xl border p-2 text-left cursor-pointer ${active ? "border-[#111111] ring-2 ring-[#111111]/20" : "border-black/[0.12] hover:border-black/30"}`}>
+                    <span className="block h-7 w-full rounded-lg" style={{ backgroundColor: c.hex }} />
+                    <span className="block text-[11px] font-bold mt-1">{c.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className="text-xs font-bold flex items-center gap-3 min-h-[44px]">
+              <span>Ou une couleur de votre choix</span>
+              <input type="color" value={primary} onChange={(e) => commit({ ...cfg, colors: { ...cfg.colors, primary: e.target.value } }, "colors.primary")} className="h-11 w-16 rounded-xl border border-black/[0.12] bg-white p-1 cursor-pointer" />
+            </label>
+            <div className="rounded-xl border border-black/[0.1] p-3 space-y-2" style={storefrontPaletteVars(primary) as React.CSSProperties}>
+              <div className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: primary, color: readableOn(primary) }}>Bannière défilante</div>
+              <div className="rounded-full h-10 flex items-center justify-center text-sm font-semibold" style={{ backgroundColor: primary, color: readableOn(primary) }}>Je commande cet article</div>
+            </div>
+          </div>
+          <label className="text-xs font-black text-[#666660] space-y-1.5 block">
+            Fond de la page
+            <input type="color" value={background} onChange={(e) => commit({ ...cfg, colors: { ...cfg.colors, background: e.target.value } }, "colors.background")} className="block h-11 w-full rounded-xl border border-black/[0.12] bg-white p-1 cursor-pointer" />
+          </label>
+        </div>
+      );
+    }
+    if (isSystem && cfg && selected === "__reviews") {
+      const reviews = cfg.bannerReviews || [];
+      const setReviews = (next: NonNullable<HomeConfig["bannerReviews"]>, key?: string) => commit({ ...cfg, bannerReviews: next }, key);
+      return (
+        <div className="p-4 space-y-4">
+          <h2 className="text-base font-black">Avis du bandeau ({reviews.length}/10)</h2>
+          <p className="text-[11px] text-[#888880]">Saisissez uniquement de vrais avis reçus de vos clients : ils défilent dans le bandeau en haut de la vitrine. Sans avis, le bandeau n&apos;affiche que votre annonce et vos engagements de paiement à la livraison.</p>
+          {reviews.map((r, i) => (
+            <div key={r.id} className="rounded-2xl border border-black/[0.1] p-3 space-y-2 bg-[#FAFAF8]">
+              <textarea className={`${inputCls} min-h-[72px]`} maxLength={220} placeholder="Texte de l'avis du client" value={r.text} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)), `rv.${i}.text`)} />
+              <input className={inputCls} maxLength={60} placeholder="Prénom (ex : Awa T.)" value={r.author ?? ""} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, author: e.target.value } : x)), `rv.${i}.author`)} />
+              <input className={inputCls} maxLength={60} placeholder="Ville" value={r.city ?? ""} onChange={(e) => setReviews(reviews.map((x, j) => (j === i ? { ...x, city: e.target.value } : x)), `rv.${i}.city`)} />
+              <button type="button" onClick={() => setReviews(reviews.filter((_, j) => j !== i))} className="h-9 px-2 inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 cursor-pointer"><Trash2 className="h-3.5 w-3.5" /> Supprimer cet avis</button>
+            </div>
+          ))}
+          {reviews.length < 10 && (
+            <button type="button" onClick={() => setReviews([...reviews, { id: `rv_${Date.now().toString(36)}`, text: "" }])} className="w-full min-h-[44px] rounded-xl border border-dashed border-black/25 text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
+              <Plus className="h-4 w-4" /> Ajouter un avis
+            </button>
+          )}
+        </div>
+      );
+    }
     if (isSystem && cfg && selDef) {
       const items = selDef.items ? readItems(cfg, selDef) : [];
       return (
@@ -416,7 +518,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
 
   const ready = isSystem ? !!cfg : !!page;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[100] bg-white flex flex-col text-[#111111]">
       {/* Barre du haut */}
       <header className="h-14 shrink-0 border-b border-black/[0.08] px-2 sm:px-4 flex items-center gap-1 sm:gap-2">
@@ -428,11 +530,6 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
         <div className="flex-1" />
         <button type="button" aria-label="Annuler" disabled={!past.current.length} onClick={undo} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-black/[0.05] disabled:opacity-25 cursor-pointer"><Undo2 className="h-4 w-4" /></button>
         <button type="button" aria-label="Rétablir" disabled={!future.current.length} onClick={redo} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-black/[0.05] disabled:opacity-25 cursor-pointer"><Redo2 className="h-4 w-4" /></button>
-        {isSystem && (
-          <Link href={`${base}/apparence`} className="hidden sm:inline-flex min-h-[40px] px-3 items-center gap-1.5 text-xs font-bold rounded-lg hover:bg-black/[0.05]">
-            <Palette className="h-4 w-4" /> Thème
-          </Link>
-        )}
         <div className="hidden lg:flex items-center rounded-lg border border-black/[0.1] overflow-hidden">
           {([["auto", Monitor, "Auto"], ["tablet", Tablet, "Tablette"], ["mobile", Smartphone, "Mobile"]] as const).map(([d, Icon, label]) => (
             <button key={d} type="button" aria-label={label} title={label} onClick={() => setDevice(d)} className={`h-9 w-10 grid place-items-center cursor-pointer ${device === d ? "bg-[#1F3A26] text-white" : "hover:bg-black/[0.05]"}`}><Icon className="h-4 w-4" /></button>
@@ -483,6 +580,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
       />
 
       {toast && <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-bold shadow-lg">{toast}</div>}
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { applyModelConfigToNewShop } from "@/server/shop-sync";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
+import { getCountryByCode, getCountriesInSameCurrencyZone } from "@/config/countries";
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,10 +12,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Session absente ou expirée. Reconnectez-vous." }, { status: 401 });
     }
     const body = await req.json();
-    const { name, country, currency, whatsapp, brand } = body;
+    const { name, country, whatsapp, brand } = body;
     // Le propriétaire est toujours le compte connecté (jamais une adresse fournie par le client)
     const ownerEmail: string = auth.email;
     const slug = body.slug || (name ? String(name).toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-") : "");
+
+    // La devise est celle du pays choisi (jamais celle envoyée par le navigateur)
+    const countryInfo = getCountryByCode(typeof country === "string" ? country : "");
+    const currency = countryInfo?.currency;
 
     if (!name || !slug || !country || !currency) {
       return NextResponse.json(
@@ -56,9 +61,16 @@ export async function POST(req: NextRequest) {
     if (!secret) {
       return NextResponse.json({ error: "Création de boutique non configurée sur le serveur." }, { status: 500 });
     }
+    // Pays où la boutique vend : tous les pays qui utilisent la même monnaie (ex. les 8 pays du FCFA UEMOA)
+    const zone = getCountriesInSameCurrencyZone(currency).map((c) => c.code);
+    const asked = Array.isArray(body.servedCountries)
+      ? body.servedCountries.map((c: unknown) => String(c).toUpperCase()).filter((c: string) => zone.includes(c))
+      : [];
+    const shippingCountries = Array.from(new Set([countryInfo!.code, ...(asked.length ? asked : zone)]));
     const brandData = {
       ...(brand && typeof brand === "object" ? brand : {}),
       whatsapp: whatsapp || undefined,
+      shippingCountries,
     };
     const { data: created, error: shopErr } = await (supabase as any).rpc("shop_create_server", {
       p_secret: secret,

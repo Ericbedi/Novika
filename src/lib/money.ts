@@ -16,6 +16,12 @@ export const EUR_TO_XOF = 655.957;
 
 export type Currency = "XOF" | "XAF";
 
+/** Libellé affiché après un montant : « FCFA » pour XOF/XAF, sinon le code ISO de la devise (GNF, GHS, NGN…). */
+export function currencyLabel(currency?: string | null): string {
+  const c = (currency || "XOF").toUpperCase();
+  return c === "XOF" || c === "XAF" ? "FCFA" : c;
+}
+
 function groupDigits(value: number): string {
   const digits = String(Math.abs(Math.round(value)));
   let out = "";
@@ -34,14 +40,17 @@ export function formatNumber(value: number): string {
   return sign + groupDigits(rounded);
 }
 
-/** 14900 → « 14 900 FCFA » ; avec signe : « +14 900 FCFA ». */
-export function formatFcfa(value: number, options: { signed?: boolean } = {}): string {
+/** 14900 → « 14 900 FCFA » ; avec signe : « +14 900 FCFA ». Autre devise : « 14 900 GNF ». */
+export function formatFcfa(value: number, options: { signed?: boolean; currency?: string | null } = {}): string {
   const rounded = Math.round(value);
   let sign = "";
   if (rounded < 0) sign = MINUS;
   else if (options.signed && rounded > 0) sign = "+";
-  return `${sign}${groupDigits(rounded)}${NBSP}FCFA`;
+  return `${sign}${groupDigits(rounded)}${NBSP}${currencyLabel(options.currency)}`;
 }
+
+/** Même chose, nommé pour le cas général : le montant est dans la devise de la boutique. */
+export const formatMoney = formatFcfa;
 
 /**
  * Forme compacte pour les axes de graphiques : 0, 950, 12 k, 1,5 M.

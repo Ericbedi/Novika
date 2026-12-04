@@ -57,7 +57,7 @@ export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href={`${base}/apparence`}
+              href={`${base}/studio/home?section=appearance`}
               className="min-h-[40px] px-4 rounded-xl border border-white/25 text-xs font-bold inline-flex items-center gap-2 hover:bg-white/10"
             >
               <Palette className="h-4 w-4" />

@@ -56,7 +56,7 @@ export function CreateStoreModal({
   const [allowInternational, setAllowInternational] = useState(false);
 
   // Étape 3 : Pays desservis
-  const [servedCountryCodes, setServedCountryCodes] = useState<string[]>(["TG"]);
+  const [servedCountryCodes, setServedCountryCodes] = useState<string[]>(() => ALL_54_AFRICAN_COUNTRIES.filter((c) => c.currency === "XOF").map((c) => c.code));
 
   // Étape 4 : Coordonnées
   const [storeName, setStoreName] = useState("");
@@ -125,7 +125,8 @@ export function CreateStoreModal({
     if (!country.platformEligible) return; // Non encore ouvert
     setSelectedCountryCode(country.code);
     setSelectedCurrencyCode(country.currency);
-    setServedCountryCodes([country.code]);
+    // Tous les pays qui utilisent la même monnaie sont proposés d'office (modifiable à l'étape suivante)
+    setServedCountryCodes(ALL_54_AFRICAN_COUNTRIES.filter((c) => c.currency === country.currency).map((c) => c.code));
     setError(null);
   };
 

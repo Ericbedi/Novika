@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { Product } from "@/server/data/types";
@@ -21,6 +21,7 @@ export function StorefrontProductCard({
   storeSlug: string;
   themePrimary?: string;
 }) {
+  const fmt = useMoney();
   const url = getProductPublicUrl(product, storeSlug);
   const image = (product.images && product.images[0]) || (product as any).image || "";
   const compare = Number(product.compareAtPrice) || 0;
@@ -58,9 +59,9 @@ export function StorefrontProductCard({
           {product.name}
         </Link>
         <div className="flex flex-wrap items-baseline gap-x-2 text-[13px] sm:text-sm">
-          <span className="font-semibold text-[#121212]">{formatFcfa(product.salePrice)}</span>
+          <span className="font-semibold text-[#121212]">{fmt(product.salePrice)}</span>
           {hasDiscount && (
-            <span className="text-[#121212]/50 line-through">{formatFcfa(compare)}</span>
+            <span className="text-[#121212]/50 line-through">{fmt(compare)}</span>
           )}
         </div>
       </div>

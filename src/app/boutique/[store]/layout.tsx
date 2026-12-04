@@ -1,20 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
-import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { sanitizeHomeConfig } from "@/lib/storefront-home-config";
+import { getHomeConfig } from "@/server/storefront/home-config";
 import { StorefrontLayoutClient } from "./storefront-layout-client";
-
-/** Personnalisation publique de la boutique, lue une seule fois par requête. */
-const getHomeConfig = cache(async (slug: string) => {
-  try {
-    const supabase = await createClient();
-    const { data } = await (supabase as any).rpc("shop_home_public", { p_slug: slug });
-    return sanitizeHomeConfig(data);
-  } catch {
-    return {};
-  }
-});
 
 /** Icône d'onglet propre à la boutique (logo, sinon première lettre de son nom sur sa couleur). */
 export async function generateMetadata({ params }: { params: Promise<{ store: string }> }): Promise<Metadata> {

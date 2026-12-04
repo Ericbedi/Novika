@@ -6,7 +6,7 @@ import { ThemeColorPalette, BorderRadiusOption } from "@/lib/theme-engine/types"
 import { FeaturedProductSettings } from "@/lib/theme-engine/schemas";
 import { Product } from "@/server/data/types";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { Star, ShieldCheck, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isProductVisibleOnStorefront } from "@/lib/stock-settings-store";
@@ -29,6 +29,7 @@ export function FeaturedProductSection({
   cardRadius = "md",
   buttonRadius = "md",
 }: FeaturedProductSectionProps) {
+  const fmt = useMoney();
   if (!settings.productId) return null;
 
   const product = products.find(
@@ -99,10 +100,10 @@ export function FeaturedProductSection({
         )}
 
         <div className="flex items-baseline gap-3 pt-2">
-          <span className="text-2xl font-black">{formatFcfa(price)}</span>
+          <span className="text-2xl font-black">{fmt(price)}</span>
           {compareAt > price && (
             <span className="text-sm line-through opacity-60 font-bold">
-              {formatFcfa(compareAt)}
+              {fmt(compareAt)}
             </span>
           )}
         </div>

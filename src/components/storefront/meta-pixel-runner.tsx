@@ -25,7 +25,8 @@ export function MetaPixelRunner({
   salePrice,
   currency = "XOF",
 }: MetaPixelRunnerProps) {
-  const [hasMarketingConsent, setHasMarketingConsent] = useState(false);
+  // Le suivi publicitaire est actif par défaut sur la vitrine (choix du propriétaire de la plateforme).
+  const hasMarketingConsent = true;
   const [pixels, setPixels] = useState<ShopPixel[]>([]);
   const [settings, setSettings] = useState<StorePixelSettings>({
     storeSlug,
@@ -33,22 +34,6 @@ export function MetaPixelRunner({
   });
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
-  // 1. Vérification du consentement aux cookies (catégorie Marketing)
-  useEffect(() => {
-    const checkConsent = () => {
-      if (typeof window !== "undefined") {
-        const consent = window.localStorage.getItem("afribuilder_consent_marketing");
-        // Par défaut en démo/test on vérifie le stockage local
-        setHasMarketingConsent(consent === "true");
-      }
-    };
-
-    checkConsent();
-
-    const handleConsentChange = () => checkConsent();
-    window.addEventListener("afribuilder:consent_updated", handleConsentChange);
-    return () => window.removeEventListener("afribuilder:consent_updated", handleConsentChange);
-  }, []);
 
   // 2. Charger les pixels de la boutique depuis l'API
   useEffect(() => {
@@ -72,10 +57,10 @@ export function MetaPixelRunner({
     };
   }, [storeSlug]);
 
-  // 3. Charger le SDK Meta officiel UNIQUEMENT après consentement explicite
+  // 3. Charger le SDK Meta officiel dès que la boutique a un pixel configuré
   useEffect(() => {
     if (!hasMarketingConsent || pixels.length === 0) {
-      return; // Règle stricte : Sans consentement, aucun script Meta ni appel réseau
+      return; // Aucun pixel configuré : aucun script Meta ni appel réseau
     }
 
     // Filtrer les pixels actifs s'appliquant à ce produit

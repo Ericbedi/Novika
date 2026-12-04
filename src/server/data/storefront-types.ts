@@ -155,6 +155,7 @@ export interface StorefrontData {
   bannerReviews?: BannerReview[];
   homeBanners?: HomeBanner[]; // Bannières de la page d'accueil (carrousel, jusqu'à 5)
   homeOrder?: string[]; // Ordre d'affichage des sections de l'accueil
+  disabledPages?: string[]; // Pages désactivées par le vendeur (catalogue, contact)
   storeId: string;
   storeSlug: string;
   subdomain: string;

@@ -6,6 +6,9 @@ import type { BannerReview, HomeBanner, PageSection, StorefrontData, ThemeFontFa
 
 export const HOME_FONTS = ["Playfair Display", "Inter", "Poppins", "Montserrat", "Plus Jakarta Sans"] as const;
 
+export const DISABLABLE_PAGES = ["catalogue", "contact"] as const;
+export type DisablablePage = (typeof DISABLABLE_PAGES)[number];
+
 export interface HomeConfig {
   sections?: Record<string, { isVisible?: boolean; content?: Record<string, unknown> }>;
   announcementBar?: { isEnabled?: boolean; text?: string; linkUrl?: string };
@@ -15,6 +18,8 @@ export interface HomeConfig {
   colors?: { primary?: string; background?: string; text?: string };
   banners?: HomeBanner[];
   order?: string[];
+  /** Pages de la vitrine désactivées par le vendeur (les visiteurs sont renvoyés vers l'accueil). */
+  disabledPages?: DisablablePage[];
   /** Vrais avis clients saisis par la boutique, affichés dans le bandeau déroulant (jusqu'à 10). */
   bannerReviews?: BannerReview[];
 }
@@ -122,6 +127,9 @@ export function sanitizeHomeConfig(input: unknown): HomeConfig {
       out.bannerReviews.push({ id, text, ...(author ? { author } : {}), ...(city ? { city } : {}) });
     }
   }
+  if (Array.isArray(c.disabledPages)) {
+    out.disabledPages = Array.from(new Set(c.disabledPages.filter((x: unknown): x is DisablablePage => (DISABLABLE_PAGES as readonly string[]).includes(x as string))));
+  }
   if (Array.isArray(c.order)) {
     out.order = c.order.filter((x: unknown): x is string => typeof x === "string" && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 20);
   }
@@ -170,6 +178,7 @@ export function applyHomeConfig(storefront: StorefrontData, raw: unknown): Store
     homeBanners: cfg.banners ?? storefront.homeBanners ?? [],
     homeOrder: cfg.order ?? storefront.homeOrder,
     bannerReviews: cfg.bannerReviews ?? storefront.bannerReviews,
+    disabledPages: cfg.disabledPages ?? storefront.disabledPages,
   };
 }
 
@@ -201,6 +210,7 @@ export function buildHomeConfig(sf: StorefrontData): HomeConfig {
     typography: { fontFamily: sf.activeTheme?.typography?.fontFamily, headingFont: sf.activeTheme?.typography?.headingFont },
     banners: sf.homeBanners,
     bannerReviews: sf.bannerReviews,
+    disabledPages: sf.disabledPages,
     order: sf.homeOrder,
     colors: { primary: sf.activeTheme?.colors?.primary, background: sf.activeTheme?.colors?.background, text: sf.activeTheme?.colors?.text },
   });

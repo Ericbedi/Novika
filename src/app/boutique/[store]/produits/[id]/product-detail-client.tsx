@@ -30,7 +30,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { verifyPreviewToken } from "@/lib/storefront-urls";
 import { getShopProductsRaw, saveShopProductsList } from "@/lib/products-store";
 import { ensureProductImagesRemote } from "@/lib/upload-data-images";
@@ -53,6 +53,7 @@ export function ProductCanonicalDetailPageClient({
   productId: productIdProp,
   initialRaw,
 }: ProductDetailClientProps) {
+  const fmt = useMoney();
   const productId = safeDecode(productIdProp);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -448,7 +449,7 @@ export function ProductCanonicalDetailPageClient({
                         {sug.title || sug.name}
                       </h3>
                       <p className="text-xs font-black text-[#C2410C]">
-                        {formatFcfa(sugPrice)}
+                        {fmt(sugPrice)}
                       </p>
                     </div>
                   </Link>

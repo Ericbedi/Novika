@@ -145,7 +145,7 @@ export const SECTION_CATALOG: SectionDef[] = [
   },
   {
     id: "sec_featured_products",
-    label: "Grille de produits",
+    label: "Produits disponibles",
     group: "content",
     kind: "content",
     canHide: true,

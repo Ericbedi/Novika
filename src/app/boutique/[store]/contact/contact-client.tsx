@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Send,
 } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { getLiveStoreOpenStatus } from "@/lib/storefront-security";
 import { ResolvedStorefront } from "@/lib/storefront-resolver";
 
@@ -23,6 +23,7 @@ interface ContactClientProps {
 }
 
 export function ContactClient({ storeSlug, initialResolved }: ContactClientProps) {
+  const fmt = useMoney();
   const store = initialResolved.store;
   const storefront = initialResolved.storefront;
   const openStatus = getLiveStoreOpenStatus(0, 8, 19);
@@ -300,7 +301,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
                   <td className="p-4 font-bold text-[#121212]">{z.country}</td>
                   <td className="p-4">{z.city}</td>
                   <td className="p-4 font-semibold text-emerald-800">{z.delayDays}</td>
-                  <td className="p-4 font-semibold text-[#121212]">{formatFcfa(z.fee)}</td>
+                  <td className="p-4 font-semibold text-[#121212]">{fmt(z.fee)}</td>
                   <td className="p-4">
                     <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                       Paiement Cash au Livreur

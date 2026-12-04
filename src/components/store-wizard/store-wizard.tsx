@@ -18,6 +18,8 @@ import { uploadImageFile } from "@/lib/upload-data-images";
 import { saveShopProductsList, getShopProductsRaw } from "@/lib/products-store";
 import type { Product } from "@/server/data/types";
 import { cn } from "@/lib/utils";
+import { currencyLabel } from "@/lib/money";
+import { getCountriesInSameCurrencyZone } from "@/config/countries";
 
 const MAX_IMAGES = 5;
 
@@ -456,6 +458,12 @@ export function StoreWizard() {
                       </option>
                     ))}
                   </select>
+                  <p className="mt-2 text-xs text-[#555550]">
+                    Monnaie de la boutique : <strong>{currencyLabel(country.currency)}</strong>
+                    {getCountriesInSameCurrencyZone(country.currency).length > 1
+                      ? `. Vous pourrez vendre dans les ${getCountriesInSameCurrencyZone(country.currency).length} pays de cette zone : ${getCountriesInSameCurrencyZone(country.currency).map((c) => c.name).join(", ")}.`
+                      : "."}
+                  </p>
                 </div>
 
                 <div>
@@ -629,7 +637,7 @@ export function StoreWizard() {
 
                 <div>
                   <label htmlFor="sw-price" className="block text-sm font-semibold text-[#111111] mb-1.5">
-                    Prix de vente (FCFA) <span className="text-rose-500">*</span>
+                    Prix de vente ({currencyLabel(country.currency)}) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     id="sw-price"

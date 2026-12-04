@@ -146,7 +146,7 @@ export function StorefrontHomeClient({
   const heroCtaText =
     heroSection?.content?.ctaText ?? "Découvrir nos collections";
   const heroCtaUrl =
-    heroSection?.content?.ctaUrl ?? `/boutique/${storeSlug}/catalogue`;
+    heroSection?.content?.ctaUrl ?? (storefront.disabledPages?.includes("catalogue") ? "#produits" : `/boutique/${storeSlug}/catalogue`);
 
   const benefitsTitle =
     benefitsSection?.content?.title ?? `Pourquoi Choisir ${store.name} ?`;
@@ -204,7 +204,7 @@ export function StorefrontHomeClient({
   const storyCtaText =
     brandStorySection?.content?.ctaText ?? "Voir nos collections";
   const storyCtaUrl =
-    brandStorySection?.content?.ctaUrl ?? `/boutique/${storeSlug}/catalogue`;
+    brandStorySection?.content?.ctaUrl ?? (storefront.disabledPages?.includes("catalogue") ? "#produits" : `/boutique/${storeSlug}/catalogue`);
 
   return (
     <div className="flex flex-col gap-16 sm:gap-24 pb-20 relative">
@@ -366,7 +366,7 @@ export function StorefrontHomeClient({
       {/* 6. PRODUITS DISPONIBLES (GRILLE VENTE DIRECTE COD) */}
       {/* ========================================================================= */}
       {(featuredSection?.isVisible ?? true) && (
-      <section style={ord("sec_featured_products")} className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-6">
+      <section id="produits" style={ord("sec_featured_products")} className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
             <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
@@ -376,7 +376,7 @@ export function StorefrontHomeClient({
               {featuredSection?.content?.subtitle ?? "Découvrez notre sélection : commandez en ligne et payez à la livraison."}
             </p>
           </div>
-          {activeProducts.length > 0 && (
+          {activeProducts.length > 0 && !storefront.disabledPages?.includes("catalogue") && (
             <Link
               href={`/boutique/${storeSlug}/catalogue`}
               className="text-sm font-medium text-[#121212] underline underline-offset-4 inline-flex items-center gap-1"

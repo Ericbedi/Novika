@@ -381,6 +381,7 @@ function AppShellInner({
     country: string;
     currency: string;
     whatsapp?: string;
+    servedCountries?: string[];
   }) => {
     // La boutique est d'abord créée en base ; l'identifiant et le lien définitifs viennent du serveur
     let created: { id: string; name: string; slug: string; country: string; currency: string; whatsappNumber?: string } | null = null;
@@ -394,6 +395,7 @@ function AppShellInner({
           country: newStoreData.country,
           currency: newStoreData.currency,
           whatsapp: newStoreData.whatsapp,
+          servedCountries: newStoreData.servedCountries,
         }),
       });
       const data = await res.json().catch(() => ({}));

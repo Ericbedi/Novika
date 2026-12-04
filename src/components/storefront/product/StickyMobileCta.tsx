@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 
 interface StickyMobileCtaProps {
   price: number;
@@ -19,6 +19,7 @@ export function StickyMobileCta({
   isOutOfStock: _isOutOfStock = false,
   onOrderClick,
 }: StickyMobileCtaProps) {
+  const fmt = useMoney();
   const handleScrollToForm = () => {
     if (onOrderClick) {
       onOrderClick();
@@ -41,7 +42,7 @@ export function StickyMobileCta({
             {productTitle}
           </span>
           <span className="text-base font-bold text-[#111111]">
-            {formatFcfa(price)}
+            {fmt(price)}
           </span>
         </div>
 

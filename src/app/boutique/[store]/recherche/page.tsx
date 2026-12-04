@@ -17,7 +17,7 @@ import { MOCK_STORES } from "@/mock-data/stores";
 import { getShopProducts } from "@/lib/products-store";
 import { getShopBlogPosts } from "@/lib/blog-store";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { isProductVisibleOnStorefront } from "@/lib/stock-settings-store";
 import { resolveStorefrontData } from "@/lib/storefront-resolver";
 
@@ -26,6 +26,7 @@ export default function SearchPage({
 }: {
   params: Promise<{ store: string }>;
 }) {
+  const fmt = useMoney();
   const { store: storeSlug } = use(params);
   const store = resolveStorefrontData(storeSlug).store;
 
@@ -271,11 +272,11 @@ export default function SearchPage({
                       </h3>
                       <div className="flex items-baseline gap-2 mt-0.5">
                         <span className="text-xs font-black text-[#111111]">
-                          {formatFcfa(p.salePrice || p.price || 0)}
+                          {fmt(p.salePrice || p.price || 0)}
                         </span>
                         {p.compareAtPrice && (
                           <span className="text-[10px] line-through text-[#888880]">
-                            {formatFcfa(p.compareAtPrice)}
+                            {fmt(p.compareAtPrice)}
                           </span>
                         )}
                       </div>

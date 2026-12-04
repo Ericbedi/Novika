@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
-import { ALL_54_AFRICAN_COUNTRIES } from "@/config/countries";
+import { ALL_54_AFRICAN_COUNTRIES, getCountriesInSameCurrencyZone, getCountryByCode } from "@/config/countries";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_ENABLED = ["TG", "CI", "BJ", "SN", "BF", "ML", "CM"];
 const VALID = new Set(ALL_54_AFRICAN_COUNTRIES.map((c) => c.code));
 
 /** Pays de livraison activés, enregistrés en base pour cette boutique uniquement. */
@@ -14,7 +13,14 @@ export async function GET(req: NextRequest) {
   if (!a.ok) return a.res;
   const { data } = await (a.supabase as any).rpc("shop_brand_public", { p_slug: store });
   const saved = data?.brand?.shippingCountries;
-  const enabled = Array.isArray(saved) && saved.length ? saved.filter((c: string) => VALID.has(c)) : DEFAULT_ENABLED;
+  let enabled: string[] = Array.isArray(saved) && saved.length ? saved.filter((c: string) => VALID.has(c)) : [];
+  if (enabled.length === 0) {
+    // Par défaut : tous les pays qui utilisent la même monnaie que la boutique
+    const { data: shop } = await (a.supabase as any).from("shops").select("country_code, currency").eq("slug", store).maybeSingle();
+    const currency = shop?.currency || getCountryByCode(shop?.country_code)?.currency;
+    enabled = getCountriesInSameCurrencyZone(currency).map((c) => c.code);
+    if (enabled.length === 0 && shop?.country_code) enabled = [shop.country_code];
+  }
   return NextResponse.json({ success: true, enabled, countries: ALL_54_AFRICAN_COUNTRIES.map((c) => ({ ...c, enabled: enabled.includes(c.code) })) });
 }
 

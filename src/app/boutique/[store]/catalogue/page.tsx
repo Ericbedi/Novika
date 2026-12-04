@@ -2,10 +2,12 @@ import React from "react";
 import { Metadata } from "next";
 import { formatStoreSlugToName } from "@/lib/storefront-resolver";
 import { resolveStorefrontDataAsync } from "@/lib/storefront-resolver-server";
+import { redirectIfPageDisabled } from "@/server/storefront/home-config";
 import { CatalogueClient } from "./catalogue-client";
 
 interface CataloguePageProps {
   params: Promise<{ store: string }>;
+  searchParams?: Promise<{ studio?: string }>;
 }
 
 export async function generateMetadata({ params }: CataloguePageProps): Promise<Metadata> {
@@ -23,8 +25,9 @@ export async function generateMetadata({ params }: CataloguePageProps): Promise<
   };
 }
 
-export default async function CataloguePage({ params }: CataloguePageProps) {
+export default async function CataloguePage({ params, searchParams }: CataloguePageProps) {
   const { store: storeSlug } = await params;
+  await redirectIfPageDisabled(storeSlug, "catalogue", await searchParams);
   const initialResolved = await resolveStorefrontDataAsync(storeSlug);
 
   return (

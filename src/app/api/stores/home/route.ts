@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
     colors: { ...(prev.colors || {}), ...(incoming.colors || {}) },
     banners: incoming.banners ?? prev.banners,
     bannerReviews: incoming.bannerReviews ?? prev.bannerReviews,
+    disabledPages: incoming.disabledPages ?? prev.disabledPages,
     order: incoming.order ?? prev.order,
   });
   const { data, error } = await supabase.rpc("shop_home_save_server", { p_secret: a.secret, p_slug: body.store, p_config: merged });

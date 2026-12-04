@@ -6,7 +6,7 @@ import { ShoppingBag, ArrowRight, Flame, Clock } from "lucide-react";
 import { ThemeColorPalette, BorderRadiusOption } from "@/lib/theme-engine/types";
 import { FeaturedProductsSettings } from "@/lib/theme-engine/schemas";
 import { Product } from "@/server/data/types";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { isProductVisibleOnStorefront } from "@/lib/stock-settings-store";
@@ -29,6 +29,7 @@ export function FeaturedProductsSection({
   cardRadius = "md",
   buttonRadius = "md",
 }: FeaturedProductsSectionProps) {
+  const fmt = useMoney();
   const {
     title,
     subtitle,
@@ -169,11 +170,11 @@ export function FeaturedProductsSection({
                 <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between gap-2">
                   <div className="flex flex-col">
                     <span className="text-xs sm:text-sm font-black" style={{ color: palette.button }}>
-                      {formatFcfa(price)}
+                      {fmt(price)}
                     </span>
                     {hasDiscount && (
                       <span className="text-[10px] line-through opacity-50">
-                        {formatFcfa(compareAt)}
+                        {fmt(compareAt)}
                       </span>
                     )}
                   </div>

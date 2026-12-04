@@ -66,6 +66,7 @@ export default function DemarrerAssistantPage() {
     country: string;
     currency: string;
     whatsapp?: string;
+    servedCountries?: string[];
   }) => {
     try {
       const res = await fetch("/api/stores/create", {
@@ -77,6 +78,7 @@ export default function DemarrerAssistantPage() {
           country: newStoreData.country,
           currency: newStoreData.currency,
           whatsapp: newStoreData.whatsapp,
+          servedCountries: newStoreData.servedCountries,
         }),
       });
       const data = await res.json().catch(() => ({}));

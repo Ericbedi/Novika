@@ -38,10 +38,11 @@ import {
 } from "@/server/data/product-page-types";
 import { recalculateOrderOnServer, checkOrder24hDuplicate } from "@/lib/order-form-security";
 import { cn } from "@/lib/utils";
+import { useCurrencyLabel, useStoreCurrency } from "@/lib/store-currency";
+import { currencyLabel } from "@/lib/money";
 import { CountryFlag } from "@/components/ui/country-flag";
-import { getSortedAfricanCountries, getCountryByCode, AfricanCountryConfig } from "@/config/countries";
+import { getSortedAfricanCountries, getCountryByCode, getCountriesInSameCurrencyZone, AfricanCountryConfig } from "@/config/countries";
 import { readableTextColor, type FormFieldDef } from "@/lib/order-form-config";
-import { isCountryEnabledForShop, getEnabledCountriesForShop } from "@/server/data/shop-countries";
 
 interface StandardOrderFormProps {
   /** Variante choisie sur la page produit (le sélecteur est alors affiché par la page). */
@@ -82,6 +83,8 @@ export function StandardOrderForm({
   const lang = normalizeLang(shopBrand.lang);
   const tr = makeTr(lang);
   const numLocale = lang === "en" ? "en-US" : "fr-FR";
+  const curLabel = useCurrencyLabel();
+  const storeCurrency = useStoreCurrency();
   // Réglages « Formulaire de commande » du vendeur (champs, textes, bouton)
   const settings: OrderFormSettings = {
     ...baseSettings,
@@ -108,7 +111,7 @@ export function StandardOrderForm({
   const shopEnabledCountries =
     Array.isArray(shopBrand.shippingCountries) && shopBrand.shippingCountries.length
       ? ALL_COUNTRIES_LIST_FULL.filter((c) => shopBrand.shippingCountries!.includes(c.code))
-      : getEnabledCountriesForShop(storeSlug);
+      : getCountriesInSameCurrencyZone(storeCurrency);
   const ALL_COUNTRIES_LIST =
     fc && fc.countries.length
       ? ALL_COUNTRIES_LIST_FULL.filter((c) => fc.countries.includes(c.code))
@@ -489,12 +492,9 @@ export function StandardOrderForm({
             quantity: activeOffer.quantity || 1,
             country: countryCode || undefined,
             promoCode: promo?.code,
-            // Pour l'envoi serveur à Meta : uniquement si le visiteur a accepté les cookies marketing
+            // Pour l'envoi serveur à Meta (API Conversions)
             meta: (() => {
               if (typeof window === "undefined") return undefined;
-              let consent = false;
-              try { consent = window.localStorage.getItem("afribuilder_consent_marketing") === "true"; } catch { /* ignoré */ }
-              if (!consent) return { consent: false };
               const ck = (n: string) => document.cookie.split("; ").find((c) => c.startsWith(n + "="))?.split("=")[1];
               return { consent: true, fbp: ck("_fbp"), fbc: ck("_fbc"), url: window.location.href.split("#")[0] };
             })(),
@@ -534,7 +534,7 @@ export function StandardOrderForm({
             city: result.recalculatedOrder.city,
             district: district.trim() || "",
             country: countryCode || "TG",
-            currency: "XOF",
+            currency: storeCurrency,
             deliveryAddress: result.recalculatedOrder.address,
             subtotal: result.recalculatedOrder.subtotal,
             shippingFee: 0,
@@ -610,7 +610,7 @@ export function StandardOrderForm({
   // ========================================================
   if (successOrder) {
     const isOrderPrepaid = successOrder.paymentMode === "prepaid" || successOrder.zoneType === "expedition";
-    const money = (n: number) => `${n.toLocaleString(numLocale)} ${successOrder.currency}`;
+    const money = (n: number) => `${n.toLocaleString(numLocale)} ${currencyLabel(successOrder.currency)}`;
     const steps = isOrderPrepaid
       ? [
           { title: tr("Nous vous appelons"), text: lang === "en" ? `We call ${successOrder.customerPhone} to confirm the order and explain how to pay ${money(successOrder.totalAmount)}.` : `Au ${successOrder.customerPhone}, pour confirmer la commande et vous indiquer comment régler ${money(successOrder.totalAmount)}.` },
@@ -743,18 +743,18 @@ export function StandardOrderForm({
           <div className="mt-2 flex items-start justify-between gap-4 border-b border-[var(--sf-line,#B9D6BE)] pb-3 text-sm">
             <span className="min-w-0 flex-1 break-words text-[var(--sf-ink,#12301A)]/80">{summaryName}</span>
             <span className="shrink-0 text-[var(--sf-ink,#12301A)]/80">
-              {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString(numLocale)} F CFA
+              {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString(numLocale)} {curLabel}
             </span>
           </div>
           {promoDiscount > 0 && (
             <div className="mt-2 flex items-center justify-between text-sm text-[var(--sf-ink,#12301A)]/80">
               <span>Code {promo?.code}</span>
-              <span className="num">-{promoDiscount.toLocaleString(numLocale)} F CFA</span>
+              <span className="num">-{promoDiscount.toLocaleString(numLocale)} {curLabel}</span>
             </div>
           )}
           <div className="mt-3 flex items-center justify-between font-semibold" style={{ color: GREEN }}>
             <span className="text-base">Total</span>
-            <span className="text-lg">{estimatedTotal.toLocaleString(numLocale)} F CFA</span>
+            <span className="text-lg">{estimatedTotal.toLocaleString(numLocale)} {curLabel}</span>
           </div>
         </div>
       )}
@@ -850,14 +850,14 @@ export function StandardOrderForm({
                       <span className="text-[#121212] block font-extrabold">{offer.label}</span>
                       {offer.savingsAmount > 0 && (
                         <span className="text-[13px] text-emerald-700 font-bold">
-                          Économisez {offer.savingsAmount.toLocaleString(numLocale)} FCFA
+                          Économisez {offer.savingsAmount.toLocaleString(numLocale)} {curLabel}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-sm font-semibold text-[#121212]">
-                      {offer.totalPrice.toLocaleString(numLocale)} FCFA
+                      {offer.totalPrice.toLocaleString(numLocale)} {curLabel}
                     </span>
                   </div>
                 </label>
@@ -1150,7 +1150,7 @@ export function StandardOrderForm({
         <div style={{ order: 910 }} className="text-sm">
           {promo ? (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--sf-ink,#12301A)]">
-              <span>Code {promo.code} appliqué, vous économisez {promo.discount.toLocaleString(numLocale)} F CFA.</span>
+              <span>Code {promo.code} appliqué, vous économisez {promo.discount.toLocaleString(numLocale)} {curLabel}.</span>
               <button
                 type="button"
                 onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(null); }}
@@ -1223,7 +1223,7 @@ export function StandardOrderForm({
           ) : (
             <>
               <ShoppingCart className="h-4 w-4 shrink-0" />
-              <span>{isExpedition ? tr("Commander et payer avant expédition") : (lang === "en" ? `Order, pay on delivery (${estimatedTotal.toLocaleString(numLocale)} F CFA)` : `Commander, payer à la livraison (${estimatedTotal.toLocaleString(numLocale)} F CFA)`)}</span>
+              <span>{isExpedition ? tr("Commander et payer avant expédition") : (lang === "en" ? `Order, pay on delivery (${estimatedTotal.toLocaleString(numLocale)} ${curLabel})` : `Commander, payer à la livraison (${estimatedTotal.toLocaleString(numLocale)} ${curLabel})`)}</span>
             </>
           )}
         </button>
@@ -1256,6 +1256,8 @@ export function StickyMobileOrderBar({
   const lang = normalizeLang(useShopBrand(storeSlug).lang);
   const tr = makeTr(lang);
   const numLocale = lang === "en" ? "en-US" : "fr-FR";
+  const curLabel = useCurrencyLabel();
+  const storeCurrency = useStoreCurrency();
   const handleScrollToForm = () => {
     const el = document.getElementById(formTargetId);
     if (el) {
@@ -1271,7 +1273,7 @@ export function StickyMobileOrderBar({
       <div>
         <span className="text-sm font-bold text-emerald-700 block">{tr("Paiement à la livraison")}</span>
         <span className="text-base font-semibold text-[#121212]">
-          {productPrice.toLocaleString(numLocale)} FCFA
+          {productPrice.toLocaleString(numLocale)} {curLabel}
         </span>
       </div>
       <button
@@ -1284,7 +1286,7 @@ export function StickyMobileOrderBar({
         className="min-h-[46px] px-6 py-2.5 rounded-md font-semibold text-sm tracking-wide flex items-center gap-2 cursor-pointer"
       >
         <ShoppingBag className="h-4 w-4" />
-        <span>{lang === "en" ? "Order" : "Commander"}, {productPrice.toLocaleString(numLocale)} FCFA</span>
+        <span>{lang === "en" ? "Order" : "Commander"}, {productPrice.toLocaleString(numLocale)} {curLabel}</span>
       </button>
     </aside>
   );

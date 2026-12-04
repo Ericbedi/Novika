@@ -20,7 +20,7 @@ import { getBlogPostBySlug } from "@/lib/blog-store";
 import { getShopProducts } from "@/lib/products-store";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { sanitizeHtml } from "@/lib/html-sanitizer";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { resolveStorefrontData } from "@/lib/storefront-resolver";
 
 export default function BlogPostDetailPage({
@@ -28,6 +28,7 @@ export default function BlogPostDetailPage({
 }: {
   params: Promise<{ store: string; slug: string }>;
 }) {
+  const fmt = useMoney();
   const { store: storeSlug, slug: postSlug } = use(params);
   const store = resolveStorefrontData(storeSlug).store;
 
@@ -210,7 +211,7 @@ export default function BlogPostDetailPage({
                       {prod.name}
                     </h4>
                     <p className="text-xs font-bold text-emerald-800">
-                      {formatFcfa(prod.salePrice || prod.price || 0)}
+                      {fmt(prod.salePrice || prod.price || 0)}
                     </p>
                   </div>
                 </div>

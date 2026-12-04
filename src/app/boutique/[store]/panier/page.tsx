@@ -31,7 +31,7 @@ import {
   getCartTotalCount,
 } from "@/lib/cart-store";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { resolveStorefrontData } from "@/lib/storefront-resolver";
 import { getSortedAfricanCountries, AfricanCountryConfig } from "@/config/countries";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -41,6 +41,7 @@ interface PageProps {
 }
 
 export default function CartAndCodCheckoutPage({ params }: PageProps) {
+  const fmt = useMoney();
   const { store: storeSlug } = use(params);
   const resolved = resolveStorefrontData(storeSlug);
   const store = resolved.store;
@@ -203,7 +204,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
     const rawWaNumber = (completedOrder.closerWhatsapp || "").replace(/[^0-9]/g, "");
     const orderLabel = completedOrder.orderNumbers.join(", ");
     const waText = encodeURIComponent(
-      `Bonjour ${store.name}, je viens de valider ma commande ${orderLabel} d'un montant de ${formatFcfa(completedOrder.totalAmount)}. Pouvez-vous me confirmer le créneau de livraison ? Merci !`
+      `Bonjour ${store.name}, je viens de valider ma commande ${orderLabel} d'un montant de ${fmt(completedOrder.totalAmount)}. Pouvez-vous me confirmer le créneau de livraison ? Merci !`
     );
 
     return (
@@ -243,7 +244,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             <div className="flex justify-between items-center text-sm pt-1">
               <span className="font-semibold text-[#121212]">Montant à payer au livreur :</span>
               <span className="font-semibold text-[var(--sf-primary,#C2410C)]">
-                {formatFcfa(completedOrder.totalAmount)}
+                {fmt(completedOrder.totalAmount)}
               </span>
             </div>
           </div>
@@ -387,9 +388,9 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                       </span>
                     )}
                     <p className="text-xs font-bold text-[#666660]">
-                      {formatFcfa(item.unitPrice)} × {item.quantity} ={" "}
+                      {fmt(item.unitPrice)} × {item.quantity} ={" "}
                       <span className="text-[var(--sf-primary,#C2410C)] font-semibold">
-                        {formatFcfa(item.unitPrice * item.quantity)}
+                        {fmt(item.unitPrice * item.quantity)}
                       </span>
                     </p>
                   </div>
@@ -441,21 +442,21 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
             <div className="pt-4 border-t border-black/[0.08] space-y-2 text-xs">
               <div className="flex justify-between text-[#666660]">
                 <span>Sous-total des articles</span>
-                <span className="font-bold text-[#121212]">{formatFcfa(subtotal)}</span>
+                <span className="font-bold text-[#121212]">{fmt(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#666660]">
                 <span className="flex items-center gap-1.5">
                   <Truck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Frais de livraison</span>
                 </span>
-                <span className="font-bold text-emerald-700">0 FCFA (Offerte)</span>
+                <span className="font-bold text-emerald-700">{fmt(0)} (Offerte)</span>
               </div>
               <div className="pt-2 border-t border-black/[0.08] flex justify-between items-baseline">
                 <span className="text-sm font-semibold text-[#121212]">
                   Total à régler à la livraison
                 </span>
                 <span className="text-xl font-semibold text-[var(--sf-primary,#C2410C)]">
-                  {formatFcfa(subtotal)}
+                  {fmt(subtotal)}
                 </span>
               </div>
             </div>
@@ -625,7 +626,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     </div>
                   ) : (
                     <>
-                      <span>Valider ma commande ({formatFcfa(subtotal)})</span>
+                      <span>Valider ma commande ({fmt(subtotal)})</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

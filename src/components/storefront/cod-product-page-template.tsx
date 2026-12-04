@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useCurrencyLabel } from "@/lib/store-currency";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -64,6 +65,7 @@ export function CodProductPageTemplate({
   guarantees,
   storeSlug,
 }: CodProductPageTemplateProps) {
+  const curLabel = useCurrencyLabel();
   const [reviews, setReviews] = useState<ProductReview[]>(initialReviews);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(0);
@@ -236,10 +238,10 @@ export function CodProductPageTemplate({
               {/* Bloc de prix standardisé conforme (3 lignes) */}
               <ProductPriceBlock
                 currentPrice={quantityOffers[0]?.totalPrice || product.price || product.salePrice || 0}
-                compareAtPrice={headerSection?.content.crossedPrice || (product.price ? Math.round(product.price * 1.5) : null)}
-                currency="FCFA"
-                rating={metrics.averageRating > 0 ? metrics.averageRating : 4.8}
-                reviewCount={metrics.totalReviews > 0 ? metrics.totalReviews : 126}
+                compareAtPrice={headerSection?.content.crossedPrice || null}
+                currency={curLabel}
+                rating={metrics.averageRating > 0 ? metrics.averageRating : 0}
+                reviewCount={metrics.totalReviews > 0 ? metrics.totalReviews : 0}
                 isFreeShipping={true}
                 isCod={true}
               />

@@ -35,7 +35,7 @@ import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
 import { VariantPicker } from "@/components/storefront/product/variant-picker";
 import { ProductDescription } from "@/components/products/product-description";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 import { ProductPageTemplateType } from "@/lib/theme-engine/types";
 import { cn } from "@/lib/utils";
 import { useShopBrand } from "@/lib/use-shop-brand";
@@ -93,6 +93,7 @@ export function NovikaProductPage({
   storeSlug,
   template = "standard",
 }: NovikaProductPageProps) {
+  const fmt = useMoney();
   const activeTemplate: ProductPageTemplateType =
     (product as any).pageTemplate || (product as any).template === "Page de vente longue"
       ? "long_form"
@@ -223,10 +224,10 @@ export function NovikaProductPage({
 
             {/* Prix (identique pour tous les produits, suit la formule ou la quantité choisie) */}
             <div className="flex items-baseline gap-3 pt-1">
-              <span className="text-2xl sm:text-3xl font-bold text-[var(--sf-primary,#121212)]">{formatFcfa(effectivePrice)}</span>
+              <span className="text-2xl sm:text-3xl font-bold text-[var(--sf-primary,#121212)]">{fmt(effectivePrice)}</span>
               {compareAtPrice > basePrice && (
                 <span className="text-sm sm:text-base text-[#999990] line-through">
-                  {formatFcfa(compareAtPrice * selectedPackQuantity)}
+                  {fmt(compareAtPrice * selectedPackQuantity)}
                 </span>
               )}
             </div>
@@ -336,7 +337,7 @@ export function NovikaProductPage({
                             <p className="text-[13px] font-bold text-emerald-700">{offer.savingsText}</p>
                           ) : offer.savingsAmount && offer.savingsAmount > 0 ? (
                             <p className="text-[13px] font-bold text-emerald-700">
-                              Économisez {formatFcfa(offer.savingsAmount)}
+                              Économisez {fmt(offer.savingsAmount)}
                             </p>
                           ) : null}
                         </div>
@@ -344,7 +345,7 @@ export function NovikaProductPage({
 
                       <div className="text-right">
                         <span className="text-sm font-semibold text-[#121212]">
-                          {formatFcfa(offer.totalPrice)}
+                          {fmt(offer.totalPrice)}
                         </span>
                       </div>
                     </div>

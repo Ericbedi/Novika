@@ -2,10 +2,12 @@ import React from "react";
 import { Metadata } from "next";
 import { formatStoreSlugToName } from "@/lib/storefront-resolver";
 import { resolveStorefrontDataAsync } from "@/lib/storefront-resolver-server";
+import { redirectIfPageDisabled } from "@/server/storefront/home-config";
 import { ContactClient } from "./contact-client";
 
 interface ContactPageProps {
   params: Promise<{ store: string }>;
+  searchParams?: Promise<{ studio?: string }>;
 }
 
 export async function generateMetadata({ params }: ContactPageProps): Promise<Metadata> {
@@ -23,8 +25,9 @@ export async function generateMetadata({ params }: ContactPageProps): Promise<Me
   };
 }
 
-export default async function ContactPage({ params }: ContactPageProps) {
+export default async function ContactPage({ params, searchParams }: ContactPageProps) {
   const { store: storeSlug } = await params;
+  await redirectIfPageDisabled(storeSlug, "contact", await searchParams);
   const initialResolved = await resolveStorefrontDataAsync(storeSlug);
 
   return (

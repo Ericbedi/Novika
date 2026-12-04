@@ -22,13 +22,14 @@ import {
   closeCartDrawer,
 } from "@/lib/cart-store";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
 
 interface CartDrawerProps {
   storeSlug: string;
 }
 
 export function CartDrawer({ storeSlug }: CartDrawerProps) {
+  const fmt = useMoney();
   const [isOpen, setIsOpen] = useState(false);
   const [items, setItems] = useState<CartItem[]>([]);
 
@@ -196,7 +197,7 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
                       </span>
                     )}
                     <p className="text-xs font-semibold text-[var(--sf-primary,#C2410C)]">
-                      {formatFcfa(item.unitPrice * item.quantity)}
+                      {fmt(item.unitPrice * item.quantity)}
                     </p>
                   </div>
 
@@ -252,19 +253,19 @@ export function CartDrawer({ storeSlug }: CartDrawerProps) {
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-[#666660]">
                 <span>Sous-total</span>
-                <span className="font-bold text-[#121212]">{formatFcfa(subtotal)}</span>
+                <span className="font-bold text-[#121212]">{fmt(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#666660]">
                 <span className="flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Livraison COD</span>
                 </span>
-                <span className="font-bold text-emerald-700">Offerte (0 FCFA)</span>
+                <span className="font-bold text-emerald-700">Offerte ({fmt(0)})</span>
               </div>
               <div className="pt-2 border-t border-black/[0.06] flex justify-between items-baseline">
                 <span className="text-sm font-semibold text-[#121212]">Total à la livraison</span>
                 <span className="text-base font-semibold text-[var(--sf-primary,#C2410C)]">
-                  {formatFcfa(subtotal)}
+                  {fmt(subtotal)}
                 </span>
               </div>
             </div>

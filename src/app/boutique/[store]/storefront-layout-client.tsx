@@ -32,11 +32,11 @@ import { loadShopBrand } from "@/lib/use-shop-brand";
 import { makeTr, normalizeLang, type StoreLang } from "@/lib/storefront-i18n";
 import { brandConfig, APP_NAME } from "@/config/brand";
 import { useStudioDraft, postStudioBase } from "@/lib/studio-bridge";
+import { StoreCurrencyProvider } from "@/lib/store-currency";
 import { AnnouncementBanner } from "@/components/storefront/announcement-banner";
 import { StorefrontBrand } from "@/components/storefront/storefront-brand";
 import { StorefrontPresencePing } from "@/components/storefront/storefront-presence-ping";
 import { MetaPixelRunner } from "@/components/storefront/meta-pixel-runner";
-import { CookieConsentBanner } from "@/components/storefront/cookie-consent-banner";
 import { StorefrontAntiSpyShield } from "@/components/storefront/storefront-anti-spy-shield";
 import { HeaderCartButton } from "@/components/storefront/cart/HeaderCartButton";
 import { CartDrawer } from "@/components/storefront/cart/CartDrawer";
@@ -195,13 +195,15 @@ export function StorefrontLayoutClient({
   }, [storeSlug]);
 
   // Vitrine à 3 pages UNIQUEMENT (Prompt 21-b : Accueil, Catalogue, Contact)
+  const off = storefront.disabledPages || [];
   const navLinks = [
     { label: "Accueil", href: `/boutique/${storeSlug}` },
-    { label: "Catalogue", href: `/boutique/${storeSlug}/catalogue` },
-    { label: "Contact", href: `/boutique/${storeSlug}/contact` },
+    ...(off.includes("catalogue") ? [] : [{ label: "Catalogue", href: `/boutique/${storeSlug}/catalogue` }]),
+    ...(off.includes("contact") ? [] : [{ label: "Contact", href: `/boutique/${storeSlug}/contact` }]),
   ];
 
   return (
+    <StoreCurrencyProvider currency={store.currency}>
     <div
       className="sf-root min-h-screen flex flex-col text-[#111111] antialiased selection:bg-emerald-100 overflow-x-clip"
       style={{
@@ -549,11 +551,10 @@ export function StorefrontLayoutClient({
       {/* Tiroir Panier latéral & Commande COD */}
       <CartDrawer storeSlug={storeSlug} />
 
-      {/* Exécuteur sécurisé des Pixels Meta (respect absolu du consentement et non bloquant) */}
-      <MetaPixelRunner storeSlug={storeSlug} />
+      {/* Exécuteur sécurisé des Pixels Meta (non bloquant, inactif dans l'éditeur) */}
+      {!studioDraft.active && <MetaPixelRunner storeSlug={storeSlug} />}
 
-      {/* Bandeau de consentement aux cookies avec catégorie Marketing */}
-      <CookieConsentBanner storeSlug={storeSlug} />
     </div>
+    </StoreCurrencyProvider>
   );
 }
