@@ -131,6 +131,13 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/", request.url), 301);
     }
 
+    // API de la vitrine (commande, panier, pixels, produits…) : jamais réécrite vers /boutique/<nom>/api/…, qui n'existe pas (404)
+    if (pathname.startsWith("/api/")) {
+      const apiPassthrough = NextResponse.next();
+      apiPassthrough.headers.set("x-shop-slug", storeMatch.storeSlug);
+      return apiPassthrough;
+    }
+
     // Réécriture transparente vers le contenu de la boutique
     const shopPath = pathname.replace(/^\/products(?=\/|$)/, "/produits");
     const rewritePath = `/boutique/${storeMatch.storeSlug}${shopPath === "/" ? "" : shopPath}${search}`;
