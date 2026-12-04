@@ -189,9 +189,36 @@ table, .num, [data-num] { font-variant-numeric: tabular-nums; }
   transform-origin: top;
   animation: nv-seg-in 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--t) + 150ms) backwards;
 }
+/* Parcours en slides de la page d'accueil (transform et opacité seulement) */
+.nv-stage { background: radial-gradient(120% 100% at 85% 0%, #2F5A3B 0%, #1F3A26 55%, #17301F 100%); }
+.nv-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nv-slide[data-state="before"] { transform: translateX(-5%); }
+.nv-slide[data-state="after"] { transform: translateX(5%); }
+.nv-slide[data-state="active"] { opacity: 1; transform: none; pointer-events: auto; }
+.nv-slide-img { transform-origin: 50% 0; }
+@keyframes nv-drift { from { transform: scale(1); } to { transform: scale(1.025); } }
+.nv-slide[data-state="active"] .nv-slide-img { animation: nv-drift 9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.nv-slide-extra {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nv-slide[data-state="active"] .nv-slide-extra { opacity: 1; transform: none; transition-delay: 300ms; }
+@keyframes nv-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.nv-prog { animation-name: nv-prog; animation-timing-function: linear; animation-fill-mode: both; }
+.nv-prog[data-run="false"] { animation-play-state: paused; }
+@keyframes nv-tour-text-in { from { opacity: 0; transform: translateY(8px); } }
+.nv-tour-text { animation: nv-tour-text-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .nv-step-text, .nv-dot::after, .nv-seg::after { animation: none; }
+  .nv-step-text, .nv-dot::after, .nv-seg::after, .nv-tour-text, .nv-slide[data-state="active"] .nv-slide-img { animation: none; }
+  .nv-slide, .nv-slide-extra { transition: none; }
 }
 
 /* Animations de rotation et de flottement pour le globe */

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { ProductTour, type TourSlide } from "@/components/landing/product-tour";
 import { Reveal } from "@/components/landing/reveal";
 import { Logo } from "@/components/brand/logo";
 import { brandConfig } from "@/config/brand";
@@ -27,6 +27,80 @@ const roles = [
   { who: "Vous", sees: "Tout : commandes, produits, stock, finances et équipe." },
   { who: "Les closeuses", sees: "Les commandes à confirmer. Elles assignent un livreur." },
   { who: "Les livreurs", sees: "Leurs livraisons, et rien d'autre. Une commande livrée ne se modifie plus." },
+];
+
+const tourSlides: TourSlide[] = [
+  {
+    id: "creation",
+    tab: "Créer sa boutique",
+    title: "Une boutique prête en trois étapes.",
+    text: "Un nom, la description du produit, une photo : la page d'accueil est rédigée à partir de ce que vous avez écrit.",
+    fit: "tall",
+    main: {
+      src: "/landing/creation.webp",
+      alt: "Le formulaire de création d'une boutique sur téléphone : nom de la boutique, description du produit et photo à importer.",
+      width: 560,
+      height: 1212,
+    },
+  },
+  {
+    id: "studio",
+    tab: "La personnaliser",
+    title: "Votre page d'accueil, à votre façon.",
+    text: "Textes, images, ordre des sections et couleurs se modifient dans le Studio. Le bouton Enregistrer reste visible.",
+    fit: "wide",
+    main: {
+      src: "/landing/editeur.webp",
+      alt: "Le Studio : la liste des sections à gauche, l'aperçu de la page d'accueil au centre, le bouton Enregistrer en haut à droite.",
+      width: 1600,
+      height: 1000,
+    },
+  },
+  {
+    id: "commandes",
+    tab: "Recevoir les commandes",
+    title: "Chaque commande arrive, triée par statut.",
+    text: "Vous confirmez, vous assignez un livreur, vous suivez. L'écran est le même sur ordinateur et sur mobile.",
+    fit: "wide",
+    main: {
+      src: "/landing/commandes.webp",
+      alt: "La liste des commandes avec le client, la ville, le produit, le montant, le statut et l'équipe de chaque commande.",
+      width: 1600,
+      height: 1000,
+    },
+    extra: {
+      src: "/landing/commandes-mobile.webp",
+      alt: "La même liste de commandes sur un téléphone.",
+      width: 560,
+      height: 1212,
+    },
+  },
+  {
+    id: "livreurs",
+    tab: "Livrer",
+    title: "Chaque livreur a ses courses et son stock.",
+    text: "Son chiffre d'affaires se calcule par client réellement livré, et le stock qui lui est confié se suit à part.",
+    fit: "wide",
+    main: {
+      src: "/landing/livreurs.webp",
+      alt: "La page des livreurs : le chiffre d'affaires des livreurs, le stock chez les livreurs, puis une fiche par livreur avec ses courses en cours, livrées et en échec.",
+      width: 1600,
+      height: 1000,
+    },
+  },
+  {
+    id: "tableau",
+    tab: "Encaisser",
+    title: "Voir ce qui est vraiment encaissé.",
+    text: "Les ventes passées et les ventes livrées sont séparées, jour après jour.",
+    fit: "wide",
+    main: {
+      src: "/landing/tableau.webp",
+      alt: "Le tableau de bord : ventes totales, ventes livrées, commandes reçues, puis la courbe des ventes et des ventes livrées par jour.",
+      width: 1600,
+      height: 1000,
+    },
+  },
 ];
 
 const primaryBtn =
@@ -97,6 +171,20 @@ export default function RootPage() {
           </div>
         </section>
 
+        {/* Le parcours, écran par écran */}
+        <section className="bg-[#10261A] text-[#FAF8F5]">
+          <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 md:py-28">
+            <Reveal>
+              <h2 className="max-w-2xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+                Le parcours, écran par écran.
+              </h2>
+            </Reveal>
+            <div className="mt-10 md:mt-14">
+              <ProductTour slides={tourSlides} />
+            </div>
+          </div>
+        </section>
+
         {/* Les rôles */}
         <section className="border-t border-[#1F3A26]/10">
           <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 md:py-28">
@@ -113,49 +201,6 @@ export default function RootPage() {
                 </Reveal>
               ))}
             </dl>
-          </div>
-        </section>
-
-        {/* L'outil, tel qu'il est : captures réelles de l'interface */}
-        <section className="border-t border-[#1F3A26]/10 bg-white">
-          <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 md:py-28">
-            <Reveal>
-              <h2 className="max-w-2xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-                L&apos;outil, tel que vous l&apos;utiliserez.
-              </h2>
-            </Reveal>
-            <div className="mt-12 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17.5rem)] lg:gap-12">
-              <Reveal>
-                <figure className="min-w-0">
-                  <Image
-                    src="/landing/editeur.webp"
-                    alt="Le Studio, l'éditeur de la page d'accueil d'une boutique : la liste des sections à gauche, l'aperçu de la page au centre, le bouton Enregistrer en haut à droite."
-                    width={1600}
-                    height={1000}
-                    sizes="(min-width: 1200px) 800px, 100vw"
-                    className="h-auto w-full rounded-xl border border-[#1F3A26]/15"
-                  />
-                  <figcaption className="mt-4 max-w-xl text-[15px] leading-snug text-[#4A5A4F]">
-                    Le Studio : vous changez les textes, les images et l&apos;ordre des sections de votre page d&apos;accueil, puis vous enregistrez.
-                  </figcaption>
-                </figure>
-              </Reveal>
-              <Reveal delay={120}>
-                <figure className="mx-auto min-w-0 max-w-[17.5rem] lg:mx-0">
-                  <Image
-                    src="/landing/creation.webp"
-                    alt="Le formulaire de création d'une boutique sur téléphone : nom, description du produit et photo à importer."
-                    width={560}
-                    height={1212}
-                    sizes="280px"
-                    className="h-auto w-full rounded-xl border border-[#1F3A26]/15"
-                  />
-                  <figcaption className="mt-4 text-[15px] leading-snug text-[#4A5A4F]">
-                    La création d&apos;une boutique : un nom, une description et une photo suffisent pour démarrer.
-                  </figcaption>
-                </figure>
-              </Reveal>
-            </div>
           </div>
         </section>
 
