@@ -3,12 +3,13 @@
  * 
  * Règle d'or Prompt 17-K : Une seule fonction getProductPublicUrl(product, shop, options)
  * utilisée PARTOUT (liste produits, icône œil, « Afficher en tant que client », liens courts, e-mails, WhatsApp).
- * Renvoie l'adresse valide actuelle (domaine personnalisé si actif, sinon l'adresse de secours /boutique/{shop_slug}/...).
+ * Renvoie l'adresse valide actuelle (domaine personnalisé si actif, sinon le sous-domaine <boutique>.oppskelio.com).
  * Aucune adresse construite manuellement ailleurs.
  */
 
 import { Product } from "@/server/data/types";
 import { getStoreDomains } from "@/lib/custom-domains";
+import { shopSubdomainUrl } from "@/lib/platform-domain";
 
 export interface ProductUrlOptions {
   preview?: boolean;
@@ -131,13 +132,10 @@ export function getProductPublicUrl(
     return `https://${customDomain}${relativePath}${queryString}`;
   }
 
-  // Si options.absolute est requis sur le domaine de secours
+  // Adresse absolue demandée : le sous-domaine automatique de la boutique (<boutique>.oppskelio.com)
   if (options.absolute) {
-    let base = options.baseUrl || "https://novika-delta.vercel.app";
-    if (typeof window !== "undefined" && !options.baseUrl) {
-      base = window.location.origin;
-    }
-    return `${base}${relativePath}${queryString}`;
+    if (options.baseUrl) return `${options.baseUrl}${relativePath}${queryString}`;
+    return `${shopSubdomainUrl(shopSlug, relativePath)}${queryString}`;
   }
 
   return `${relativePath}${queryString}`;
@@ -158,14 +156,7 @@ export function getStorePublicUrl(
     return `https://${customDomain}${subPath}`;
   }
 
-  const fallbackPath = `/boutique/${shopSlug}${subPath}`;
-  if (options.absolute) {
-    let base = options.baseUrl || "https://novika-delta.vercel.app";
-    if (typeof window !== "undefined" && !options.baseUrl) {
-      base = window.location.origin;
-    }
-    return `${base}${fallbackPath}`;
-  }
-
-  return fallbackPath;
+  // Sans domaine personnalisé : le sous-domaine automatique de la boutique
+  if (options.baseUrl) return `${options.baseUrl}/boutique/${shopSlug}${subPath}`;
+  return shopSubdomainUrl(shopSlug, subPath);
 }

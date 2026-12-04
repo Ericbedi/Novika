@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { shopSubdomainUrl } from "@/lib/platform-domain";
 import {
   Globe2,
   CheckCircle2,
@@ -186,7 +187,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
 
   const primaryDomain = domains.find((d) => d.isPrimary);
   const secondaryDomains = domains.filter((d) => !d.isPrimary);
-  const fallbackUrl = `https://novika-delta.vercel.app/boutique/${storeSlug}`;
+  const fallbackUrl = shopSubdomainUrl(storeSlug);
 
   if (!isAuthorized) {
     return (

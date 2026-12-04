@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDefaultSpaceForRole, isApiAllowedForRole, isPathAllowedForRole } from "@/config/spaces";
 import { ROUTES } from "@/config/routes";
 import { resolveHostToShop, resolveProductShop } from "@/lib/domain-resolver";
+import { isPlatformDomainHost } from "@/lib/platform-domain";
 
 export const config = {
   matcher: [
@@ -26,7 +27,9 @@ function isPlatformHost(host: string): boolean {
     host.endsWith(".localhost") ||
     host.includes("vercel.app") ||
     host.includes("novika.africa") ||
-    host.includes("afribuilder.africa")
+    host.includes("afribuilder.africa") ||
+    // oppskelio.com et www.oppskelio.com = la plateforme ; <boutique>.oppskelio.com = vitrine de la boutique
+    isPlatformDomainHost(host)
   );
 }
 
@@ -51,6 +54,16 @@ function isPublicApi(pathname: string, method: string): boolean {
   if (pathname === "/api/logs/client-error" && m === "POST") return true;
   if (pathname === "/api/team/invitations/accept") return true;
   return false;
+}
+
+/**
+ * API que la vitrine d'une boutique (sous-domaine ou domaine personnalisé) a le droit d'appeler : commande, panier, avis, suivi, produits.
+ * Connexion, tâches planifiées, clés MCP et équipe restent réservées au domaine de la plateforme.
+ */
+function isStorefrontApi(pathname: string, method: string): boolean {
+  if (pathname.startsWith("/api/auth/") || pathname.startsWith("/api/cron/") || pathname.startsWith("/api/mcp/") || pathname.startsWith("/api/team")) return false;
+  if (pathname === "/api/followups/cron") return false;
+  return isPublicApi(pathname, method);
 }
 
 export async function middleware(request: NextRequest) {
@@ -79,14 +92,7 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith("/livraison") ||
       pathname.startsWith("/agence") ||
       pathname.startsWith("/platform-admin") ||
-      (pathname.startsWith("/api") &&
-        !pathname.startsWith("/api/public") &&
-        !pathname.startsWith("/api/orders/public") &&
-        !pathname.startsWith("/api/reviews") &&
-        !pathname.startsWith("/api/tracking") &&
-        !pathname.startsWith("/api/shop-brand") &&
-        !pathname.startsWith("/api/shop-icon") &&
-        !(pathname.startsWith("/api/carts") && request.method === "POST"));
+      (pathname.startsWith("/api") && !pathname.startsWith("/api/orders/public") && !isStorefrontApi(pathname, request.method));
 
     if (isAdminRoute) {
       return new NextResponse(

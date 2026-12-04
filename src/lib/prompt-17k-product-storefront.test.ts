@@ -78,9 +78,9 @@ describe("Prompt 17-K : Résolution et URLs publiques des produits sur la vitrin
       expect(url).toBe("/produits/m3k9x2");
     });
 
-    it("permet de générer une URL absolue vers novika-delta.vercel.app si option absolute demandée", () => {
+    it("génère une URL absolue vers le sous-domaine de la boutique (oppskelio.com) si option absolute demandée", () => {
       const url = getProductPublicUrl(mockProduct, "lome-prestige", { absolute: true });
-      expect(url).toBe("https://novika-delta.vercel.app/produits/the-minceur-detox");
+      expect(url).toBe("https://lome-prestige.oppskelio.com/produits/the-minceur-detox");
     });
   });
 

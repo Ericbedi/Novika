@@ -38,6 +38,7 @@ export const RESERVED_PLATFORM_DOMAINS = [
   "novika-delta.vercel.app",
   "afribuilder.africa",
   "afribuilder.com",
+  "oppskelio.com",
   "vercel.app",
   "localhost",
   "127.0.0.1",
