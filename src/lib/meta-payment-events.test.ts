@@ -4,8 +4,8 @@ import { resolveOrderEvents, metaPixelsStore, type StorePixelSettings } from "./
 const base: StorePixelSettings = { storeSlug: "t", orderEventToSend: "Purchase" };
 
 describe("événements Meta selon le mode de paiement", () => {
-  it("sans réglage enregistré, garde l'ancien comportement (Purchase à la commande)", () => {
-    expect(resolveOrderEvents(base, { capiTrigger: "on_order" }, "cod")).toEqual({ when: "on_order", orderEvent: "Purchase", purchaseOnDelivery: false });
+  it("paiement à la livraison : jamais de Purchase à la commande, même sans réglage enregistré", () => {
+    expect(resolveOrderEvents(base, { capiTrigger: "on_order" }, "cod")).toEqual({ when: "on_delivery", orderEvent: "Lead", purchaseOnDelivery: true });
     expect(resolveOrderEvents(base, { capiTrigger: "on_delivery" }, "cod")).toEqual({ when: "on_delivery", orderEvent: "Lead", purchaseOnDelivery: true });
     expect(resolveOrderEvents({ ...base, orderEventToSend: "Lead" }, { capiTrigger: "on_order" }, "cod").orderEvent).toBe("Lead");
   });

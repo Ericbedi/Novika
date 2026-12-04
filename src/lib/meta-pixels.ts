@@ -51,18 +51,16 @@ export function resolveOrderEvents(
   mode: PaymentMode = "cod"
 ): { when: PurchaseWhen; orderEvent: "Purchase" | "Lead"; purchaseOnDelivery: boolean } {
   const chosen = settings?.paymentEvents?.[mode];
-  // Paiement à la livraison : jamais de « Purchase » à la commande (le client n'a pas encore payé)
-  const codOrderPurchase = mode === "cod" && chosen === "on_order";
-  const when: PurchaseWhen =
-    chosen && PURCHASE_WHEN_VALUES.includes(chosen) && !codOrderPurchase
+  const resolved: PurchaseWhen =
+    chosen && PURCHASE_WHEN_VALUES.includes(chosen)
       ? chosen
-      : codOrderPurchase
-        ? "on_delivery"
-        : pixel?.capiTrigger === "on_delivery"
+      : pixel?.capiTrigger === "on_delivery"
         ? "on_delivery"
         : settings?.orderEventToSend === "Lead"
           ? "lead_only"
           : "on_order";
+  // Paiement à la livraison : jamais de « Purchase » à la commande (le client n'a pas encore payé), quel que soit le réglage
+  const when: PurchaseWhen = mode === "cod" && resolved === "on_order" ? "on_delivery" : resolved;
   // « order_and_delivery » : « Purchase » à la commande ET un second « Purchase » à la livraison réelle (identifiants distincts)
   const orderEvent: "Purchase" | "Lead" = when === "on_order" || when === "order_and_delivery" ? "Purchase" : "Lead";
   const purchaseOnDelivery = when === "on_delivery" || when === "order_and_delivery";
