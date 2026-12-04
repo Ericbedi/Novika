@@ -14,7 +14,17 @@ export async function GET(req: NextRequest) {
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
   // La closeuse n'a besoin que de l'identité et du contact des livreurs, pas de leurs tarifs.
   const mine = a.email.toLowerCase();
-  const riders = a.role === "closer"
+  let ownIds: Set<string> | null = null;
+  if (a.role === "rider" || a.role === "courier") {
+    // Un livreur ne voit que sa propre fiche (son CA, son stock), jamais celles des autres.
+    const { teamRpc } = await import("@/server/auth/team-store");
+    const { riderIdsForMember } = await import("@/server/auth/rider-scope");
+    const m = await teamRpc("team_login_get_server", { p_email: a.email });
+    ownIds = await riderIdsForMember(a.supabase as any, a.secret, store, { email: a.email, name: m?.name, phone: m?.phone });
+  }
+  const riders = ownIds
+    ? (data.riders || []).filter((r: any) => ownIds!.has(String(r.id)))
+    : a.role === "closer"
     ? (data.riders || []).map((r: any) => ({ id: r.id, name: r.name, phone: r.phone, city: r.city, active: r.active }))
     : a.role === "agency"
       ? (data.riders || []).filter((r: any) => r.agency_email === mine)

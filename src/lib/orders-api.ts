@@ -99,6 +99,10 @@ export interface RiderRow {
   active_count: number;
   delivered_count: number;
   failed_count: number;
+  /** CA du livreur : tarif par course × clients réellement livrés */
+  revenue?: number;
+  /** Unités de stock détenues par le livreur */
+  stock_units?: number;
 }
 
 /** Affecte une closeuse (ou retire-la avec null). Renvoie null si OK, sinon le message d'erreur. */

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Loader2, MessageCircle, Pencil, Plus, Trash2, Truck } from "lucide-react";
+import { Boxes, ChevronDown, Loader2, MessageCircle, Pencil, Plus, Trash2, Truck, Wallet } from "lucide-react";
 import { formatFcfa } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import type { RiderRow } from "@/lib/orders-api";
@@ -16,7 +16,11 @@ interface Draft {
   member_email: string;
   agency_email: string;
 }
-const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1000", member_email: "", agency_email: "" };
+interface StockProduct { id: string; title: string; total: number; with_riders: number; warehouse: number }
+interface StockLine { rider_id: string; product_id: string; title: string; qty: number }
+interface StockMove { id: string; rider_id: string; rider_name: string; title: string; delta: number; new_qty: number; kind: string; reference: string | null; created_at: string }
+const KIND_LABEL: Record<string, string> = { assign: "Attribution", return: "Retour entrepôt", adjust: "Correction", delivery: "Livraison", delivery_revert: "Livraison annulée" };
+const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1500", member_email: "", agency_email: "" };
 
 export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
@@ -25,6 +29,10 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [busy, setBusy] = useState(false);
   const [accounts, setAccounts] = useState<{ email: string; name?: string }[]>([]);
   const [agencies, setAgencies] = useState<{ email: string; name?: string }[]>([]);
+  const [products, setProducts] = useState<StockProduct[]>([]);
+  const [stock, setStock] = useState<StockLine[]>([]);
+  const [moves, setMoves] = useState<StockMove[]>([]);
+  const [openId, setOpenId] = useState<string | null>(null);
   const { activeRole } = useApp();
   const isDirection = activeRole === "owner" || activeRole === "admin" || activeRole === "manager";
 
@@ -51,9 +59,36 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
     }
   }, [storeSlug]);
 
+  const loadStock = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/riders/stock?store=${encodeURIComponent(storeSlug)}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data.success) return;
+      setProducts(data.products || []);
+      setStock(data.stock || []);
+      setMoves(data.movements || []);
+    } catch { /* le stock reste à son dernier état affiché */ }
+  }, [storeSlug]);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadStock();
+  }, [load, loadStock]);
+
+  const moveStock = async (riderId: string, productId: string, mode: "assign" | "return" | "set", qty: number): Promise<string | null> => {
+    const res = await fetch("/api/riders/stock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ store: storeSlug, riderId, productId, mode, qty }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) return data.error || "Opération impossible.";
+    await Promise.all([load(), loadStock()]);
+    return null;
+  };
+
+  const totalRevenue = (riders || []).reduce((n, r) => n + (r.revenue || 0), 0);
+  const totalUnits = (riders || []).reduce((n, r) => n + (r.stock_units || 0), 0);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,6 +149,21 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
 
       {error && <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">{error}</div>}
 
+      {riders && riders.length > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-[20px] border border-black/[0.08] bg-white p-4">
+            <div className="text-[11px] text-[#666660] flex items-center gap-1.5"><Wallet className="w-3.5 h-3.5" /> CA des livreurs</div>
+            <div className="text-lg font-extrabold text-[#111111] mt-1">{formatFcfa(totalRevenue)}</div>
+            <div className="text-[11px] text-[#666660]">gain par client réellement livré</div>
+          </div>
+          <div className="rounded-[20px] border border-black/[0.08] bg-white p-4">
+            <div className="text-[11px] text-[#666660] flex items-center gap-1.5"><Boxes className="w-3.5 h-3.5" /> Stock chez les livreurs</div>
+            <div className="text-lg font-extrabold text-[#111111] mt-1">{totalUnits} unité{totalUnits > 1 ? "s" : ""}</div>
+            <div className="text-[11px] text-[#666660]">hors entrepôt</div>
+          </div>
+        </div>
+      )}
+
       {draft && (
         <form onSubmit={save} className="rounded-[20px] border border-black/[0.08] bg-[#FAF8F5] p-4 space-y-3">
           <h2 className="text-sm font-bold">{draft.id ? "Modifier le livreur" : "Nouveau livreur"}</h2>
@@ -135,7 +185,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                 ))}
               </select>
             )}
-            <input className={input} placeholder="Frais par course (FCFA)" value={draft.default_fee} onChange={(e) => setDraft({ ...draft, default_fee: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
+            <input className={input} placeholder="Gain par client livré (FCFA)" aria-label="Gain par client livré" value={draft.default_fee} onChange={(e) => setDraft({ ...draft, default_fee: e.target.value.replace(/\D/g, "") })} inputMode="numeric" />
           </div>
           <div className="flex gap-2 justify-end">
             <button type="button" onClick={() => setDraft(null)} className="h-10 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold cursor-pointer">
@@ -190,6 +240,23 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   )}
                 </div>
               </div>
+              <div className="mt-3 rounded-xl bg-[#FAF8F5] px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                <span className="text-[#555550]">CA : <b className="text-[#111111] text-sm">{formatFcfa(r.revenue || 0)}</b> <span className="text-[#888880]">({r.delivered_count} × {formatFcfa(r.default_fee)})</span></span>
+                <button type="button" onClick={() => setOpenId(openId === r.id ? null : r.id)} className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#1F3A26] cursor-pointer" aria-expanded={openId === r.id}>
+                  <Boxes className="w-3.5 h-3.5" /> Stock : {r.stock_units || 0}
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openId === r.id ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+              {openId === r.id && (
+                <RiderStockPanel
+                  rider={r}
+                  canEdit={isDirection}
+                  products={products}
+                  lines={stock.filter((l) => l.rider_id === r.id)}
+                  moves={moves.filter((m) => m.rider_id === r.id).slice(0, 8)}
+                  onMove={moveStock}
+                />
+              )}
               <div className="mt-3 flex items-center justify-between gap-3 text-xs">
                 <div className="flex gap-3 text-[#555550]">
                   <span><b className="text-[#111111]">{r.active_count}</b> en cours</span>
@@ -204,6 +271,95 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
               </div>
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RiderStockPanel({ rider, canEdit, products, lines, moves, onMove }: {
+  rider: RiderRow;
+  canEdit: boolean;
+  products: StockProduct[];
+  lines: StockLine[];
+  moves: StockMove[];
+  onMove: (riderId: string, productId: string, mode: "assign" | "return" | "set", qty: number) => Promise<string | null>;
+}) {
+  const [productId, setProductId] = useState("");
+  const [qty, setQty] = useState("1");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const field = "h-11 px-3 rounded-xl border border-black/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-black/20";
+  const chosen = products.find((p) => p.id === productId);
+
+  const run = async (mode: "assign" | "return" | "set", pid: string, n: number) => {
+    setBusy(true);
+    setErr("");
+    const e = await onMove(rider.id, pid, mode, n);
+    setBusy(false);
+    if (e) setErr(e);
+    return !e;
+  };
+
+  return (
+    <div className="mt-3 rounded-xl border border-black/[0.08] p-3 space-y-3">
+      <div className="text-xs font-bold text-[#111111]">Stock détenu par {rider.name}</div>
+      {lines.length === 0 ? (
+        <p className="text-xs text-[#666660]">Aucun stock attribué pour l'instant.</p>
+      ) : (
+        <ul className="divide-y divide-black/[0.06]">
+          {lines.map((l) => (
+            <li key={l.product_id} className="py-2 flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 truncate">{l.title}</span>
+              <span className="flex items-center gap-2 shrink-0">
+                <b className="tabular-nums">{l.qty}</b>
+                {canEdit && (
+                  <button type="button" disabled={busy} onClick={() => run("return", l.product_id, l.qty)} className="h-8 px-2.5 rounded-lg border border-black/10 text-xs font-semibold cursor-pointer disabled:opacity-50">
+                    Tout reprendre
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {canEdit && (
+        <form
+          className="flex flex-col sm:flex-row gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const n = Math.max(0, Math.round(Number(qty) || 0));
+            if (!productId || n < 1) return setErr("Choisissez un produit et une quantité.");
+            if (await run("assign", productId, n)) { setQty("1"); }
+          }}
+        >
+          <select className={`${field} flex-1 min-w-0`} value={productId} onChange={(e) => setProductId(e.target.value)} aria-label="Produit à attribuer">
+            <option value="">Produit à attribuer…</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>{p.title} (entrepôt : {p.warehouse})</option>
+            ))}
+          </select>
+          <input className={`${field} w-full sm:w-24`} value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Quantité" />
+          <button type="submit" disabled={busy} className="h-11 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+            {busy ? "Enregistrement…" : "Enregistrer"}
+          </button>
+        </form>
+      )}
+      {canEdit && chosen && <p className="text-[11px] text-[#666660]">Disponible à l'entrepôt : {chosen.warehouse} sur {chosen.total} au total.</p>}
+      {err && <p className="text-xs font-semibold text-rose-700">{err}</p>}
+
+      {moves.length > 0 && (
+        <div>
+          <div className="text-[11px] font-semibold text-[#666660] mb-1">Derniers mouvements</div>
+          <ul className="space-y-1">
+            {moves.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 text-xs text-[#555550]">
+                <span className="min-w-0 truncate">{KIND_LABEL[m.kind] || m.kind}{m.reference ? ` ${m.reference}` : ""} : {m.title}</span>
+                <span className={`font-bold tabular-nums shrink-0 ${m.delta < 0 ? "text-rose-600" : "text-emerald-700"}`}>{m.delta > 0 ? "+" : ""}{m.delta}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
