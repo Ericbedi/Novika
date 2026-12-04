@@ -58,10 +58,10 @@ export function ensureOwnerInitialized(): AllowedMember {
     owner = {
       id: "owner_primary",
       email: ownerEmail,
-      name: "Promises Bedi",
-      phone: "+22890000000",
+      name: "Propriétaire",
+      phone: "",
       role: "owner",
-      storeSlugs: ["kelio", "abidjan-prestige", "cotonou-tech", "dakar-vital"],
+      storeSlugs: [],
       country: "TG",
       status: "active",
       isOwner: true,

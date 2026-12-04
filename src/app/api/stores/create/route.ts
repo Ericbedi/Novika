@@ -52,8 +52,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const effectiveOwnerEmail = ownerEmail || "promisesbedi@gmail.com";
-
     const secret = process.env.PRODUCT_SYNC_SECRET;
     if (!secret) {
       return NextResponse.json({ error: "Création de boutique non configurée sur le serveur." }, { status: 500 });
@@ -68,7 +66,7 @@ export async function POST(req: NextRequest) {
       p_slug: cleanSlug,
       p_country: country,
       p_currency: currency,
-      p_owner_email: effectiveOwnerEmail,
+      p_owner_email: ownerEmail,
       p_city: typeof body.city === "string" ? body.city : "",
       p_brand: brandData,
     });

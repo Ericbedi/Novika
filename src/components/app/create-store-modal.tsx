@@ -36,7 +36,7 @@ interface CreateStoreModalProps {
     currency: string;
     servedCountries?: string[];
     whatsapp?: string;
-  }) => void;
+  }) => void | string | null | Promise<void | string | null>;
 }
 
 export function CreateStoreModal({
@@ -65,29 +65,11 @@ export function CreateStoreModal({
 
   const [error, setError] = useState<string | null>(null);
 
-  // Vérification de la règle 1 compte = 1 seule boutique
-  const [hasExistingStore, setHasExistingStore] = useState(false);
-  const [existingStoreName, setExistingStoreName] = useState("");
-  const [existingStoreSlug, setExistingStoreSlug] = useState("");
-
-  React.useEffect(() => {
-    if (typeof window !== "undefined") {
-      const email = localStorage.getItem("novika_user_email") || "";
-      if (email && email !== "admin@novika.com" && email !== "demo@novika.com") {
-        const savedStores = localStorage.getItem(`novika_user_stores_${email}`);
-        if (savedStores) {
-          try {
-            const list = JSON.parse(savedStores);
-            if (Array.isArray(list) && list.length >= 1) {
-              setHasExistingStore(true);
-              setExistingStoreName(list[0].name);
-              setExistingStoreSlug(list[0].slug);
-            }
-          } catch {}
-        }
-      }
-    }
-  }, []);
+  // La limite de boutiques par compte est contrôlée par le serveur (le message d'erreur s'affiche ici)
+  const hasExistingStore = false;
+  const existingStoreName = "";
+  const existingStoreSlug = "";
+  const [submitting, setSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -175,12 +157,9 @@ export function CreateStoreModal({
     setStep((prev) => (Math.max(prev - 1, 1) as 1 | 2 | 3 | 4 | 5));
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (hasExistingStore) {
-      setError("Un compte marchand est limité à la création d'une seule boutique unique.");
-      return;
-    }
+    if (submitting) return;
     if (!storeName.trim()) {
       setError("Le nom de la boutique est obligatoire.");
       return;
@@ -193,7 +172,9 @@ export function CreateStoreModal({
 
     const fullWhatsapp = `${currentCountry.dialCode}${whatsappLocal.replace(/\D/g, "")}`;
 
-    onCreateStore({
+    setSubmitting(true);
+    setError(null);
+    const failure = await onCreateStore({
       name: storeName.trim(),
       slug: slug || "boutique-" + Date.now(),
       country: selectedCountryCode,
@@ -201,6 +182,11 @@ export function CreateStoreModal({
       servedCountries: servedCountryCodes,
       whatsapp: fullWhatsapp,
     });
+    setSubmitting(false);
+    if (typeof failure === "string" && failure) {
+      setError(failure);
+      return;
+    }
     onClose();
   };
 

@@ -44,7 +44,6 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
   const { store: storeSlug } = use(params);
   const resolved = resolveStorefrontData(storeSlug);
   const store = resolved.store;
-  const storefront = resolved.storefront;
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -62,13 +61,13 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
   // Confirmation de commande
   const [completedOrder, setCompletedOrder] = useState<{
-    orderNumber: string;
+    orderNumbers: string[];
     totalAmount: number;
     phone: string;
     city: string;
-    trackingToken: string;
-    items: CartItem[];
+    closerWhatsapp: string | null;
   } | null>(null);
+  const [waDismissed, setWaDismissed] = useState(false);
 
   const africanCountries = getSortedAfricanCountries();
   const activeCountry =
@@ -125,88 +124,63 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
     setIsSubmitting(true);
 
     try {
-      const orderNumber = `CMD-${Date.now().toString().slice(-6)}`;
-      const trackingToken = `tr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
       const fullPhone = `${activeCountry.dialCode} ${customerPhone.trim()}`;
+      const address = deliveryAddress.trim()
+        ? `${deliveryAddress.trim()}${notes.trim() ? ` (Note : ${notes.trim()})` : ""}`
+        : notes.trim() || "";
 
-      const payload = {
-        orderNumber,
-        customerName: customerName.trim(),
-        customerPhone: fullPhone,
-        city: city.trim(),
-        country: selectedCountryCode,
-        currency: store.currency || "XOF",
-        deliveryAddress: deliveryAddress.trim()
-          ? `${deliveryAddress.trim()}${notes ? ` (Note : ${notes.trim()})` : ""}`
-          : notes.trim() || null,
-        subtotal,
-        shippingFee: 0,
-        totalAmount: subtotal,
-        items: cartItems,
-        storeSlug,
-        trackingToken,
-      };
+      // Une commande réelle par ligne du panier : numéro, montant et remise viennent du serveur.
+      const saved: { orderNumber: string; total: number; closerWhatsapp: string | null }[] = [];
+      let remaining = cartItems;
+      let failure = "";
 
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        throw new Error(data.error || "Impossible d'enregistrer la commande. Réessayez.");
-      }
-
-      // Sauvegarder la commande en local pour visibilité immédiate dans le tableau de bord
-      if (typeof window !== "undefined") {
-        try {
-          const storageKey = `novika_store_orders_${storeSlug}`;
-          const existingRaw = localStorage.getItem(storageKey);
-          const existingOrders = existingRaw ? JSON.parse(existingRaw) : [];
-          const newOrder = {
-            id: orderNumber,
-            orderNumber,
+      for (const it of cartItems) {
+        const variant = it.variantName && it.variantName !== "Standard" ? it.variantName : undefined;
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderNumber: `CMD-${Date.now().toString().slice(-6)}${saved.length}`,
             customerName: customerName.trim(),
             customerPhone: fullPhone,
             city: city.trim(),
-            district: "",
+            deliveryAddress: address.slice(0, 480),
+            storeSlug,
+            productId: it.productId,
+            quantity: it.quantity,
+            variantLabel: variant,
             country: selectedCountryCode,
-            currency: store.currency || "XOF",
-            deliveryAddress: deliveryAddress.trim() || null,
-            subtotal,
-            shippingFee: 0,
-            totalAmount: subtotal,
-            status: "pending",
-            statusReason: null,
-            createdAt: new Date().toISOString(),
-            trackingToken,
-            items: cartItems.map((it) => ({
-              id: it.id,
-              productName: (it as any).productTitle || it.name,
-              quantity: it.quantity,
-              unitPrice: (it as any).price || it.unitPrice,
-              totalPrice: ((it as any).price || it.unitPrice) * it.quantity,
-              image: it.image,
-            })),
-          };
-          localStorage.setItem(storageKey, JSON.stringify([newOrder, ...existingOrders]));
-        } catch (storageErr) {
-          console.warn("[Panier] Erreur sauvegarde commande localStorage:", storageErr);
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success || !data?.order?.order_number) {
+          failure = (data?.error as string) || "Impossible d'enregistrer la commande. Réessayez.";
+          break;
         }
+        saved.push({
+          orderNumber: String(data.order.order_number),
+          total: Number(data.order.total_amount) || 0,
+          closerWhatsapp: typeof data.closerWhatsapp === "string" ? data.closerWhatsapp : null,
+        });
+        remaining = removeFromCart(storeSlug, it.id);
       }
 
-      // Vider le panier
-      clearCart(storeSlug);
+      if (saved.length === 0) throw new Error(failure);
 
+      setCartItems(remaining);
+      if (failure) {
+        // Certaines lignes sont enregistrées, les autres restent dans le panier : on le dit clairement.
+        setErrorMsg(`${saved.length} commande(s) enregistrée(s) (${saved.map((o) => o.orderNumber).join(", ")}). ${failure} Les articles restants sont toujours dans votre panier.`);
+        return;
+      }
+
+      setWaDismissed(false);
       setCompletedOrder({
-        orderNumber,
-        totalAmount: subtotal,
+        orderNumbers: saved.map((o) => o.orderNumber),
+        totalAmount: saved.reduce((sum, o) => sum + o.total, 0),
         phone: fullPhone,
         city: city.trim(),
-        trackingToken,
-        items: [...cartItems],
+        closerWhatsapp: saved.find((o) => o.closerWhatsapp)?.closerWhatsapp ?? null,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur inattendue";
@@ -226,9 +200,10 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
   // ÉCRAN DE CONFIRMATION DE COMMANDE VALIDÉE
   if (completedOrder) {
-    const rawWaNumber = (storefront.contact?.whatsappNumber || "").replace(/[^0-9]/g, "");
+    const rawWaNumber = (completedOrder.closerWhatsapp || "").replace(/[^0-9]/g, "");
+    const orderLabel = completedOrder.orderNumbers.join(", ");
     const waText = encodeURIComponent(
-      `Bonjour ${store.name}, je viens de valider ma commande ${completedOrder.orderNumber} d'un montant de ${completedOrder.totalAmount} FCFA. Pouvez-vous me confirmer le créneau de livraison ? Merci !`
+      `Bonjour ${store.name}, je viens de valider ma commande ${orderLabel} d'un montant de ${formatFcfa(completedOrder.totalAmount)}. Pouvez-vous me confirmer le créneau de livraison ? Merci !`
     );
 
     return (
@@ -240,13 +215,13 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           <div className="space-y-2">
             <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold">
-              Commande Enregistrée avec Succès
+              Commande enregistrée
             </span>
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
               Merci pour votre commande !
             </h1>
             <p className="text-xs sm:text-sm text-[#666660] max-w-md mx-auto">
-              Votre commande <span className="font-bold text-[#121212]">{completedOrder.orderNumber}</span> est bien transmise. Notre service de livraison va vous joindre au{" "}
+              Votre commande <span className="font-bold text-[#121212]">{orderLabel}</span> {completedOrder.orderNumbers.length > 1 ? "sont bien transmises" : "est bien transmise"}. Notre service de livraison va vous joindre au{" "}
               <span className="font-bold text-[#121212]">{completedOrder.phone}</span> pour convenir de l&apos;heure exacte de passage.
             </p>
           </div>
@@ -255,7 +230,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
           <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.06] text-left max-w-md mx-auto space-y-3">
             <div className="flex justify-between items-center text-xs pb-2 border-b border-black/[0.06]">
               <span className="font-bold text-[#666660]">Numéro :</span>
-              <span className="font-semibold text-[#121212]">{completedOrder.orderNumber}</span>
+              <span className="font-semibold text-[#121212]">{orderLabel}</span>
             </div>
             <div className="flex justify-between items-center text-xs pb-2 border-b border-black/[0.06]">
               <span className="font-bold text-[#666660]">Destination :</span>
@@ -275,7 +250,8 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           {/* Boutons d'action */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            {rawWaNumber && (
+            {rawWaNumber && !waDismissed && (
+            <div className="w-full sm:w-auto flex items-stretch gap-2">
             <a
               href={`https://wa.me/${rawWaNumber}?text=${waText}`}
               target="_blank"
@@ -285,6 +261,15 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
               <MessageCircle className="w-4 h-4" />
               <span>Confirmer sur WhatsApp</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setWaDismissed(true)}
+              aria-label="Fermer"
+              className="px-3 rounded-md border border-black/[0.1] text-[#666660] text-xs font-semibold hover:bg-black/[0.04] transition-colors"
+            >
+              Fermer
+            </button>
+            </div>
             )}
           </div>
 

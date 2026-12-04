@@ -213,7 +213,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
           id: `tm_owner_${userEmail.replace(/[^a-zA-Z0-9]/g, "_")}`,
           name: userFullName || "Mon Compte Marchand",
           email: userEmail,
-          phone: "+22890000000",
+          phone: "",
           role: "owner",
           country: "TG",
           active: true,

@@ -67,38 +67,28 @@ export default function DemarrerAssistantPage() {
     currency: string;
     whatsapp?: string;
   }) => {
-    const userEmail = typeof window !== "undefined" ? localStorage.getItem("novika_user_email") || "owner@novika.com" : "owner@novika.com";
-
-    const newStore = {
-      id: `store_${newStoreData.country.toLowerCase()}_${Date.now()}`,
-      name: newStoreData.name,
-      slug: newStoreData.slug,
-      country: newStoreData.country,
-      currency: newStoreData.currency,
-      whatsappNumber: newStoreData.whatsapp || "",
-      role: "owner",
-    };
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`novika_user_stores_${userEmail}`, JSON.stringify([newStore]));
-    }
-
-    setFirstStoreSlug(newStore.slug);
-    setCompletedSteps((prev) => [...prev, 1]);
-    setIsCreateStoreOpen(false);
-
     try {
-      await fetch("/api/stores/create", {
+      const res = await fetch("/api/stores/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...newStore,
-          ownerEmail: userEmail,
+          name: newStoreData.name,
+          slug: newStoreData.slug,
+          country: newStoreData.country,
+          currency: newStoreData.currency,
+          whatsapp: newStoreData.whatsapp,
         }),
       });
-    } catch {}
-
-    router.push(`/app/${newStore.slug}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.store) return (data?.error as string) || "La boutique n'a pas pu être créée.";
+      setFirstStoreSlug(data.store.slug);
+      setCompletedSteps((prev) => (prev.includes(1) ? prev : [...prev, 1]));
+      setIsCreateStoreOpen(false);
+      router.push(`/app/${data.store.slug}`);
+      return null;
+    } catch {
+      return "Erreur réseau : la boutique n'a pas pu être créée.";
+    }
   };
 
   const handleStepClick = (stepId: number) => {
@@ -112,7 +102,7 @@ export default function DemarrerAssistantPage() {
   };
 
   const progressPercent = Math.round((completedSteps.length / STEPS.length) * 100);
-  const targetDashboardUrl = firstStoreSlug ? `/app/${firstStoreSlug}` : "/app/kelio";
+  const targetDashboardUrl = firstStoreSlug ? `/app/${firstStoreSlug}` : "/app";
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#111111] p-4 sm:p-8">

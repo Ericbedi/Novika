@@ -6,7 +6,6 @@ import {
   QuantityOffer,
 } from "@/server/data/product-page-types";
 import { generateSecureTrackingToken } from "@/lib/tracking-security";
-import { getZoneByCity } from "@/mock-data/shipping-zones";
 
 // Idempotency store pour éviter les doubles clics
 const processedIdempotencyKeys = new Set<string>();
@@ -17,13 +16,8 @@ interface RecentOrderRecord {
   productId: string;
   createdAt: number; // timestamp
 }
-const recentOrdersCache: RecentOrderRecord[] = [
-  {
-    phone: "+2250748291102",
-    productId: "prod_coffee",
-    createdAt: Date.now() - 3 * 3600 * 1000,
-  },
-];
+// Aucun historique local : les doublons réels sont contrôlés côté serveur (limite par téléphone).
+const recentOrdersCache: RecentOrderRecord[] = [];
 
 /**
  * Vérifie si une commande identique existe déjà dans les dernières 24 heures.
@@ -101,15 +95,6 @@ export function recalculateOrderOnServer(
     return { success: false, error: "L'adresse ou point de repère de livraison est obligatoire." };
   }
 
-  // 4. Vérification de la zone de livraison
-  const zone = getZoneByCity(payload.city, "TG");
-  if (zone && zone.zoneType === "not_served") {
-    return {
-      success: false,
-      error: "Désolé, la livraison est actuellement indisponible dans cette ville.",
-    };
-  }
-
   // 5. Case d'engagement obligatoire
   if (settings.requireCommitmentCheckbox && !payload.commitmentChecked) {
     return {
@@ -158,13 +143,12 @@ export function recalculateOrderOnServer(
   const tracking = generateSecureTrackingToken();
 
   // Déterminer le mode de paiement et statut initial
-  const isExpedition = zone?.zoneType === "expedition";
-  const paymentMode = zone?.paymentMode || (isExpedition ? "prepaid" : "cod");
-  const initialStatus = paymentMode === "prepaid" ? "en_attente_paiement" : "a_traiter";
+  // Paiement à la livraison pour toutes les boutiques (aucune zone ni transporteur prédéfinis)
+  const paymentMode = "cod" as const;
 
   // Message WhatsApp pré-rempli pour la boutique
   const prodTitle = product.title || product.name;
-  const paymentNotice = paymentMode === "prepaid" ? "Payé d'avance / En attente" : "Paiement à la livraison";
+  const paymentNotice = "Paiement à la livraison";
   const waText = encodeURIComponent(
     `Bonjour ! Je viens de commander ${quantity}x "${prodTitle}" sur votre boutique (Commande #${orderNumber}). Montant : ${totalAmount.toLocaleString("fr-FR")} FCFA (Livraison Gratuite). Ville : ${payload.city}, ${payload.address}. Mode : ${paymentNotice}.`
   );
@@ -191,9 +175,8 @@ export function recalculateOrderOnServer(
       trackingUrl: `/suivi/${tracking.rawToken}`,
       whatsAppMessage,
       createdAt: "À l'instant",
-      zoneType: zone?.zoneType || "local",
+      zoneType: "local",
       paymentMode,
-      carrierName: zone?.carrierId ? "UTB Relais Express" : undefined,
     },
   };
 }

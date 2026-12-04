@@ -35,6 +35,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getCountryByCode } from "@/config/countries";
 import { MOCK_STORES, CURRENT_USER } from "@/mock-data/stores";
 import { Store, UserRole, USER_ROLE_LABELS } from "@/server/data/types";
 import { CountryFlagSvg } from "@/components/app/bits";
@@ -381,46 +382,44 @@ function AppShellInner({
     currency: string;
     whatsapp?: string;
   }) => {
-    const userEmail = typeof window !== "undefined" ? localStorage.getItem("novika_user_email") || "owner@novika.com" : "owner@novika.com";
-
-    const newStore: Store = {
-      id: `store_${newStoreData.country.toLowerCase()}_${Date.now()}`,
-      name: newStoreData.name,
-      slug: newStoreData.slug,
-      country: newStoreData.country,
-      countryName: newStoreData.country === "TG" ? "Togo" : newStoreData.country,
-      flag: "🌍",
-      currency: newStoreData.currency,
-      whatsappNumber: newStoreData.whatsapp || "",
-      role: "owner",
-    };
-
-    setStoresList((prev) => {
-      const updated = [...prev, newStore];
-      if (typeof window !== "undefined") {
-        localStorage.setItem(`novika_user_stores_${userEmail}`, JSON.stringify(updated));
-      }
-      return updated;
-    });
-
-    setActiveStore(newStore);
-    setIsCreateStoreOpen(false);
-
-    // Synchronisation vers Supabase
+    // La boutique est d'abord créée en base ; l'identifiant et le lien définitifs viennent du serveur
+    let created: { id: string; name: string; slug: string; country: string; currency: string; whatsappNumber?: string } | null = null;
     try {
-      await fetch("/api/stores/create", {
+      const res = await fetch("/api/stores/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...newStore,
-          ownerEmail: userEmail,
+          name: newStoreData.name,
+          slug: newStoreData.slug,
+          country: newStoreData.country,
+          currency: newStoreData.currency,
+          whatsapp: newStoreData.whatsapp,
         }),
       });
-    } catch (e) {
-      console.warn("[AppShell] Store create sync notice:", e);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.store) return (data?.error as string) || "La boutique n'a pas pu être créée.";
+      created = data.store;
+    } catch {
+      return "Erreur réseau : la boutique n'a pas pu être créée.";
     }
+    if (!created) return "La boutique n'a pas pu être créée.";
 
+    const newStore: Store = {
+      id: created.id,
+      name: created.name,
+      slug: created.slug,
+      country: created.country,
+      countryName: getCountryByCode(created.country)?.name || created.country,
+      flag: "",
+      currency: created.currency,
+      whatsappNumber: created.whatsappNumber || "",
+      role: "owner",
+    };
+    setStoresList((prev) => [...prev, newStore]);
+    setActiveStore(newStore);
+    setIsCreateStoreOpen(false);
     router.push(`/app/${newStore.slug}`);
+    return null;
   };
 
   const handleLogout = async (allDevices = false) => {

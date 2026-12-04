@@ -394,27 +394,12 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
               Expérience client vitrine
             </span>
             <div className="space-y-1.5">
-              {outOfStockVisibility === "show_badge" ? (
-                <>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 text-[11px] font-black border border-rose-200">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>Rupture de stock</span>
-                  </div>
-                  <p className="text-xs text-[#333330] leading-relaxed">
-                    Le produit reste navigable partout. Les boutons "Ajouter au panier" et "Acheter maintenant" sont bloqués et désactivés avec le macaron rupture.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-black border border-amber-200">
-                    <EyeOff className="w-3.5 h-3.5" />
-                    <span>Produit masqué du catalogue</span>
-                  </div>
-                  <p className="text-xs text-[#333330] leading-relaxed">
-                    Invisible dans la recherche et les catégories. Les liens directs (ads, favoris) affichent l'écran doux « Produit indisponible pour le moment » avec d'autres suggestions et un bouton WhatsApp.
-                  </p>
-                </>
-              )}
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-black border border-emerald-200">
+                <span>Toujours commandable</span>
+              </div>
+              <p className="text-xs text-[#333330] leading-relaxed">
+                Un produit publié reste visible et commandable, même quand le stock est à zéro. Aucune mention de rupture n'est affichée aux clients.
+              </p>
             </div>
           </div>
 
@@ -530,12 +515,6 @@ export function StockSettingsClient({ storeSlug }: StockSettingsClientProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-[#FAF8F5] border border-black/[0.06] text-[11px] text-[#666660] space-y-1">
-              <div>
-                <strong>Visibilité :</strong>{" "}
-                {outOfStockVisibility === "show_badge"
-                  ? "Afficher avec mention Rupture (Option A)"
-                  : "Masquer de la vitrine (Option B)"}
-              </div>
               <div>
                 <strong>Moment de réservation :</strong>{" "}
                 {reservationTiming === "on_order_received"

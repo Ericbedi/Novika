@@ -37,12 +37,6 @@ import {
   OrderFormRecalculatedOrder,
 } from "@/server/data/product-page-types";
 import { recalculateOrderOnServer, checkOrder24hDuplicate } from "@/lib/order-form-security";
-import {
-  MOCK_CITY_ZONES,
-  getZoneByCity,
-  getCarrierById,
-  getPickupPointById,
-} from "@/mock-data/shipping-zones";
 import { cn } from "@/lib/utils";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { getSortedAfricanCountries, getCountryByCode, AfricanCountryConfig } from "@/config/countries";
@@ -228,7 +222,8 @@ export function StandardOrderForm({
   };
 
   // Détection de la zone de la ville
-  const cityZone = getZoneByCity(city, countryCode) || {
+  // Zone issue uniquement de la configuration de livraison réelle de la boutique (aucune zone prédéfinie)
+  const cityZone = {
     city,
     countryCode,
     zoneType: (zoneStatus.status === "shipping" ? "expedition" : zoneStatus.status === "unserved" ? "not_served" : "local") as any,

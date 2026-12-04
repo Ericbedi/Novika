@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { verifyPasswordWithSupabase } from "@/server/auth/password-verify";
 import { SESSION_COOKIE, signSessionToken } from "@/lib/session-token";
 import { teamRpc, verifyPassword } from "@/server/auth/team-store";
+import { listOwnerShops } from "@/server/auth/shop-owner";
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,15 +56,6 @@ export async function POST(req: NextRequest) {
     const isOwner = isOwnerEmail(normalizedEmail);
     const allowlistCheck = checkAllowlist(normalizedEmail);
 
-    // Compatibilité pour comptes de tests démo existants
-    const isLegacyDemo =
-      normalizedEmail === "admin@novika.com" ||
-      normalizedEmail === "promises@afribuilder.africa" ||
-      normalizedEmail === "owner@novika.com" ||
-      normalizedEmail.includes("closer") ||
-      normalizedEmail.includes("rider") ||
-      normalizedEmail.includes("agency");
-
     // Membre d'équipe invité (compte enregistré en base après activation de son invitation)
     let dbMember: { name: string; role: string; active: boolean; store_slugs: string[]; password_hash: string } | null = null;
     if (!isOwner) {
@@ -71,8 +63,8 @@ export async function POST(req: NextRequest) {
       if (m?.success) dbMember = m;
     }
 
-    // Si l'adresse n'est ni propriétaire, ni membre autorisé de l'équipe, ni compte de démo approuvé
-    if (!isOwner && !dbMember && !allowlistCheck.allowed && !isLegacyDemo) {
+    // Si l'adresse n'est ni propriétaire, ni membre autorisé de l'équipe
+    if (!isOwner && !dbMember && !allowlistCheck.allowed) {
       const failResult = recordLoginFailure(normalizedEmail, clientIp);
       logAuthAudit({
         event: "login_failure",
@@ -130,20 +122,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Détermination du rôle
-    let userRole = "owner";
+    // Détermination du rôle : uniquement le propriétaire ou un membre d'équipe enregistré
+    let userRole: string;
     if (isOwner) {
       userRole = "owner";
     } else if (dbMember) {
       userRole = dbMember.role;
     } else if (allowlistCheck.member) {
       userRole = allowlistCheck.member.role;
-    } else if (normalizedEmail.includes("closer")) {
-      userRole = "closer";
-    } else if (normalizedEmail.includes("rider")) {
-      userRole = "rider";
-    } else if (normalizedEmail.includes("agency")) {
-      userRole = "agency";
+    } else {
+      return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
     }
 
     // 4. Double authentification (2FA) pour Owner et Admin
@@ -201,31 +189,32 @@ export async function POST(req: NextRequest) {
       details: "Connexion réussie.",
     });
 
-    // Boutiques réelles d'un membre invité (au lieu de la boutique de démonstration)
-    let memberStores: { id: string; name: string; slug: string; country: string; currency: string }[] | null = null;
-    if (dbMember && dbMember.store_slugs?.length) {
+    // Boutiques réelles du compte (propriétaire : les siennes ; membre invité : celles de son équipe)
+    let shopRows: { id: string; name: string; slug: string; country_code: string; primary_currency: string }[] = [];
+    try {
       const supabase = await createClient();
-      const { data: rows } = await (supabase as any).from("shops").select("id,name,slug,country_code,primary_currency").in("slug", dbMember.store_slugs);
-      memberStores = (rows || []).map((r: any) => ({ id: r.id, name: r.name, slug: r.slug, country: r.country_code, currency: r.primary_currency }));
+      if (dbMember) {
+        if (dbMember.store_slugs?.length) {
+          const { data: rows } = await (supabase as any).from("shops").select("id,name,slug,country_code,primary_currency").in("slug", dbMember.store_slugs);
+          shopRows = rows || [];
+        }
+      } else {
+        shopRows = (await listOwnerShops(supabase, normalizedEmail)) as typeof shopRows;
+      }
+    } catch {
+      shopRows = []; // base indisponible : la liste sera rechargée après la connexion
     }
+    const memberStores = shopRows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, country: r.country_code, currency: r.primary_currency }));
 
     const response = NextResponse.json({
       success: true,
       user: {
         id: session.id,
         email: normalizedEmail,
-        fullName: normalizedEmail === getOwnerEmail() ? "Promises Bedi (Propriétaire)" : dbMember?.name || normalizedEmail.split("@")[0],
+        fullName: dbMember?.name || normalizedEmail.split("@")[0],
         role: userRole,
-        hasStores: true,
-        stores: memberStores ?? [
-          {
-            id: "store_tg_01",
-            name: "Kelio",
-            slug: "kelio",
-            country: "TG",
-            currency: "XOF",
-          },
-        ],
+        hasStores: memberStores.length > 0,
+        stores: memberStores,
       },
     });
 

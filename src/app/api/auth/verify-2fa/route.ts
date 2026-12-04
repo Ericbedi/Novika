@@ -4,7 +4,9 @@ import { verify2FACode } from "@/server/auth/password-security";
 import { createServerSession } from "@/server/auth/session-manager";
 import { recordLoginSuccess } from "@/server/auth/rate-limiter";
 import { isOwnerEmail, getOwnerEmail } from "@/config/owner";
-import { checkAllowlist } from "@/server/auth/team-invitations";
+import { teamRpc } from "@/server/auth/team-store";
+import { createClient } from "@/lib/supabase/server";
+import { listOwnerShops } from "@/server/auth/shop-owner";
 import { logAuthAudit } from "@/lib/audit-auth";
 
 export async function POST(req: NextRequest) {
@@ -40,16 +42,37 @@ export async function POST(req: NextRequest) {
 
     // Détermination du rôle
     const isOwner = isOwnerEmail(normalizedEmail);
-    const allowlistCheck = checkAllowlist(normalizedEmail);
 
-    let userRole = "owner";
+    let userRole: string;
+    let memberName: string | null = null;
+    let memberSlugs: string[] | null = null;
     if (isOwner) {
       userRole = "owner";
-    } else if (allowlistCheck.member) {
-      userRole = allowlistCheck.member.role;
-    } else if (normalizedEmail.includes("admin")) {
-      userRole = "admin";
+    } else {
+      const m = await teamRpc("team_login_get_server", { p_email: normalizedEmail });
+      if (!m?.success || !m.active) {
+        return NextResponse.json({ error: "Identifiants incorrects." }, { status: 401 });
+      }
+      userRole = m.role;
+      memberName = m.name || null;
+      memberSlugs = Array.isArray(m.store_slugs) ? m.store_slugs : [];
     }
+
+    let shopRows: { id: string; name: string; slug: string; country_code: string; primary_currency: string }[] = [];
+    try {
+      const supabaseStores = await createClient();
+      if (memberSlugs) {
+        if (memberSlugs.length) {
+          const { data: rows } = await (supabaseStores as any).from("shops").select("id,name,slug,country_code,primary_currency").in("slug", memberSlugs);
+          shopRows = rows || [];
+        }
+      } else {
+        shopRows = (await listOwnerShops(supabaseStores, normalizedEmail)) as typeof shopRows;
+      }
+    } catch {
+      shopRows = [];
+    }
+    const sessionStores = shopRows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, country: r.country_code, currency: r.primary_currency }));
 
     // Création de session
     recordLoginSuccess(normalizedEmail, clientIp);
@@ -73,18 +96,10 @@ export async function POST(req: NextRequest) {
       user: {
         id: session.id,
         email: normalizedEmail,
-        fullName: isOwner ? "Promises Bedi (Propriétaire)" : normalizedEmail.split("@")[0],
+        fullName: memberName || normalizedEmail.split("@")[0],
         role: userRole,
-        hasStores: true,
-        stores: [
-          {
-            id: "store_tg_01",
-            name: "Kelio",
-            slug: "kelio",
-            country: "TG",
-            currency: "XOF",
-          },
-        ],
+        hasStores: sessionStores.length > 0,
+        stores: sessionStores,
       },
     });
 
