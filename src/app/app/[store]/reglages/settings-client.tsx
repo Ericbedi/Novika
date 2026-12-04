@@ -2214,23 +2214,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                       </p>
                     </div>
 
-                    <div>
-                      <label htmlFor="select-pixel-capi-trigger" className="block font-bold text-[#111111] mb-1">
-                        Réglage de secours : moment d'envoi de « Purchase »
-                      </label>
-                      <select
-                        id="select-pixel-capi-trigger"
-                        value={pixelFormCapiTrigger}
-                        onChange={(e) => setPixelFormCapiTrigger(e.target.value as "on_order" | "on_delivery")}
-                        className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-semibold text-[#111111] focus:outline-none cursor-pointer"
-                      >
-                        <option value="on_order">À la validation de commande par le client (Standard)</option>
-                        <option value="on_delivery">À la livraison réelle (Statut « Livrée » - Recommandé COD)</option>
-                      </select>
-                      <p className="text-[10px] text-[#666660] mt-1 leading-relaxed">
-                        Utilisé seulement tant que les réglages « achat direct » et « paiement à la livraison » ci-dessus ne sont pas enregistrés.
-                      </p>
-                    </div>
 
                     <div>
                       <label className="block font-bold text-[#111111] mb-1">
