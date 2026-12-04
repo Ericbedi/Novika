@@ -1,5 +1,7 @@
 import { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/landing/reveal";
 import { Logo } from "@/components/brand/logo";
 import { brandConfig } from "@/config/brand";
 
@@ -72,17 +74,20 @@ export default function RootPage() {
 
           <div className="nv-settle min-w-0" style={{ animationDelay: "80ms" }}>
             <h2 className="text-xl font-bold tracking-[-0.01em]">Le trajet d&apos;une commande</h2>
-            <ol className="mt-5 border-l-2 border-[#1F3A26]/15">
+            <ol className="mt-6">
               {journey.map((step, i) => (
-                <li key={step.status} className="relative pb-7 pl-7 last:pb-0">
+                <li key={step.status} className="nv-step relative pb-8 pl-8 last:pb-0" style={{ "--i": i } as React.CSSProperties}>
+                  {i < journey.length - 1 && <span aria-hidden="true" className="nv-seg" />}
                   <span
                     aria-hidden="true"
-                    className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ${
-                      i === journey.length - 1 ? "bg-[#1F3A26]" : "border-2 border-[#1F3A26]/40 bg-[#FAF8F5]"
+                    className={`nv-dot absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 bg-[#FAF8F5] ${
+                      i === journey.length - 1 ? "nv-dot--last" : "border-[#1F3A26]/40"
                     }`}
                   />
-                  <p className="text-lg font-semibold">{step.status}</p>
-                  <p className="mt-0.5 text-[15px] leading-snug text-[#4A5A4F]">{step.text}</p>
+                  <div className="nv-step-text">
+                    <p className="text-lg font-semibold">{step.status}</p>
+                    <p className="mt-0.5 text-[15px] leading-snug text-[#4A5A4F]">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -99,13 +104,58 @@ export default function RootPage() {
               Chacun voit ce qui le concerne.
             </h2>
             <dl className="mt-12 divide-y divide-[#1F3A26]/10 border-y border-[#1F3A26]/10">
-              {roles.map((r) => (
-                <div key={r.who} className="grid gap-2 py-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-10 md:py-8">
-                  <dt className="text-xl font-bold tracking-[-0.01em]">{r.who}</dt>
-                  <dd className="max-w-xl text-[17px] leading-relaxed text-[#4A5A4F]">{r.sees}</dd>
-                </div>
+              {roles.map((r, i) => (
+                <Reveal key={r.who} delay={i * 90}>
+                  <div className="grid gap-2 py-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-10 md:py-8">
+                    <dt className="text-xl font-bold tracking-[-0.01em]">{r.who}</dt>
+                    <dd className="max-w-xl text-[17px] leading-relaxed text-[#4A5A4F]">{r.sees}</dd>
+                  </div>
+                </Reveal>
               ))}
             </dl>
+          </div>
+        </section>
+
+        {/* L'outil, tel qu'il est : captures réelles de l'interface */}
+        <section className="border-t border-[#1F3A26]/10 bg-white">
+          <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 md:py-28">
+            <Reveal>
+              <h2 className="max-w-2xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+                L&apos;outil, tel que vous l&apos;utiliserez.
+              </h2>
+            </Reveal>
+            <div className="mt-12 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,17.5rem)] lg:gap-12">
+              <Reveal>
+                <figure className="min-w-0">
+                  <Image
+                    src="/landing/editeur.webp"
+                    alt="Le Studio, l'éditeur de la page d'accueil d'une boutique : la liste des sections à gauche, l'aperçu de la page au centre, le bouton Enregistrer en haut à droite."
+                    width={1600}
+                    height={1000}
+                    sizes="(min-width: 1200px) 800px, 100vw"
+                    className="h-auto w-full rounded-xl border border-[#1F3A26]/15"
+                  />
+                  <figcaption className="mt-4 max-w-xl text-[15px] leading-snug text-[#4A5A4F]">
+                    Le Studio : vous changez les textes, les images et l&apos;ordre des sections de votre page d&apos;accueil, puis vous enregistrez.
+                  </figcaption>
+                </figure>
+              </Reveal>
+              <Reveal delay={120}>
+                <figure className="mx-auto min-w-0 max-w-[17.5rem] lg:mx-0">
+                  <Image
+                    src="/landing/creation.webp"
+                    alt="Le formulaire de création d'une boutique sur téléphone : nom, description du produit et photo à importer."
+                    width={560}
+                    height={1212}
+                    sizes="280px"
+                    className="h-auto w-full rounded-xl border border-[#1F3A26]/15"
+                  />
+                  <figcaption className="mt-4 text-[15px] leading-snug text-[#4A5A4F]">
+                    La création d&apos;une boutique : un nom, une description et une photo suffisent pour démarrer.
+                  </figcaption>
+                </figure>
+              </Reveal>
+            </div>
           </div>
         </section>
 
@@ -116,10 +166,16 @@ export default function RootPage() {
               Une boutique qui prend la commande.
             </h2>
             <ul className="min-w-0 space-y-6 text-[17px] leading-relaxed text-[#FAF8F5]/85">
-              <li>Une fiche produit avec variantes et formules, aux couleurs de votre marque.</li>
-              <li>Un formulaire court : nom, téléphone, ville. Le client ne paie rien d&apos;avance.</li>
               <li>
-                À la fin, il confirme sur WhatsApp avec <span className="font-semibold text-[#C8F26B]">la closeuse de son pays</span>.
+                <Reveal>Une fiche produit avec variantes et formules, aux couleurs de votre marque.</Reveal>
+              </li>
+              <li>
+                <Reveal delay={100}>Un formulaire court : nom, téléphone, ville. Le client ne paie rien d&apos;avance.</Reveal>
+              </li>
+              <li>
+                <Reveal delay={200}>
+                  À la fin, il confirme sur WhatsApp avec <span className="font-semibold text-[#C8F26B]">la closeuse de son pays</span>.
+                </Reveal>
               </li>
             </ul>
           </div>
