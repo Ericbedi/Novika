@@ -144,7 +144,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [pixelSaving, setPixelSaving] = useState(false);
   const [orderEventDraft, setOrderEventDraft] = useState<"Purchase" | "Lead">("Purchase");
   const [prepaidWhenDraft, setPrepaidWhenDraft] = useState<PurchaseWhen>("on_order");
-  const [codWhenDraft, setCodWhenDraft] = useState<PurchaseWhen>("on_order");
+  const [codWhenDraft, setCodWhenDraft] = useState<PurchaseWhen>("on_delivery");
   const [editingPixelInternalId, setEditingPixelInternalId] = useState<string | null>(null);
   const [pixelFormName, setPixelFormName] = useState("");
   const [pixelFormId, setPixelFormId] = useState("");
@@ -396,7 +396,8 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
         setOrderEventDraft(d.settings?.orderEventToSend === "Lead" ? "Lead" : "Purchase");
         const firstPixel = (d.pixels || [])[0];
         setPrepaidWhenDraft(resolveOrderEvents(d.settings, firstPixel, "prepaid").when);
-        setCodWhenDraft(resolveOrderEvents(d.settings, firstPixel, "cod").when);
+        // Sans réglage enregistré, la COD affiche le choix recommandé (Lead à la commande, Purchase à la livraison)
+        setCodWhenDraft(d.settings?.paymentEvents?.cod ? resolveOrderEvents(d.settings, firstPixel, "cod").when : "on_delivery");
       }
     } catch {
       /* on garde l'affichage actuel */
@@ -1343,10 +1344,8 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         disabled={!canManagePixels(currentUserRole)}
                         className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
                       >
+                        <option value="on_delivery">Lead à la commande, Purchase quand la commande est livrée (recommandé)</option>
                         <option value="on_order">Purchase dès la commande</option>
-                        <option value="order_and_delivery">Purchase à la commande ET Purchase à la livraison réelle</option>
-                        <option value="on_delivery">Lead à la commande, Purchase quand la commande est livrée</option>
-                        <option value="lead_only">Lead à la commande seulement (aucun Purchase)</option>
                       </select>
                       <p className="text-[11px] text-[#666660]">
                         « À la livraison » ne compte que les achats réellement encaissés. Il faut activer l'API Conversions et enregistrer son jeton sur le pixel.
