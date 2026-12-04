@@ -51,6 +51,20 @@ const write = (k: string, v: string) => {
   }
 };
 
+/** Débloque le son, demande l'autorisation des notifications et abonne l'appareil. */
+async function enableAlerts(store: string): Promise<{ granted: boolean; blocked: boolean }> {
+  await notificationSound.unlockAudio();
+  void notificationSound.testOrderSound();
+  if (typeof Notification === "undefined" || !VAPID) return { granted: true, blocked: false };
+  let perm = Notification.permission;
+  if (perm === "default") perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    await subscribePush(store);
+    return { granted: true, blocked: false };
+  }
+  return { granted: false, blocked: perm === "denied" };
+}
+
 /**
  * Bandeau « Activer le son et les alertes » : le navigateur exige un geste pour jouer le son
  * et une autorisation pour les notifications du téléphone.
@@ -86,6 +100,23 @@ export function OrderAlertsBanner({ store }: { store: string }) {
       window.addEventListener("pointerdown", unlock, { once: true });
       window.addEventListener("keydown", unlock, { once: true });
     }
+    // Première visite sur cet appareil : le premier toucher demande tout seul l'autorisation, sans chercher le bouton
+    const auto = async () => {
+      const r = await enableAlerts(store);
+      if (r.blocked) setBlocked(read(DISMISS) !== "1");
+      if (r.granted) {
+        write(FLAG, "1");
+        setOn(true);
+        setThanks(true);
+        window.setTimeout(() => setThanks(false), 3000);
+      }
+    };
+    const needsAuto = perm === "default" || (perm === "unsupported" && !flagged);
+    if (needsAuto) {
+      // « click » compte comme geste de l'utilisateur sur téléphone comme sur ordinateur (pas « pointerdown »)
+      window.addEventListener("click", auto, { once: true });
+      window.addEventListener("keydown", auto, { once: true });
+    }
     // L'application ouverte joue le son de commande quand une alerte arrive
     const onMessage = (e: MessageEvent) => {
       if (e.data?.type === "ORDER_PUSH") void notificationSound.playOrderSound();
@@ -94,29 +125,18 @@ export function OrderAlertsBanner({ store }: { store: string }) {
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
+      window.removeEventListener("click", auto);
+      window.removeEventListener("keydown", auto);
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMessage);
     };
   }, [store]);
 
   const activate = async () => {
     setBusy(true);
-    await notificationSound.unlockAudio();
-    void notificationSound.testOrderSound();
-    let granted = typeof Notification === "undefined" || !VAPID;
-    if (typeof Notification !== "undefined" && VAPID && Notification.permission === "default") {
-      const perm = await Notification.requestPermission();
-      if (perm === "granted") {
-        granted = true;
-        await subscribePush(store);
-      } else if (perm === "denied") {
-        setBlocked(true);
-      }
-    } else if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      granted = true;
-      await subscribePush(store);
-    }
+    const r = await enableAlerts(store);
     setBusy(false);
-    if (granted) {
+    if (r.blocked) setBlocked(true);
+    if (r.granted) {
       write(FLAG, "1");
       setOn(true);
       setThanks(true);

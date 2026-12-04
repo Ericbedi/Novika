@@ -45,11 +45,13 @@ export async function sendOrderPush(
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify({ ...payload, tag: payload.tag || "novika-order" }),
-            { TTL: 3600 }
+            { TTL: 3600, urgency: "high" }
           );
         } catch (e: any) {
           if (e?.statusCode === 404 || e?.statusCode === 410) {
             await supabase.rpc("push_delete_server", { p_secret: secret, p_endpoint: s.endpoint });
+          } else {
+            console.error("[Push] envoi refusé:", e?.statusCode || "", String(e?.body || e?.message || "").slice(0, 120));
           }
         }
       })
