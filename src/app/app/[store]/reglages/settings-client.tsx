@@ -1345,7 +1345,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         <option value="on_delivery">Lead à la commande, Purchase quand la commande est livrée (recommandé)</option>
                       </select>
                       <p className="text-[11px] text-[#666660]">
-                        « À la livraison » ne compte que les achats réellement encaissés. Il faut activer l'API Conversions et enregistrer son jeton sur le pixel.
+                        Le client ne paie qu'à la livraison : Meta reçoit « Lead » à la commande, puis « Purchase » et l'événement « Livraison » seulement quand la commande est marquée livrée. Il faut activer l'API Conversions et enregistrer son jeton sur le pixel. Pour l'optimisation, créez ensuite une conversion personnalisée à partir de « Livraison » dans le Gestionnaire d'événements.
                       </p>
                     </div>
                   </div>
