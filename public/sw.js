@@ -37,7 +37,7 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Nouvelle commande";
   const options = {
     body: data.body || "Nouvelle mise à jour sur votre boutique COD",
-    icon: "/icons/icon-192.png",
+    icon: data.icon || "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     tag: data.tag || "novika-order",
     renotify: true,

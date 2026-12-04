@@ -226,11 +226,14 @@ export async function POST(req: NextRequest) {
       const total = Number(data.total_amount) || Number(subtotal) || 0;
       const currency = getCountryByCode(String(orderCountry || shopRow?.country_code || ""))?.currency;
       const { data: shopNameRow } = await supabase.from("shops").select("name").eq("slug", storeSlug).maybeSingle();
+      // Même présentation que les notifications de commande de Shopify / EasyAfrik :
+      // « Nouvelle commande · <boutique> » puis « N° 1195 · Nom du client · Ville »
       await sendOrderPush(supabase as any, secret, storeSlug, closerEmail, {
-        title: shopNameRow?.name || storeSlug,
-        body: `Nouvelle commande de ${orderQty} article${orderQty > 1 ? "s" : ""}, total ${formatPushAmount(total, currency)}, depuis la boutique en ligne.`,
+        title: `Nouvelle commande · ${shopNameRow?.name || storeSlug}`,
+        body: `N° ${data.order_number || orderNumber} · ${String(customerName).slice(0, 60)} · ${String(city).slice(0, 40)}`,
         url: `/app/${storeSlug}/commandes`,
         tag: `order-${data.order_number || orderNumber}`,
+        icon: `/api/shop-icon?store=${encodeURIComponent(storeSlug)}`,
       });
     }
 

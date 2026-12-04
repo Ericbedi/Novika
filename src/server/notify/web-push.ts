@@ -26,7 +26,7 @@ export async function sendPushDetailed(
   secret: string,
   slug: string,
   emails: string[],
-  payload: { title: string; body: string; url: string; tag?: string },
+  payload: { title: string; body: string; url: string; tag?: string; icon?: string },
   includeOwner: boolean
 ): Promise<PushResult> {
   const out: PushResult = { configured: isPushConfigured(), targets: 0, sent: 0, failed: [] };
@@ -83,7 +83,7 @@ export async function sendOrderPush(
   secret: string,
   slug: string,
   closerEmail: string | null | undefined,
-  payload: { title: string; body: string; url: string; tag?: string },
+  payload: { title: string; body: string; url: string; tag?: string; icon?: string },
   includeOwner = true
 ): Promise<void> {
   const r = await sendPushDetailed(supabase, secret, slug, closerEmail ? [closerEmail] : [], payload, includeOwner);
