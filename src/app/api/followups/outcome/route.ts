@@ -5,6 +5,7 @@ import { logFollowupAudit } from "@/lib/audit-followups";
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { Followup } from "@/server/data/followups-types";
 import { Order } from "@/server/data/types";
+import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 // In-memory runtime state for followups across tests and requests
 let globalFollowups: Followup[] = [];
@@ -30,6 +31,9 @@ const OutcomeSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Accès réservé à une session connectée (sinon n'importe qui pouvait enregistrer une issue d'appel)
+  const auth = await getAuthFromRequest(req);
+  if (!auth) return NextResponse.json({ success: false, error: "Session absente ou expirée." }, { status: 401 });
   try {
     const body = await req.json();
     const parsed = OutcomeSchema.safeParse(body);

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Boxes, ChevronDown, Loader2, MessageCircle, Pencil, Plus, Trash2, Truck, Wallet } from "lucide-react";
+import { Boxes, Loader2, MessageCircle, Pencil, Plus, Trash2, Truck, Wallet } from "lucide-react";
 import { formatFcfa } from "@/lib/money";
 import { whatsappLink } from "@/lib/phone";
 import type { RiderRow } from "@/lib/orders-api";
@@ -32,7 +32,6 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
   const [products, setProducts] = useState<StockProduct[]>([]);
   const [stock, setStock] = useState<StockLine[]>([]);
   const [moves, setMoves] = useState<StockMove[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
   const { activeRole } = useApp();
   const isDirection = activeRole === "owner" || activeRole === "admin" || activeRole === "manager";
 
@@ -242,21 +241,19 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
               </div>
               <div className="mt-3 rounded-xl bg-[#FAF8F5] px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                 <span className="text-[#555550]">CA : <b className="text-[#111111] text-sm">{formatFcfa(r.revenue || 0)}</b> <span className="text-[#888880]">({r.delivered_count} × {formatFcfa(r.default_fee)})</span></span>
-                <button type="button" onClick={() => setOpenId(openId === r.id ? null : r.id)} className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#1F3A26] cursor-pointer" aria-expanded={openId === r.id}>
-                  <Boxes className="w-3.5 h-3.5" /> Stock : {r.stock_units || 0}
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openId === r.id ? "rotate-180" : ""}`} />
-                </button>
+                <span className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#1F3A26]">
+                  <Boxes className="w-3.5 h-3.5" /> Stock chez lui : {r.stock_units || 0}
+                </span>
               </div>
-              {openId === r.id && (
-                <RiderStockPanel
-                  rider={r}
-                  canEdit={isDirection}
-                  products={products}
-                  lines={stock.filter((l) => l.rider_id === r.id)}
-                  moves={moves.filter((m) => m.rider_id === r.id).slice(0, 8)}
-                  onMove={moveStock}
-                />
-              )}
+              {/* Section stock de ce livreur : toujours visible, séparée des courses */}
+              <RiderStockPanel
+                rider={r}
+                canEdit={isDirection}
+                products={products}
+                lines={stock.filter((l) => l.rider_id === r.id)}
+                moves={moves.filter((m) => m.rider_id === r.id).slice(0, 8)}
+                onMove={moveStock}
+              />
               <div className="mt-3 flex items-center justify-between gap-3 text-xs">
                 <div className="flex gap-3 text-[#555550]">
                   <span><b className="text-[#111111]">{r.active_count}</b> en cours</span>
@@ -302,8 +299,8 @@ function RiderStockPanel({ rider, canEdit, products, lines, moves, onMove }: {
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-black/[0.08] p-3 space-y-3">
-      <div className="text-xs font-bold text-[#111111]">Stock détenu par {rider.name}</div>
+    <div className="mt-3 rounded-xl border border-black/[0.08] bg-[#FAF8F5] p-3 space-y-3">
+      <div className="text-xs font-bold text-[#111111] flex items-center gap-1.5"><Boxes className="w-3.5 h-3.5" /> Stock de {rider.name} · {lines.reduce((n, l) => n + l.qty, 0)} unité{lines.reduce((n, l) => n + l.qty, 0) > 1 ? "s" : ""}</div>
       {lines.length === 0 ? (
         <p className="text-xs text-[#666660]">Aucun stock attribué pour l'instant.</p>
       ) : (

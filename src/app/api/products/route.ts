@@ -8,8 +8,13 @@ import { mergeStorefrontExtras } from "@/lib/storefront-extras";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const storeSlug = searchParams.get("store") || "kelio";
-    const productIdOrSlug = searchParams.get("id") || searchParams.get("slug");
+    const storeSlug = (searchParams.get("store") || "kelio").replace(/[^a-z0-9-]/gi, "").slice(0, 60);
+    const rawIdOrSlug = searchParams.get("id") || searchParams.get("slug");
+    // Seuls les identifiants et slugs sûrs passent : le filtre PostgREST est construit par interpolation
+    const productIdOrSlug = rawIdOrSlug && /^[A-Za-z0-9_-]{1,120}$/.test(rawIdOrSlug) ? rawIdOrSlug : null;
+    if (rawIdOrSlug && !productIdOrSlug) {
+      return NextResponse.json({ success: false, error: "Identifiant produit invalide." }, { status: 400 });
+    }
 
     // 1. Tentative de lecture Supabase via la vue unifiée product_availability
     try {
