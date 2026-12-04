@@ -51,6 +51,8 @@ import { getOwnerEmail, isOwnerEmail } from "@/config/owner";
 import {
   ShopPixel,
   StorePixelSettings,
+  resolveOrderEvents,
+  type PurchaseWhen,
   validatePixelId,
   canAddPixel,
   metaPixelsStore,
@@ -141,6 +143,8 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const [isPixelModalOpen, setIsPixelModalOpen] = useState(false);
   const [pixelSaving, setPixelSaving] = useState(false);
   const [orderEventDraft, setOrderEventDraft] = useState<"Purchase" | "Lead">("Purchase");
+  const [prepaidWhenDraft, setPrepaidWhenDraft] = useState<PurchaseWhen>("on_order");
+  const [codWhenDraft, setCodWhenDraft] = useState<PurchaseWhen>("on_order");
   const [editingPixelInternalId, setEditingPixelInternalId] = useState<string | null>(null);
   const [pixelFormName, setPixelFormName] = useState("");
   const [pixelFormId, setPixelFormId] = useState("");
@@ -390,6 +394,9 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
         setShopPixels(d.pixels);
         setPixelSettings(d.settings);
         setOrderEventDraft(d.settings?.orderEventToSend === "Lead" ? "Lead" : "Purchase");
+        const firstPixel = (d.pixels || [])[0];
+        setPrepaidWhenDraft(resolveOrderEvents(d.settings, firstPixel, "prepaid").when);
+        setCodWhenDraft(resolveOrderEvents(d.settings, firstPixel, "cod").when);
       }
     } catch {
       /* on garde l'affichage actuel */
@@ -523,14 +530,14 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
   const handleSaveOrderEvent = async () => {
     setPixelSaving(true);
-    const err = await pixelApi("PUT", { settingsUpdate: { orderEventToSend: orderEventDraft } });
+    const err = await pixelApi("PUT", { settingsUpdate: { paymentEvents: { prepaid: prepaidWhenDraft, cod: codWhenDraft } } });
     setPixelSaving(false);
     if (err) {
       showToast(err);
       return;
     }
     await reloadPixels();
-    showToast(`Événement envoyé à la commande : ${orderEventDraft === "Lead" ? "Lead" : "Achat (Purchase)"}.`);
+    showToast("Événements Meta enregistrés pour l'achat direct et le paiement à la livraison.");
   };
 
   const handleAddTeamMember = async (e: React.FormEvent) => {
@@ -1297,35 +1304,63 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                   </div>
                 )}
 
-                {/* Configuration de l'événement envoyé à la commande */}
-                <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                {/* Événements envoyés à Meta selon le mode de paiement */}
+                <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-black/[0.06] space-y-3">
                   <div>
-                    <label htmlFor="select-pixel-order-event" className="block font-bold text-xs text-[#111111]">
-                      Événement envoyé à la validation de la commande
-                    </label>
+                    <p className="font-bold text-xs text-[#111111]">Ce que Meta reçoit selon le mode de paiement</p>
                     <p className="text-[11px] text-[#666660]">
-                      Le même identifiant d'événement (<code>event_id</code>) est transmis à tous les pixels actifs pour déduplication.
+                      Le navigateur et le serveur envoient le même identifiant d'événement (<code>event_id</code>) : Meta compte chaque commande une seule fois.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <select
-                      id="select-pixel-order-event"
-                      value={orderEventDraft}
-                      onChange={(e) => setOrderEventDraft(e.target.value === "Lead" ? "Lead" : "Purchase")}
-                      disabled={!canManagePixels(currentUserRole)}
-                      className="px-3 py-1.5 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
-                    >
-                      <option value="Purchase">Purchase (Achat direct - Défaut)</option>
-                      <option value="Lead">Lead (Prospect qualifié)</option>
-                    </select>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label htmlFor="select-pixel-prepaid" className="block font-bold text-xs text-[#111111]">
+                        Achat direct sur le site (payé avant l'envoi)
+                      </label>
+                      <select
+                        id="select-pixel-prepaid"
+                        value={prepaidWhenDraft}
+                        onChange={(e) => setPrepaidWhenDraft(e.target.value as PurchaseWhen)}
+                        disabled={!canManagePixels(currentUserRole)}
+                        className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
+                      >
+                        <option value="on_order">Purchase dès la commande (recommandé)</option>
+                        <option value="on_delivery">Lead à la commande, Purchase à la livraison</option>
+                      </select>
+                      <p className="text-[11px] text-[#666660]">Commandes des zones où le client règle avant l'expédition (Mobile Money).</p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label htmlFor="select-pixel-cod" className="block font-bold text-xs text-[#111111]">
+                        Paiement à la livraison
+                      </label>
+                      <select
+                        id="select-pixel-cod"
+                        value={codWhenDraft}
+                        onChange={(e) => setCodWhenDraft(e.target.value as PurchaseWhen)}
+                        disabled={!canManagePixels(currentUserRole)}
+                        className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
+                      >
+                        <option value="on_order">Purchase dès la commande</option>
+                        <option value="on_delivery">Lead à la commande, Purchase quand la commande est livrée</option>
+                        <option value="lead_only">Lead à la commande seulement (aucun Purchase)</option>
+                      </select>
+                      <p className="text-[11px] text-[#666660]">
+                        « À la livraison » ne compte que les achats réellement encaissés. Il faut activer l'API Conversions et enregistrer son jeton sur le pixel.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => void handleSaveOrderEvent()}
-                      disabled={!canManagePixels(currentUserRole) || pixelSaving || orderEventDraft === pixelSettings.orderEventToSend}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold cursor-pointer disabled:opacity-40"
+                      disabled={!canManagePixels(currentUserRole) || pixelSaving}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold cursor-pointer disabled:opacity-40"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      <span>Enregistrer</span>
+                      <span>{pixelSaving ? "Enregistrement…" : "Enregistrer"}</span>
                     </button>
                   </div>
                 </div>
@@ -1374,7 +1409,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                                 <span>•</span>
                                 <span>
                                   {pix.capiEnabled
-                                    ? `CAPI active (${pix.capiTrigger === "on_delivery" ? "Livraison réelle" : "Validation commande"})`
+                                    ? "API Conversions active"
                                     : "Navigateur seul"}
                                 </span>
                               </div>
@@ -2179,7 +2214,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
 
                     <div>
                       <label htmlFor="select-pixel-capi-trigger" className="block font-bold text-[#111111] mb-1">
-                        Moment d'envoi de l'événement « Purchase »
+                        Réglage de secours : moment d'envoi de « Purchase »
                       </label>
                       <select
                         id="select-pixel-capi-trigger"
@@ -2191,7 +2226,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         <option value="on_delivery">À la livraison réelle (Statut « Livrée » - Recommandé COD)</option>
                       </select>
                       <p className="text-[10px] text-[#666660] mt-1 leading-relaxed">
-                        Le mode « Livraison réelle » permet d'optimiser l'algorithme Meta uniquement sur les commandes réellement payées et encaissées sur le terrain.
+                        Utilisé seulement tant que les réglages « achat direct » et « paiement à la livraison » ci-dessus ne sont pas enregistrés.
                       </p>
                     </div>
 

@@ -137,6 +137,8 @@ export async function POST(req: NextRequest) {
             url: s((rawMeta as any).url, 500),
             ua: s(req.headers.get("user-agent"), 400),
             ip: clientIp(req),
+            // Achat direct (payé avant l'envoi) ou paiement à la livraison : décide des événements envoyés à Meta
+            paymentMode: (rawMeta as any).paymentMode === "prepaid" ? "prepaid" : "cod",
           }
         : { consent: false };
 
@@ -193,8 +195,10 @@ export async function POST(req: NextRequest) {
         name: String(customerName),
         city: String(city),
         country: orderCountry || shopRow?.country_code || undefined,
+        currency: getCountryByCode(String(orderCountry || shopRow?.country_code || ""))?.currency,
         productIds: [String(targetProductId)],
         quantity: orderQty,
+        paymentMode: (orderMeta as any).paymentMode,
         meta: orderMeta as any,
       }).catch(() => 0);
     }
@@ -362,6 +366,7 @@ export async function PATCH(req: NextRequest) {
             country: om.country,
             productIds: Array.isArray(om.product_ids) ? om.product_ids.map(String) : [],
             quantity: Number(om.quantity) || 1,
+            paymentMode: meta?.paymentMode === "prepaid" ? "prepaid" : "cod",
             meta,
           });
         }

@@ -156,7 +156,19 @@ export async function PUT(req: NextRequest) {
     await loadPixelConfig(storeSlug);
     // Mise à jour des paramètres globaux de la boutique (ex: orderEventToSend)
     if (settingsUpdate) {
-      const s = metaPixelsStore.updateSettings(storeSlug, settingsUpdate.orderEventToSend);
+      const okWhen = (v: unknown) => v === "on_order" || v === "on_delivery" || v === "lead_only";
+      const pe = settingsUpdate.paymentEvents && typeof settingsUpdate.paymentEvents === "object" ? settingsUpdate.paymentEvents : null;
+      const paymentEvents = pe
+        ? {
+            ...(okWhen(pe.prepaid) ? { prepaid: pe.prepaid } : {}),
+            ...(okWhen(pe.cod) ? { cod: pe.cod } : {}),
+          }
+        : undefined;
+      const s = metaPixelsStore.updateSettings(
+        storeSlug,
+        settingsUpdate.orderEventToSend === "Lead" ? "Lead" : settingsUpdate.orderEventToSend === "Purchase" ? "Purchase" : undefined,
+        paymentEvents
+      );
       await savePixelConfig(storeSlug);
       return NextResponse.json({ success: true, settings: s });
     }

@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import type { ShopPixel, StorePixelSettings } from "@/lib/meta-pixels";
+import { resolveOrderEvents, type PaymentMode, type ShopPixel, type StorePixelSettings } from "@/lib/meta-pixels";
 import { loadPixelConfig } from "./pixel-config";
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -15,6 +15,8 @@ export interface CapiOrder {
   country?: string;
   productIds?: string[];
   quantity?: number;
+  /** « prepaid » = achat direct payé avant l'envoi ; « cod » = paiement à la livraison (par défaut). */
+  paymentMode?: PaymentMode;
   meta?: { fbp?: string; fbc?: string; ua?: string; ip?: string; url?: string } | null;
 }
 
@@ -41,24 +43,29 @@ function appliesTo(p: ShopPixel, productIds: string[] = []) {
 }
 
 /**
- * Envoi serveur (API Conversions de Meta) pour les pixels de la boutique configurés sur ce moment :
- * « on_order » = à la commande (même identifiant d'événement que le navigateur → pas de doublon),
- * « on_delivery » = quand la commande passe en « Livrée » (achat réel).
+ * Envoi serveur (API Conversions de Meta). Les règles viennent des réglages de la boutique par mode de paiement
+ * (achat direct payé avant l'envoi / paiement à la livraison) :
+ * « on_order » = événement à la commande (même identifiant que le navigateur → pas de doublon),
+ * « on_delivery » = « Purchase » envoyé quand la commande passe en « Livrée » (achat réel).
  * Jamais bloquant : une erreur Meta n'empêche ni la commande ni le changement de statut.
  */
 export async function sendCapiEvent(storeSlug: string, trigger: "on_order" | "on_delivery", order: CapiOrder): Promise<number> {
   const cfg = await loadPixelConfig(storeSlug);
-  const pixels = (cfg?.pixels || []).filter(
-    (p) => p.isActive && p.capiEnabled && p.capiToken && (p.capiTrigger || "on_order") === trigger && appliesTo(p, order.productIds)
-  );
-  if (!pixels.length) return 0;
   const settings: StorePixelSettings = cfg?.settings || { storeSlug, orderEventToSend: "Purchase" };
-  const eventName = trigger === "on_delivery" ? "Purchase" : settings.orderEventToSend || "Purchase";
+  const mode: PaymentMode = order.paymentMode === "prepaid" ? "prepaid" : "cod";
+  const pixels = (cfg?.pixels || [])
+    .filter((p) => p.isActive && p.capiEnabled && p.capiToken && appliesTo(p, order.productIds))
+    .map((p) => ({ p, rule: resolveOrderEvents(settings, p, mode) }))
+    // À la commande : toujours un événement (Purchase ou Lead) ; à la livraison : seulement si un Purchase y est prévu
+    .filter(({ rule }) => (trigger === "on_order" ? true : rule.purchaseOnDelivery));
+  if (!pixels.length) return 0;
   const eventId = trigger === "on_delivery" ? `evt_delivered_${order.orderNumber}` : `evt_order_${order.orderNumber}`;
+  const currency = /^[A-Z]{3}$/.test(String(order.currency || "")) ? String(order.currency) : "XOF";
   const hasBrowser = Boolean(order.meta?.ua);
   let sent = 0;
   await Promise.all(
-    pixels.map(async (p) => {
+    pixels.map(async ({ p, rule }) => {
+      const eventName = trigger === "on_delivery" ? "Purchase" : rule.orderEvent;
       try {
         const body: Record<string, unknown> = {
           data: [
@@ -71,7 +78,7 @@ export async function sendCapiEvent(storeSlug: string, trigger: "on_order" | "on
               user_data: userData(order),
               custom_data: {
                 value: Math.round(Number(order.total) || 0),
-                currency: order.currency === "XAF" ? "XAF" : "XOF",
+                currency,
                 order_id: order.orderNumber,
                 content_ids: order.productIds || [],
                 content_type: "product",

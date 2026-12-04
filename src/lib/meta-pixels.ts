@@ -21,9 +21,45 @@ export interface ShopPixel {
   updatedAt: string;
 }
 
+/** Comment la commande a été réglée : « prepaid » = achat direct sur le site (payé avant l'envoi), « cod » = paiement à la livraison. */
+export type PaymentMode = "prepaid" | "cod";
+
+/**
+ * Quand Meta reçoit l'événement « Purchase » :
+ * - on_order : dès la commande ;
+ * - on_delivery : « Lead » à la commande, puis « Purchase » quand la commande est livrée (chiffres réels) ;
+ * - lead_only : « Lead » à la commande, jamais de « Purchase ».
+ */
+export type PurchaseWhen = "on_order" | "on_delivery" | "lead_only";
+
 export interface StorePixelSettings {
   storeSlug: string;
-  orderEventToSend: "Purchase" | "Lead"; // Par défaut "Purchase"
+  orderEventToSend: "Purchase" | "Lead"; // Ancien réglage (conservé) : événement envoyé à la commande
+  /** Réglage par mode de paiement. S'il est absent pour un mode, l'ancien réglage (par pixel) s'applique. */
+  paymentEvents?: { prepaid?: PurchaseWhen; cod?: PurchaseWhen };
+}
+
+export const PURCHASE_WHEN_VALUES: PurchaseWhen[] = ["on_order", "on_delivery", "lead_only"];
+
+/**
+ * Événements Meta d'une commande pour un pixel : celui envoyé à la commande (navigateur + serveur, même event_id)
+ * et si un « Purchase » part à la livraison. Source unique, utilisée par la vitrine et par le serveur.
+ */
+export function resolveOrderEvents(
+  settings: Pick<StorePixelSettings, "orderEventToSend" | "paymentEvents"> | null | undefined,
+  pixel: Pick<ShopPixel, "capiTrigger"> | null | undefined,
+  mode: PaymentMode = "cod"
+): { when: PurchaseWhen; orderEvent: "Purchase" | "Lead"; purchaseOnDelivery: boolean } {
+  const chosen = settings?.paymentEvents?.[mode];
+  const when: PurchaseWhen =
+    chosen && PURCHASE_WHEN_VALUES.includes(chosen)
+      ? chosen
+      : pixel?.capiTrigger === "on_delivery"
+        ? "on_delivery"
+        : settings?.orderEventToSend === "Lead"
+          ? "lead_only"
+          : "on_order";
+  return { when, orderEvent: when === "on_order" ? "Purchase" : "Lead", purchaseOnDelivery: when === "on_delivery" };
 }
 
 export interface PixelAuditLog {
@@ -218,8 +254,18 @@ class MetaPixelsStore {
     return this.settings[storeSlug] || { storeSlug, orderEventToSend: "Purchase" };
   }
 
-  updateSettings(storeSlug: string, orderEventToSend: "Purchase" | "Lead"): StorePixelSettings {
-    const s = { storeSlug, orderEventToSend };
+  updateSettings(
+    storeSlug: string,
+    orderEventToSend?: "Purchase" | "Lead",
+    paymentEvents?: { prepaid?: PurchaseWhen; cod?: PurchaseWhen }
+  ): StorePixelSettings {
+    const current = this.getSettings(storeSlug);
+    const s: StorePixelSettings = {
+      ...current,
+      storeSlug,
+      orderEventToSend: orderEventToSend ?? current.orderEventToSend,
+      ...(paymentEvents ? { paymentEvents: { ...current.paymentEvents, ...paymentEvents } } : {}),
+    };
     this.settings[storeSlug] = s;
     return s;
   }

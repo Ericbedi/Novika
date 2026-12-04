@@ -369,6 +369,17 @@ export function StandardOrderForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phoneLocal, customerName, city]);
 
+  // Meta Pixel : « ViewContent » une fois par produit affiché
+  useEffect(() => {
+    if (typeof window === "undefined" || !product?.id) return;
+    window.dispatchEvent(
+      new CustomEvent("novika:view_content", {
+        detail: { productId: product.id, productName: product.name, amount: Number(product.price) || 0, currency: storeCurrency },
+      })
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   // Notification d'engagement formulaire pour Meta Pixel (InitiateCheckout)
   const [hasTriggeredInitiateCheckout, setHasTriggeredInitiateCheckout] = useState(false);
   const notifyInitiateCheckout = () => {
@@ -381,6 +392,7 @@ export function StandardOrderForm({
               productId: product.id,
               productName: product.name,
               amount: estimatedTotal,
+              currency: storeCurrency,
             },
           })
         );
@@ -496,7 +508,14 @@ export function StandardOrderForm({
             meta: (() => {
               if (typeof window === "undefined") return undefined;
               const ck = (n: string) => document.cookie.split("; ").find((c) => c.startsWith(n + "="))?.split("=")[1];
-              return { consent: true, fbp: ck("_fbp"), fbc: ck("_fbc"), url: window.location.href.split("#")[0] };
+              return {
+                consent: true,
+                fbp: ck("_fbp"),
+                fbc: ck("_fbc"),
+                url: window.location.href.split("#")[0],
+                // Achat direct (payé avant l'envoi) ou paiement à la livraison : décide des événements envoyés à Meta
+                paymentMode: cityZone.zoneType === "expedition" ? "prepaid" : "cod",
+              };
             })(),
             variantLabel: (() => { const n = product.variants?.find((v) => v.id === selectedVariantId)?.name; return n && n !== "Standard" ? n : undefined; })(),
             hp: (typeof document !== "undefined" ? (document.getElementById(`${formId}-hp`) as HTMLInputElement | null)?.value : "") || undefined,
@@ -587,6 +606,8 @@ export function StandardOrderForm({
               productName: product.name,
               amount: result.recalculatedOrder.totalAmount,
               eventId: `evt_order_${result.recalculatedOrder.orderNumber}`,
+              currency: storeCurrency,
+              paymentMode: cityZone.zoneType === "expedition" ? "prepaid" : "cod",
             },
           })
         );
