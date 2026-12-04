@@ -53,19 +53,28 @@ export async function sendCapiEvent(storeSlug: string, trigger: "on_order" | "on
   const cfg = await loadPixelConfig(storeSlug);
   const settings: StorePixelSettings = cfg?.settings || { storeSlug, orderEventToSend: "Purchase" };
   const mode: PaymentMode = order.paymentMode === "prepaid" ? "prepaid" : "cod";
-  const pixels = (cfg?.pixels || [])
-    .filter((p) => p.isActive && p.capiEnabled && p.capiToken && appliesTo(p, order.productIds))
-    .map((p) => ({ p, rule: resolveOrderEvents(settings, p, mode) }))
-    // À la commande : toujours un événement (Purchase ou Lead) ; à la livraison : seulement si un Purchase y est prévu
-    .filter(({ rule }) => (trigger === "on_order" ? true : rule.purchaseOnDelivery));
-  if (!pixels.length) return 0;
-  const eventId = trigger === "on_delivery" ? `evt_delivered_${order.orderNumber}` : `evt_order_${order.orderNumber}`;
+  const active = (cfg?.pixels || []).filter((p) => p.isActive && p.capiEnabled && p.capiToken && appliesTo(p, order.productIds));
+  const jobs: { p: (typeof active)[number]; eventName: string; eventId: string }[] = [];
+  if (trigger === "on_order") {
+    for (const p of active) {
+      const rule = resolveOrderEvents(settings, p, mode);
+      jobs.push({ p, eventName: rule.orderEvent, eventId: `evt_order_${order.orderNumber}` });
+    }
+  } else {
+    for (const p of active) {
+      const rule = resolveOrderEvents(settings, p, mode);
+      // « Purchase » à la livraison réelle, seulement si le réglage du pixel le prévoit
+      if (rule.purchaseOnDelivery) jobs.push({ p, eventName: "Purchase", eventId: `evt_delivered_${order.orderNumber}` });
+      // Événement spécial « Livraison » : envoyé à chaque commande réellement livrée, sur tous les pixels API Conversions
+      jobs.push({ p, eventName: "Livraison", eventId: `evt_livraison_${order.orderNumber}` });
+    }
+  }
+  if (!jobs.length) return 0;
   const currency = /^[A-Z]{3}$/.test(String(order.currency || "")) ? String(order.currency) : "XOF";
   const hasBrowser = Boolean(order.meta?.ua);
   let sent = 0;
   await Promise.all(
-    pixels.map(async ({ p, rule }) => {
-      const eventName = trigger === "on_delivery" ? "Purchase" : rule.orderEvent;
+    jobs.map(async ({ p, eventName, eventId }) => {
       try {
         const body: Record<string, unknown> = {
           data: [
