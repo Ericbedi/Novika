@@ -32,6 +32,7 @@ import { CountryChip } from "@/components/app/bits";
 import { formatMoney } from "@/lib/currencies";
 import { useApp } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
+import { persistOrderStatus } from "@/lib/orders-api";
 
 interface PointClientProps {
   storeSlug: string;
@@ -127,6 +128,13 @@ export function PointClient({ storeSlug }: PointClientProps) {
 
   // Marquer un arrêt livré
   const handleMarkStopDelivered = (riderId: string, stopId: string) => {
+    const stopToSave = riders.find((r) => r.id === riderId)?.assignedStops.find((s) => s.id === stopId);
+    if (stopToSave) {
+      // Enregistre « Livrée » côté serveur : déclenche l'envoi de la livraison à Meta (Purchase + Livraison)
+      void persistOrderStatus(storeSlug, stopToSave.orderNumber, "delivered").then((err) => {
+        if (err) showToast(err);
+      });
+    }
     setRiders((prev) =>
       prev.map((r) => {
         if (r.id !== riderId) return r;
