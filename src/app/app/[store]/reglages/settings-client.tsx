@@ -395,7 +395,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
         setPixelSettings(d.settings);
         setOrderEventDraft(d.settings?.orderEventToSend === "Lead" ? "Lead" : "Purchase");
         const firstPixel = (d.pixels || [])[0];
-        setPrepaidWhenDraft(resolveOrderEvents(d.settings, firstPixel, "prepaid").when);
+        setPrepaidWhenDraft("on_order"); // achat direct payé : Purchase dès la commande (seule option)
         // Sans réglage enregistré, la COD affiche le choix recommandé (Lead à la commande, Purchase à la livraison)
         setCodWhenDraft(d.settings?.paymentEvents?.cod ? resolveOrderEvents(d.settings, firstPixel, "cod").when : "on_delivery");
       }
@@ -1327,8 +1327,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
                       >
                         <option value="on_order">Purchase dès la commande (recommandé)</option>
-                        <option value="order_and_delivery">Purchase à la commande ET Purchase à la livraison réelle</option>
-                        <option value="on_delivery">Lead à la commande, Purchase à la livraison</option>
                       </select>
                       <p className="text-[11px] text-[#666660]">Commandes des zones où le client règle avant l'expédition (Mobile Money).</p>
                     </div>
