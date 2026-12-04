@@ -5,7 +5,7 @@ import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
 import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
 import { assessOrderIp } from "@/server/robtex/client";
-import { sendOrderPush } from "@/server/notify/web-push";
+import { formatPushAmount, sendOrderPush } from "@/server/notify/web-push";
 import { getCountryByCode } from "@/config/countries";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
@@ -217,12 +217,18 @@ export async function POST(req: NextRequest) {
       /* ignoré */
     }
 
-    // Notification push sur les appareils de la closeuse assignée et du propriétaire — jamais bloquante
-    await sendOrderPush(supabase as any, secret, storeSlug, closerEmail, {
-      title: "Nouvelle commande",
-      body: `${String(customerName).slice(0, 40)} · ${city} · ${Number(data.total_amount) || Number(subtotal) || 0} FCFA`,
-      url: `/app/${storeSlug}/commandes`,
-    });
+    // Notification push (téléphone) : la direction (propriétaire, admins, gérants) et la closeuse assignée — jamais bloquante
+    {
+      const total = Number(data.total_amount) || Number(subtotal) || 0;
+      const currency = getCountryByCode(String(orderCountry || shopRow?.country_code || ""))?.currency;
+      const { data: shopNameRow } = await supabase.from("shops").select("name").eq("slug", storeSlug).maybeSingle();
+      await sendOrderPush(supabase as any, secret, storeSlug, closerEmail, {
+        title: shopNameRow?.name || storeSlug,
+        body: `Nouvelle commande de ${orderQty} article${orderQty > 1 ? "s" : ""}, total ${formatPushAmount(total, currency)}, depuis la boutique en ligne.`,
+        url: `/app/${storeSlug}/commandes`,
+        tag: `order-${data.order_number || orderNumber}`,
+      });
+    }
 
     // Alerte au propriétaire (Telegram / e-mail si configurés) — jamais bloquante
     try {

@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
           title: "Nouvelle livraison",
           body: `Commande ${String(body.orderNumber)} confiée à vous`,
           url: `/app/${body.store}/livraisons`,
+          tag: `delivery-${String(body.orderNumber)}`,
         }, false);
       }
     } catch { /* jamais bloquant */ }

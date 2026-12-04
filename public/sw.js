@@ -41,10 +41,19 @@ self.addEventListener("push", (event) => {
     badge: "/icons/icon-192.png",
     tag: data.tag || "novika-order",
     renotify: true,
-    vibrate: [200, 100, 200],
+    silent: false,
+    vibrate: [200, 100, 200, 100, 200],
     data: data.url || "/app",
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      // Si l'application est ouverte, elle joue aussi le son de commande
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+        list.forEach((c) => c.postMessage({ type: "ORDER_PUSH" }));
+      }),
+    ])
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {

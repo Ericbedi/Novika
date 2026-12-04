@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
           title: "Nouvelle commande à traiter",
           body: `Commande ${orderNumber} vous est confiée`,
           url: `/app/${body.store}/commandes`,
+          tag: `order-${orderNumber}`,
         }, false);
       }
     } catch { /* jamais bloquant */ }

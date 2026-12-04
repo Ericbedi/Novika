@@ -1,4 +1,10 @@
 
+/** Montant lisible : « 19 800 FCFA » (XOF et XAF s'écrivent FCFA). */
+export function formatPushAmount(amount: number, currency?: string): string {
+  const unit = !currency || currency === "XOF" || currency === "XAF" ? "FCFA" : currency;
+  return `${Math.round(amount).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} ${unit}`;
+}
+
 /**
  * Notification push (téléphone / ordinateur) pour une nouvelle commande.
  * Active seulement si NEXT_PUBLIC_VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY sont configurées. Ne bloque jamais la commande.
@@ -12,7 +18,7 @@ export async function sendOrderPush(
   secret: string,
   slug: string,
   closerEmail: string | null | undefined,
-  payload: { title: string; body: string; url: string },
+  payload: { title: string; body: string; url: string; tag?: string },
   includeOwner = true
 ): Promise<void> {
   if (!isPushConfigured()) return;
@@ -38,7 +44,7 @@ export async function sendOrderPush(
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({ ...payload, tag: "novika-order" }),
+            JSON.stringify({ ...payload, tag: payload.tag || "novika-order" }),
             { TTL: 3600 }
           );
         } catch (e: any) {

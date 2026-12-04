@@ -33,42 +33,130 @@ async function subscribePush(store: string): Promise<boolean> {
   }
 }
 
+const FLAG = "novika_alerts_on";
+const DISMISS = "novika_alerts_blocked_hint_closed";
+
+const read = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* ignoré */
+  }
+};
+
 /**
  * Bandeau « Activer le son et les alertes » : le navigateur exige un geste pour jouer le son
- * et une autorisation pour les notifications du téléphone. Disparaît dès que c'est activé.
+ * et une autorisation pour les notifications du téléphone.
+ * Une fois activé, il ne revient plus : l'état est gardé sur l'appareil et le son se débloque seul au premier toucher.
  */
 export function OrderAlertsBanner({ store }: { store: string }) {
-  const [soundOn, setSoundOn] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [on, setOn] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [thanks, setThanks] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // Déjà autorisé : on réabonne l'appareil sans rien demander
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") void subscribePush(store);
-    // Un premier geste sur la page débloque le son
-    const done = () => setSoundOn(true);
-    window.addEventListener("pointerdown", done, { once: true });
-    window.addEventListener("keydown", done, { once: true });
+    const hasApi = typeof Notification !== "undefined";
+    const perm = hasApi ? Notification.permission : "unsupported";
+    const flagged = read(FLAG) === "1";
+
+    if (perm === "granted") {
+      void subscribePush(store);
+      write(FLAG, "1");
+      setOn(true);
+    } else if (perm === "denied") {
+      setBlocked(read(DISMISS) !== "1");
+      setOn(true);
+    } else if (perm === "unsupported" && flagged) {
+      setOn(true);
+    }
+    setReady(true);
+
+    // Appareil déjà activé : le premier toucher débloque le son sans rien afficher
+    const unlock = () => void notificationSound.unlockAudio();
+    if (flagged || perm === "granted") {
+      window.addEventListener("pointerdown", unlock, { once: true });
+      window.addEventListener("keydown", unlock, { once: true });
+    }
+    // L'application ouverte joue le son de commande quand une alerte arrive
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === "ORDER_PUSH") void notificationSound.playOrderSound();
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", onMessage);
     return () => {
-      window.removeEventListener("pointerdown", done);
-      window.removeEventListener("keydown", done);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMessage);
     };
   }, [store]);
-
-  const needsPush =
-    typeof Notification !== "undefined" && Boolean(VAPID) && Notification.permission === "default";
-  if (soundOn && !needsPush) return null;
 
   const activate = async () => {
     setBusy(true);
     await notificationSound.unlockAudio();
     void notificationSound.testOrderSound();
-    setSoundOn(true);
+    let granted = typeof Notification === "undefined" || !VAPID;
     if (typeof Notification !== "undefined" && VAPID && Notification.permission === "default") {
       const perm = await Notification.requestPermission();
-      if (perm === "granted") await subscribePush(store);
+      if (perm === "granted") {
+        granted = true;
+        await subscribePush(store);
+      } else if (perm === "denied") {
+        setBlocked(true);
+      }
+    } else if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      granted = true;
+      await subscribePush(store);
     }
     setBusy(false);
+    if (granted) {
+      write(FLAG, "1");
+      setOn(true);
+      setThanks(true);
+      window.setTimeout(() => setThanks(false), 3000);
+    }
   };
+
+  if (!ready) return null;
+
+  if (thanks) {
+    return (
+      <div role="status" className="flex items-center gap-2 px-4 py-2 bg-emerald-50 border-b border-emerald-200 text-xs text-emerald-950">
+        <BellRing className="h-4 w-4 shrink-0 text-emerald-700" />
+        <span>Alertes activées : vous serez prévenu à chaque nouvelle commande.</span>
+      </div>
+    );
+  }
+
+  if (on && blocked) {
+    return (
+      <div className="flex items-center justify-between gap-3 px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-950">
+        <span className="flex items-center gap-2 min-w-0">
+          <BellRing className="h-4 w-4 shrink-0 text-amber-700" />
+          <span>Les alertes sont bloquées pour ce site. Autorisez les notifications dans les réglages du navigateur pour les recevoir.</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            write(DISMISS, "1");
+            setBlocked(false);
+          }}
+          className="shrink-0 px-3 py-1.5 rounded-md border border-amber-300 font-bold hover:bg-amber-100 cursor-pointer"
+        >
+          Fermer
+        </button>
+      </div>
+    );
+  }
+
+  if (on) return null;
 
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-950">
