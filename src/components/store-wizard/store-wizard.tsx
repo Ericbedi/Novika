@@ -55,6 +55,19 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
+interface WizardHome {
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroCta: string;
+  announcement: string;
+  benefits: { title: string; description: string }[];
+  featuredTitle: string;
+  storyTitle: string;
+  storyText: string;
+  footerTagline: string;
+}
+const BENEFIT_ICONS = ["shield", "truck", "heart"];
+
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 type Phase = "form" | "working" | "done";
@@ -79,6 +92,11 @@ export function StoreWizard() {
   const [price, setPrice] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const fileInputStep1 = useRef<HTMLInputElement>(null);
+
+  // Bannière de la page d'accueil (facultative)
+  const [banner, setBanner] = useState<PickedImage | null>(null);
+  const bannerInput = useRef<HTMLInputElement>(null);
 
   // Génération
   const [progress, setProgress] = useState<string[]>([]);
@@ -122,6 +140,20 @@ export function StoreWizard() {
       return [...prev, ...picked];
     });
   }, []);
+
+  const pickBanner = (list: FileList | File[]) => {
+    const file = Array.from(list).find((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (!file) return;
+    setBanner((prev) => {
+      if (prev) URL.revokeObjectURL(prev.preview);
+      return { id: `banner-${file.name}-${file.size}`, file, preview: URL.createObjectURL(file) };
+    });
+  };
+  const clearBanner = () =>
+    setBanner((prev) => {
+      if (prev) URL.revokeObjectURL(prev.preview);
+      return null;
+    });
 
   const removeImage = (id: string) =>
     setImages((prev) => {
@@ -183,6 +215,7 @@ export function StoreWizard() {
         productTitle: what.trim(),
         shortDescription: "",
         bullets: [] as string[],
+        home: undefined as WizardHome | undefined,
         aiUsed: false,
       };
       try {
@@ -264,6 +297,48 @@ export function StoreWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug, brand: { color, style, tagline: content.tagline, description: content.shopDescription, whatsapp: fullPhone } }),
       }).catch(() => undefined);
+
+      // 5 bis. Page d'accueil : textes rédigés et bannière
+      setCurrent("Création de votre page d'accueil…");
+      let homeOk = false;
+      try {
+        let bannerUrl = "";
+        if (banner) {
+          const smallBanner = await compressImage(banner.file, 1920, 0.85);
+          bannerUrl = (await uploadImageFile(slug, smallBanner, name.trim())) || "";
+        }
+        if (!bannerUrl) bannerUrl = urls[0] || "";
+        const h = content.home;
+        const config: Record<string, unknown> = {};
+        if (bannerUrl) config.banners = [{ id: "bn_1", imageUrl: bannerUrl, altText: name.trim() }];
+        if (h) {
+          config.sections = {
+            sec_hero: { isVisible: true, content: { headline: h.heroHeadline, subheadline: h.heroSubheadline, ctaText: h.heroCta } },
+            sec_benefits: {
+              isVisible: true,
+              content: {
+                title: "Pourquoi commander ici",
+                subtitle: "",
+                items: h.benefits.map((b, i) => ({ id: `bf_${i + 1}`, icon: BENEFIT_ICONS[i] || "star", title: b.title, description: b.description })),
+              },
+            },
+            sec_featured_products: { isVisible: true, content: { title: h.featuredTitle, subtitle: "" } },
+            sec_brand_story: { isVisible: true, content: { title: h.storyTitle, text: h.storyText } },
+          };
+          config.announcementBar = { isEnabled: true, text: h.announcement };
+          config.footer = { tagline: h.footerTagline };
+        }
+        const homeRes = await fetch("/api/stores/home", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ store: slug, config }),
+        });
+        const hd = await homeRes.json().catch(() => ({}));
+        homeOk = homeRes.ok && !!hd?.success;
+      } catch {
+        homeOk = false;
+      }
+      tick(homeOk ? "Page d'accueil prête" : "Page d'accueil à personnaliser depuis l'éditeur");
 
       // 6. Liste locale des boutiques (menu de l'admin)
       try {
@@ -410,18 +485,41 @@ export function StoreWizard() {
 
                 <div>
                   <label htmlFor="sw-what" className="block text-sm font-semibold text-[#111111] mb-1.5">
-                    Que vendez-vous ? <span className="text-rose-500">*</span>
+                    Que vendez-vous ? Décrivez votre produit <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     id="sw-what"
                     value={what}
                     onChange={(e) => setWhat(e.target.value)}
-                    placeholder="ex. Sacs à main en cuir pour femmes"
-                    rows={3}
-                    maxLength={200}
+                    placeholder="ex. Sacs à main en cuir pour femmes, trois tailles, fermeture magnétique"
+                    rows={4}
+                    maxLength={400}
                     className={cn(inputCls, "h-auto py-3 resize-none")}
                     style={{ ["--tw-ring-color" as string]: color }}
                   />
+                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Plus votre description est précise, plus les textes de votre boutique seront justes.</p>
+                </div>
+
+                <div>
+                  <span className="block text-sm font-semibold text-[#111111] mb-1.5">Photo de votre produit</span>
+                  <input ref={fileInputStep1} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
+                  <div className="flex flex-wrap gap-2.5 items-center">
+                    {images.map((img, i) => (
+                      <div key={img.id} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-black/10">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img.preview} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+                        <button type="button" aria-label="Retirer la photo" onClick={() => removeImage(img.id)} className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                    {images.length < MAX_IMAGES && (
+                      <button type="button" onClick={() => fileInputStep1.current?.click()} className="h-[72px] px-4 rounded-xl border-2 border-dashed border-black/15 flex items-center gap-2 text-sm font-semibold text-[#555550] cursor-pointer hover:bg-[#FAF8F5]">
+                        <ImagePlus className="w-5 h-5" /> {images.length === 0 ? "Importer une photo" : "Ajouter"}
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Nous l'utilisons pour rédiger vos textes et pour la bannière de votre page d'accueil.</p>
                 </div>
 
                 <div>
@@ -552,6 +650,25 @@ export function StoreWizard() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <span className="block text-sm font-semibold text-[#111111] mb-1.5">Bannière de la page d'accueil <span className="font-normal text-[#7A7A7A]">(facultatif)</span></span>
+                  <input ref={bannerInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { if (e.target.files) pickBanner(e.target.files); e.target.value = ""; }} />
+                  {banner ? (
+                    <div className="relative rounded-2xl overflow-hidden border border-black/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={banner.preview} alt="Bannière choisie" className="w-full h-32 object-cover" />
+                      <button type="button" aria-label="Retirer la bannière" onClick={clearBanner} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => bannerInput.current?.click()} className="w-full h-14 rounded-2xl border-2 border-dashed border-black/15 flex items-center justify-center gap-2 text-sm font-semibold text-[#555550] cursor-pointer hover:bg-[#FAF8F5]">
+                      <ImagePlus className="w-5 h-5" /> Importer une bannière
+                    </button>
+                  )}
+                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Sans bannière, nous utilisons la photo principale de votre produit. Image large conseillée (JPG, PNG ou WebP).</p>
                 </div>
 
                 <div className="rounded-2xl border border-black/[0.08] p-4 bg-[#FAF8F5]">

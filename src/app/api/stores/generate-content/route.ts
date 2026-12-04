@@ -5,12 +5,25 @@ import { AI_CONFIG, getGeminiApiKey } from "@/config/ai";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
+interface HomeTexts {
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroCta: string;
+  announcement: string;
+  benefits: { title: string; description: string }[];
+  featuredTitle: string;
+  storyTitle: string;
+  storyText: string;
+  footerTagline: string;
+}
+
 interface Content {
   tagline: string;
   shopDescription: string;
   productTitle: string;
   shortDescription: string;
   bullets: string[];
+  home: HomeTexts;
   aiUsed: boolean;
 }
 
@@ -29,6 +42,21 @@ function fallbackContent(name: string, what: string, city: string): Content {
     productTitle: product,
     shortDescription: `${product} proposés par ${name}. Vous commandez en quelques secondes et vous payez uniquement à la livraison.`,
     bullets: ["Paiement à la livraison", "Commande simple en quelques secondes", "Livraison à domicile", "Service client joignable sur WhatsApp"],
+    home: {
+      heroHeadline: `${product} livrés chez vous`.slice(0, 70),
+      heroSubheadline: `Commandez en ligne chez ${name} et payez à la livraison.`,
+      heroCta: "Commander maintenant",
+      announcement: "Paiement à la livraison",
+      benefits: [
+        { title: "Paiement à la livraison", description: "Vous payez en espèces quand vous recevez votre commande." },
+        { title: "Livraison à domicile", description: `Votre colis vous est livré${city ? " à " + city : ""}.` },
+        { title: "Service client WhatsApp", description: "Une question ? Écrivez-nous directement sur WhatsApp." },
+      ],
+      featuredTitle: "Nos produits",
+      storyTitle: `À propos de ${name}`,
+      storyText: `${name} vous propose ${what.trim()}. Passez commande en quelques secondes, nous vous rappelons pour confirmer la livraison.`,
+      footerTagline: `${name} : ${what.trim()}`.slice(0, 120),
+    },
     aiUsed: false,
   };
 }
@@ -39,7 +67,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const name = String(body.name || "").slice(0, 80);
-  const what = String(body.what || "").slice(0, 300);
+  const what = String(body.what || "").slice(0, 500);
   const city = String(body.city || "").slice(0, 60);
   const imageB64 = typeof body.imageBase64 === "string" ? body.imageBase64.replace(/^data:image\/\w+;base64,/, "") : "";
   if (!name || !what) return NextResponse.json({ success: false, error: "Nom et activité requis." }, { status: 400 });
@@ -55,8 +83,11 @@ export async function POST(req: NextRequest) {
 
   const prompt = `Tu écris pour une boutique en ligne francophone d'Afrique de l'Ouest (paiement à la livraison).
 Boutique : « ${name} ». Ce qu'elle vend : « ${what} ».${imageB64 ? " Une photo du produit est jointe : décris uniquement ce qui est réellement visible." : ""}
-Réponds UNIQUEMENT en JSON : {"tagline": "...", "shopDescription": "...", "productTitle": "...", "shortDescription": "...", "bullets": ["...","...","...","..."]}
+Réponds UNIQUEMENT en JSON : {"tagline": "...", "shopDescription": "...", "productTitle": "...", "shortDescription": "...", "bullets": ["...","...","...","..."],
+"home": {"heroHeadline": "...", "heroSubheadline": "...", "heroCta": "...", "announcement": "...", "benefits": [{"title": "...", "description": "..."},{"title": "...", "description": "..."},{"title": "...", "description": "..."}], "featuredTitle": "...", "storyTitle": "...", "storyText": "...", "footerTagline": "..."}}
 Règles strictes : français simple et chaleureux ; tagline ≤ 70 caractères ; shopDescription ≤ 200 caractères ; productTitle ≤ 70 caractères ; shortDescription 2 à 3 phrases ; 4 puces courtes.
+Page d'accueil : heroHeadline ≤ 60 caractères ; heroSubheadline ≤ 130 caractères ; heroCta ≤ 24 caractères (verbe d'action) ; announcement ≤ 70 caractères ; 3 avantages (title ≤ 30, description ≤ 90) ; featuredTitle ≤ 35 ; storyTitle ≤ 50 ; storyText 2 à 3 phrases ; footerTagline ≤ 100.
+Les avantages ne peuvent porter que sur : le paiement à la livraison, la livraison à domicile, le contact par WhatsApp, et ce qui est visible sur la photo ou écrit dans la description du vendeur. Aucun délai, aucune garantie, aucun retour, aucune gratuité.
 Interdit : inventer un prix, une promotion, un avis client, une certification, un chiffre de ventes, un effet médical ou une matière non visible.`;
 
   try {
@@ -79,12 +110,33 @@ Interdit : inventer un prix, une promotion, un avis client, une certification, u
     const text: string = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const j = JSON.parse(text);
     const bullets = Array.isArray(j.bullets) ? j.bullets.map((b: unknown) => String(b).slice(0, 90)).filter(Boolean).slice(0, 4) : [];
+    const hj = (j.home && typeof j.home === "object" ? j.home : {}) as Record<string, unknown>;
+    const cut = (v: unknown, fb: string, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : fb);
+    const fh = fallback.home;
+    const benefits = Array.isArray(hj.benefits)
+      ? (hj.benefits as Record<string, unknown>[])
+          .map((b, i) => ({ title: cut(b?.title, fh.benefits[i]?.title || "", 40), description: cut(b?.description, fh.benefits[i]?.description || "", 120) }))
+          .filter((b) => b.title)
+          .slice(0, 3)
+      : [];
+    const home: HomeTexts = {
+      heroHeadline: cut(hj.heroHeadline, fh.heroHeadline, 80),
+      heroSubheadline: cut(hj.heroSubheadline, fh.heroSubheadline, 170),
+      heroCta: cut(hj.heroCta, fh.heroCta, 30),
+      announcement: cut(hj.announcement, fh.announcement, 90),
+      benefits: benefits.length === 3 ? benefits : fh.benefits,
+      featuredTitle: cut(hj.featuredTitle, fh.featuredTitle, 45),
+      storyTitle: cut(hj.storyTitle, fh.storyTitle, 60),
+      storyText: cut(hj.storyText, fh.storyText, 450),
+      footerTagline: cut(hj.footerTagline, fh.footerTagline, 120),
+    };
     const content: Content = {
       tagline: String(j.tagline || fallback.tagline).slice(0, 90),
       shopDescription: String(j.shopDescription || fallback.shopDescription).slice(0, 260),
       productTitle: String(j.productTitle || fallback.productTitle).slice(0, 90),
       shortDescription: String(j.shortDescription || fallback.shortDescription).slice(0, 600),
       bullets: bullets.length ? bullets : fallback.bullets,
+      home,
       aiUsed: true,
     };
     return NextResponse.json({ success: true, content });
