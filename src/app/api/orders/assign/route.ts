@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 import { closerIdsForMember } from "@/server/auth/rider-scope";
 import { teamRpc } from "@/server/auth/team-store";
-import { sendOrderPush } from "@/server/notify/web-push";
+import { formatPushAmount, sendOrderPush } from "@/server/notify/web-push";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +40,11 @@ export async function POST(req: NextRequest) {
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Affectation impossible." }, { status: error ? 500 : 422 });
   // Une commande confiée à un livreur part en livraison : si elle est encore « nouvelle », elle passe en « confirmée »
   // pour apparaître tout de suite dans « À livrer » chez le livreur (pas d'étape manuelle en plus).
+  let cur: any = null;
   if (riderId) {
     try {
       const { data: ol } = await (a.supabase as any).rpc("orders_list_server", { p_secret: a.secret, p_shop_slug: body.store });
-      const cur = ((ol?.orders as any[]) || []).find((o) => o.order_number === String(body.orderNumber));
+      cur = ((ol?.orders as any[]) || []).find((o) => o.order_number === String(body.orderNumber)) || null;
       if (cur && ["pending", "unreachable", "callback"].includes(String(cur.status))) {
         await (a.supabase as any).rpc("order_set_status_server", {
           p_secret: a.secret,
@@ -62,9 +63,17 @@ export async function POST(req: NextRequest) {
       const { data: rl } = await (a.supabase as any).rpc("riders_list_server", { p_secret: a.secret, p_slug: body.store });
       const rider = ((rl?.riders as any[]) || []).find((r) => String(r.id) === riderId);
       if (rider?.member_email) {
+        // Ville, produits et montant à encaisser : pas de nom ni de téléphone du client sur l'écran verrouillé
+        const items = ((cur?.order_items as any[]) || []).map((i) => `${Number(i.quantity) || 1} × ${String(i.product_name || "produit").slice(0, 40)}`);
+        const where = cur?.city ? ` à ${String(cur.city).slice(0, 40)}` : "";
+        const total = Number(cur?.total_amount) || 0;
+        const detail = [
+          items.length ? items.slice(0, 3).join(", ") + (items.length > 3 ? "…" : "") : null,
+          total > 0 ? `${formatPushAmount(total, cur?.currency)} à encaisser` : null,
+        ].filter(Boolean).join(", ");
         await sendOrderPush(a.supabase, a.secret, body.store, rider.member_email, {
-          title: "Nouvelle livraison",
-          body: `Commande ${String(body.orderNumber)} confiée à vous`,
+          title: `Nouvelle livraison${where}`,
+          body: `Commande ${String(body.orderNumber)}${detail ? " : " + detail : " confiée à vous"}.`,
           url: `/app/${body.store}/livraisons`,
           tag: `delivery-${String(body.orderNumber)}`,
         }, false);
