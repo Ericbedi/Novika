@@ -29,6 +29,8 @@ function userData(o: CapiOrder) {
     ud.external_id = [sha(digits)];
   }
   if (first) ud.fn = [sha(first)];
+  const last = norm((o.name || "").trim().split(/\s+/).slice(1).join(" "));
+  if (last) ud.ln = [sha(last)];
   if (o.city) ud.ct = [sha(norm(o.city).replace(/\s+/g, ""))];
   if (o.country) ud.country = [sha(norm(o.country))];
   if (o.meta?.ip) ud.client_ip_address = o.meta.ip;
