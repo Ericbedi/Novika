@@ -119,6 +119,15 @@ export function NovikaProductPage({
     const title = product.title || product.name || "Produit";
     const image = product.images?.[0] || "";
 
+    // Meta Pixel : « AddToCart » au clic sur « Ajouter au panier » (même source que les autres événements du suivi)
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("novika:add_to_cart", {
+          detail: { productId: product.id, productName: title, amount: unitPrice, currency: undefined },
+        })
+      );
+    }
+
     addToCart(storeSlug, {
       productId: product.id,
       variantId: activeVar?.id,

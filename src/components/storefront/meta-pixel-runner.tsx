@@ -120,6 +120,16 @@ export function MetaPixelRunner({ storeSlug }: MetaPixelRunnerProps) {
             currency: isoCurrency(d.currency),
           });
         }
+      } else if (type === "add_to_cart") {
+        for (const p of forProduct(productId)) {
+          window.fbq("trackSingle", p.pixelId, "AddToCart", {
+            content_name: d.productName,
+            content_ids: productId ? [productId] : [],
+            content_type: "product",
+            value: Math.round(Number(d.amount) || 0),
+            currency: isoCurrency(d.currency),
+          });
+        }
       } else if (type === "initiate_checkout") {
         for (const p of forProduct(productId)) {
           window.fbq("trackSingle", p.pixelId, "InitiateCheckout", {
@@ -159,13 +169,16 @@ export function MetaPixelRunner({ storeSlug }: MetaPixelRunnerProps) {
     };
     const onView = handle("view_content");
     const onInit = handle("initiate_checkout");
+    const onAdd = handle("add_to_cart");
     const onOrder = handle("order_completed");
     window.addEventListener("novika:view_content", onView);
     window.addEventListener("novika:initiate_checkout", onInit);
+    window.addEventListener("novika:add_to_cart", onAdd);
     window.addEventListener("novika:order_completed", onOrder);
     return () => {
       window.removeEventListener("novika:view_content", onView);
       window.removeEventListener("novika:initiate_checkout", onInit);
+      window.removeEventListener("novika:add_to_cart", onAdd);
       window.removeEventListener("novika:order_completed", onOrder);
     };
   }, []);
