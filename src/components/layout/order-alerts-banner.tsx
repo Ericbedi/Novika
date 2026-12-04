@@ -51,6 +51,21 @@ const write = (k: string, v: string) => {
   }
 };
 
+/** Envoie une vraie notification de test à cet appareil et rend le résultat exact du serveur. */
+export async function sendTestAlert(store: string): Promise<{ ok: boolean; message: string }> {
+  try {
+    const res = await fetch("/api/push/test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ store }),
+    });
+    const d = await res.json().catch(() => null);
+    return { ok: Boolean(d?.success), message: String(d?.message || d?.error || "Test impossible.") };
+  } catch {
+    return { ok: false, message: "Test impossible : connexion au serveur interrompue." };
+  }
+}
+
 /** Débloque le son, demande l'autorisation des notifications et abonne l'appareil. */
 async function enableAlerts(store: string): Promise<{ granted: boolean; blocked: boolean }> {
   await notificationSound.unlockAudio();
@@ -74,7 +89,7 @@ export function OrderAlertsBanner({ store }: { store: string }) {
   const [ready, setReady] = useState(false);
   const [on, setOn] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [thanks, setThanks] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -107,8 +122,9 @@ export function OrderAlertsBanner({ store }: { store: string }) {
       if (r.granted) {
         write(FLAG, "1");
         setOn(true);
-        setThanks(true);
-        window.setTimeout(() => setThanks(false), 3000);
+        const t = await sendTestAlert(store);
+        setNotice(t);
+        if (t.ok) window.setTimeout(() => setNotice(null), 8000);
       }
     };
     const needsAuto = perm === "default" || (perm === "unsupported" && !flagged);
@@ -139,18 +155,34 @@ export function OrderAlertsBanner({ store }: { store: string }) {
     if (r.granted) {
       write(FLAG, "1");
       setOn(true);
-      setThanks(true);
-      window.setTimeout(() => setThanks(false), 3000);
+      const t = await sendTestAlert(store);
+      setNotice(t);
+      if (t.ok) window.setTimeout(() => setNotice(null), 8000);
     }
   };
 
   if (!ready) return null;
 
-  if (thanks) {
+  if (notice) {
+    const good = notice.ok;
     return (
-      <div role="status" className="flex items-center gap-2 px-4 py-2 bg-emerald-50 border-b border-emerald-200 text-xs text-emerald-950">
-        <BellRing className="h-4 w-4 shrink-0 text-emerald-700" />
-        <span>Alertes activées : vous serez prévenu à chaque nouvelle commande.</span>
+      <div
+        role="status"
+        className={`flex items-center justify-between gap-3 px-4 py-2 border-b text-xs ${
+          good ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-red-50 border-red-200 text-red-950"
+        }`}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <BellRing className={`h-4 w-4 shrink-0 ${good ? "text-emerald-700" : "text-red-700"}`} />
+          <span>{good ? `Alertes activées. ${notice.message}` : notice.message}</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => setNotice(null)}
+          className="shrink-0 px-3 py-1.5 rounded-md border border-current/30 font-bold cursor-pointer"
+        >
+          Fermer
+        </button>
       </div>
     );
   }

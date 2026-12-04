@@ -61,6 +61,7 @@ import { cn } from "@/lib/utils";
 import { DEFAULT_WA_TEMPLATES, WA_TEMPLATE_KEYS, WA_TEMPLATE_LABELS, WA_TEMPLATE_MAX, WA_VARIABLES, resolveWaTemplates, type WaTemplates } from "@/lib/wa-templates";
 import { ALL_AFRICAN_COUNTRIES } from "@/lib/countries";
 import { testOrderSound, notificationSound } from "@/lib/notification-sound";
+import { sendTestAlert } from "@/components/layout/order-alerts-banner";
 
 interface SettingsClientProps {
   storeSlug: string;
@@ -1526,6 +1527,26 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                     }}
                     className="h-4 w-4 accent-[#111111] cursor-pointer"
                   />
+                </div>
+
+                <div className="pt-2 border-t border-black/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F5] p-2.5 rounded-lg">
+                  <div>
+                    <span className="font-bold text-[#111111] block">Alerte sur le téléphone</span>
+                    <span className="text-[10px] text-[#888880]">
+                      Envoie une vraie notification à vos appareils, comme une nouvelle commande, même écran verrouillé.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    id="test-push-btn"
+                    onClick={async () => {
+                      const r = await sendTestAlert(storeSlug);
+                      showToast(r.message);
+                    }}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F3A26] text-[#FAF8F5] text-[11px] font-bold hover:bg-[#162B1C] cursor-pointer shadow-2xs"
+                  >
+                    Tester l&apos;alerte
+                  </button>
                 </div>
 
                 {soundOnNewOrder && (
