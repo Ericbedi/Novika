@@ -116,7 +116,7 @@ export function ClientPreviewModal({
         <DeviceFrame
           deviceId={selectedDevice}
           orientation={orientation}
-          urlLabel={`novika.africa${previewUrl}`}
+          urlLabel={`${storeSlug}.oppskelio.com`}
           className="my-auto"
         >
           <iframe

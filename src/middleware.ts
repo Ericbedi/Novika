@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDefaultSpaceForRole, isApiAllowedForRole, isPathAllowedForRole } from "@/config/spaces";
 import { ROUTES } from "@/config/routes";
 import { resolveHostToShop, resolveProductShop } from "@/lib/domain-resolver";
-import { isPlatformDomainHost } from "@/lib/platform-domain";
+import { isPlatformDomainHost, PLATFORM_DOMAIN, shopSubdomainUrl } from "@/lib/platform-domain";
 
 export const config = {
   matcher: [
@@ -107,6 +107,19 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(targetUrl, 301);
     }
 
+    // Liens internes /boutique/<nom>/... : sur le sous-domaine de la boutique, l'adresse propre est sans ce préfixe
+    const prefixed = pathname.match(/^\/boutique\/([^/]+)(\/.*)?$/);
+    if (prefixed && decodeURIComponent(prefixed[1]).toLowerCase() === storeMatch.storeSlug.toLowerCase()) {
+      return NextResponse.redirect(new URL(`${prefixed[2] || "/"}${search}`, request.url), 308);
+    }
+
+    // Suivi de colis, reçu et robots.txt : pages de la plateforme servies telles quelles, avec la boutique en en-tête
+    if (/^\/(suivi|recu)\//.test(pathname) || pathname === "/robots.txt") {
+      const passthrough = NextResponse.next();
+      passthrough.headers.set("x-shop-slug", storeMatch.storeSlug);
+      return passthrough;
+    }
+
     // Redirection 301 des routes supprimées vers l'Accueil (Prompt 21-b)
     const isRemovedStorefrontRoute =
       pathname.startsWith("/collections") ||
@@ -126,6 +139,27 @@ export async function middleware(request: NextRequest) {
     response.headers.set("x-shop-slug", storeMatch.storeSlug);
     response.headers.set("x-shop-domain", host);
     return response;
+  }
+
+  // Anciennes adresses /boutique/<nom>/... de la plateforme : renvoi (temporaire) vers le sous-domaine de la boutique.
+  // Les aperçus de l'éditeur (iframe, ?studio, ?preview, /apercu) restent sur la plateforme.
+  if (host === "novika-delta.vercel.app" || isPlatformDomainHost(host)) {
+    const old = pathname.match(/^\/boutique\/([^/]+)(\/.*)?$/);
+    if (
+      old &&
+      !(old[2] || "").startsWith("/apercu") &&
+      !request.nextUrl.searchParams.has("studio") &&
+      !request.nextUrl.searchParams.has("preview") &&
+      request.headers.get("sec-fetch-dest") !== "iframe"
+    ) {
+      const slug = decodeURIComponent(old[1]).toLowerCase();
+      if (/^[a-z0-9-]{1,60}$/.test(slug)) {
+        const match = await resolveHostToShop(`${slug}.${PLATFORM_DOMAIN}`);
+        if (match && match.storeSlug.toLowerCase() === slug) {
+          return NextResponse.redirect(`${shopSubdomainUrl(slug, old[2] || "")}${search}`, 307);
+        }
+      }
+    }
   }
 
   // Adresse courte des produits sur le domaine de la plateforme : /produits/<slug> (sans « boutique/<nom> »)

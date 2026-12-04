@@ -45,7 +45,7 @@ export function DeviceFrame({
           </div>
           <div className="flex-1 max-w-md mx-auto text-center">
             <div className="px-3 py-1 bg-white rounded-lg border border-black/10 text-[11px] font-mono text-[#666660] truncate">
-              {urlLabel || "https://novika.africa/boutique"}
+              {urlLabel || "https://oppskelio.com"}
             </div>
           </div>
           <div className="text-xs font-bold text-[#888880]">

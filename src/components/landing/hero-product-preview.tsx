@@ -82,7 +82,7 @@ export function HeroProductPreview() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]/80 inline-block" />
           </div>
           <div className="px-3 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-[11px] font-mono font-medium text-[#888880] truncate max-w-[200px] sm:max-w-xs">
-            app.novika.africa/lome-lux
+            votreboutique.oppskelio.com
           </div>
           <div className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
             En ligne

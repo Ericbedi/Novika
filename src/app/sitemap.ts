@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { PLATFORM_URL, shopSubdomainUrl } from "@/lib/platform-domain";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ interface SitemapShop {
 
 /** Sitemap lu en base : chaque boutique, sa page d'accueil, son catalogue, son contact et ses produits publiés. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://novika-delta.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || PLATFORM_URL;
   const entries: MetadataRoute.Sitemap = [{ url: baseUrl, changeFrequency: "monthly", priority: 0.5 }];
 
   let shops: SitemapShop[] = [];
@@ -24,10 +25,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const shop of shops) {
-    // Domaine personnalisé actif : adresses /products/<slug> ; sinon adresse courte /produits/<slug> de la plateforme
-    const root = shop.domain ? `https://${shop.domain}` : `${baseUrl}/boutique/${shop.slug}`;
+    // Domaine personnalisé actif, sinon le sous-domaine automatique <boutique>.oppskelio.com
+    const root = shop.domain ? `https://${shop.domain}` : shopSubdomainUrl(shop.slug);
     const productPath = shop.domain ? "products" : "produits";
-    const productBase = shop.domain ? root : baseUrl;
+    const productBase = root;
     entries.push(
       { url: root, changeFrequency: "daily", priority: 1 },
       { url: `${root}/catalogue`, changeFrequency: "daily", priority: 0.9 },

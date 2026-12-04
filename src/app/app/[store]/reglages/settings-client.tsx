@@ -660,7 +660,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   };
 
   const handleCopyInviteLink = (member: TeamMember) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://novika.africa";
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://www.oppskelio.com";
     if (!member.inviteLink) {
       showToast("Le lien n'est affiché qu'à la création. Annulez cette invitation puis recréez-la pour obtenir un nouveau lien.");
       return;
