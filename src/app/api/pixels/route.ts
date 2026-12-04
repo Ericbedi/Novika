@@ -156,7 +156,7 @@ export async function PUT(req: NextRequest) {
     await loadPixelConfig(storeSlug);
     // Mise à jour des paramètres globaux de la boutique (ex: orderEventToSend)
     if (settingsUpdate) {
-      const okWhen = (v: unknown) => v === "on_order" || v === "on_delivery" || v === "lead_only";
+      const okWhen = (v: unknown) => v === "on_order" || v === "on_delivery" || v === "lead_only" || v === "order_and_delivery";
       const pe = settingsUpdate.paymentEvents && typeof settingsUpdate.paymentEvents === "object" ? settingsUpdate.paymentEvents : null;
       const paymentEvents = pe
         ? {

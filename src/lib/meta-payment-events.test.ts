@@ -27,4 +27,9 @@ describe("événements Meta selon le mode de paiement", () => {
     expect(s.paymentEvents).toEqual({ cod: "on_delivery", prepaid: "on_order" });
     expect(s.orderEventToSend).toBe("Purchase");
   });
+
+  it("achat direct et livraison réelle : Purchase à la commande et Purchase à la livraison", () => {
+    const s = { ...base, paymentEvents: { cod: "order_and_delivery" } } as StorePixelSettings;
+    expect(resolveOrderEvents(s, null, "cod")).toEqual({ when: "order_and_delivery", orderEvent: "Purchase", purchaseOnDelivery: true });
+  });
 });

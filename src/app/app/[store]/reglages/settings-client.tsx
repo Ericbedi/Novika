@@ -1326,6 +1326,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
                       >
                         <option value="on_order">Purchase dès la commande (recommandé)</option>
+                        <option value="order_and_delivery">Purchase à la commande ET Purchase à la livraison réelle</option>
                         <option value="on_delivery">Lead à la commande, Purchase à la livraison</option>
                       </select>
                       <p className="text-[11px] text-[#666660]">Commandes des zones où le client règle avant l'expédition (Mobile Money).</p>
@@ -1343,6 +1344,7 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                         className="w-full px-3 py-2 rounded-xl border border-black/[0.1] bg-white text-xs font-bold text-[#111111] focus:outline-none cursor-pointer"
                       >
                         <option value="on_order">Purchase dès la commande</option>
+                        <option value="order_and_delivery">Purchase à la commande ET Purchase à la livraison réelle</option>
                         <option value="on_delivery">Lead à la commande, Purchase quand la commande est livrée</option>
                         <option value="lead_only">Lead à la commande seulement (aucun Purchase)</option>
                       </select>

@@ -30,7 +30,7 @@ export type PaymentMode = "prepaid" | "cod";
  * - on_delivery : « Lead » à la commande, puis « Purchase » quand la commande est livrée (chiffres réels) ;
  * - lead_only : « Lead » à la commande, jamais de « Purchase ».
  */
-export type PurchaseWhen = "on_order" | "on_delivery" | "lead_only";
+export type PurchaseWhen = "on_order" | "on_delivery" | "lead_only" | "order_and_delivery";
 
 export interface StorePixelSettings {
   storeSlug: string;
@@ -39,7 +39,7 @@ export interface StorePixelSettings {
   paymentEvents?: { prepaid?: PurchaseWhen; cod?: PurchaseWhen };
 }
 
-export const PURCHASE_WHEN_VALUES: PurchaseWhen[] = ["on_order", "on_delivery", "lead_only"];
+export const PURCHASE_WHEN_VALUES: PurchaseWhen[] = ["on_order", "on_delivery", "lead_only", "order_and_delivery"];
 
 /**
  * Événements Meta d'une commande pour un pixel : celui envoyé à la commande (navigateur + serveur, même event_id)
@@ -59,7 +59,10 @@ export function resolveOrderEvents(
         : settings?.orderEventToSend === "Lead"
           ? "lead_only"
           : "on_order";
-  return { when, orderEvent: when === "on_order" ? "Purchase" : "Lead", purchaseOnDelivery: when === "on_delivery" };
+  // « order_and_delivery » : « Purchase » à la commande ET un second « Purchase » à la livraison réelle (identifiants distincts)
+  const orderEvent: "Purchase" | "Lead" = when === "on_order" || when === "order_and_delivery" ? "Purchase" : "Lead";
+  const purchaseOnDelivery = when === "on_delivery" || when === "order_and_delivery";
+  return { when, orderEvent, purchaseOnDelivery };
 }
 
 export interface PixelAuditLog {
