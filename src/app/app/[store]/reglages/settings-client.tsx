@@ -1392,9 +1392,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
                                     Inactif
                                   </span>
                                 )}
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
-                                  En attente de consentement
-                                </span>
                               </div>
                               <div className="flex items-center gap-3 text-[11px] text-[#666660]">
                                 <span>ID : <strong className="font-mono text-[#111111]">{pix.pixelId}</strong></span>
