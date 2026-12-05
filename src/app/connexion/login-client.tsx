@@ -210,15 +210,15 @@ export function LoginClient() {
   };
 
   const fieldCls =
-    "h-12 w-full rounded-[12px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[15px] text-[color:var(--nv-ink)] placeholder:text-[#7A8A7F] transition-colors hover:border-[#1F3A26]/40 focus:border-[#1F3A26]";
+    "h-12 w-full rounded-[12px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[15px] text-[color:var(--nv-ink)] placeholder:text-[#7A8A7F] transition-colors hover:border-[#0B0B0F]/40 focus:border-[#0B0B0F]";
 
   const primaryBtn =
-    "h-12 w-full rounded-[12px] bg-[#1F3A26] px-4 text-[15px] font-semibold text-[#FAF8F5] transition-[background-color,transform] hover:bg-[#17301F] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#1F3A26]/55 flex items-center justify-center gap-2";
+    "h-12 w-full rounded-[12px] bg-[#0B0B0F] px-4 text-[15px] font-semibold text-[#FAF8F5] transition-[background-color,transform] hover:bg-[#1F1F26] active:translate-y-px disabled:cursor-not-allowed disabled:bg-[#0B0B0F]/55 flex items-center justify-center gap-2";
 
   return (
     <div className="min-h-screen bg-[color:var(--nv-paper)] text-[color:var(--nv-ink)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* Panneau de marque : visible à partir de 1024 px */}
-      <aside className="relative hidden flex-col justify-between bg-[#1F3A26] p-14 text-[#F3EFE6] lg:flex">
+      <aside className="relative hidden flex-col justify-between bg-[#0B0B0F] p-14 text-[#F3EFE6] lg:flex">
         <Logo variant="full" tone="dark" size={32} className="-ml-1 self-start" />
 
         <div className="max-w-[30rem]">
@@ -300,7 +300,7 @@ export function LoginClient() {
                   </label>
                   <Link
                     href="/auth/mot-de-passe-oublie"
-                    className="rounded text-[13px] font-medium text-[color:var(--nv-ink-soft)] underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#1F3A26]"
+                    className="rounded text-[13px] font-medium text-[color:var(--nv-ink-soft)] underline decoration-[#0B0B0F]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#0B0B0F]"
                   >
                     Mot de passe oublié
                   </Link>
@@ -408,7 +408,7 @@ export function LoginClient() {
                   id="btn-resend-2fa"
                   onClick={handleResendCode}
                   disabled={resendCooldown > 0 || isResending}
-                  className="flex items-center gap-2 rounded font-semibold underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:decoration-[#1F3A26] disabled:cursor-not-allowed disabled:text-[color:var(--nv-ink-soft)] disabled:no-underline"
+                  className="flex items-center gap-2 rounded font-semibold underline decoration-[#0B0B0F]/30 underline-offset-4 transition-colors hover:decoration-[#0B0B0F] disabled:cursor-not-allowed disabled:text-[color:var(--nv-ink-soft)] disabled:no-underline"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${isResending ? "animate-spin" : ""}`} aria-hidden="true" />
                   <span className="num">{resendCooldown > 0 ? `Renvoyer un code dans ${resendCooldown} s` : "Renvoyer un code"}</span>
@@ -421,7 +421,7 @@ export function LoginClient() {
                     setError(null);
                     setResendSuccess(null);
                   }}
-                  className="rounded text-[color:var(--nv-ink-soft)] underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#1F3A26]"
+                  className="rounded text-[color:var(--nv-ink-soft)] underline decoration-[#0B0B0F]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#0B0B0F]"
                 >
                   Changer d&apos;adresse e-mail
                 </button>

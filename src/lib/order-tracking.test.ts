@@ -49,7 +49,7 @@ describe("suivi client", () => {
     const v = buildTrackingView({ ...base, lang: "en", color: "red" }, null)!;
     expect(v.headline).toBe("Out for delivery");
     expect(v.color).toBeNull();
-    expect(buildTrackingView({ ...base, color: "#1F3A26" }, null)!.color).toBe("#1F3A26");
+    expect(buildTrackingView({ ...base, color: "#0B0B0F" }, null)!.color).toBe("#0B0B0F");
     expect(normalizeTrackLang(undefined)).toBe("fr");
   });
 

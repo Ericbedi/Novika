@@ -48,7 +48,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Thème Kelio : fond crème clair, vert forêt (#1F3A26), accent vert citron (#C8F26B) */
+/* Thème Kelio : fond crème clair, vert forêt (#0B0B0F), accent vert citron (#FFB8D2) */
 :root {
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --background: #FFFFFF; /* Fond principal : blanc */
@@ -185,11 +185,11 @@ table, .num, [data-num] { font-variant-numeric: tabular-nums; }
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: #1F3A26;
+  background: #0B0B0F;
   animation: nv-dot-in 320ms cubic-bezier(0.16, 1, 0.3, 1) var(--t) backwards;
 }
-.nv-dot--last { border-color: #1F3A26; }
-.nv-dot--last::after { background: #C8F26B; }
+.nv-dot--last { border-color: #0B0B0F; }
+.nv-dot--last::after { background: #FFB8D2; }
 .nv-seg {
   position: absolute;
   left: -2px;
@@ -202,12 +202,12 @@ table, .num, [data-num] { font-variant-numeric: tabular-nums; }
   content: "";
   position: absolute;
   inset: 0;
-  background: #1F3A26;
+  background: #0B0B0F;
   transform-origin: top;
   animation: nv-seg-in 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--t) + 150ms) backwards;
 }
 /* Parcours en slides de la page d'accueil (transform et opacité seulement) */
-.nv-stage { background: radial-gradient(120% 100% at 85% 0%, #2F5A3B 0%, #1F3A26 55%, #17301F 100%); }
+.nv-stage { background: radial-gradient(120% 100% at 85% 0%, #2A2A33 0%, #0B0B0F 55%, #1F1F26 100%); }
 .nv-slide {
   position: absolute;
   inset: 0;

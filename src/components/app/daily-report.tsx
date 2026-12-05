@@ -187,7 +187,7 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
             <Stat title="Échecs / retours" value={x.failed.length} tone={x.failed.length ? "text-rose-700" : ""} />
             <Stat title="Encaissé chez les clients" value={formatFcfa(x.collected)} />
             <Stat title="Vos frais de livraison" value={formatFcfa(x.fees)} />
-            <div className="col-span-2 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] p-4">
+            <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
               <p className="text-[11px] opacity-80">Net à reverser (encaissé − frais)</p>
               <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(x.net)}</p>
             </div>
@@ -208,7 +208,7 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
             <Stat title="Reportées / programmées" value={x.postponed.length} />
             <Stat title="Rejetées / annulées" value={x.rejected.length} tone={x.rejected.length ? "text-rose-700" : ""} />
             <Stat title="Livrées" value={x.delivered.length} />
-            <div className="col-span-2 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] p-4">
+            <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
               <p className="text-[11px] opacity-80">Montant des commandes confirmées</p>
               <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(x.amount)}</p>
             </div>
@@ -268,7 +268,7 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
 
       {orders !== null && (
         <div className="flex flex-wrap gap-2 pt-1 print:hidden">
-          <button type="button" onClick={copy} className="h-11 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
+          <button type="button" onClick={copy} className="h-11 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-2 cursor-pointer">
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? "Résumé copié" : "Copier le résumé"}
           </button>
           <button type="button" onClick={() => window.print()} className="h-11 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold flex items-center gap-2 cursor-pointer">

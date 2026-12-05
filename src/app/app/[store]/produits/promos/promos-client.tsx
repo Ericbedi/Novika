@@ -21,8 +21,8 @@ interface ProductOption {
 }
 
 const field =
-  "h-11 w-full rounded-xl border border-[var(--nv-line)] bg-white px-3 text-[15px] text-[#10261A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]";
-const label = "text-sm font-semibold text-[#10261A]";
+  "h-11 w-full rounded-xl border border-[var(--nv-line)] bg-white px-3 text-[15px] text-[#0B0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]";
+const label = "text-sm font-semibold text-[#0B0B0F]";
 
 const describe = (p: Promo) => (p.kind === "percent" ? `${p.value} %` : `${p.value.toLocaleString("fr-FR")} F CFA`);
 
@@ -115,7 +115,7 @@ export function PromosClient({ storeSlug }: { storeSlug: string }) {
       )}
 
       <section aria-labelledby="new-title" className="space-y-3">
-        <h2 id="new-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+        <h2 id="new-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
           Créer un code
         </h2>
         <form onSubmit={save} className="grid gap-3 rounded-xl border border-[var(--nv-line)] bg-white p-4 sm:grid-cols-2">
@@ -157,7 +157,7 @@ export function PromosClient({ storeSlug }: { storeSlug: string }) {
             <button
               type="submit"
               disabled={busy || code.length < 3 || !value}
-              className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#1F3A26] px-6 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
+              className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#0B0B0F] px-6 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#1F1F26] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]"
             >
               {busy ? "Enregistrement…" : "Enregistrer"}
             </button>
@@ -166,11 +166,11 @@ export function PromosClient({ storeSlug }: { storeSlug: string }) {
       </section>
 
       <section aria-labelledby="list-title" className="space-y-3">
-        <h2 id="list-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+        <h2 id="list-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
           Vos codes
         </h2>
-        {!promos && !error && <p className="text-[15px] text-[#4A5A4F]">Chargement…</p>}
-        {promos && promos.length === 0 && <p className="text-[15px] text-[#4A5A4F]">Aucun code pour l&apos;instant.</p>}
+        {!promos && !error && <p className="text-[15px] text-[#55555F]">Chargement…</p>}
+        {promos && promos.length === 0 && <p className="text-[15px] text-[#55555F]">Aucun code pour l&apos;instant.</p>}
         {promos && promos.length > 0 && (
           <ul className="divide-y divide-[var(--nv-line)] overflow-hidden rounded-xl border border-[var(--nv-line)] bg-white">
             {promos.map((p) => {
@@ -180,10 +180,10 @@ export function PromosClient({ storeSlug }: { storeSlug: string }) {
               return (
                 <li key={p.id} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#10261A]">
-                      <span className="num">{p.code}</span> <span className="font-normal text-[#4A5A4F]">remise de</span> <span className="num">{describe(p)}</span>
+                    <p className="font-semibold text-[#0B0B0F]">
+                      <span className="num">{p.code}</span> <span className="font-normal text-[#55555F]">remise de</span> <span className="num">{describe(p)}</span>
                     </p>
-                    <p className="num mt-0.5 text-sm text-[#4A5A4F]">
+                    <p className="num mt-0.5 text-sm text-[#55555F]">
                       {p.product_title || "Tous les produits"} · utilisé {p.used_count}
                       {p.max_uses !== null ? ` sur ${p.max_uses}` : ""} fois
                       {p.ends_at ? ` · jusqu'au ${new Date(p.ends_at).toLocaleDateString("fr-FR")}` : ""} · {state}
@@ -193,7 +193,7 @@ export function PromosClient({ storeSlug }: { storeSlug: string }) {
                     <button
                       type="button"
                       onClick={() => toggle(p)}
-                      className="h-10 cursor-pointer rounded-lg border border-[#1F3A26]/25 bg-white px-3 text-sm font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
+                      className="h-10 cursor-pointer rounded-lg border border-[#0B0B0F]/25 bg-white px-3 text-sm font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]"
                     >
                       {p.active ? "Désactiver" : "Réactiver"}
                     </button>

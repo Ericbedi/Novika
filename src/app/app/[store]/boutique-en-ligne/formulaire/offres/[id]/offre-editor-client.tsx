@@ -287,7 +287,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                   key={o.id}
                   className={cn(
                     "rounded-2xl border bg-[#FAF8F5]",
-                    o.isDefault ? "border-[#1F3A26] ring-1 ring-[#1F3A26]/30" : "border-[#E6E0D4]"
+                    o.isDefault ? "border-[#0B0B0F] ring-1 ring-[#0B0B0F]/30" : "border-[#E6E0D4]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -303,7 +303,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
                       {o.isDefault && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#1F3A26] text-white text-[10px] font-bold">Présélectionnée</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#0B0B0F] text-white text-[10px] font-bold">Présélectionnée</span>
                       )}
                       <button type="button" onClick={() => removeOffer(o.id)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Supprimer">
                         <Trash2 className="w-3.5 h-3.5" />
@@ -355,7 +355,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                             name="preselected-offer"
                             checked={Boolean(o.isDefault)}
                             onChange={() => setDefault(o.id)}
-                            className="h-4 w-4 accent-[#1F3A26]"
+                            className="h-4 w-4 accent-[#0B0B0F]"
                           />
                           Présélectionner cette offre
                         </label>
@@ -444,7 +444,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                       key={o.id}
                       className={cn(
                         "relative rounded-2xl border p-3",
-                        o.isDefault ? "border-[#1F3A26] bg-[#FAF8F5]" : "border-[#E6E0D4]"
+                        o.isDefault ? "border-[#0B0B0F] bg-[#FAF8F5]" : "border-[#E6E0D4]"
                       )}
                     >
                       {o.label && (
@@ -454,7 +454,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                       )}
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 text-sm font-bold text-[#111111]">
-                          <input type="radio" readOnly checked={Boolean(o.isDefault)} className="accent-[#1F3A26]" />
+                          <input type="radio" readOnly checked={Boolean(o.isDefault)} className="accent-[#0B0B0F]" />
                           {o.title || `${o.quantity} unités`}
                         </span>
                         {o.tag && (
@@ -497,7 +497,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
               type="button"
               onClick={save}
               disabled={saving || (!isDirty && !isNew)}
-              className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold disabled:opacity-40"
+              className="px-4 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold disabled:opacity-40"
             >
               {saving ? "Enregistrement…" : "Enregistrer"}
             </button>
@@ -542,7 +542,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
               <button
                 type="button"
                 onClick={() => setPickerOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold"
+                className="px-4 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold"
               >
                 Terminé
               </button>

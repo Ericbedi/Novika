@@ -92,7 +92,7 @@ export function ProductEditContainer({
         <div>
           <Link
             href={`/app/${storeSlug}/produits`}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all shadow-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Retour au catalogue des produits</span>

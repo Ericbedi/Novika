@@ -278,7 +278,7 @@ export function SidebarNav({
                     "flex items-center justify-between rounded-xl transition-colors group min-w-0 pr-1.5",
                     itemHeightClass,
                     isActive
-                      ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs font-bold"
+                      ? "bg-[#0B0B0F] text-[#FAF8F5] shadow-xs font-bold"
                       : "text-[#111111] hover:bg-black/[0.04]"
                   )}
                 >
@@ -326,7 +326,7 @@ export function SidebarNav({
                   "flex items-center gap-2.5 px-2.5 rounded-xl text-[14px] font-semibold transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
                   itemHeightClass,
                   isActive
-                    ? "bg-[#1F3A26] text-[#FAF8F5] shadow-xs font-bold"
+                    ? "bg-[#0B0B0F] text-[#FAF8F5] shadow-xs font-bold"
                     : "text-[#111111] hover:bg-black/[0.04]"
                 )}
               >
@@ -355,7 +355,7 @@ export function SidebarNav({
                   aria-expanded={isOpen}
                   title={group.name}
                   className={cn(
-                    "w-full flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-semibold text-[#4A5A4F] hover:text-[#111111] hover:bg-black/[0.03] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer min-w-0",
+                    "w-full flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-semibold text-[#55555F] hover:text-[#111111] hover:bg-black/[0.03] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] cursor-pointer min-w-0",
                     itemHeightClass,
                     isCollapsed ? "justify-center px-0" : "justify-between"
                   )}
@@ -402,7 +402,7 @@ export function SidebarNav({
                             "flex items-center justify-between gap-2 px-2.5 rounded-xl text-[13px] font-medium transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/[0.15] min-w-0",
                             itemHeightClass,
                             isActive
-                              ? "bg-[#1F3A26] text-[#FAF8F5] font-bold shadow-2xs"
+                              ? "bg-[#0B0B0F] text-[#FAF8F5] font-bold shadow-2xs"
                               : "text-[#333330] hover:bg-black/[0.04] hover:text-[#111111]"
                           )}
                         >

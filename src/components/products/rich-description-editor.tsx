@@ -678,7 +678,7 @@ export function RichDescriptionEditor({
                     currentBlock === o.tag && "bg-[#F3EFE6]"
                   )}
                 >
-                  <span className="w-4 shrink-0 text-[#1F3A26]">{currentBlock === o.tag ? "✓" : ""}</span>
+                  <span className="w-4 shrink-0 text-[#0B0B0F]">{currentBlock === o.tag ? "✓" : ""}</span>
                   <span className={o.preview}>{o.label}</span>
                 </button>
               ))}
@@ -731,7 +731,7 @@ export function RichDescriptionEditor({
                     onClick={() => applyColor(hex)}
                     title={label}
                     aria-label={label}
-                    className={cn("h-8 w-8 rounded-full border border-black/15 hover:scale-110 transition-transform", lastColor === hex && "ring-2 ring-offset-1 ring-[#1F3A26]")}
+                    className={cn("h-8 w-8 rounded-full border border-black/15 hover:scale-110 transition-transform", lastColor === hex && "ring-2 ring-offset-1 ring-[#0B0B0F]")}
                     style={{ backgroundColor: hex }}
                   />
                 ))}

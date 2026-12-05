@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${poppins.variable} ${montserrat.variable} ${jakarta.variable} font-sans h-full`} suppressHydrationWarning>
-      <body className="min-h-full font-sans antialiased bg-[#F8F7F2] text-[#10261A]" suppressHydrationWarning>{children}</body>
+      <body className="min-h-full font-sans antialiased bg-[#F8F7F2] text-[#0B0B0F]" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

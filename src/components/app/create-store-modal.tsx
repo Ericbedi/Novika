@@ -96,7 +96,7 @@ export function CreateStoreModal({
           <div className="pt-2 flex flex-col gap-2">
             <a
               href={`/app/${existingStoreSlug}`}
-              className="w-full py-2.5 rounded-xl bg-[#1F3A26] text-white text-xs font-bold shadow-xs hover:bg-[#162B1C] transition-colors"
+              className="w-full py-2.5 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold shadow-xs hover:bg-[#162B1C] transition-colors"
             >
               Accéder à ma boutique
             </a>
@@ -572,7 +572,7 @@ export function CreateStoreModal({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all cursor-pointer shadow-xs"
             >
               <span>Suivant</span>
               <ArrowRight className="h-3.5 w-3.5" />

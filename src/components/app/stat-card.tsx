@@ -214,7 +214,7 @@ export function StatCard({
       {/* 1. En-tête : Étiquette de 11 px en majuscules + Icône dans pastille de 28 px */}
       <div className="flex items-center justify-between gap-2 relative z-10 min-w-0">
         <span
-          className="text-[13px] font-semibold text-[#4A5A4F] truncate"
+          className="text-[13px] font-semibold text-[#55555F] truncate"
           title={label}
         >
           {label}

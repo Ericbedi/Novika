@@ -113,7 +113,7 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
 
       <div className="flex gap-2 overflow-x-auto">
         {PERIODS.map((p) => (
-          <button key={p.v} type="button" onClick={() => setPeriod(p.v)} className={`h-10 px-4 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer ${period === p.v ? "bg-[#1F3A26] text-white border-[#1F3A26]" : "bg-white border-black/10 text-[#111111]"}`}>{p.label}</button>
+          <button key={p.v} type="button" onClick={() => setPeriod(p.v)} className={`h-10 px-4 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer ${period === p.v ? "bg-[#0B0B0F] text-white border-[#0B0B0F]" : "bg-white border-black/10 text-[#111111]"}`}>{p.label}</button>
         ))}
       </div>
 
@@ -128,7 +128,7 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
           <Stat title="Taux de livraison (sur confirmées)" value={`${d.deliveryRate} %`} />
           <Stat title="Livrées" value={d.delivered.length} />
           <Stat title="Rejetées / annulées / perdues" value={d.rejected.length} tone={d.rejected.length ? "text-rose-700" : ""} />
-          <div className="col-span-2 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] p-4">
+          <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
             <p className="text-[11px] opacity-80">Chiffre d&apos;affaires livré</p>
             <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(d.revenue)}</p>
           </div>
@@ -144,7 +144,7 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
           <Stat title="Reste à livrer (toutes dates)" value={d.toDeliver} />
           <Stat title="Encaissé chez les clients" value={formatFcfa(d.collected)} />
           <Stat title="Vos frais de livraison" value={formatFcfa(d.fees)} />
-          <div className="col-span-2 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] p-4">
+          <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
             <p className="text-[11px] opacity-80">Net à reverser (encaissé − frais)</p>
             <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(d.net)}</p>
           </div>
@@ -158,7 +158,7 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
             {data.series.map((s) => (
               <div key={s.key} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1">
                 <span className="text-[10px] font-bold tabular-nums text-[#666660]">{s.value || ""}</span>
-                <div className="w-full rounded-t-md bg-[#1F3A26]" style={{ height: `${Math.max(s.value ? 6 : 2, (s.value / max) * 100)}%`, opacity: s.value ? 1 : 0.15 }} />
+                <div className="w-full rounded-t-md bg-[#0B0B0F]" style={{ height: `${Math.max(s.value ? 6 : 2, (s.value / max) * 100)}%`, opacity: s.value ? 1 : 0.15 }} />
               </div>
             ))}
           </div>

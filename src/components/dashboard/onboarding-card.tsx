@@ -130,7 +130,7 @@ export function OnboardingCard({ storeSlug }: OnboardingCardProps) {
       <button
         type="button"
         onClick={() => setDismiss(false)}
-        className="text-[14px] font-medium text-[color:var(--nv-ink-soft)] underline decoration-[#1F3A26]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#1F3A26]"
+        className="text-[14px] font-medium text-[color:var(--nv-ink-soft)] underline decoration-[#0B0B0F]/30 underline-offset-4 transition-colors hover:text-[color:var(--nv-ink)] hover:decoration-[#0B0B0F]"
       >
         Revoir le guide de démarrage ({doneCount} sur {steps.length})
       </button>
@@ -160,7 +160,7 @@ export function OnboardingCard({ storeSlug }: OnboardingCardProps) {
 
       <div className="mt-4 grid grid-cols-4 gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-label="Progression du guide">
         {steps.map((s) => (
-          <span key={s.key} className={`h-1.5 rounded-full ${s.done ? "bg-[#1F3A26]" : "bg-[#1F3A26]/12"}`} />
+          <span key={s.key} className={`h-1.5 rounded-full ${s.done ? "bg-[#0B0B0F]" : "bg-[#0B0B0F]/12"}`} />
         ))}
       </div>
 
@@ -171,7 +171,7 @@ export function OnboardingCard({ storeSlug }: OnboardingCardProps) {
               <span
                 aria-hidden="true"
                 className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                  s.done ? "border-[#1F3A26] bg-[#1F3A26] text-[#FAF8F5]" : "border-[#1F3A26]/30 bg-white"
+                  s.done ? "border-[#0B0B0F] bg-[#0B0B0F] text-[#FAF8F5]" : "border-[#0B0B0F]/30 bg-white"
                 }`}
               >
                 {s.done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -189,8 +189,8 @@ export function OnboardingCard({ storeSlug }: OnboardingCardProps) {
               {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={`inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] px-4 text-[14px] font-semibold transition-[background-color,transform] active:translate-y-px sm:self-center ${
                 s.done
-                  ? "border border-[color:var(--nv-line)] bg-white text-[color:var(--nv-ink)] hover:border-[#1F3A26]/40"
-                  : "bg-[#1F3A26] text-[#FAF8F5] hover:bg-[#17301F]"
+                  ? "border border-[color:var(--nv-line)] bg-white text-[color:var(--nv-ink)] hover:border-[#0B0B0F]/40"
+                  : "bg-[#0B0B0F] text-[#FAF8F5] hover:bg-[#1F1F26]"
               }`}
             >
               {s.actionLabel}

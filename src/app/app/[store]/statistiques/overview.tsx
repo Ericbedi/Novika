@@ -131,7 +131,7 @@ function pageLabel(path: string): string {
 /* Petits composants                                                   */
 /* ------------------------------------------------------------------ */
 
-const INK = "#10261A";
+const INK = "#0B0B0F";
 const num = "tabular-nums font-[family-name:var(--font-jakarta),system-ui,sans-serif] tracking-tight";
 
 /** Évolution par rapport à la période d'avant ; rien n'est affiché si la période d'avant est vide. */
@@ -403,7 +403,7 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
                   onClick={() => setPeriod(p.key)}
                   className={cn(
                     "min-h-[40px] shrink-0 rounded-full px-4 text-[13px] font-bold transition-colors",
-                    period === p.key ? "bg-white text-[#10261A]" : "bg-white/10 text-white/85 hover:bg-white/20"
+                    period === p.key ? "bg-white text-[#0B0B0F]" : "bg-white/10 text-white/85 hover:bg-white/20"
                   )}
                 >
                   {p.label}

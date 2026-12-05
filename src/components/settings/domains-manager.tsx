@@ -205,7 +205,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
     <div className="space-y-6">
       {/* Toast */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2">
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{toastMsg}</span>
         </div>
@@ -237,7 +237,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
             setErrorMsg(null);
             setIsAddModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all shadow-xs shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all shadow-xs shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Ajouter un domaine</span>
@@ -325,7 +325,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                 setIsPrimaryChecked(true);
                 setIsAddModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Connecter un domaine</span>
@@ -354,7 +354,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-sm font-black text-[#111111]">{dom.domain}</span>
                           {dom.isPrimary ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black bg-[#1F3A26] text-white">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black bg-[#0B0B0F] text-white">
                               <Star className="h-3 w-3 fill-current" />
                               Principal
                             </span>
@@ -599,7 +599,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                     <button
                       type="submit"
                       disabled={isSubmitting || !domainInput.trim()}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <>
@@ -662,7 +662,7 @@ export function DomainsManager({ storeSlug, storeName = "Ma Boutique", role = "o
                     <button
                       type="button"
                       onClick={() => setIsAddModalOpen(false)}
-                      className="px-4 py-2 rounded-xl bg-[#1F3A26] text-white text-xs font-bold hover:bg-[#162B1C] transition-all"
+                      className="px-4 py-2 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-[#162B1C] transition-all"
                     >
                       Terminer & Fermer
                     </button>

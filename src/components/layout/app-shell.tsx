@@ -531,7 +531,7 @@ function AppShellInner({
         },
       }}
     >
-      <div className="min-h-screen bg-[#F3EFE6] text-[#111111] flex selection:bg-[#1F3A26] selection:text-[#FAF8F5]">
+      <div className="min-h-screen bg-[#F3EFE6] text-[#111111] flex selection:bg-[#0B0B0F] selection:text-[#FAF8F5]">
         {/* ======================================================== */}
         {/* BOUTON FLOTTANT MOBILE (44px, zéro barre supérieure) */}
         {/* ======================================================== */}
@@ -619,7 +619,7 @@ function AppShellInner({
                     className={cn(
                       "flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors group",
                       pathname.includes("/reglages/boutiques")
-                        ? "bg-[#1F3A26] text-[#FAF8F5]"
+                        ? "bg-[#0B0B0F] text-[#FAF8F5]"
                         : "text-[#111111] hover:bg-black/[0.04]"
                     )}
                     title="Gérer mes boutiques (créer, dupliquer, archiver, supprimer)"
@@ -645,7 +645,7 @@ function AppShellInner({
                       "flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors group",
                       pathname === `${basePath}/reglages` ||
                         (pathname.startsWith(`${basePath}/reglages`) && !pathname.includes("/boutiques"))
-                        ? "bg-[#1F3A26] text-[#FAF8F5]"
+                        ? "bg-[#0B0B0F] text-[#FAF8F5]"
                         : "text-[#111111] hover:bg-black/[0.04]"
                     )}
                     title="Paramètres de la boutique"
@@ -675,7 +675,7 @@ function AppShellInner({
                     className={cn(
                       "p-1.5 rounded-lg transition-colors",
                       pathname.includes("/reglages/boutiques")
-                        ? "bg-[#1F3A26] text-[#FAF8F5]"
+                        ? "bg-[#0B0B0F] text-[#FAF8F5]"
                         : "text-[#666660] hover:text-[#111111] hover:bg-black/[0.04]"
                     )}
                   >
@@ -690,7 +690,7 @@ function AppShellInner({
                       "p-1.5 rounded-lg transition-colors",
                       pathname === `${basePath}/reglages` ||
                         (pathname.startsWith(`${basePath}/reglages`) && !pathname.includes("/boutiques"))
-                        ? "bg-[#1F3A26] text-[#FAF8F5]"
+                        ? "bg-[#0B0B0F] text-[#FAF8F5]"
                         : "text-[#666660] hover:text-[#111111] hover:bg-black/[0.04]"
                     )}
                   >
@@ -819,7 +819,7 @@ function AppShellInner({
                   {/* Switcher de rôle pour tests (propriétaire uniquement) */}
                   {!roleLocked && (
                   <div className="my-1.5 pt-1.5 border-t border-black/[0.08]">
-                    <div className="flex items-center gap-1 px-1 mb-1 text-[11px] font-semibold text-[#4A5A4F]">
+                    <div className="flex items-center gap-1 px-1 mb-1 text-[11px] font-semibold text-[#55555F]">
                       <ShieldCheck className="h-3 w-3 text-[#111111]" />
                       <span>Rôle d'équipe</span>
                     </div>
@@ -832,7 +832,7 @@ function AppShellInner({
                           className={cn(
                             "py-1 text-[9px] font-bold rounded-lg transition-colors text-center border truncate cursor-pointer",
                             activeRole === role
-                              ? "bg-[#1F3A26] text-[#FAF8F5] font-extrabold border-[#111111] shadow-2xs"
+                              ? "bg-[#0B0B0F] text-[#FAF8F5] font-extrabold border-[#111111] shadow-2xs"
                               : "bg-white text-[#555550] border-black/[0.08] hover:border-black/20"
                           )}
                         >
@@ -884,7 +884,7 @@ function AppShellInner({
                 )}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <div className="h-7 w-7 rounded-full bg-[#1F3A26] text-[#FAF8F5] flex items-center justify-center font-bold text-[10px] shadow-2xs shrink-0">
+                  <div className="h-7 w-7 rounded-full bg-[#0B0B0F] text-[#FAF8F5] flex items-center justify-center font-bold text-[10px] shadow-2xs shrink-0">
                     {currentUser.initials}
                   </div>
                   {!isSidebarCollapsed && (
@@ -1056,7 +1056,7 @@ function AppShellInner({
                   type="button"
                   id="btn-create-first-store"
                   onClick={() => router.push("/nouvelle-boutique")}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#1F3A26] hover:bg-[#162B1C] text-[#FAF8F5] text-xs font-bold transition-all shadow-md cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#0B0B0F] hover:bg-[#162B1C] text-[#FAF8F5] text-xs font-bold transition-all shadow-md cursor-pointer active:scale-95"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Créer ma première boutique</span>

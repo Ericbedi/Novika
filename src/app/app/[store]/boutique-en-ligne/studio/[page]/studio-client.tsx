@@ -30,7 +30,7 @@ const SYSTEM_PAGES: Record<string, { label: string; path: string }> = {
   contact: { label: "Contact", path: "/contact" },
 };
 
-const inputCls = "w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-black/[0.12] bg-white focus:outline-none focus:border-[#1F3A26]";
+const inputCls = "w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl border border-black/[0.12] bg-white focus:outline-none focus:border-[#0B0B0F]";
 
 function ImageField({ value, onChange, pick }: { value: string; onChange: (v: string) => void; pick: (cb: (url: string) => void) => void }) {
 return (
@@ -74,7 +74,7 @@ function FieldInput({ f, value, onChange, pick }: { f: Field; value: unknown; on
       {f.kind === "toggle" && (
         <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
           <span className="text-sm font-bold">{f.label}</span>
-          <input type="checkbox" className="h-5 w-5 accent-[#1F3A26]" checked={value !== false} onChange={(e) => onChange(e.target.checked)} />
+          <input type="checkbox" className="h-5 w-5 accent-[#0B0B0F]" checked={value !== false} onChange={(e) => onChange(e.target.checked)} />
         </label>
       )}
       {f.hint && <p className="text-[11px] text-[#888880]">{f.hint}</p>}
@@ -273,7 +273,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
                 const order = g === "content" ? contentOrder(cfg) : [];
                 const idx = order.indexOf(s.id);
                 return (
-                  <div key={s.id} className={`flex items-center gap-1 rounded-xl border ${selected === s.id ? "border-[#1F3A26] bg-[#EEF5EE]" : "border-transparent hover:bg-black/[0.04]"}`}>
+                  <div key={s.id} className={`flex items-center gap-1 rounded-xl border ${selected === s.id ? "border-[#0B0B0F] bg-[#EEF5EE]" : "border-transparent hover:bg-black/[0.04]"}`}>
                     <button type="button" onClick={() => { setSelected(s.id); setTab("settings"); }} className={`flex-1 min-h-[44px] px-3 text-left text-sm font-bold cursor-pointer ${visible ? "" : "opacity-40"}`}>
                       {s.label}
                     </button>
@@ -297,9 +297,9 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
       ) : !isSystem ? (
         <div className="space-y-1">
           <p className="px-2 text-[10px] font-black tracking-widest text-[#888880]">CONTENU DE LA PAGE</p>
-          <button type="button" onClick={() => { setSelected("__page"); setTab("settings"); }} className={`w-full min-h-[44px] px-3 rounded-xl text-left text-sm font-bold cursor-pointer ${selected === "__page" ? "bg-[#EEF5EE] border border-[#1F3A26]" : "hover:bg-black/[0.04]"}`}>Titre et statut</button>
+          <button type="button" onClick={() => { setSelected("__page"); setTab("settings"); }} className={`w-full min-h-[44px] px-3 rounded-xl text-left text-sm font-bold cursor-pointer ${selected === "__page" ? "bg-[#EEF5EE] border border-[#0B0B0F]" : "hover:bg-black/[0.04]"}`}>Titre et statut</button>
           {blocks.map((b, i) => (
-            <div key={b.id} className={`flex items-center gap-1 rounded-xl border ${selected === b.id ? "border-[#1F3A26] bg-[#EEF5EE]" : "border-transparent hover:bg-black/[0.04]"}`}>
+            <div key={b.id} className={`flex items-center gap-1 rounded-xl border ${selected === b.id ? "border-[#0B0B0F] bg-[#EEF5EE]" : "border-transparent hover:bg-black/[0.04]"}`}>
               <button type="button" onClick={() => { setSelected(b.id); setTab("settings"); }} className="flex-1 min-h-[44px] px-3 text-left text-sm font-bold truncate cursor-pointer">
                 {PAGE_BLOCK_LABELS[b.type]}{b.text ? ` — ${b.text.slice(0, 22)}` : ""}
               </button>
@@ -318,7 +318,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
         <div className="space-y-1">
           <p className="px-2 text-[10px] font-black tracking-widest text-[#888880]">APPARENCE</p>
           {([["__appearance", "Couleurs et police"], ["__reviews", "Avis du bandeau"]] as const).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => { setSelected(id); setTab("settings"); }} className={`w-full min-h-[44px] px-3 rounded-xl text-left text-sm font-bold cursor-pointer ${selected === id ? "bg-[#EEF5EE] border border-[#1F3A26]" : "hover:bg-black/[0.04]"}`}>{label}</button>
+            <button key={id} type="button" onClick={() => { setSelected(id); setTab("settings"); }} className={`w-full min-h-[44px] px-3 rounded-xl text-left text-sm font-bold cursor-pointer ${selected === id ? "bg-[#EEF5EE] border border-[#0B0B0F]" : "hover:bg-black/[0.04]"}`}>{label}</button>
           ))}
         </div>
       )}
@@ -351,7 +351,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
             <p className="text-xs font-black text-[#666660]">Police</p>
             <div className="space-y-2">
               {HOME_FONTS.map((f) => (
-                <button key={f} type="button" onClick={() => commit({ ...cfg, typography: { fontFamily: f, headingFont: f } })} className={`w-full rounded-xl border p-3 text-left cursor-pointer ${font === f ? "border-[#1F3A26] bg-[#EEF5EE]" : "border-black/[0.12] bg-white"}`}>
+                <button key={f} type="button" onClick={() => commit({ ...cfg, typography: { fontFamily: f, headingFont: f } })} className={`w-full rounded-xl border p-3 text-left cursor-pointer ${font === f ? "border-[#0B0B0F] bg-[#EEF5EE]" : "border-black/[0.12] bg-white"}`}>
                   <span className="block text-base font-bold" style={{ fontFamily: storefrontFontStack(f) }}>Le confort que vous méritez</span>
                   <span className="block text-[11px] text-[#666660]">{FONT_LABELS[f]}</span>
                 </button>
@@ -419,7 +419,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
           {selDef.canHide && (
             <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
               <span className="text-sm font-bold">Afficher cette section</span>
-              <input type="checkbox" className="h-5 w-5 accent-[#1F3A26]" checked={isSectionVisible(cfg, selDef)} onChange={(e) => commit(setSectionVisible(cfg, selDef, e.target.checked))} />
+              <input type="checkbox" className="h-5 w-5 accent-[#0B0B0F]" checked={isSectionVisible(cfg, selDef)} onChange={(e) => commit(setSectionVisible(cfg, selDef, e.target.checked))} />
             </label>
           )}
           {selDef.fields.map((f) => (
@@ -461,7 +461,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
           </div>
           <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
             <span className="text-sm font-bold">Page publiée</span>
-            <input type="checkbox" className="h-5 w-5 accent-[#1F3A26]" checked={page.published} onChange={(e) => { setPage({ ...page, published: e.target.checked }); setDirty(true); }} />
+            <input type="checkbox" className="h-5 w-5 accent-[#0B0B0F]" checked={page.published} onChange={(e) => { setPage({ ...page, published: e.target.checked }); setDirty(true); }} />
           </label>
           <p className="text-[11px] text-[#888880]">Adresse : /pages/{page.slug}</p>
         </div>
@@ -525,17 +525,17 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
         <Link href={`${base}/pages`} onClick={(e) => { if (dirty && !window.confirm("Quitter sans enregistrer vos modifications ?")) e.preventDefault(); }} className="min-h-[44px] px-2 sm:px-3 inline-flex items-center gap-1.5 text-xs font-bold rounded-lg hover:bg-black/[0.05]">
           <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Retour</span>
         </Link>
-        <span className="hidden md:inline px-2.5 py-1 rounded-full bg-[#1F3A26] text-white text-[11px] font-black">Kelio Studio</span>
+        <span className="hidden md:inline px-2.5 py-1 rounded-full bg-[#0B0B0F] text-white text-[11px] font-black">Kelio Studio</span>
         <span className="px-2.5 py-1 rounded-full bg-black/[0.06] text-[11px] font-bold truncate max-w-[110px] sm:max-w-none">{title}</span>
         <div className="flex-1" />
         <button type="button" aria-label="Annuler" disabled={!past.current.length} onClick={undo} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-black/[0.05] disabled:opacity-25 cursor-pointer"><Undo2 className="h-4 w-4" /></button>
         <button type="button" aria-label="Rétablir" disabled={!future.current.length} onClick={redo} className="h-10 w-10 grid place-items-center rounded-lg hover:bg-black/[0.05] disabled:opacity-25 cursor-pointer"><Redo2 className="h-4 w-4" /></button>
         <div className="hidden lg:flex items-center rounded-lg border border-black/[0.1] overflow-hidden">
           {([["auto", Monitor, "Auto"], ["tablet", Tablet, "Tablette"], ["mobile", Smartphone, "Mobile"]] as const).map(([d, Icon, label]) => (
-            <button key={d} type="button" aria-label={label} title={label} onClick={() => setDevice(d)} className={`h-9 w-10 grid place-items-center cursor-pointer ${device === d ? "bg-[#1F3A26] text-white" : "hover:bg-black/[0.05]"}`}><Icon className="h-4 w-4" /></button>
+            <button key={d} type="button" aria-label={label} title={label} onClick={() => setDevice(d)} className={`h-9 w-10 grid place-items-center cursor-pointer ${device === d ? "bg-[#0B0B0F] text-white" : "hover:bg-black/[0.05]"}`}><Icon className="h-4 w-4" /></button>
           ))}
         </div>
-        <button type="button" disabled={saving || !dirty || !ready} onClick={save} className="min-h-[40px] px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
+        <button type="button" disabled={saving || !dirty || !ready} onClick={save} className="min-h-[40px] px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold disabled:opacity-40 cursor-pointer">
           {saving ? "…" : "Enregistrer"}
         </button>
       </header>
@@ -550,7 +550,7 @@ export function StudioClient({ storeSlug, pageId }: { storeSlug: string; pageId:
       {/* Onglets mobiles */}
       <nav className="lg:hidden h-14 shrink-0 border-t border-black/[0.08] grid grid-cols-3 bg-white">
         {([["sections", "Sections"], ["preview", "Aperçu"], ["settings", "Réglages"]] as const).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`text-xs font-black cursor-pointer ${tab === k ? "text-[#1F3A26] border-t-2 border-[#1F3A26]" : "text-[#666660]"}`}>{l}</button>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`text-xs font-black cursor-pointer ${tab === k ? "text-[#0B0B0F] border-t-2 border-[#0B0B0F]" : "text-[#666660]"}`}>{l}</button>
         ))}
       </nav>
 

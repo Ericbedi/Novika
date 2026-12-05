@@ -48,7 +48,7 @@ export async function sendInvitationEmail(a: { to: string; shopName: string; rol
   const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111">
 <h2 style="margin:0 0 12px">Vous êtes invité(e) à rejoindre ${esc(a.shopName)}</h2>
 <p style="line-height:1.5">${esc(a.invitedBy)} vous invite comme <strong>${esc(role)}</strong>. Cliquez sur le bouton pour créer votre mot de passe et activer votre accès.</p>
-<p style="margin:24px 0"><a href="${esc(a.link)}" style="background:#1F3A26;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Activer mon accès</a></p>
+<p style="margin:24px 0"><a href="${esc(a.link)}" style="background:#0B0B0F;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Activer mon accès</a></p>
 <p style="font-size:12px;color:#666">Ce lien est valable 7 jours et ne fonctionne qu'une fois. Si le bouton ne marche pas, copiez cette adresse :<br>${esc(a.link)}</p></div>`;
   const text = `${a.invitedBy} vous invite à rejoindre ${a.shopName} comme ${role}.\nActivez votre accès (lien valable 7 jours) : ${a.link}`;
   return sendShopEmail({ shopName: a.shopName, to: a.to, subject: `Invitation à rejoindre ${a.shopName}`, html, text });

@@ -9,6 +9,6 @@ export const FONT_LABELS: Record<string, string> = {
 
 export const APPEARANCE_PRESETS = [
   { name: "Élégant", fontFamily: "Playfair Display", primary: "#2B2A26", background: "#FFFFFF" },
-  { name: "Moderne", fontFamily: "Inter", primary: "#1F3A26", background: "#FFFFFF" },
+  { name: "Moderne", fontFamily: "Inter", primary: "#0B0B0F", background: "#FFFFFF" },
   { name: "Chaleureux", fontFamily: "Poppins", primary: "#B45309", background: "#FFFBF5" },
 ];

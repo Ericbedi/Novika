@@ -253,7 +253,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     <div className="space-y-6 pb-20 max-w-6xl mx-auto">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in">
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
@@ -307,7 +307,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               setFormError(null);
               setIsStatusModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors shadow-2xs cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors shadow-2xs cursor-pointer"
           >
             Changer le statut
           </button>
@@ -435,7 +435,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-black/[0.08]">
               {history.map((entry, idx) => (
                 <div key={idx} className="relative">
-                  <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-[#FAF8F5] bg-[#1F3A26]" />
+                  <div className="absolute -left-6 top-1 h-3 w-3 rounded-full border-2 border-[#FAF8F5] bg-[#0B0B0F]" />
                   <div className="bg-white border border-black/[0.06] rounded-xl p-3 shadow-2xs text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge status={entry.status} size="sm" />
@@ -496,7 +496,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               <InitialsAvatar name={order.customerName} size="md" />
               <div>
                 <p className="font-bold text-sm text-[#111111]">{order.customerName}</p>
-                <p className="num text-sm text-[#4A5A4F]">{order.customerPhone}</p>
+                <p className="num text-sm text-[#55555F]">{order.customerPhone}</p>
               </div>
             </div>
 
@@ -741,7 +741,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#1F3A26] text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] shadow-2xs"
+                  className="px-4 py-2 rounded-xl bg-[#0B0B0F] text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] shadow-2xs"
                 >
                   Mettre à jour
                 </button>

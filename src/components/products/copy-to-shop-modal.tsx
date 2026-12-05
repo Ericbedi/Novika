@@ -91,7 +91,7 @@ export function CopyToShopModal({ storeSlug, productIds, productLabel, onClose, 
               type="button"
               onClick={() => setTarget(s.slug)}
               className={`w-full flex items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors ${
-                target === s.slug ? "border-[#1F3A26] bg-[#F3EFE6]" : "border-[#E6E0D4] hover:bg-[#FAF8F5]"
+                target === s.slug ? "border-[#0B0B0F] bg-[#F3EFE6]" : "border-[#E6E0D4] hover:bg-[#FAF8F5]"
               }`}
             >
               <Store className="w-4 h-4 shrink-0 text-[#666660]" />
@@ -99,7 +99,7 @@ export function CopyToShopModal({ storeSlug, productIds, productLabel, onClose, 
                 <span className="block text-sm font-bold text-[#111111] truncate">{s.name}</span>
                 <span className="block text-[11px] text-[#888880] truncate">{s.slug}</span>
               </span>
-              {target === s.slug && <Check className="w-4 h-4 text-[#1F3A26]" />}
+              {target === s.slug && <Check className="w-4 h-4 text-[#0B0B0F]" />}
             </button>
           ))}
         </div>
@@ -114,7 +114,7 @@ export function CopyToShopModal({ storeSlug, productIds, productLabel, onClose, 
             type="button"
             onClick={submit}
             disabled={!target || busy}
-            className="flex-1 rounded-xl bg-[#1F3A26] py-2.5 text-xs font-bold text-white disabled:opacity-40"
+            className="flex-1 rounded-xl bg-[#0B0B0F] py-2.5 text-xs font-bold text-white disabled:opacity-40"
           >
             {busy ? "Copie en cours…" : "Copier"}
           </button>

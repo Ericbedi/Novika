@@ -185,13 +185,13 @@ export function ProductTour({ slides }: { slides: TourSlide[] }) {
               aria-controls={`tour-panel-${s.id}`}
               tabIndex={on ? 0 : -1}
               onClick={() => go(i)}
-              className="group relative flex snap-start flex-col justify-start pb-1 text-left outline-offset-4 focus-visible:outline-[#C8F26B]"
+              className="group relative flex snap-start flex-col justify-start pb-1 text-left outline-offset-4 focus-visible:outline-[#FFB8D2]"
             >
               <span aria-hidden="true" className="relative block h-[3px] w-full overflow-hidden rounded-full bg-[#FAF8F5]/15">
                 {on && (
                   <span
                     key={`${active}-${auto}`}
-                    className={`absolute inset-0 origin-left rounded-full bg-[#C8F26B] ${auto ? "nv-prog" : ""}`}
+                    className={`absolute inset-0 origin-left rounded-full bg-[#FFB8D2] ${auto ? "nv-prog" : ""}`}
                     data-run={running ? "true" : "false"}
                     onAnimationEnd={() => go(active + 1)}
                     style={{ animationDuration: `${DURATION_MS}ms` }}
@@ -221,7 +221,7 @@ export function ProductTour({ slides }: { slides: TourSlide[] }) {
             <button
               type="button"
               onClick={() => setAuto(false)}
-              className="mt-5 inline-flex h-11 items-center rounded-lg border border-[#FAF8F5]/25 px-4 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:border-[#FAF8F5]/60 focus-visible:outline-[#C8F26B]"
+              className="mt-5 inline-flex h-11 items-center rounded-lg border border-[#FAF8F5]/25 px-4 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:border-[#FAF8F5]/60 focus-visible:outline-[#FFB8D2]"
             >
               Arrêter le défilement
             </button>

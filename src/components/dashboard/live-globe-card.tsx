@@ -272,7 +272,7 @@ export function LiveGlobeCard({
               <div
                 role="status"
                 aria-live="polite"
-                className="nv-settle absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F3A26] px-3.5 py-1.5 text-[13px] font-semibold text-[#FAF8F5] shadow-lg"
+                className="nv-settle absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0B0B0F] px-3.5 py-1.5 text-[13px] font-semibold text-[#FAF8F5] shadow-lg"
               >
                 <span className="num">
                   Nouvelle commande, {recentPulses[0].country}, {recentPulses[0].amount.toLocaleString("fr-FR")} {recentPulses[0].currency}
@@ -305,7 +305,7 @@ export function LiveGlobeCard({
                   Commandes aujourd'hui
                 </p>
                 <p className="num text-lg font-bold text-[#111111] mt-0.5">{todayOrders}</p>
-                <p className="num text-[13px] font-semibold text-[#1F3A26]">
+                <p className="num text-[13px] font-semibold text-[#0B0B0F]">
                   {todaySales.toLocaleString("fr-FR")} {currency}
                 </p>
               </div>
@@ -342,7 +342,7 @@ export function LiveGlobeCard({
                     <div className="w-full h-1.5 rounded-full bg-black/[0.06] overflow-hidden">
                       <div
                         style={{ width: `${Math.min(100, country.percent * 2)}%` }}
-                        className="h-full rounded-full bg-[#1F3A26]"
+                        className="h-full rounded-full bg-[#0B0B0F]"
                       />
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export function LiveGlobeCard({
             <Link
               href={`/app/${storeSlug}/stats/live`}
               id="btn-open-live-view"
-              className="w-full inline-flex h-11 items-center justify-center rounded-xl bg-[#1F3A26] px-4 text-sm font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px"
+              className="w-full inline-flex h-11 items-center justify-center rounded-xl bg-[#0B0B0F] px-4 text-sm font-semibold text-[#FAF8F5] transition-colors hover:bg-[#1F1F26] active:translate-y-px"
             >
               <span>Ouvrir la vue en direct</span>
             </Link>

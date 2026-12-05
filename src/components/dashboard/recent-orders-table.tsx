@@ -43,7 +43,7 @@ export function RecentOrdersTable({
             <p className="font-semibold text-xs text-[#111111]">
               {order.customerName}
             </p>
-            <p className="num text-xs text-[#4A5A4F]">
+            <p className="num text-xs text-[#55555F]">
               {order.customerPhone}
             </p>
           </div>
@@ -194,7 +194,7 @@ export function RecentOrdersTable({
         </div>
         <Link
           href={`/app/${storeSlug}/commandes/${order.orderNumber}`}
-          className="h-11 min-h-[44px] px-3.5 rounded-lg border border-black/[0.08] bg-[#1F3A26] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors"
+          className="h-11 min-h-[44px] px-3.5 rounded-lg border border-black/[0.08] bg-[#0B0B0F] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors"
         >
           Détail
         </Link>

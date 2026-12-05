@@ -374,7 +374,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           <InitialsAvatar name={order.customerName} size="sm" />
           <div className="min-w-0">
             <p className="font-bold text-xs text-[#111111] truncate">{order.customerName}</p>
-            <p className="num text-xs text-[#4A5A4F]">{order.customerPhone}</p>
+            <p className="num text-xs text-[#55555F]">{order.customerPhone}</p>
           </div>
         </div>
       ),
@@ -585,7 +585,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
         </div>
         <Link
           href={`/app/${storeSlug}/commandes/${order.orderNumber}`}
-          className="h-11 min-h-[44px] px-3.5 rounded-xl border border-black/[0.08] bg-[#1F3A26] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors shrink-0"
+          className="h-11 min-h-[44px] px-3.5 rounded-xl border border-black/[0.08] bg-[#0B0B0F] flex items-center justify-center text-xs font-bold text-[#FAF8F5] hover:bg-[#162B1C] transition-colors shrink-0"
         >
           Détail
         </Link>
@@ -597,7 +597,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     <div className="space-y-6 pb-16">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-3">
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-3">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
@@ -609,7 +609,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           title="Commandes"
           description="Confirmez les commandes, assignez les livreurs et suivez les livraisons."
           badge={
-            <span className="num hidden sm:inline-flex items-center rounded-full border border-[color:var(--nv-line)] bg-white px-3 py-1 text-sm font-semibold text-[#10261A]">
+            <span className="num hidden sm:inline-flex items-center rounded-full border border-[color:var(--nv-line)] bg-white px-3 py-1 text-sm font-semibold text-[#0B0B0F]">
               {counts.all} commande{counts.all > 1 ? "s" : ""}
             </span>
           }
@@ -618,29 +618,29 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               <Link
                 href={`/app/${storeSlug}/commandes/recus`}
                 id="btn-goto-receipts"
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/40 cursor-pointer"
               >
-                <ReceiptIcon className="h-4 w-4 text-[#1F3A26]" />
+                <ReceiptIcon className="h-4 w-4 text-[#0B0B0F]" />
                 <span>Reçus</span>
               </Link>
               <Link
                 href={`/app/${storeSlug}/commandes/point-du-jour`}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/40 cursor-pointer"
               >
-                <CalendarDays className="h-4 w-4 text-[#1F3A26]" />
+                <CalendarDays className="h-4 w-4 text-[#0B0B0F]" />
                 <span>Point du jour</span>
               </Link>
-              <Link href={`/app/${storeSlug}/commandes/statistiques`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer">
+              <Link href={`/app/${storeSlug}/commandes/statistiques`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/40 cursor-pointer">
                 <span>Statistiques</span>
               </Link>
-              <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer">
+              <Link href={`/app/${storeSlug}/commandes/equipe`} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/40 cursor-pointer">
                 <span>Équipe</span>
               </Link>
               {activeRole !== "closer" && activeRole !== "rider" && activeRole !== "agency" && (
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/40 cursor-pointer"
+                  className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[color:var(--nv-line)] bg-white px-3.5 text-[14px] font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/40 cursor-pointer"
                 >
                   <Download className="h-4 w-4" />
                   <span>Exporter</span>
@@ -651,7 +651,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               <>
               <Link
                 href={`/app/${storeSlug}/commandes/nouvelle`}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] bg-[#1F3A26] px-4 text-[14px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px cursor-pointer"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] bg-[#0B0B0F] px-4 text-[14px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#1F1F26] active:translate-y-px cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Nouvelle commande</span>
@@ -687,12 +687,12 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                 className={cn(
                   "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-[14px] font-semibold transition-colors",
                   isActive
-                    ? "border-[#1F3A26] bg-[#1F3A26] text-[#FAF8F5]"
-                    : "border-[color:var(--nv-line)] bg-white text-[#4A5A4F] hover:border-[#1F3A26]/40 hover:text-[#10261A]"
+                    ? "border-[#0B0B0F] bg-[#0B0B0F] text-[#FAF8F5]"
+                    : "border-[color:var(--nv-line)] bg-white text-[#55555F] hover:border-[#0B0B0F]/40 hover:text-[#0B0B0F]"
                 )}
               >
                 <span>{tab.label}</span>
-                <span className={cn("num rounded-full px-2 text-[13px]", isActive ? "bg-[#FAF8F5]/15 text-[#FAF8F5]" : "bg-[#1F3A26]/[0.07] text-[#10261A]")}>
+                <span className={cn("num rounded-full px-2 text-[13px]", isActive ? "bg-[#FAF8F5]/15 text-[#FAF8F5]" : "bg-[#0B0B0F]/[0.07] text-[#0B0B0F]")}>
                   {tab.count}
                 </span>
               </button>
@@ -749,7 +749,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               className={cn(
                 "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap",
                 showFilters || hasActiveFilters
-                  ? "bg-[#1F3A26] text-[#FAF8F5] border-[#111111]"
+                  ? "bg-[#0B0B0F] text-[#FAF8F5] border-[#111111]"
                   : "bg-white text-[#111111] border-black/[0.08] hover:bg-[#F3EFE6]"
               )}
             >
@@ -808,7 +808,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
                         className={cn(
                           "px-2 py-0.5 rounded-lg text-[10px] font-medium border transition-colors",
                           selectedPreset === p.id
-                            ? "bg-[#1F3A26] text-[#FAF8F5] border-[#111111]"
+                            ? "bg-[#0B0B0F] text-[#FAF8F5] border-[#111111]"
                             : "bg-white text-[#555550] border-black/[0.08] hover:bg-black/5"
                         )}
                       >
@@ -879,7 +879,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-bold text-[#666660]">Filtres appliqués :</span>
                 {activePeriodLabel && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#1F3A26] text-[#FAF8F5]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#0B0B0F] text-[#FAF8F5]">
                     <Calendar className="h-3 w-3 text-emerald-400" />
                     <span>Période : {activePeriodLabel}</span>
                     <button

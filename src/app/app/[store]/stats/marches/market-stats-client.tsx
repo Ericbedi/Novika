@@ -75,10 +75,10 @@ export function MarketStatsClient({ storeSlug }: { storeSlug: string }) {
           Les chiffres n&apos;ont pas pu être chargés. Rechargez la page dans un instant.
         </p>
       )}
-      {!failed && !orders && <p className="text-[15px] text-[#4A5A4F]">Chargement…</p>}
+      {!failed && !orders && <p className="text-[15px] text-[#55555F]">Chargement…</p>}
 
       {orders && markets.length === 0 && (
-        <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#4A5A4F]">
+        <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#55555F]">
           Aucune commande pour l&apos;instant. Les pays apparaissent dès la première commande.
         </p>
       )}
@@ -87,7 +87,7 @@ export function MarketStatsClient({ storeSlug }: { storeSlug: string }) {
         <div className="overflow-x-auto rounded-xl border border-[var(--nv-line)] bg-white">
           <table className="w-full min-w-[640px] text-left text-[15px]">
             <thead>
-              <tr className="border-b border-[var(--nv-line)] text-sm text-[#4A5A4F]">
+              <tr className="border-b border-[var(--nv-line)] text-sm text-[#55555F]">
                 <th scope="col" className="px-4 py-3 font-semibold">Pays</th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">Reçues</th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">Livrées</th>
@@ -99,7 +99,7 @@ export function MarketStatsClient({ storeSlug }: { storeSlug: string }) {
             <tbody className="divide-y divide-[var(--nv-line)]">
               {markets.map((m) => (
                 <tr key={m.code}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-[#10261A]">{m.name}</th>
+                  <th scope="row" className="px-4 py-3 font-semibold text-[#0B0B0F]">{m.name}</th>
                   <td className="num px-4 py-3 text-right">{m.received}</td>
                   <td className="num px-4 py-3 text-right">{m.delivered}</td>
                   <td className="num px-4 py-3 text-right">{m.lost}</td>
@@ -113,7 +113,7 @@ export function MarketStatsClient({ storeSlug }: { storeSlug: string }) {
           </table>
         </div>
       )}
-      <p className="max-w-xl text-sm text-[#4A5A4F]">
+      <p className="max-w-xl text-sm text-[#55555F]">
         Les « perdues » sont les commandes échouées, retournées, rejetées, annulées ou en double. Les commandes encore en cours ne sont comptées que dans « Reçues ».
       </p>
     </div>

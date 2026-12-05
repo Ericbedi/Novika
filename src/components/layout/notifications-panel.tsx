@@ -195,7 +195,7 @@ export function NotificationsPanel({
 
           return (
             <div key={cat.type} className="space-y-1.5">
-              <span className="text-[12px] font-semibold text-[#4A5A4F] block px-1">
+              <span className="text-[12px] font-semibold text-[#55555F] block px-1">
                 {cat.label}
               </span>
               <div className="space-y-1">

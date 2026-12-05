@@ -205,7 +205,7 @@ export function DescriptionComparisonModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#1F3A26] hover:bg-[#162B1C] text-white text-xs font-black shadow-xs transition-colors"
+              className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#0B0B0F] hover:bg-[#162B1C] text-white text-xs font-black shadow-xs transition-colors"
             >
               Fermer
             </button>

@@ -230,7 +230,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Commandes */}
               {matchedOrders.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#55555F] flex items-center gap-1.5">
                     <ShoppingBag className="h-3 w-3 text-[#C2410C]" />
                     <span>Commandes</span>
                   </div>
@@ -246,7 +246,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
                           className={cn(
                             "w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                             isHighlighted
-                              ? "bg-[#1F3A26] text-[#FAF8F5]"
+                              ? "bg-[#0B0B0F] text-[#FAF8F5]"
                               : "hover:bg-black/[0.04] text-[#222220]"
                           )}
                         >
@@ -277,7 +277,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Clients */}
               {matchedCustomers.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#55555F] flex items-center gap-1.5">
                     <User className="h-3 w-3 text-blue-600" />
                     <span>Clients</span>
                   </div>
@@ -293,7 +293,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
                           className={cn(
                             "w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                             isHighlighted
-                              ? "bg-[#1F3A26] text-[#FAF8F5]"
+                              ? "bg-[#0B0B0F] text-[#FAF8F5]"
                               : "hover:bg-black/[0.04] text-[#222220]"
                           )}
                         >
@@ -324,7 +324,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
               {/* Groupe Produits */}
               {matchedProducts.length > 0 && (
                 <div>
-                  <div className="px-3 py-1 text-[12px] font-semibold text-[#4A5A4F] flex items-center gap-1.5">
+                  <div className="px-3 py-1 text-[12px] font-semibold text-[#55555F] flex items-center gap-1.5">
                     <Package className="h-3 w-3 text-emerald-600" />
                     <span>Produits</span>
                   </div>
@@ -340,7 +340,7 @@ export function CommandPalette({ isOpen, onClose, basePath }: CommandPaletteProp
                           className={cn(
                             "w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                             isHighlighted
-                              ? "bg-[#1F3A26] text-[#FAF8F5]"
+                              ? "bg-[#0B0B0F] text-[#FAF8F5]"
                               : "hover:bg-black/[0.04] text-[#222220]"
                           )}
                         >

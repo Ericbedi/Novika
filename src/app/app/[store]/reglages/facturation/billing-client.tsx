@@ -67,31 +67,31 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
       />
 
       <section aria-labelledby="usage-title" className="space-y-4">
-        <h2 id="usage-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+        <h2 id="usage-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
           Ce mois-ci, en {monthLabel}
         </h2>
 
         {failed && (
-          <p className="rounded-xl border border-[var(--nv-line)] bg-white p-4 text-[15px] text-[#4A5A4F]">
+          <p className="rounded-xl border border-[var(--nv-line)] bg-white p-4 text-[15px] text-[#55555F]">
             Les chiffres n&apos;ont pas pu être chargés. Rechargez la page dans un instant.
           </p>
         )}
 
-        {!failed && !figures && <p className="text-[15px] text-[#4A5A4F]">Chargement…</p>}
+        {!failed && !figures && <p className="text-[15px] text-[#55555F]">Chargement…</p>}
 
         {figures && (
           <dl className="grid gap-px overflow-hidden rounded-xl border border-[var(--nv-line)] bg-[var(--nv-line)] sm:grid-cols-3">
             <div className="bg-white p-5">
-              <dt className="text-sm text-[#4A5A4F]">Commandes reçues</dt>
-              <dd className="num mt-1 text-3xl font-bold text-[#10261A]">{figures.received}</dd>
+              <dt className="text-sm text-[#55555F]">Commandes reçues</dt>
+              <dd className="num mt-1 text-3xl font-bold text-[#0B0B0F]">{figures.received}</dd>
             </div>
             <div className="bg-white p-5">
-              <dt className="text-sm text-[#4A5A4F]">Commandes livrées</dt>
-              <dd className="num mt-1 text-3xl font-bold text-[#10261A]">{figures.delivered}</dd>
+              <dt className="text-sm text-[#55555F]">Commandes livrées</dt>
+              <dd className="num mt-1 text-3xl font-bold text-[#0B0B0F]">{figures.delivered}</dd>
             </div>
             <div className="bg-white p-5">
-              <dt className="text-sm text-[#4A5A4F]">Valeur livrée</dt>
-              <dd className="mt-1 text-3xl font-bold text-[#10261A]">
+              <dt className="text-sm text-[#55555F]">Valeur livrée</dt>
+              <dd className="mt-1 text-3xl font-bold text-[#0B0B0F]">
                 <Money value={figures.deliveredValue} currency={figures.currency} />
               </dd>
             </div>
@@ -100,15 +100,15 @@ export function BillingClient({ storeSlug }: BillingClientProps) {
       </section>
 
       <section aria-labelledby="plan-title" className="space-y-3 border-t border-[var(--nv-line)] pt-8">
-        <h2 id="plan-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+        <h2 id="plan-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
           Votre formule et vos tarifs
         </h2>
-        <p className="max-w-xl text-[15px] leading-relaxed text-[#4A5A4F]">
+        <p className="max-w-xl text-[15px] leading-relaxed text-[#55555F]">
           Les conditions de votre compte vous sont communiquées directement. Pour connaître le tarif appliqué, régler une facture ou changer de formule, écrivez-nous.
         </p>
         <a
           href={`mailto:${brandConfig.contact.contactEmail}`}
-          className="inline-flex h-11 items-center rounded-xl bg-[#1F3A26] px-5 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px"
+          className="inline-flex h-11 items-center rounded-xl bg-[#0B0B0F] px-5 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#1F1F26] active:translate-y-px"
         >
           Écrire à {brandConfig.name}
         </a>

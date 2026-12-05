@@ -18,9 +18,9 @@ export const brandConfig = {
     whatsapp: "+228 90 00 00 00",
   },
   colors: {
-    navy900: "#1F3A26",    // Vert forêt (Fonds, thème)
-    brandOrange: "#C8F26B", // Vert citron (accent, graphiques, icônes)
-    brand600: "#1F3A26",    // Vert forêt (Boutons, contraste garanti avec texte blanc)
+    navy900: "#0B0B0F",    // Vert forêt (Fonds, thème)
+    brandOrange: "#FFB8D2", // Vert citron (accent, graphiques, icônes)
+    brand600: "#0B0B0F",    // Vert forêt (Boutons, contraste garanti avec texte blanc)
     teal300: "#4DB8B8",     // Turquoise clair (Uniquement sur fond sombre)
     teal700: "#007A7A",     // Turquoise foncé (Uniquement sur fond clair)
     gold: "#F3B61F"         // Or (Célébrations, badges)

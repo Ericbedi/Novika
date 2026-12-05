@@ -17,7 +17,7 @@ function InstallInner() {
       <button
         type="button"
         onClick={() => void promptInstall()}
-        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[color:var(--nv-line)] bg-white px-3.5 text-[13px] font-semibold text-[color:var(--nv-ink)] transition-colors hover:border-[#1F3A26]/40 active:translate-y-px"
+        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[color:var(--nv-line)] bg-white px-3.5 text-[13px] font-semibold text-[color:var(--nv-ink)] transition-colors hover:border-[#0B0B0F]/40 active:translate-y-px"
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         Installer

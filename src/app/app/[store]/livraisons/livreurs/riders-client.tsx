@@ -139,7 +139,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
         <button
           type="button"
           onClick={() => setDraft({ ...EMPTY })}
-          className="h-10 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Ajouter
         </button>
@@ -190,7 +190,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
             <button type="button" onClick={() => setDraft(null)} className="h-10 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold cursor-pointer">
               Annuler
             </button>
-            <button type="submit" disabled={busy} className="h-10 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+            <button type="submit" disabled={busy} className="h-10 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
               {busy ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
@@ -241,7 +241,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
               </div>
               <div className="mt-3 rounded-xl bg-[#FAF8F5] px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                 <span className="text-[#555550]">CA : <b className="text-[#111111] text-sm">{formatFcfa(r.revenue || 0)}</b> <span className="text-[#888880]">({r.delivered_count} × {formatFcfa(r.default_fee)})</span></span>
-                <span className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#1F3A26]">
+                <span className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#0B0B0F]">
                   <Boxes className="w-3.5 h-3.5" /> Stock chez lui : {r.stock_units || 0}
                 </span>
               </div>
@@ -340,7 +340,7 @@ function RiderStockPanel({ storeSlug, rider, canEdit, products, lines, moves, on
             ))}
           </select>
           <input className={`${field} w-full sm:w-24`} value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Quantité" />
-          <button type="submit" disabled={busy} className="h-11 px-4 rounded-xl bg-[#1F3A26] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+          <button type="submit" disabled={busy} className="h-11 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
             {busy ? "Enregistrement…" : "Enregistrer"}
           </button>
         </form>
@@ -348,7 +348,7 @@ function RiderStockPanel({ storeSlug, rider, canEdit, products, lines, moves, on
       {canEdit && products.every((p) => p.warehouse <= 0) && (
         <p className="text-xs text-[#666660] rounded-lg bg-white border border-black/[0.06] px-3 py-2">
           Aucun produit n'est disponible à l'entrepôt pour l'instant. Ajoutez du stock dans la page{" "}
-          <a href={`/app/${storeSlug}/stock`} className="font-semibold text-[#1F3A26] underline">Stock</a>, puis attribuez-le ici.
+          <a href={`/app/${storeSlug}/stock`} className="font-semibold text-[#0B0B0F] underline">Stock</a>, puis attribuez-le ici.
         </p>
       )}
       {canEdit && chosen && <p className="text-[11px] text-[#666660]">Disponible à l'entrepôt : {chosen.warehouse} sur {chosen.total} au total.</p>}

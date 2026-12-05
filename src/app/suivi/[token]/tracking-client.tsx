@@ -69,16 +69,16 @@ export function TrackingClient({ token, initial }: { token: string; initial: Tra
 
   const lang = view?.lang ?? "fr";
   const t = UI[lang];
-  const primary = view?.color || "#1F3A26";
+  const primary = view?.color || "#0B0B0F";
   const style = { ["--sf-primary" as string]: primary } as React.CSSProperties;
 
   if (!view) {
     return (
-      <main style={style} className="min-h-screen bg-[#FAF8F5] text-[#10261A] flex items-center justify-center px-4">
+      <main style={style} className="min-h-screen bg-[#FAF8F5] text-[#0B0B0F] flex items-center justify-center px-4">
         <div className="max-w-sm text-center">
-          <SearchX className="mx-auto mb-4 h-10 w-10 text-[#4A5A4F]" aria-hidden />
+          <SearchX className="mx-auto mb-4 h-10 w-10 text-[#55555F]" aria-hidden />
           <h1 className="text-xl font-extrabold">{UI.fr.notFoundTitle}</h1>
-          <p className="mt-2 text-sm text-[#4A5A4F]">{UI.fr.notFoundText}</p>
+          <p className="mt-2 text-sm text-[#55555F]">{UI.fr.notFoundText}</p>
         </div>
       </main>
     );
@@ -89,43 +89,43 @@ export function TrackingClient({ token, initial }: { token: string; initial: Tra
     tone === "alert" ? "bg-amber-100 text-amber-900" : tone === "done" ? "bg-[var(--sf-primary)] text-white" : "bg-[var(--sf-primary)]/10 text-[var(--sf-primary)]";
 
   return (
-    <main style={style} className="min-h-screen bg-[#FAF8F5] text-[#10261A]">
+    <main style={style} className="min-h-screen bg-[#FAF8F5] text-[#0B0B0F]">
       <div className="mx-auto max-w-lg px-4 py-8 sm:py-12">
         <p className="text-sm font-bold text-[var(--sf-primary)]">{view.shopName}</p>
 
-        <section className="mt-4 rounded-2xl border border-[#10261A]/10 bg-white p-5 shadow-sm">
-          <p className="text-sm text-[#4A5A4F]">
-            {view.firstName ? `${t.hello} ${view.firstName}` : t.hello}, {t.order.toLowerCase()} <span className="num font-semibold text-[#10261A]">{view.orderNumber}</span>
+        <section className="mt-4 rounded-2xl border border-[#0B0B0F]/10 bg-white p-5 shadow-sm">
+          <p className="text-sm text-[#55555F]">
+            {view.firstName ? `${t.hello} ${view.firstName}` : t.hello}, {t.order.toLowerCase()} <span className="num font-semibold text-[#0B0B0F]">{view.orderNumber}</span>
           </p>
           <h1 className="mt-2 text-2xl font-extrabold leading-tight">{view.headline}</h1>
           <p className={`mt-3 inline-block rounded-lg px-3 py-2 text-sm font-medium ${badge}`}>{view.detail}</p>
           {view.city && (
-            <p className="mt-3 text-sm text-[#4A5A4F]">
+            <p className="mt-3 text-sm text-[#55555F]">
               {t.delivery} {view.city}
             </p>
           )}
         </section>
 
-        <section className="mt-4 rounded-2xl border border-[#10261A]/10 bg-white p-5" aria-label="Suivi">
+        <section className="mt-4 rounded-2xl border border-[#0B0B0F]/10 bg-white p-5" aria-label="Suivi">
           <ol className="relative">
             {view.steps.map((s, i) => {
               const last = i === view.steps.length - 1;
               return (
                 <li key={s.key} className="relative flex gap-4 pb-6 last:pb-0" aria-current={s.current ? "step" : undefined}>
                   {!last && (
-                    <span aria-hidden className={`absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 ${s.done ? "bg-[var(--sf-primary)]" : "bg-[#10261A]/10"}`} />
+                    <span aria-hidden className={`absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 ${s.done ? "bg-[var(--sf-primary)]" : "bg-[#0B0B0F]/10"}`} />
                   )}
                   <span
                     className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
-                      s.done ? "border-[var(--sf-primary)] bg-[var(--sf-primary)] text-white" : s.current ? "border-[var(--sf-primary)] bg-white" : "border-[#10261A]/15 bg-white"
+                      s.done ? "border-[var(--sf-primary)] bg-[var(--sf-primary)] text-white" : s.current ? "border-[var(--sf-primary)] bg-white" : "border-[#0B0B0F]/15 bg-white"
                     }`}
                   >
                     {s.done ? <Check className="h-4 w-4" aria-hidden /> : s.current ? <span className="h-2.5 w-2.5 rounded-full bg-[var(--sf-primary)]" /> : null}
                   </span>
                   <div className="min-w-0 pt-0.5">
-                    <p className={`text-sm ${s.done || s.current ? "font-bold" : "text-[#4A5A4F]"}`}>{s.label}</p>
+                    <p className={`text-sm ${s.done || s.current ? "font-bold" : "text-[#55555F]"}`}>{s.label}</p>
                     {s.at && (s.done || s.current) && (
-                      <p className="num text-xs text-[#4A5A4F]" suppressHydrationWarning>
+                      <p className="num text-xs text-[#55555F]" suppressHydrationWarning>
                         {fmt(s.at, lang)}
                       </p>
                     )}
@@ -137,13 +137,13 @@ export function TrackingClient({ token, initial }: { token: string; initial: Tra
         </section>
 
         {view.items.length > 0 && (
-          <section className="mt-4 rounded-2xl border border-[#10261A]/10 bg-white p-5">
+          <section className="mt-4 rounded-2xl border border-[#0B0B0F]/10 bg-white p-5">
             <h2 className="text-sm font-bold">{t.items}</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {view.items.map((it, i) => (
                 <li key={i} className="flex justify-between gap-3">
                   <span className="min-w-0 break-words">{it.name}</span>
-                  <span className="num shrink-0 text-[#4A5A4F]">× {it.quantity}</span>
+                  <span className="num shrink-0 text-[#55555F]">× {it.quantity}</span>
                 </li>
               ))}
             </ul>
@@ -151,8 +151,8 @@ export function TrackingClient({ token, initial }: { token: string; initial: Tra
         )}
 
         {view.whatsapp && (
-          <section className="mt-4 rounded-2xl border border-[#10261A]/10 bg-white p-5">
-            <p className="text-sm text-[#4A5A4F]">{t.help}</p>
+          <section className="mt-4 rounded-2xl border border-[#0B0B0F]/10 bg-white p-5">
+            <p className="text-sm text-[#55555F]">{t.help}</p>
             <a
               href={`https://wa.me/${view.whatsapp}`}
               target="_blank"
@@ -165,7 +165,7 @@ export function TrackingClient({ token, initial }: { token: string; initial: Tra
           </section>
         )}
 
-        <div className="mt-5 flex items-center justify-between text-xs text-[#4A5A4F]">
+        <div className="mt-5 flex items-center justify-between text-xs text-[#55555F]">
           <span className="num" suppressHydrationWarning>
             {t.updated} {fmt(view.updatedAt, lang)}
           </span>

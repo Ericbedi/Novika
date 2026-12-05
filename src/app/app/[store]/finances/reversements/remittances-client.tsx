@@ -26,7 +26,7 @@ interface HistoryRow {
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const field =
-  "h-11 w-full rounded-xl border border-[var(--nv-line)] bg-white px-3 text-[15px] text-[#10261A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]";
+  "h-11 w-full rounded-xl border border-[var(--nv-line)] bg-white px-3 text-[15px] text-[#0B0B0F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]";
 
 export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
   const { activeRole } = useApp();
@@ -99,10 +99,10 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
         </p>
       )}
 
-      {!riders && !error && <p className="text-[15px] text-[#4A5A4F]">Chargement…</p>}
+      {!riders && !error && <p className="text-[15px] text-[#55555F]">Chargement…</p>}
 
       {riders && riders.length === 0 && (
-        <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#4A5A4F]">
+        <p className="rounded-xl border border-[var(--nv-line)] bg-white p-5 text-[15px] text-[#55555F]">
           {isAgency ? "Aucun livreur ne vous est encore rattaché. La direction de la boutique les associe à votre agence." : "Aucun livreur pour cette boutique. Ajoutez vos livreurs dans l&apos;équipe, puis assignez-leur des commandes."}
         </p>
       )}
@@ -110,27 +110,27 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
       {riders && riders.length > 0 && (
         <>
           <section aria-labelledby="due-title" className="space-y-3">
-            <h2 id="due-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+            <h2 id="due-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
               Ce que chacun doit remettre
             </h2>
             <ul className="divide-y divide-[var(--nv-line)] overflow-hidden rounded-xl border border-[var(--nv-line)] bg-white">
               {riders.map((r) => (
                 <li key={r.id} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#10261A]">{r.name}</p>
-                    <p className="num mt-0.5 text-sm text-[#4A5A4F]">
+                    <p className="font-semibold text-[#0B0B0F]">{r.name}</p>
+                    <p className="num mt-0.5 text-sm text-[#55555F]">
                       {r.delivered_count} livraison{r.delivered_count > 1 ? "s" : ""} · encaissé <Money value={r.collected} /> · frais{" "}
                       <Money value={r.fees} /> · déjà remis <Money value={r.remitted} />
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <p className={`text-lg font-bold ${r.balance > 0 ? "text-[#10261A]" : "text-[#4A5A4F]"}`}>
+                    <p className={`text-lg font-bold ${r.balance > 0 ? "text-[#0B0B0F]" : "text-[#55555F]"}`}>
                       <Money value={r.balance} />
                     </p>
                     <button
                         type="button"
                         onClick={() => pick(r)}
-                        className="h-10 cursor-pointer rounded-lg border border-[#1F3A26]/25 bg-white px-3 text-sm font-semibold text-[#10261A] transition-colors hover:border-[#1F3A26]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
+                        className="h-10 cursor-pointer rounded-lg border border-[#0B0B0F]/25 bg-white px-3 text-sm font-semibold text-[#0B0B0F] transition-colors hover:border-[#0B0B0F]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]"
                       >
                         Enregistrer une remise
                       </button>
@@ -141,11 +141,11 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
           </section>
 
           <section aria-labelledby="add-title" className="space-y-3">
-            <h2 id="add-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+            <h2 id="add-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
               Enregistrer une remise
             </h2>
             <form onSubmit={save} className="grid gap-3 rounded-xl border border-[var(--nv-line)] bg-white p-4 sm:grid-cols-2">
-              <label className="text-sm font-semibold text-[#10261A]">
+              <label className="text-sm font-semibold text-[#0B0B0F]">
                 Livreur
                 <select required value={riderId} onChange={(e) => setRiderId(e.target.value)} className={`${field} mt-1 font-normal`}>
                   <option value="">Choisir…</option>
@@ -156,15 +156,15 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-[#10261A]">
+              <label className="text-sm font-semibold text-[#0B0B0F]">
                 Montant remis
                 <input required inputMode="numeric" pattern="[0-9]*" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className={`${field} num mt-1 font-normal`} />
               </label>
-              <label className="text-sm font-semibold text-[#10261A]">
+              <label className="text-sm font-semibold text-[#0B0B0F]">
                 Date
                 <input type="date" required value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className={`${field} mt-1 font-normal`} />
               </label>
-              <label className="text-sm font-semibold text-[#10261A]">
+              <label className="text-sm font-semibold text-[#0B0B0F]">
                 Note (facultatif)
                 <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={`${field} mt-1 font-normal`} />
               </label>
@@ -172,7 +172,7 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
                 <button
                   type="submit"
                   disabled={busy || !riderId || !amount}
-                  className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#1F3A26] px-6 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#17301F] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F3A26]"
+                  className="inline-flex h-11 cursor-pointer items-center rounded-xl bg-[#0B0B0F] px-6 text-[15px] font-semibold text-[#FAF8F5] transition-colors hover:bg-[#1F1F26] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0B0F]"
                 >
                   {busy ? "Enregistrement…" : "Enregistrer"}
                 </button>
@@ -181,20 +181,20 @@ export function RemittancesClient({ storeSlug }: { storeSlug: string }) {
           </section>
 
           <section aria-labelledby="hist-title" className="space-y-3">
-            <h2 id="hist-title" className="text-lg font-bold tracking-[-0.01em] text-[#10261A]">
+            <h2 id="hist-title" className="text-lg font-bold tracking-[-0.01em] text-[#0B0B0F]">
               Historique des remises
             </h2>
             {history.length === 0 ? (
-              <p className="text-[15px] text-[#4A5A4F]">Aucune remise enregistrée pour l&apos;instant.</p>
+              <p className="text-[15px] text-[#55555F]">Aucune remise enregistrée pour l&apos;instant.</p>
             ) : (
               <ul className="divide-y divide-[var(--nv-line)] overflow-hidden rounded-xl border border-[var(--nv-line)] bg-white">
                 {history.map((h) => (
                   <li key={h.id} className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#10261A]">
-                        {h.rider_name} <span className="font-normal text-[#4A5A4F]">a remis</span> <Money value={h.amount} />
+                      <p className="font-semibold text-[#0B0B0F]">
+                        {h.rider_name} <span className="font-normal text-[#55555F]">a remis</span> <Money value={h.amount} />
                       </p>
-                      <p className="num text-sm text-[#4A5A4F]">
+                      <p className="num text-sm text-[#55555F]">
                         {new Date(h.paid_on).toLocaleDateString("fr-FR")}
                         {h.note ? `, ${h.note}` : ""}
                       </p>

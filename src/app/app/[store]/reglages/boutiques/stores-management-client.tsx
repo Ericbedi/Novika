@@ -121,7 +121,7 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
           <div className="pt-2">
             <Link
               href={`/app/${storeSlug}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors"
             >
               <span>Retour au tableau de bord</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
       {successMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#1F3A26] text-[#FAF8F5] text-xs font-bold shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200 border border-white/10"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-200 border border-white/10"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>{successMessage}</span>
@@ -314,7 +314,7 @@ export function StoresManagementClient({ storeSlug }: StoresManagementClientProp
                         )}
 
                         {isCurrentActive && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-black bg-[#1F3A26] text-[#FAF8F5]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-black bg-[#0B0B0F] text-[#FAF8F5]">
                             Boutique Active
                           </span>
                         )}

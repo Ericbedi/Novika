@@ -25,13 +25,13 @@ export function PageHeader({
     >
       <div className="min-w-0 space-y-1">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#10261A] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#0B0B0F] sm:text-3xl">
             {title}
           </h1>
           {badge}
         </div>
         {description && (
-          <p className="text-[15px] text-[#4A5A4F] max-w-2xl leading-relaxed">
+          <p className="text-[15px] text-[#55555F] max-w-2xl leading-relaxed">
             {description}
           </p>
         )}

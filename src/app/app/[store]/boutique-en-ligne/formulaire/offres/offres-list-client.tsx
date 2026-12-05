@@ -35,7 +35,7 @@ export function OffresListClient({ storeSlug }: OffresListClientProps) {
         </div>
         <Link
           href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/new`}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F3A26] text-white text-xs font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold"
         >
           <Plus className="w-3.5 h-3.5" /> Créer une offre
         </Link>
@@ -52,7 +52,7 @@ export function OffresListClient({ storeSlug }: OffresListClientProps) {
             onClick={() => setFilter(key)}
             className={cn(
               "px-3 py-1.5 rounded-full border text-xs font-bold",
-              filter === key ? "border-[#1F3A26] bg-[#1F3A26] text-white" : "border-[#E6E0D4] bg-white text-[#111111]"
+              filter === key ? "border-[#0B0B0F] bg-[#0B0B0F] text-white" : "border-[#E6E0D4] bg-white text-[#111111]"
             )}
           >
             {label}
