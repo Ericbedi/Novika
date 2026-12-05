@@ -499,9 +499,6 @@ export function NovikaProductPage({
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
             <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
-              <h3 className="text-sm font-semibold text-[var(--sf-ink,#0A0A0A)]">
-                Description du produit
-              </h3>
               <ProductDescription
                 html={product.description || ""}
                 productTitle={product.title || product.name}
