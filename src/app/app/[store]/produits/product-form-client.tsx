@@ -2065,173 +2065,22 @@ export function ProductFormClient({
 )}
 
           {/* ======================================================== */}
-          {/* 7) OFFRES PAR PRODUIT (FORMULES DE QUANTITÉ COD) (Phase 17-C, 5 & Prompt 17-L) */}
-          {/* ======================================================== */}
-          <div className="rounded-3xl border border-[#E6E0D4] bg-white p-6 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-[#111111]">Offres groupées (Packs COD)</h3>
-                <p className="text-xs text-[#7A7A7A] mt-0.5">
-                  Augmentez le panier moyen en incitant les clients à commander 2 ou 3 unités à la livraison.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 cursor-pointer bg-[#FAF8F5] px-3 py-1.5 rounded-xl border border-[#E6E0D4]">
-                  <input
-                    type="checkbox"
-                    id="toggle-show-quantity-offers"
-                    data-testid="toggle-show-quantity-offers"
-                    checked={showQuantityOffers}
-                    onChange={(e) => setShowQuantityOffers(e.target.checked)}
-                    className="rounded border-[#E6E0D4] text-black focus:ring-black h-4 w-4"
-                  />
-                  <span className="text-xs font-bold text-[#111111]">
-                    Afficher sur la vitrine
-                  </span>
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextQty = quantityOffers.length + 1;
-                    setQuantityOffers((prev) => [
-                      ...prev,
-                      {
-                        id: `off-${Date.now()}`,
-                        quantity: nextQty,
-                        unitPrice: Math.round((salePrice * 0.8) / 100) * 100,
-                        totalPrice: Math.round((salePrice * 0.8 * nextQty) / 100) * 100,
-                        badgeText: `Méga Pack (-20%)`,
-                      },
-                    ]);
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E6E0D4] text-xs font-bold text-[#111111] hover:bg-[#EFECE6]"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Ajouter une formule</span>
-                </button>
-              </div>
+          {/* 7) OFFRES GROUPÉES : gérées dans la page dédiée « Offres groupées » */}
+          <div className="rounded-3xl border border-[#E6E0D4] bg-white p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#111111]">Offres groupées (Packs COD)</h3>
+              <p className="text-xs text-[#7A7A7A] mt-0.5">
+                {showQuantityOffers && quantityOffers.length > 0
+                  ? `${quantityOffers.length} formule(s) affichée(s) sur la vitrine.`
+                  : "Aucune formule affichée sur la vitrine."}
+              </p>
             </div>
-
-            {!showQuantityOffers && (
-              <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-xs text-amber-900 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Formules masquées par défaut :</span> La vitrine affiche le sélecteur simple de quantité (− 1 +). Cochez « Afficher sur la vitrine » ci-dessus pour activer vos offres personnalisées.
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              {quantityOffers.map((offer, idx) => {
-                const regularTotal = salePrice * offer.quantity;
-                const savings = regularTotal > offer.totalPrice ? regularTotal - offer.totalPrice : 0;
-                const update = (patch: Partial<QuantityOffer>) =>
-                  setQuantityOffers((prev) => prev.map((o, i) => (i === idx ? { ...o, ...patch } : o)));
-                return (
-                  <div
-                    key={offer.id}
-                    className={cn(
-                      "p-3.5 rounded-2xl border bg-[#FAF8F5] space-y-3",
-                      offer.isDefault ? "border-[#1F3A26] ring-1 ring-[#1F3A26]/30" : "border-[#E6E0D4]"
-                    )}
-                  >
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-                      <div>
-                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Quantité</span>
-                        <input
-                          type="number"
-                          min="1"
-                          value={offer.quantity}
-                          onChange={(e) => update({ quantity: Number(e.target.value) })}
-                          onBlur={() =>
-                            setQuantityOffers((prev) => [...prev].sort((x, y) => (x.quantity || 0) - (y.quantity || 0)))
-                          }
-                          className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white"
-                        />
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Prix total du pack</span>
-                        <input
-                          type="number"
-                          step="1"
-                          value={offer.totalPrice}
-                          onChange={(e) => update({ totalPrice: Number(e.target.value) })}
-                          className="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-[#E6E0D4] bg-white text-emerald-700"
-                        />
-                      </div>
-                      <div className="col-span-2">
-                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Badge promotionnel</span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={offer.badgeText || ""}
-                            onChange={(e) => update({ badgeText: e.target.value })}
-                            placeholder="Ex : Le plus populaire"
-                            className="flex-1 min-w-0 px-2 py-1.5 text-xs rounded-lg border border-[#E6E0D4] bg-white"
-                          />
-                          <label className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-[#7A7A7A] cursor-pointer" title="Couleur du badge">
-                            <input
-                              type="color"
-                              value={offer.badgeColor || "#C2410C"}
-                              onChange={(e) => update({ badgeColor: e.target.value })}
-                              className="h-7 w-8 rounded-md border border-[#E6E0D4] bg-white p-0.5 cursor-pointer"
-                            />
-                            Couleur
-                          </label>
-                          {offer.badgeColor && (
-                            <button
-                              type="button"
-                              onClick={() => update({ badgeColor: undefined })}
-                              className="shrink-0 text-[10px] font-bold text-[#7A7A7A] underline"
-                              title="Revenir à la couleur de la boutique"
-                            >
-                              Auto
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-                      <div className="sm:col-span-2">
-                        <span className="text-[10px] text-[#7A7A7A] block font-bold">Texte sous la formule (vu par les clients)</span>
-                        <input
-                          type="text"
-                          value={offer.savingsText || ""}
-                          onChange={(e) => update({ savingsText: e.target.value })}
-                          placeholder={savings > 0 ? `Économisez ${formatFcfa(savings)}` : "Ex : Livraison offerte"}
-                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-[#E6E0D4] bg-white"
-                        />
-                      </div>
-                      <label className="flex items-center gap-2 text-xs font-bold text-[#111111] cursor-pointer select-none">
-                        <input
-                          type="radio"
-                          name="preselected-offer"
-                          checked={Boolean(offer.isDefault)}
-                          onChange={() =>
-                            setQuantityOffers((prev) => prev.map((o, i) => ({ ...o, isDefault: i === idx })))
-                          }
-                          className="h-4 w-4 accent-[#1F3A26] cursor-pointer"
-                        />
-                        Présélectionnée
-                      </label>
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setQuantityOffers((prev) => prev.filter((_, i) => i !== idx))}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                          title="Supprimer cette offre"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <Link
+              href={`/app/${storeSlug}/produits/offres`}
+              className="shrink-0 px-3 py-2 rounded-xl border border-[#E6E0D4] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5]"
+            >
+              Gérer les offres groupées
+            </Link>
           </div>
 
           {/* ======================================================== */}

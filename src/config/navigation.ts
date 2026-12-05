@@ -279,6 +279,13 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             allowedRoles: ["owner", "admin"],
           },
           {
+            id: "item-offres-groupees",
+            name: "Offres groupées",
+            pathSuffix: "/produits/offres",
+            icon: Layers,
+            allowedRoles: ["owner", "admin"],
+          },
+          {
             id: "item-robtex",
             name: "Analyse web",
             pathSuffix: "/outils/robtex",
