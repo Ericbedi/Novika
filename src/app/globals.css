@@ -574,3 +574,24 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
   main { padding: 0 !important; max-width: none !important; }
   body { background: #fff !important; }
 }
+
+/* Bouton « Commander » de la vitrine : rebond à l'arrivée, rebond discret en boucle, rebond au survol */
+@keyframes sf-bounce-in {
+  0% { transform: translateY(0) scale(0.96); }
+  40% { transform: translateY(-9px) scale(1.02); }
+  60% { transform: translateY(0) scale(1); }
+  78% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+@keyframes sf-bounce-loop {
+  0%, 62%, 100% { transform: translateY(0); }
+  70% { transform: translateY(-8px); }
+  78% { transform: translateY(0); }
+  86% { transform: translateY(-3px); }
+  92% { transform: translateY(0); }
+}
+.sf-order-btn { animation: sf-bounce-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both, sf-bounce-loop 3s ease-in-out 1.3s infinite; }
+.sf-order-btn:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .sf-order-btn, .sf-order-btn:hover { animation: none; transform: none; }
+}
