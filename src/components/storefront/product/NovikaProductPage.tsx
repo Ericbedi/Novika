@@ -387,11 +387,7 @@ export function NovikaProductPage({
                       <div className="flex flex-col items-end gap-1 text-right shrink-0">
                         {offer.badge && (
                           <span
-                            key={isSelected ? "on" : "off"}
-                            className={cn(
-                              "px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap",
-                              isSelected && "sf-offer-badge"
-                            )}
+                            className="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap"
                             style={{
                               backgroundColor: badgeColorFor(offer, idx, quantityOffers),
                               color: readableTextColor(badgeColorFor(offer, idx, quantityOffers)),
