@@ -241,6 +241,18 @@ function AppShellInner({
         router.push("/nouvelle-boutique");
       }
 
+      // Source de vérité : la liste des boutiques du compte vient du serveur (toutes les boutiques du propriétaire ou de l'équipe).
+      fetch("/api/stores", { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const serverStores = Array.isArray(data?.stores) ? (data.stores as Store[]) : [];
+          if (serverStores.length === 0) return;
+          setStoresList(serverStores);
+          const found = serverStores.find((s) => s.slug === initialStoreSlug) || serverStores[0];
+          setActiveStore(found);
+        })
+        .catch(() => {});
+
       const savedRole = (localStorage.getItem("novika_active_role") || localStorage.getItem("afribuilder_active_role")) as UserRole | null;
       const urlRole = searchParams?.get("role") as UserRole | null;
       const allowedRolesList: UserRole[] = ["owner", "admin", "manager", "closer", "rider", "agency"];
