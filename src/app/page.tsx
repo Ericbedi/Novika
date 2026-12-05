@@ -306,17 +306,17 @@ export default function RootPage() {
               <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 Plusieurs boutiques, plusieurs pays.
               </h2></Reveal>
-              <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
+              <Reveal delay={120}><p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
                 Chaque boutique a ses produits, son équipe, sa devise et ses chiffres. Rien n&apos;est mélangé.
-              </p>
+              </p></Reveal>
             </div>
             <div className="min-w-0">
               <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 Savoir ce qui est vraiment encaissé.
               </h2></Reveal>
-              <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
+              <Reveal delay={120}><p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
                 Le tableau de bord sépare les ventes passées des ventes livrées. Le stock, les dépenses et le bénéfice net suivent.
-              </p>
+              </p></Reveal>
             </div>
           </div>
         </section>
@@ -328,9 +328,9 @@ export default function RootPage() {
               <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 L&apos;accès se fait sur invitation.
               </h2></Reveal>
-              <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#55555F]">
+              <Reveal delay={120}><p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#55555F]">
                 Dites-nous ce que vous vendez, nous vous répondons.
-              </p>
+              </p></Reveal>
             </div>
             <Link href="/acces" className={`${primaryBtn} shrink-0`}>
               Demander l&apos;accès
