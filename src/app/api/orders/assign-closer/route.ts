@@ -19,9 +19,11 @@ export async function POST(req: NextRequest) {
       const { data: cl } = await (a.supabase as any).rpc("closers_list_server", { p_secret: a.secret, p_slug: body.store, p_from: "2000-01-01", p_to: new Date().toISOString().slice(0, 10) });
       const closer = ((cl?.closers as any[]) || []).find((c) => String(c.id) === closerId);
       if (closer?.member_email) {
+        const { data: sh } = await (a.supabase as any).from("shops").select("name").eq("slug", body.store).maybeSingle();
         await sendOrderPush(a.supabase, a.secret, body.store, closer.member_email, {
-          title: "Nouvelle commande à traiter",
-          body: `Commande ${orderNumber} vous est confiée`,
+          title: `Commande #${orderNumber}`,
+          body: `Vous est confiée · ${String(sh?.name || body.store).slice(0, 60)}`,
+          icon: `/api/shop-icon?store=${encodeURIComponent(body.store)}`,
           url: `/app/${body.store}/commandes`,
           tag: `order-${orderNumber}`,
         }, false);

@@ -63,18 +63,13 @@ export async function POST(req: NextRequest) {
       const { data: rl } = await (a.supabase as any).rpc("riders_list_server", { p_secret: a.secret, p_slug: body.store });
       const rider = ((rl?.riders as any[]) || []).find((r) => String(r.id) === riderId);
       if (rider?.member_email) {
-        // Ville, produits et montant à encaisser : pas de nom ni de téléphone du client sur l'écran verrouillé
-        const items = ((cur?.order_items as any[]) || []).map((i) => `${Number(i.quantity) || 1} × ${String(i.product_name || "produit").slice(0, 40)}`);
+        // Montant et boutique seulement : pas de nom ni de téléphone du client sur l'écran verrouillé
         const { data: sh } = await (a.supabase as any).from("shops").select("name").eq("slug", body.store).maybeSingle();
         const shopName = sh?.name || body.store;
         const total = Number(cur?.total_amount) || 0;
-        const detail = [
-          items.length ? items.slice(0, 3).join(", ") + (items.length > 3 ? "…" : "") : null,
-          total > 0 ? `${formatPushAmount(total, cur?.currency)} à encaisser` : null,
-        ].filter(Boolean).join(", ");
         await sendOrderPush(a.supabase, a.secret, body.store, rider.member_email, {
-          title: `Nouvelle commande · ${shopName}`,
-          body: `N° ${String(body.orderNumber)} · ${String(cur?.customer_name || cur?.customerName || "Client").slice(0, 60)} · ${String(cur?.city || "").slice(0, 40) || "Livraison"}`,
+          title: `Commande #${String(body.orderNumber)}`,
+          body: `${total > 0 ? formatPushAmount(total, cur?.currency) : "À livrer"} · ${String(shopName).slice(0, 60)}`,
           icon: `/api/shop-icon?store=${encodeURIComponent(body.store)}`,
           url: `/app/${body.store}/livraisons`,
           tag: `delivery-${String(body.orderNumber)}`,
