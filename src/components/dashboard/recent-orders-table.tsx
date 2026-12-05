@@ -202,6 +202,11 @@ export function RecentOrdersTable({
     </div>
   );
 
+  // Les 15 commandes les plus récentes : une nouvelle commande remplace la plus ancienne
+  const latestOrders = [...orders]
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+    .slice(0, 15);
+
   return (
     <div
       className={cn(
@@ -228,7 +233,7 @@ export function RecentOrdersTable({
 
       <DataTable
         columns={columns}
-        data={orders}
+        data={latestOrders}
         keyExtractor={(item) => item.id}
         renderMobileCard={renderMobileCard}
       />
