@@ -167,7 +167,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
     );
     if (toPublish.length === 0) {
       setMessage({ type: "ok", text: "Offre enregistrée." });
-      if (isNew) router.replace(`/app/${storeSlug}/produits/offres/${id}`);
+      if (isNew) router.replace(`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/${id}`);
       return;
     }
     setSaving(true);
@@ -187,7 +187,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
       setMessage({ type: "error", text: "Connexion impossible : offre enregistrée ici, publication à refaire." });
     }
     setSaving(false);
-    if (isNew) router.replace(`/app/${storeSlug}/produits/offres/${id}`);
+    if (isNew) router.replace(`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/${id}`);
   };
 
   if (!loaded) return <div className="p-8 text-sm text-[#7A7A7A]">Chargement…</div>;
@@ -196,7 +196,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
     <div className="space-y-6 pb-28">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link href={`/app/${storeSlug}/produits/offres`} className="text-xs font-bold text-[#7A7A7A] hover:text-[#111111]">
+          <Link href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres`} className="text-xs font-bold text-[#7A7A7A] hover:text-[#111111]">
             ← Offres et upsells
           </Link>
           <h1 className="text-xl font-bold text-[#111111]">{name || "Nouvelle offre"}</h1>
@@ -487,7 +487,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
               type="button"
               onClick={() => {
                 if (isDirty && !window.confirm("Annuler les modifications non enregistrées ?")) return;
-                router.push(`/app/${storeSlug}/produits/offres`);
+                router.push(`/app/${storeSlug}/boutique-en-ligne/formulaire/offres`);
               }}
               className="px-4 py-2 rounded-xl border border-[#E6E0D4] text-xs font-bold text-[#111111]"
             >

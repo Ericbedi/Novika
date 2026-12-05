@@ -3,6 +3,7 @@
 import { STORE_LANGS, normalizeLang, type StoreLang } from "@/lib/storefront-i18n";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useApp } from "@/components/layout/app-shell";
 import {
   ArrowLeft, ChevronDown, ChevronUp, GripVertical, Mail, MapPin, Phone, Plus, Search, Trash2, AlignLeft, Globe, List, Map as MapIcon, Type,
 } from "lucide-react";
@@ -23,6 +24,8 @@ const inp = "w-full min-h-[44px] px-3 py-2 text-base sm:text-sm rounded-xl borde
 const cap = "block text-xs font-black text-[#666660] mb-1.5";
 
 export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
+  const { activeStore } = useApp();
+  const codFormTitle = `${activeStore?.name || storeSlug} COD Form`;
   const [cfg, setCfg] = useState<OrderFormConfig>(defaultFormConfig());
   const [saved, setSaved] = useState("");
   const [lang, setLang] = useState<StoreLang>("fr");
@@ -122,7 +125,8 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
         <ArrowLeft className="h-3.5 w-3.5" /> Boutique en ligne
       </Link>
       <div>
-        <h1 className="text-3xl sm:text-4xl font-black text-[#111111] tracking-tight">Formulaire <span className="font-light italic text-[#666660]">· commande</span></h1>
+        <h1 className="text-3xl sm:text-4xl font-black text-[#111111] tracking-tight">{codFormTitle}</h1>
+        <Link href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres`} className="mt-3 inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-black/[0.1] text-xs font-bold text-[#111111] hover:bg-[#FAF8F5]">Offres et upsells</Link>
         <p className="text-xs text-[#666660] mt-2">Personnalisez le formulaire de commande de vos clients</p>
       </div>
 

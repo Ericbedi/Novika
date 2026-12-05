@@ -2077,7 +2077,7 @@ export function ProductFormClient({
               </p>
             </div>
             <Link
-              href={`/app/${storeSlug}/produits/offres`}
+              href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres`}
               className="shrink-0 px-3 py-2 rounded-xl border border-[#E6E0D4] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5]"
             >
               Gérer les offres groupées

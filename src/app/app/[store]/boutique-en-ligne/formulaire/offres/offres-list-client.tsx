@@ -34,7 +34,7 @@ export function OffresListClient({ storeSlug }: OffresListClientProps) {
           <p className="text-sm text-[#7A7A7A] mt-1">Formules de quantité proposées aux clients sur la vitrine.</p>
         </div>
         <Link
-          href={`/app/${storeSlug}/produits/offres/new`}
+          href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/new`}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1F3A26] text-white text-xs font-bold"
         >
           <Plus className="w-3.5 h-3.5" /> Créer une offre
@@ -75,7 +75,7 @@ export function OffresListClient({ storeSlug }: OffresListClientProps) {
           {rows.map(({ group, productIds }) => (
             <Link
               key={group.id}
-              href={`/app/${storeSlug}/produits/offres/${group.id}`}
+              href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/${group.id}`}
               className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_120px_120px_120px] gap-2 sm:gap-3 px-5 py-4 border-b border-[#E6E0D4] last:border-b-0 hover:bg-[#FAF8F5]"
             >
               <span className="text-sm font-bold text-[#111111] truncate">{group.name || "Sans nom"}</span>

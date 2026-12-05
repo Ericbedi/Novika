@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useApp } from "@/components/layout/app-shell";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, FilePlus2, FileText, LayoutTemplate, Palette, Settings2, ShoppingBag } from "lucide-react";
@@ -11,6 +12,8 @@ interface PageRow {
 }
 
 export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
+  const { activeStore } = useApp();
+  const codFormTitle = `${activeStore?.name || storeSlug} COD Form`;
   const router = useRouter();
   const searchParams = useSearchParams();
   const tab = searchParams.get("tab");
@@ -109,7 +112,7 @@ export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
             <ShoppingBag className="h-5 w-5 text-emerald-700" />
           </div>
           <div>
-            <h3 className="text-base font-black text-[#111111]">Formulaire de commande</h3>
+            <h3 className="text-base font-black text-[#111111]">{codFormTitle}</h3>
             <p className="text-xs text-[#666660]">Personnalisez les champs et le bouton de commande</p>
           </div>
           <ul className="text-xs text-[#111111] space-y-2">
