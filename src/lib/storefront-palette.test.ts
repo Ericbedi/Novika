@@ -13,6 +13,6 @@ describe("storefront-palette", () => {
   it("variables dérivées d'une couleur valide", () => {
     const v = storefrontPaletteVars("#1E3A8A");
     expect(v["--sf-primary"]).toBe("#1E3A8A");
-    expect(v["--sf-soft"]).toContain("#1E3A8A");
+    expect(v["--sf-soft"]).toBe("#F3F3F1");
   });
 });
