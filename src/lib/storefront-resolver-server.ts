@@ -3,7 +3,7 @@ import { Store, Product } from "@/server/data/types";
 import { StorefrontData } from "@/server/data/storefront-types";
 import { formatStoreSlugToName, createEmptyStorefront, ResolvedStorefront, setMemoryStore, setMemoryStorefront } from "./storefront-resolver";
 import { saveShopProductsList } from "./products-store";
-import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import { applyHomeConfig } from "./storefront-home-config";
 import { mergeStorefrontExtras } from "./storefront-extras";
 import { cache } from "react";
@@ -27,7 +27,7 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
   let products: Product[] = [];
 
   // Toutes les lectures indépendantes partent en même temps (au lieu de l'une après l'autre)
-  const sb = await createClient();
+  const sb = createPublicClient();
   const brandHomeP = Promise.all([
     (sb as any).rpc("shop_brand_public", { p_slug: storeSlug }),
     (sb as any).rpc("shop_home_public", { p_slug: storeSlug }),

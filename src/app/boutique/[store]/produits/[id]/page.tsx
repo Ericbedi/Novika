@@ -5,6 +5,9 @@ import { resolveStorefrontDataAsync } from "@/lib/storefront-resolver-server";
 import { findProductInShopRaw } from "@/lib/products-store";
 import { ProductCanonicalDetailPageClient } from "./product-detail-client";
 
+// Fiche produit publique : mise en cache 60 s pour tous les visiteurs (la vitrine ne lit pas de cookie).
+export const revalidate = 60;
+
 interface ProductPageProps {
   params: Promise<{ store: string; id: string }>;
 }
