@@ -41,6 +41,8 @@ self.addEventListener("push", (event) => {
     badge: "/icons/icon-192.png",
     tag: data.tag || "novika-order",
     renotify: true,
+    // Reste affichée à l'écran jusqu'à ce que la personne la touche (et non effacée au bout de quelques secondes)
+    requireInteraction: true,
     silent: false,
     vibrate: [200, 100, 200, 100, 200],
     data: data.url || "/app",
