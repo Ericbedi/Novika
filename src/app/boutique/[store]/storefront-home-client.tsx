@@ -234,7 +234,7 @@ export function StorefrontHomeClient({
             }}
             className={`relative group mx-auto px-4 sm:px-6 text-center space-y-6 ${
               heroBgUrl
-                ? "w-[calc(100%-2rem)] max-w-6xl rounded-3xl py-16 sm:py-28 [&_h1]:!text-white [&_p]:!text-white/90"
+                ? "w-[calc(100%-2rem)] max-w-[1200px] rounded-3xl py-16 sm:py-28 [&_h1]:!text-white [&_p]:!text-white/90"
                 : "max-w-4xl pt-12 sm:pt-20 pb-4"
             }`}
           >
@@ -292,7 +292,7 @@ export function StorefrontHomeClient({
       {benefitsSection &&
         (benefitsSection.isVisible || isEditMode) &&
         (benefitsItems.length > 0 || isEditMode) && (
-          <section style={ord("sec_benefits")} className="relative group max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-6 space-y-10 sm:space-y-12">
+          <section style={ord("sec_benefits")} className="relative group max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 pb-6 space-y-10 sm:space-y-12">
             {isOwner && isEditMode && (
               <button
                 type="button"
@@ -366,7 +366,7 @@ export function StorefrontHomeClient({
       {/* 6. PRODUITS DISPONIBLES (GRILLE VENTE DIRECTE COD) */}
       {/* ========================================================================= */}
       {(featuredSection?.isVisible ?? true) && (
-      <section id="produits" style={ord("sec_featured_products")} className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-6">
+      <section id="produits" style={ord("sec_featured_products")} className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 pb-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
             <h2 className="text-2xl sm:text-3xl font-semibold text-[#121212] tracking-tight">
@@ -416,7 +416,7 @@ export function StorefrontHomeClient({
       {reviewsSection &&
         (reviewsSection.isVisible || isEditMode) &&
         (reviewsList.length > 0 || isEditMode) && (
-          <section style={ord("sec_customer_reviews")} className="relative group max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-6 space-y-8 sm:space-y-10">
+          <section style={ord("sec_customer_reviews")} className="relative group max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 pb-6 space-y-8 sm:space-y-10">
             {isOwner && isEditMode && (
               <button
                 type="button"
@@ -560,7 +560,7 @@ export function StorefrontHomeClient({
         (storyText || isEditMode) && (
           <section style={ord("sec_brand_story")}
             id="notre-histoire"
-            className="relative group max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-6"
+            className="relative group max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 pb-6"
           >
             {isOwner && isEditMode && (
               <button

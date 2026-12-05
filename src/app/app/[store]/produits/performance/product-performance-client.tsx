@@ -68,7 +68,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] pb-24 text-[#111111]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6">
         <ProductsNavTabs storeSlug={storeSlug} />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">

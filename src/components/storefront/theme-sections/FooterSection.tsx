@@ -36,7 +36,7 @@ export function FooterSection({
         borderColor: palette.borderColor || "rgba(0,0,0,0.08)",
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Colonne 1 : À propos */}
           <div className="space-y-3">

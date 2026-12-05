@@ -24,7 +24,7 @@ export function HomeBannerCarousel({ banners }: { banners: HomeBanner[] }) {
 
   return (
     <section
-      className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6"
+      className="relative max-w-[1200px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6"
       aria-roledescription="carrousel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

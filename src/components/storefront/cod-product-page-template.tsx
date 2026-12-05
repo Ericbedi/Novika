@@ -180,7 +180,7 @@ export function CodProductPageTemplate({
       )}
 
       {/* 2. EN-TÊTE : GALERIE DE MÉDIAS ET COLONNE D'ACHAT AVEC FORMULAIRE COD */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6">
+      <section className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Galerie de Médias (Images / Vidéos) - 6 colonnes */}
           <div className="lg:col-span-6 space-y-4">
@@ -262,7 +262,7 @@ export function CodProductPageTemplate({
 
       {/* 3. BANDEAU DE RÉASSURANCE (4 Piliers) */}
       {reassuranceSection && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6">
+        <section className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {reassuranceSection.content.items?.map((item: any, idx: number) => (
               <div
@@ -326,7 +326,7 @@ export function CodProductPageTemplate({
 
       {/* 5. PREUVES RAPIDES & CHIFFRES RÉELS */}
       {quickProofsSection && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6">
+        <section className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="rounded-3xl bg-[#111111] text-[#FAF8F5] p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 pb-6">
               <div className="text-center sm:text-left">

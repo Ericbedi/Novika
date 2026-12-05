@@ -477,7 +477,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
 
       {/* Barre d'enregistrement */}
       <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E0D4] bg-white/95 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between gap-3">
+        <div className="max-w-[1200px] mx-auto px-5 py-3 flex items-center justify-between gap-3">
           <span className="text-xs text-[#7A7A7A]">{isDirty ? "Modifications non enregistrées" : ""}</span>
           <div className="flex items-center gap-3">
             {message && (

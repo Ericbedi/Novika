@@ -193,7 +193,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
   if (!isLoaded) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center text-[#888880] text-sm font-semibold">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16 text-center text-[#888880] text-sm font-semibold">
         Chargement de votre panier...
       </div>
     );
@@ -329,7 +329,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
   // ÉCRAN NORMAL : PANIER AVEC FORMULAIRE COD EN 2 COLONNES
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 pb-20">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 pb-20">
       {/* Fil d'Ariane */}
       <nav className="flex items-center gap-1.5 text-xs text-[#666660]">
         <Link href={`/boutique/${storeSlug}`} className="hover:underline">

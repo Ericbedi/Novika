@@ -124,7 +124,7 @@ export function CatalogueClient({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-[#121212] sm:text-3xl">
           Tous les produits

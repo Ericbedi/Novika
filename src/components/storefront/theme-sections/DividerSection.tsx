@@ -46,7 +46,7 @@ export function DividerSection({ settings, palette }: DividerSectionProps) {
   }
 
   return (
-    <div className={cn("max-w-6xl mx-auto px-4", spacingClass)}>
+    <div className={cn("max-w-[1200px] mx-auto px-4", spacingClass)}>
       <hr
         className={cn(
           "w-full border-t",

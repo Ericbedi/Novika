@@ -485,7 +485,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
   };
 
   return (
-    <div className="space-y-6 pb-24 max-w-7xl mx-auto px-2 sm:px-4">
+    <div className="space-y-6 pb-24 max-w-[1200px] mx-auto px-2 sm:px-4">
       {/* Toast */}
       {toastMessage && (
         <div

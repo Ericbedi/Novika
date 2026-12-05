@@ -247,7 +247,7 @@ export function StorefrontLayoutClient({
 
       {/* EN-TÊTE DE LA VITRINE (MODÈLE KAELIS) */}
       <header className="sticky top-0 z-40 bg-white border-b border-[#121212]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex items-center justify-start">
           {/* Mobile : Menu Hamburger */}
           <div className="hidden">
@@ -368,7 +368,7 @@ export function StorefrontLayoutClient({
 
       {/* PIED DE PAGE DE LA VITRINE (MODÈLE KAELIS) */}
       <footer className="bg-[#F3F3F3] pt-10 pb-8 mt-8 sm:mt-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             {/* Colonne 1 (Gauche) : Logo & Slogan Kaelis */}
             <div className="md:col-span-5 space-y-3">

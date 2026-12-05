@@ -296,7 +296,7 @@ export function PlatformAdminClient() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Bannière de confirmation */}
         {actionSuccess && (
           <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-bold flex items-center gap-2 animate-in fade-in">

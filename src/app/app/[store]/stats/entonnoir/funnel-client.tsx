@@ -86,7 +86,7 @@ export function FunnelClient({ storeSlug }: FunnelClientProps) {
   }
 
   return (
-    <div className="space-y-6 pb-24 max-w-7xl mx-auto">
+    <div className="space-y-6 pb-24 max-w-[1200px] mx-auto">
       {/* En-tête avec fil d'Ariane */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

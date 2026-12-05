@@ -145,7 +145,7 @@ export function BannersClient({ storeSlug }: { storeSlug: string }) {
   const overlayContrast = activeSlide ? computeOverlayContrast(activeSlide.overlayOpacity) : { textColor: "#FFFFFF", overlayBackground: "rgba(0,0,0,0.4)" };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="space-y-6 max-w-[1200px] mx-auto pb-16">
       {/* En-tête */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -64,7 +64,7 @@ export function ContactClient({ storeSlug, initialResolved }: ContactClientProps
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-12">
       {/* Fil d'Ariane */}
       <div className="flex items-center gap-2 text-xs text-[#666660]">
         <Link href={`/boutique/${storeSlug}`} className="hover:text-[#121212]">

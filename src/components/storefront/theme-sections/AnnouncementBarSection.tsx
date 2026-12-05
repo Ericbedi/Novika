@@ -59,7 +59,7 @@ export function AnnouncementBarSection({
           ))}
         </div>
       ) : (
-        <div className="max-w-6xl mx-auto text-center flex items-center justify-center min-h-[20px]">
+        <div className="max-w-[1200px] mx-auto text-center flex items-center justify-center min-h-[20px]">
           {validMessages[currentIndex]?.linkUrl ? (
             <Link
               href={validMessages[currentIndex].linkUrl}

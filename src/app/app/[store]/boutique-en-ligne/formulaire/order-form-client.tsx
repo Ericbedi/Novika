@@ -120,7 +120,7 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
   const toggleCountry = (code: string) => upd({ countries: cfg.countries.includes(code) ? cfg.countries.filter((x) => x !== code) : [...cfg.countries, code] });
 
   return (
-    <div className="pb-28 max-w-6xl space-y-6" ref={wrap}>
+    <div className="pb-28 max-w-[1200px] space-y-6" ref={wrap}>
       <Link href={`/app/${storeSlug}/boutique-en-ligne`} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#666660] hover:text-[#111111]">
         <ArrowLeft className="h-3.5 w-3.5" /> Boutique en ligne
       </Link>

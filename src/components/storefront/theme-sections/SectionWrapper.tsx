@@ -38,9 +38,9 @@ export function SectionWrapper({
     pageWidth === "narrow"
       ? "max-w-4xl"
       : pageWidth === "standard"
-      ? "max-w-6xl"
+      ? "max-w-[1200px]"
       : pageWidth === "wide"
-      ? "max-w-7xl"
+      ? "max-w-[1200px]"
       : "max-w-full";
 
   // Espacement vertical de section
