@@ -373,21 +373,6 @@ export function NovikaProductPage({
                             <span className="text-sm font-semibold text-[var(--sf-ink,#0A0A0A)]">
                               {offer.label}
                             </span>
-                            {offer.badge && (
-                              <span
-                                key={isSelected ? "on" : "off"}
-                                className={cn(
-                                  "px-2.5 py-0.5 rounded-full text-sm font-semibold",
-                                  isSelected && "sf-offer-badge"
-                                )}
-                                style={{
-                                  backgroundColor: badgeColorFor(offer, idx, quantityOffers),
-                                  color: readableTextColor(badgeColorFor(offer, idx, quantityOffers)),
-                                }}
-                              >
-                                {offer.badge}
-                              </span>
-                            )}
                           </div>
                           {offer.savingsText ? (
                             <p className="text-[13px] font-bold text-[var(--sf-ink,#0A0A0A)]">{offer.savingsText}</p>
@@ -399,7 +384,22 @@ export function NovikaProductPage({
                         </div>
                       </div>
 
-                      <div className="text-right">
+                      <div className="flex flex-col items-end gap-1 text-right shrink-0">
+                        {offer.badge && (
+                          <span
+                            key={isSelected ? "on" : "off"}
+                            className={cn(
+                              "px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap",
+                              isSelected && "sf-offer-badge"
+                            )}
+                            style={{
+                              backgroundColor: badgeColorFor(offer, idx, quantityOffers),
+                              color: readableTextColor(badgeColorFor(offer, idx, quantityOffers)),
+                            }}
+                          >
+                            {offer.badge}
+                          </span>
+                        )}
                         <span
                           key={isSelected ? "on" : "off"}
                           className={cn("inline-block text-sm font-semibold text-[var(--sf-ink,#0A0A0A)]", isSelected && "sf-offer-price")}
