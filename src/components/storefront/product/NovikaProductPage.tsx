@@ -84,13 +84,25 @@ interface NovikaProductPageProps {
   template?: ProductPageTemplateType;
 }
 
-/** Couleurs des formules : une par carte, en tons pastel et accent vif. */
-const FORMULA_TINTS = [
-  { bg: "#FFE3EE", accent: "#FF8FBF" },
-  { bg: "#FFF4B8", accent: "#FFD23F" },
-  { bg: "#E6DEFF", accent: "#A78BFA" },
-  { bg: "#D6F7E7", accent: "#34D399" },
-];
+/**
+ * Couleur propre à chaque formule : la teinte tourne d'un angle d'or (137.5°)
+ * à chaque index, donc deux formules ne reprennent jamais la même couleur,
+ * quel que soit leur nombre.
+ */
+function hslToHex(h: number, s: number, l: number): string {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+function formulaTint(idx: number): { bg: string; accent: string } {
+  const hue = (idx * 137.508) % 360;
+  return {
+    bg: hslToHex(hue, 0.9, 0.92),
+    accent: hslToHex(hue, 0.88, 0.62),
+  };
+}
 
 export function NovikaProductPage({
   product,
@@ -315,7 +327,7 @@ export function NovikaProductPage({
               <div className="space-y-2">
                 {quantityOffers.map((offer, idx) => {
                   const isSelected = selectedPackQuantity === offer.quantity;
-                  const tint = FORMULA_TINTS[idx % FORMULA_TINTS.length];
+                  const tint = formulaTint(idx);
 
                   return (
                     <div
