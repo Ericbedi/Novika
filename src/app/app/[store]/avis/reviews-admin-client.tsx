@@ -10,6 +10,7 @@ interface Review {
   photos: string[];
   audio: string | null;
   customer: string | null;
+  phone: string | null;
   status: Status;
   promo_code: string | null;
   product: string | null;
@@ -103,6 +104,18 @@ export function ReviewsAdminClient({ storeSlug }: { storeSlug: string }) {
                   {r.audio && <audio controls src={r.audio} className="w-full" />}
                   {r.status === "approved" && r.promo_code && (
                     <p className="text-xs text-[#111]">Code offert : <span className="font-mono font-bold">{r.promo_code}</span></p>
+                  )}
+                  {r.status === "approved" && r.promo_code && r.phone && (
+                    <a
+                      href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                        `Bonjour${r.customer ? " " + r.customer : ""}, merci pour votre avis ! Voici votre code promo : ${r.promo_code}. Il vous donne 15 % de réduction sur votre prochaine commande. Il est valable 60 jours et utilisable une seule fois. Merci de votre confiance !`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block rounded-lg bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white"
+                    >
+                      Envoyer le code par WhatsApp
+                    </a>
                   )}
                   {r.status === "pending" && (
                     <div className="flex gap-2 pt-1">
