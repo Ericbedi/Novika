@@ -392,7 +392,7 @@ export function StoreWizard() {
         <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: ACCENT }}>
           <span className="w-2.5 h-4 rounded-full" style={{ background: INK }} />
         </span>
-        <span className="text-xl font-bold tracking-tight">Novika</span>
+        <span className="text-xl font-black tracking-tight">Kelio</span>
       </div>
 
       <div className="relative mt-10 lg:mt-0">
