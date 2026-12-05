@@ -18,7 +18,7 @@ export const WA_TEMPLATE_LABELS: Record<WaTemplateKey, { title: string; hint: st
 export const WA_VARIABLES = ["{nom}", "{commande}", "{produit}", "{montant}", "{ville}", "{lien}"] as const;
 
 export const DEFAULT_WA_TEMPLATES: WaTemplates = {
-  confirm: "Bonjour {nom}, nous avons bien reçu votre commande {commande} ({produit}). Pouvons-nous confirmer la livraison à {ville} ? Montant à régler à la livraison : {montant}.",
+  confirm: "Bonjour {nom}, nous vous contactons au sujet de votre commande {commande} : {produit}, d'un montant de {montant}. Pourriez-vous nous confirmer votre disponibilité pour la livraison à {ville} ? Merci beaucoup et très bonne journée.",
   shipped: "Bonjour {nom}, votre commande {commande} est en route. Préparez {montant} pour le paiement à la livraison. Suivez-la ici : {lien}",
   followup: "Bonjour {nom}, nous avons essayé de vous joindre au sujet de votre commande {commande}. Quand pouvons-nous vous livrer à {ville} ?",
 };
