@@ -19,7 +19,7 @@ export const WA_VARIABLES = ["{nom}", "{commande}", "{produit}", "{montant}", "{
 
 export const DEFAULT_WA_TEMPLATES: WaTemplates = {
   confirm: "Bonjour {nom}, nous vous contactons au sujet de votre commande {commande} : {produit}, d'un montant de {montant}. Pourriez-vous nous confirmer votre disponibilité pour la livraison à {ville} ? Merci beaucoup et très bonne journée.",
-  shipped: "Bonjour {nom}, votre commande {commande} est en route. Préparez {montant} pour le paiement à la livraison. Suivez-la ici : {lien}",
+  shipped: "Bonjour {nom}, bonne nouvelle : votre commande {commande} ({produit}) est en route et sera livrée très prochainement. Merci de préparer {montant} pour le paiement à la livraison. Vous pouvez suivre votre commande ici : {lien}. Merci de votre confiance !",
   followup: "Bonjour {nom}, nous avons essayé de vous joindre au sujet de votre commande {commande}. Quand pouvons-nous vous livrer à {ville} ?",
 };
 
