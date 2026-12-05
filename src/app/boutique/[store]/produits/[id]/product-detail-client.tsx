@@ -473,7 +473,7 @@ export function ProductCanonicalDetailPageClient({
         id: qo.id,
         productId: product.id,
         quantity: qo.quantity,
-        label: qo.quantity === 1 ? "1 Unité" : `${qo.quantity} Unités`,
+        label: qo.label?.trim() || (qo.quantity === 1 ? "1 Unité" : `${qo.quantity} Unités`),
         unitPrice: qo.unitPrice || Math.round(qo.totalPrice / (qo.quantity || 1)),
         totalPrice: qo.totalPrice,
         badge: qo.badgeText || (qo as any).badge,
