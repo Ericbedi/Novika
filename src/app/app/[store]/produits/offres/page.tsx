@@ -1,11 +1,11 @@
 import React from "react";
-import { OffresGroupeesClient } from "./offres-client";
+import { OffresListClient } from "./offres-list-client";
 
-export default async function OffresGroupeesPage({
+export default async function OffresPage({
   params,
 }: {
   params: Promise<{ store: string }>;
 }) {
   const { store } = await params;
-  return <OffresGroupeesClient storeSlug={store} />;
+  return <OffresListClient storeSlug={store} />;
 }

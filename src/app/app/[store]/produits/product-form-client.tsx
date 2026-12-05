@@ -1005,6 +1005,7 @@ export function ProductFormClient({
 
     const draftProduct: Product = {
       id: newId,
+      quantityOfferGroup: initialProduct?.quantityOfferGroup,
       name: cleanName,
       title: cleanName,
       slug: productSlug,

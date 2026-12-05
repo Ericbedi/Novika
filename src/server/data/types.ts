@@ -175,6 +175,28 @@ export interface ProductMediaItem {
   isPrimary?: boolean;
 }
 
+export interface QuantityOfferDraft {
+  id: string;
+  quantity: number;
+  /** Titre affiché au client (« 2 unités ») */
+  title: string;
+  discountType: "none" | "fixed" | "percent";
+  discountValue: number;
+  /** Tag court sous le titre (« Économisez 20% ») */
+  tag: string;
+  tagColor?: string;
+  /** Libellé au-dessus de l'offre (« Le plus populaire ») */
+  label?: string;
+  isDefault?: boolean;
+}
+
+export interface QuantityOfferGroup {
+  id: string;
+  name: string;
+  active: boolean;
+  offers: QuantityOfferDraft[];
+}
+
 export interface QuantityOffer {
   id: string;
   quantity: number;
@@ -294,6 +316,8 @@ export interface Product {
   hiddenFromCatalog?: boolean; // Option discrétion : Masquer du catalogue public (accessible uniquement par lien direct / tunnel ads)
   variants: ProductVariant[];
   quantityOffers: QuantityOffer[];
+  /** Groupe d'offre partagé (page « Offres et upsells ») : les formules sont recalculées à partir du prix de chaque produit */
+  quantityOfferGroup?: QuantityOfferGroup;
   showQuantityOffers?: boolean; // Prompt 17-L : Réglage d'affichage des offres de quantité (masqué par défaut)
   benefits?: ProductBenefitsBlock; // Prompt 17-L : Bloc modifiable des bénéfices du produit
   badgesConfig?: ProductBadgesConfig;
