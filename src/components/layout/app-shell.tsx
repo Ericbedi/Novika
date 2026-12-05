@@ -234,10 +234,7 @@ function AppShellInner({
       }
 
       setStoresList(userStores);
-      if (userStores.length > 0) {
-        const found = userStores.find((s) => s.slug === initialStoreSlug) || userStores[0];
-        setActiveStore(found);
-      } else {
+      if (userStores.length === 0) {
         router.push("/nouvelle-boutique");
       }
 
@@ -248,8 +245,6 @@ function AppShellInner({
           const serverStores = Array.isArray(data?.stores) ? (data.stores as Store[]) : [];
           if (serverStores.length === 0) return;
           setStoresList(serverStores);
-          const found = serverStores.find((s) => s.slug === initialStoreSlug) || serverStores[0];
-          setActiveStore(found);
         })
         .catch(() => {});
 
@@ -281,6 +276,15 @@ function AppShellInner({
   }, [pathname]);
 
   // Fermer les popovers au clic à l'extérieur
+  // La boutique active suit toujours l'URL (/app/<boutique>) : on ne bascule jamais sur une autre boutique par défaut.
+  useEffect(() => {
+    if (!initialStoreSlug) return;
+    const found = storesList.find((s) => s.slug === initialStoreSlug);
+    if (found) {
+      setActiveStore((current) => (current.id === found.id && current.slug === found.slug ? current : found));
+    }
+  }, [initialStoreSlug, storesList]);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
