@@ -30,7 +30,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { useMoney } from "@/lib/store-currency";
+import { useMoney, useStoreCurrency } from "@/lib/store-currency";
 import { verifyPreviewToken } from "@/lib/storefront-urls";
 import { getShopProductsRaw, saveShopProductsList } from "@/lib/products-store";
 import { ensureProductImagesRemote } from "@/lib/upload-data-images";
@@ -54,6 +54,7 @@ export function ProductCanonicalDetailPageClient({
   initialRaw,
 }: ProductDetailClientProps) {
   const fmt = useMoney();
+  const storeCurrency = useStoreCurrency();
   const productId = safeDecode(productIdProp);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -586,7 +587,7 @@ export function ProductCanonicalDetailPageClient({
             description: product.description || "",
             offers: {
               "@type": "Offer",
-              priceCurrency: "XOF",
+              priceCurrency: storeCurrency,
               price: productPrice,
               availability: "https://schema.org/InStock",
               itemCondition: "https://schema.org/NewCondition",

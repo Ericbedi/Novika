@@ -831,7 +831,7 @@ export function StandardOrderForm({
                   <span>{variant.name}</span>
                   {variant.price && variant.price !== product.price ? (
                     <span className="text-[13px] opacity-80">
-                      ({variant.price.toLocaleString(numLocale)} F)
+                      ({variant.price.toLocaleString(numLocale)} {curLabel})
                     </span>
                   ) : null}
                 </button>
