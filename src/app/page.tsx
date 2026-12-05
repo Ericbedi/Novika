@@ -161,13 +161,13 @@ export default function RootPage() {
         {/* Ouverture : la promesse, et l'écran réel des commandes */}
         <section className="mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 pb-20 pt-10 sm:px-8 md:pb-28 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:pt-12">
           <div className="nv-settle min-w-0">
-            <h1 className="min-w-0 break-words text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
+            <h1 className="nv-rise min-w-0 break-words text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
               Vendez en paiement à la livraison.
             </h1>
-            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[#55555F]">
+            <p className="nv-rise mt-6 max-w-[34rem] text-lg leading-relaxed text-[#55555F]" style={{ "--d": "120ms" } as React.CSSProperties}>
               Boutique, closeuses, livreurs et caisse réunis dans un seul outil.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="nv-rise mt-9 flex flex-wrap gap-3" style={{ "--d": "240ms" } as React.CSSProperties}>
               <Link href="/acces" className={primaryBtn}>
                 Demander l&apos;accès
               </Link>

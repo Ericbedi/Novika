@@ -597,5 +597,13 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
 }
 
 /* Typographie du rebrand : titres plus gras et plus serrés, sur toute la plateforme */
-h1, h2 { font-weight: 800; letter-spacing: -0.03em; }
+h1, h2 { font-weight: 800; letter-spacing: -0.03em; font-family: var(--font-display), 'Inter Tight', system-ui, sans-serif; }
 h3 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Animations d'apparition de l'accueil : montée douce, décalée d'un élément à l'autre */
+@keyframes nv-rise {
+  from { opacity: 0; transform: translateY(28px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.nv-rise { animation: nv-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .nv-rise { animation: none; } }

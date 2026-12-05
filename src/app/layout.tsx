@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Playfair_Display, Poppins, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Inter_Tight, JetBrains_Mono, Playfair_Display, Poppins, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import { brandConfig } from "@/config/brand";
 import "./globals.css";
 
@@ -9,6 +9,7 @@ const inter = Inter({
   display: "swap",
 });
 
+const interTight = Inter_Tight({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], display: "swap" });
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], display: "swap" });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], display: "swap" });
@@ -43,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${poppins.variable} ${montserrat.variable} ${jakarta.variable} font-sans h-full`} suppressHydrationWarning>
+    <html lang="fr" className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} ${playfair.variable} ${poppins.variable} ${montserrat.variable} ${jakarta.variable} font-sans h-full`} suppressHydrationWarning>
       <body className="min-h-full font-sans antialiased bg-[#F8F7F2] text-[#0B0B0F]" suppressHydrationWarning>{children}</body>
     </html>
   );
