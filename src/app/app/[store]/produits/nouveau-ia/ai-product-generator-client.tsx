@@ -35,14 +35,16 @@ import { useApp } from "@/components/layout/app-shell";
 import { canUseAiProductGenerator } from "@/config/permissions";
 import { validateProductSheet, ProductSheetContent, ValidationIssue } from "@/lib/product-sheet-validator";
 import { calculateScalingMetrics } from "@/lib/scaling";
-import { formatFcfa } from "@/lib/money";
+
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 interface AiProductGeneratorClientProps {
   storeSlug: string;
 }
 
 export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClientProps) {
+  const money = useMoney();
   const router = useRouter();
   const { activeRole } = useApp();
 
@@ -1003,7 +1005,7 @@ export function AiProductGeneratorClient({ storeSlug }: AiProductGeneratorClient
                     <div>
                       <span className="text-xs text-[#888880] block font-bold">Marge brute</span>
                       <span className="text-sm font-black text-[#111111]">
-                        {formatFcfa(calcMetrics.marginBeforeAds)}
+                        {money(calcMetrics.marginBeforeAds)}
                       </span>
                     </div>
                     <div>

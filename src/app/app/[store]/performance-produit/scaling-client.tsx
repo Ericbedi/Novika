@@ -44,9 +44,10 @@ import {
   WeeklyComparisonAnalysis,
   ScalingHealthStatus,
 } from "@/lib/scaling";
-import { formatFcfa } from "@/lib/money";
+
 import { notificationSound } from "@/lib/notification-sound";
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 interface ScalingClientProps {
   storeSlug: string;
@@ -75,6 +76,7 @@ const EMPTY_WEEK_SNAPSHOT: WeeklyScalingSnapshot = {
 };
 
 export function ScalingClient({ storeSlug }: ScalingClientProps) {
+  const money = useMoney();
   const { activeRole, activeStore } = useApp();
 
   const canView = canViewScaling(activeRole);
@@ -468,7 +470,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
 
                         <div className="text-right shrink-0">
                           <span className={cn("text-xs font-mono font-bold block", isSelected ? "text-white" : "text-[#111111]")}>
-                            {week.adSpendDollars} $ · {formatFcfa(week.netProfitFcfa)}
+                            {week.adSpendDollars} $ · {money(week.netProfitFcfa)}
                           </span>
                           <span
                             className={cn(
@@ -686,7 +688,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
             <div className="bg-white p-2.5 rounded-xl border border-emerald-200 shadow-2xs">
               <span className="text-[10px] text-emerald-800 font-medium block">Marge avant pub (M)</span>
               <span className="text-sm font-black text-emerald-950 font-mono">
-                {formatFcfa(simulatedMetrics.marginBeforeAds)}
+                {money(simulatedMetrics.marginBeforeAds)}
               </span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-emerald-200 shadow-2xs">
@@ -832,7 +834,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                                 isNegativeProfit ? "text-rose-600" : "text-emerald-700"
                               )}
                             >
-                              {formatFcfa(week.netProfitFcfa)}
+                              {money(week.netProfitFcfa)}
                             </span>
                           </div>
                         </div>
@@ -910,7 +912,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                         </td>
                         <td className="py-3 px-3 font-mono font-black">
                           <span className={cn(week.netProfitFcfa < 0 ? "text-rose-600" : "text-emerald-700")}>
-                            {formatFcfa(week.netProfitFcfa)}
+                            {money(week.netProfitFcfa)}
                           </span>
                         </td>
                         <td className="py-3 px-3">
@@ -971,7 +973,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                       <div>
                         <span className="text-[10px] text-[#888880] block">Profit Net</span>
                         <span className={cn("font-mono font-black", week.netProfitFcfa < 0 ? "text-rose-600" : "text-emerald-700")}>
-                          {formatFcfa(week.netProfitFcfa)}
+                          {money(week.netProfitFcfa)}
                         </span>
                       </div>
                     </div>
@@ -1048,7 +1050,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                 <div className="bg-white/80 p-2 rounded-xl border border-rose-200 col-span-2 sm:col-span-1">
                   <span className="text-[10px] text-rose-800 font-medium block">Profit Net</span>
                   <span className="font-mono font-bold text-rose-600">
-                    {formatFcfa(currentWeekSnapshot.netProfitFcfa)}
+                    {money(currentWeekSnapshot.netProfitFcfa)}
                   </span>
                 </div>
               </div>
@@ -1128,7 +1130,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                 {aggregateMetrics.totalSpend.toFixed(0)} $
               </div>
               <span className="text-[10px] text-[#888880]">
-                ≈ {formatFcfa(aggregateMetrics.totalSpend * dollarRate)}
+                ≈ {money(aggregateMetrics.totalSpend * dollarRate)}
               </span>
             </div>
 
@@ -1200,7 +1202,7 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                   aggregateMetrics.totalNetProfitFcfa < 0 ? "text-rose-600" : "text-emerald-950"
                 )}
               >
-                {formatFcfa(aggregateMetrics.totalNetProfitFcfa)}
+                {money(aggregateMetrics.totalNetProfitFcfa)}
               </div>
               <span
                 className={cn(
@@ -1379,19 +1381,19 @@ export function ScalingClient({ storeSlug }: ScalingClientProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2 border-t border-black/[0.06]">
                   <div>
                     <span className="text-[10px] text-[#888880] block">Prix vente (P)</span>
-                    <span className="font-mono font-bold">{formatFcfa(product.sellingPrice)}</span>
+                    <span className="font-mono font-bold">{money(product.sellingPrice)}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[#888880] block">Coût achat (A)</span>
-                    <span className="font-mono font-bold">{formatFcfa(product.acquisitionPrice)}</span>
+                    <span className="font-mono font-bold">{money(product.acquisitionPrice)}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[#888880] block">Frais livr. (L)</span>
-                    <span className="font-mono font-bold">{formatFcfa(product.deliveryCost)}</span>
+                    <span className="font-mono font-bold">{money(product.deliveryCost)}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-[#888880] block">Bénéfice visé (B)</span>
-                    <span className="font-mono font-bold">{formatFcfa(product.desiredProfit)}</span>
+                    <span className="font-mono font-bold">{money(product.desiredProfit)}</span>
                   </div>
                 </div>
 

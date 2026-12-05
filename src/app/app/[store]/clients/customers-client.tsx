@@ -3,9 +3,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, MessageCircle, Phone, Search, Users } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { telLink, whatsappLink } from "@/lib/phone";
 import type { Customer } from "@/server/data/types";
+import { useMoney } from "@/lib/store-currency";
 
 type Row = Customer & { deliveredCount?: number; failedCount?: number };
 type Filter = "all" | "vip" | "regular" | "new" | "risk";
@@ -19,6 +20,7 @@ const BADGE: Record<string, string> = {
 };
 
 export function CustomersClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
@@ -53,7 +55,7 @@ export function CustomersClient({ storeSlug }: { storeSlug: string }) {
 
       <div className="grid grid-cols-2 gap-2 text-center">
         <div className="rounded-2xl border border-black/[0.08] bg-white p-3"><div className="font-bold">{(rows || []).length}</div><div className="text-[10px] text-[#7A7A7A]">Clients</div></div>
-        <div className="rounded-2xl border border-black/[0.08] bg-white p-3"><div className="font-bold">{formatFcfa(total)}</div><div className="text-[10px] text-[#7A7A7A]">Encaissé (livrées)</div></div>
+        <div className="rounded-2xl border border-black/[0.08] bg-white p-3"><div className="font-bold">{money(total)}</div><div className="text-[10px] text-[#7A7A7A]">Encaissé (livrées)</div></div>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto">
@@ -90,7 +92,7 @@ export function CustomersClient({ storeSlug }: { storeSlug: string }) {
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="rounded-xl bg-[#FAF8F5] py-2"><div className="font-bold">{c.ordersCount}</div><div className="text-[10px] text-[#7A7A7A]">Commandes</div></div>
                 <div className="rounded-xl bg-[#FAF8F5] py-2"><div className="font-bold">{c.deliveredCount ?? 0} / {c.failedCount ?? 0}</div><div className="text-[10px] text-[#7A7A7A]">Livrées / échecs</div></div>
-                <div className="rounded-xl bg-[#FAF8F5] py-2"><div className="font-bold">{formatFcfa(c.totalSpent)}</div><div className="text-[10px] text-[#7A7A7A]">Dépensé</div></div>
+                <div className="rounded-xl bg-[#FAF8F5] py-2"><div className="font-bold">{money(c.totalSpent)}</div><div className="text-[10px] text-[#7A7A7A]">Dépensé</div></div>
               </div>
               <div className="flex gap-2">
                 <a href={telLink(c.phone)} className="h-9 px-3 rounded-lg border border-black/10 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Appeler</a>

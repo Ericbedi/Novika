@@ -25,14 +25,16 @@ import type { SalesOverview } from "@/mock-data/stats";
 import { StatsOverview } from "./overview";
 import { mapApiOrder } from "@/lib/orders-api";
 import type { CloserClosingStats, Order, UtmCampaignStats } from "@/server/data/types";
-import { formatFcfa } from "@/lib/money";
+
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 interface StatsClientProps {
   storeSlug: string;
 }
 
 export function StatsClient({ storeSlug }: StatsClientProps) {
+  const money = useMoney();
   const [activeTab, setActiveTab] = useState<"overview" | "sales" | "closing" | "live">("overview");
   const [live, setLive] = useState<{
     activeVisitors: number;
@@ -304,7 +306,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                     <div className="flex justify-between items-center text-xs">
                       <span className="font-bold text-[#111111]">{cat.category}</span>
                       <span className="font-black text-[#111111]">
-                        {formatFcfa(cat.revenue)} ({cat.percentage}%)
+                        {money(cat.revenue)} ({cat.percentage}%)
                       </span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-black/[0.06] overflow-hidden">
@@ -342,7 +344,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                       </div>
                     </div>
                     <span className="font-black text-xs text-[#111111]">
-                      {formatFcfa(item.revenue)}
+                      {money(item.revenue)}
                     </span>
                   </div>
                 ))}
@@ -391,8 +393,8 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                       <td className="py-3 px-3 font-medium text-[#666660]">{camp.visitors.toLocaleString()}</td>
                       <td className="py-3 px-3 font-bold text-[#111111]">{camp.orders}</td>
                       <td className="py-3 px-3 font-medium text-emerald-700">{camp.conversionRate}%</td>
-                      <td className="py-3 px-3 font-bold text-[#111111]">{formatFcfa(camp.revenue)}</td>
-                      <td className="py-3 px-3 font-mono text-rose-600">{formatFcfa(camp.adSpend)}</td>
+                      <td className="py-3 px-3 font-bold text-[#111111]">{money(camp.revenue)}</td>
+                      <td className="py-3 px-3 font-mono text-rose-600">{money(camp.adSpend)}</td>
                       <td className="py-3 pr-2 text-right font-black text-emerald-700">
                         {camp.roas}x
                       </td>
@@ -466,7 +468,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                     CA Livré Encaissé
                   </span>
                   <span className="font-black text-[#111111]">
-                    {formatFcfa(closer.deliveredRevenue)}
+                    {money(closer.deliveredRevenue)}
                   </span>
                 </div>
               </div>
@@ -504,7 +506,7 @@ export function StatsClient({ storeSlug }: StatsClientProps) {
                   </div>
                   <div className="p-4 rounded-2xl bg-white border border-black/[0.06] space-y-1">
                     <span className="text-xs font-bold text-[#666660]">Valeur commandée aujourd&apos;hui</span>
-                    <div className="text-3xl font-black text-[#111111]">{formatFcfa(live.todaySalesAmount)}</div>
+                    <div className="text-3xl font-black text-[#111111]">{money(live.todaySalesAmount)}</div>
                     <span className="text-xs text-[#666660] block">Toutes les commandes reçues</span>
                   </div>
                 </div>

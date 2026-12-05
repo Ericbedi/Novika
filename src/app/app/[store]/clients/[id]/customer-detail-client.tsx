@@ -15,9 +15,10 @@ import {
   Sparkles,
   FileText,
 } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { Customer, Order } from "@/server/data/types";
 import { StatusBadge } from "@/components/app/status-badge";
+import { useMoney } from "@/lib/store-currency";
 
 const COUNTRY_FLAGS: Record<string, string> = {
   TG: "🇹🇬 Togo",
@@ -35,6 +36,7 @@ export function CustomerDetailClient({
   orders: Order[];
   storeSlug: string;
 }) {
+  const money = useMoney();
   return (
     <div className="space-y-6 pb-24">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -101,7 +103,7 @@ export function CustomerDetailClient({
             Total Dépensé (Espèces)
           </span>
           <div className="mt-2 text-2xl font-black text-[#111111]">
-            {formatFcfa(customer.totalSpent)}
+            {money(customer.totalSpent)}
           </div>
           <p className="text-[11px] text-emerald-700 font-semibold mt-1">
             Encaissé à la livraison
@@ -116,7 +118,7 @@ export function CustomerDetailClient({
             {customer.ordersCount} commandes
           </div>
           <p className="text-[11px] text-[#666660] mt-1">
-            Panier moyen : {formatFcfa(Math.round(customer.totalSpent / (customer.ordersCount || 1)))}
+            Panier moyen : {money(Math.round(customer.totalSpent / (customer.ordersCount || 1)))}
           </p>
         </div>
 
@@ -225,7 +227,7 @@ export function CustomerDetailClient({
                       ))}
                     </td>
                     <td className="py-3 font-black text-[#111111]">
-                      {formatFcfa(ord.totalAmount)}
+                      {money(ord.totalAmount)}
                     </td>
                     <td className="py-3">
                       <StatusBadge status={ord.status} />

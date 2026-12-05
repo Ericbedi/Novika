@@ -3,13 +3,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, MapPin, MessageCircle, Phone, Search, Truck, UserCheck, XCircle } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { telLink, whatsappLink } from "@/lib/phone";
 import { assignOrderRider, mapApiOrder, persistOrderStatus, type RiderRow } from "@/lib/orders-api";
 import type { Order } from "@/server/data/types";
 import { useApp } from "@/components/layout/app-shell";
 import { useShopBrand } from "@/lib/use-shop-brand";
 import { orderWaVars, renderWaTemplate, resolveWaTemplates, templateKeyForStatus } from "@/lib/wa-templates";
+import { useMoney } from "@/lib/store-currency";
 
 type Tab = "assign" | "active" | "done" | "failed";
 
@@ -23,6 +24,7 @@ const TABS: { id: Tab; label: string; statuses: string[] }[] = [
 const FAIL_REASONS = ["Client injoignable", "Client absent", "Adresse introuvable", "Client a refusé le colis", "Reporté par le client", "Autre"];
 
 export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const { activeRole } = useApp();
   const waTemplates = resolveWaTemplates(useShopBrand(storeSlug).waTemplates);
   // Colis qui vient de partir : on propose d'envoyer le suivi au client
@@ -110,7 +112,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
     );
 
   const riderMessage = (o: Order) =>
-    `Livraison ${o.orderNumber}\nClient : ${o.customerName} ${o.customerPhone}\nAdresse : ${[o.deliveryAddress, o.district, o.city].filter(Boolean).join(", ")}\nÀ encaisser : ${formatFcfa(o.totalAmount)}`;
+    `Livraison ${o.orderNumber}\nClient : ${o.customerName} ${o.customerPhone}\nAdresse : ${[o.deliveryAddress, o.district, o.city].filter(Boolean).join(", ")}\nÀ encaisser : ${money(o.totalAmount)}`;
 
   const activeRiders = riders.filter((r) => r.active);
   const base = `/app/${storeSlug}`;
@@ -181,7 +183,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-bold text-sm">{formatFcfa(o.totalAmount)}</div>
+                    <div className="font-bold text-sm">{money(o.totalAmount)}</div>
                     <div className="text-[10px] text-[#7A7A7A]">à encaisser</div>
                   </div>
                 </div>
@@ -209,7 +211,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                     >
                       <option value="">Aucun livreur</option>
                       {activeRiders.map((r) => (
-                        <option key={r.id} value={r.id}>{r.name} · {formatFcfa(r.default_fee)}</option>
+                        <option key={r.id} value={r.id}>{r.name} · {money(r.default_fee)}</option>
                       ))}
                     </select>
                   </div>

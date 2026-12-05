@@ -2,9 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ORDER_STATUS_LABELS, type Order, type OrderStatus } from "@/server/data/types";
-import { formatFcfa, formatNumber } from "@/lib/money";
+import { formatNumber } from "@/lib/money";
 import { sourceLabel } from "@/lib/visit-source";
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 /* ------------------------------------------------------------------ */
 /* Périodes                                                            */
@@ -271,6 +272,7 @@ const STATUS_COLOR: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 
 export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug: string; orders: Order[]; canSeeVisitors: boolean }) {
+  const money = useMoney();
   const [period, setPeriod] = useState<PeriodKey>("today");
   const [customFrom, setCustomFrom] = useState(() => toInput(new Date()));
   const [customTo, setCustomTo] = useState(() => toInput(new Date()));
@@ -387,7 +389,7 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm text-white/70">Valeur des commandes reçues {periodLabel}</p>
-            <p className={cn("mt-1 text-[40px] font-extrabold leading-none sm:text-[56px]", num)}>{formatFcfa(cur.total)}</p>
+            <p className={cn("mt-1 text-[40px] font-extrabold leading-none sm:text-[56px]", num)}>{money(cur.total)}</p>
             <div className="mt-3 min-h-[16px]">
               <Delta dark cur={cur.total} prev={prev.count || cur.count ? prev.total : null} />
             </div>
@@ -425,7 +427,7 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { label: "Commandes", value: formatNumber(cur.count), c: cur.count, p: prev.count },
-          { label: "Panier moyen", value: formatFcfa(cur.avg), c: cur.avg, p: prev.avg, note: "Ce que rapporte une commande, en moyenne." },
+          { label: "Panier moyen", value: money(cur.avg), c: cur.avg, p: prev.avg, note: "Ce que rapporte une commande, en moyenne." },
           { label: "Visites", value: v ? formatNumber(v.total) : canSeeVisitors && !visitorsError ? "…" : "—", c: v?.total ?? 0, p: pv ? pv.total : null, hidden: !canSeeVisitors },
           {
             label: "Commandes pour 100 visites",
@@ -539,19 +541,19 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-2xl bg-[#F2F4EE] p-4">
             <p className="text-sm font-bold text-[#111111]">Commandé</p>
-            <p className={cn("mt-1 text-2xl font-extrabold text-[#111111]", num)}>{formatFcfa(cur.total)}</p>
+            <p className={cn("mt-1 text-2xl font-extrabold text-[#111111]", num)}>{money(cur.total)}</p>
             <p className="mt-1 text-xs text-[#4B4B45]">La valeur de toutes les commandes reçues.</p>
           </div>
           <div className="rounded-2xl bg-[#E3F1E7] p-4">
             <p className="text-sm font-bold text-[#0F4A28]">Encaissé</p>
-            <p className={cn("mt-1 text-2xl font-extrabold text-[#0F4A28]", num)}>{formatFcfa(cur.collected)}</p>
+            <p className={cn("mt-1 text-2xl font-extrabold text-[#0F4A28]", num)}>{money(cur.collected)}</p>
             <p className="mt-1 text-xs text-[#2F5B40]">Les commandes livrées : l&apos;argent est rentré.</p>
           </div>
           <div className="rounded-2xl bg-[#F6EFE0] p-4">
             <p className="text-sm font-bold text-[#111111]">Pas encore encaissé</p>
-            <p className={cn("mt-1 text-2xl font-extrabold text-[#111111]", num)}>{formatFcfa(cur.inProgress + cur.lost)}</p>
+            <p className={cn("mt-1 text-2xl font-extrabold text-[#111111]", num)}>{money(cur.inProgress + cur.lost)}</p>
             <p className="mt-1 text-xs text-[#4B4B45]">
-              {formatFcfa(cur.inProgress)} en cours de traitement ou de livraison · {formatFcfa(cur.lost)} refusé ou annulé.
+              {money(cur.inProgress)} en cours de traitement ou de livraison · {money(cur.lost)} refusé ou annulé.
             </p>
           </div>
         </div>
@@ -579,7 +581,7 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card title="Ce qui se vend le mieux" hint="Vos produits, classés par valeur commandée.">
-          <BarList rows={topProducts.map(([name, e]) => ({ label: name, value: e.revenue, sub: `· ${e.qty} vendu${e.qty > 1 ? "s" : ""}` }))} fmt={(n) => formatFcfa(n)} />
+          <BarList rows={topProducts.map(([name, e]) => ({ label: name, value: e.revenue, sub: `· ${e.qty} vendu${e.qty > 1 ? "s" : ""}` }))} fmt={(n) => money(n)} />
         </Card>
         <Card title="Où commandent vos clients" hint="Les villes, classées par nombre de commandes.">
           <BarList rows={topCities.map(([c, n]) => ({ label: c, value: n }))} fmt={(n) => `${n} commande${n > 1 ? "s" : ""}`} />

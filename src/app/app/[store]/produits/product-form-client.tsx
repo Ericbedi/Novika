@@ -89,7 +89,7 @@ import { MOCK_SUPPLIERS } from "@/mock-data/suppliers";
 import { MOCK_COLLECTIONS } from "@/mock-data/collections";
 import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { MOCK_ORDERS } from "@/mock-data/orders";
-import { currencyLabel, formatFcfa } from "@/lib/money";
+import { currencyLabel } from "@/lib/money";
 import { useStoreCurrency } from "@/lib/store-currency";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/layout/app-shell";
@@ -105,6 +105,7 @@ import { RichDescriptionEditor } from "@/components/products/rich-description-ed
 import { sanitizeProductDescription } from "@/lib/server-html-sanitizer";
 import { DescriptionComparisonModal } from "@/components/products/description-comparison-modal";
 import { metaPixelsStore, ShopPixel } from "@/lib/meta-pixels";
+import { useMoney } from "@/lib/store-currency";
 
 const BENEFIT_ICON_OPTIONS = [
   { value: "check", label: "Coche" },
@@ -156,6 +157,7 @@ export function ProductFormClient({
   initialProduct,
   isEditing = false,
 }: ProductFormClientProps) {
+  const money = useMoney();
   const router = useRouter();
   const { activeRole } = useApp();
   const isCloser = activeRole === "closer";
@@ -1805,7 +1807,7 @@ export function ProductFormClient({
                     Bénéfice estimé
                   </span>
                   <div className="text-sm font-extrabold text-emerald-700 py-1.5">
-                    +{formatFcfa(salePrice - costPrice, { currency: storeCurrency })}
+                    +{money(salePrice - costPrice)}
                   </div>
                 </div>
                 <div>

@@ -2,9 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, MessageCircle, Pencil, Plus, Trash2, Users } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { whatsappLink } from "@/lib/phone";
 import type { CloserRow } from "@/lib/orders-api";
+import { useMoney } from "@/lib/store-currency";
 
 interface Draft {
   id?: string;
@@ -32,6 +33,7 @@ function range(p: string) {
 }
 
 export function ClosersClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const [closers, setClosers] = useState<CloserRow[] | null>(null);
   const [period, setPeriod] = useState("30");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -168,7 +170,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
         <>
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-center justify-between text-sm">
             <span>Commissions dues sur la période</span>
-            <b>{formatFcfa(total)}</b>
+            <b>{money(total)}</b>
           </div>
           <div className="space-y-3">
             {closers.map((c) => {
@@ -179,7 +181,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="font-bold truncate">{c.name}</div>
-                      <div className="text-xs text-[#666660]">{c.country || "—"} · {formatFcfa(c.commission)} par livraison</div>
+                      <div className="text-xs text-[#666660]">{c.country || "—"} · {money(c.commission)} par livraison</div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       {c.phone && (
@@ -193,10 +195,10 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
                     <Cell label="Affectées" value={String(c.assigned)} />
                     <Cell label="Livrées" value={String(c.delivered)} />
                     <Cell label="Taux" value={rate === null ? "—" : `${rate} %`} />
-                    <Cell label="Commission" value={formatFcfa(c.delivered * c.commission)} />
+                    <Cell label="Commission" value={money(c.delivered * c.commission)} />
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs text-[#666660]">
-                    <span>Chiffre livré : <b className="text-[#111111]">{formatFcfa(c.revenue)}</b></span>
+                    <span>Chiffre livré : <b className="text-[#111111]">{money(c.revenue)}</b></span>
                     <button type="button" onClick={() => toggle(c)} className="px-3 h-8 rounded-lg border border-black/10 font-semibold cursor-pointer">{c.active ? "Désactiver" : "Réactiver"}</button>
                   </div>
                 </div>

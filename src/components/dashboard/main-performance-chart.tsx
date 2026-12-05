@@ -11,8 +11,9 @@ import {
   YAxis,
 } from "recharts";
 import { ChartDayData } from "@/server/data/types";
-import { formatCompact, formatFcfa } from "@/lib/money";
+import { formatCompact } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 interface MainPerformanceChartProps {
   data: ChartDayData[];
@@ -22,6 +23,7 @@ interface MainPerformanceChartProps {
 type TabType = "sales" | "volume" | "all";
 
 export function MainPerformanceChart({ data, className }: MainPerformanceChartProps) {
+  const money = useMoney();
   const [activeTab, setActiveTab] = useState<TabType>("sales");
   const [isMounted, setIsMounted] = useState(false);
 
@@ -49,7 +51,7 @@ export function MainPerformanceChart({ data, className }: MainPerformanceChartPr
                     <span className="text-[#666660]">{item.name} :</span>
                   </div>
                   <span className="font-bold tabular-nums text-[#111111]">
-                    {isMoney ? formatFcfa(item.value) : item.value.toLocaleString("fr-FR")}
+                    {isMoney ? money(item.value) : item.value.toLocaleString("fr-FR")}
                   </span>
                 </div>
               );

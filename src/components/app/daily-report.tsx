@@ -5,8 +5,9 @@ import Link from "next/link";
 import { ArrowLeft, CalendarDays, Copy, Check, MessageCircle, Printer } from "lucide-react";
 import { useApp } from "@/components/layout/app-shell";
 import { mapApiOrder } from "@/lib/orders-api";
-import { formatFcfa } from "@/lib/money";
+
 import { ORDER_STATUS_LABELS, type Order } from "@/server/data/types";
+import { useMoney } from "@/lib/store-currency";
 
 type Mode = "closer" | "rider";
 
@@ -55,6 +56,7 @@ function Stat({ title, value, tone = "" }: { title: string; value: string | numb
 }
 
 export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode: Mode }) {
+  const money = useMoney();
   const { currentUser, activeRole } = useApp();
   const isAdmin = activeRole === "owner" || activeRole === "admin" || activeRole === "manager";
   const base = `/app/${storeSlug}`;
@@ -126,14 +128,14 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
         const coll = del.reduce((s, o) => s + o.totalAmount, 0);
         const fees = del.reduce((s, o) => s + fee(o), 0);
         const left = list.filter((o) => !DELIVERED.includes(st(o)) && !FAILED.includes(st(o))).length;
-        return { name, cells: [del.length, fail.length, formatFcfa(coll), formatFcfa(fees), formatFcfa(coll - fees), left] };
+        return { name, cells: [del.length, fail.length, money(coll), money(fees), money(coll - fees), left] };
       }
       const rec = list.filter((o) => dayKey(o.createdAt) === day).length;
       const handled = today.filter((o) => st(o) !== "pending");
       const conf = handled.filter((o) => CONFIRMED.includes(st(o)));
       const amt = conf.reduce((s, o) => s + o.totalAmount, 0);
       const rate = handled.length ? Math.round((conf.length / handled.length) * 100) : 0;
-      return { name, cells: [rec, handled.length, conf.length, `${rate} %`, formatFcfa(amt), list.filter((o) => st(o) === "pending").length] };
+      return { name, cells: [rec, handled.length, conf.length, `${rate} %`, money(amt), list.filter((o) => st(o) === "pending").length] };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }, [orders, day, mode, isAdmin]);
   const breakdownHead = mode === "rider"
@@ -145,10 +147,10 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
     const head = `Point du ${prettyDay(day)}${who ? ` — ${who}` : ""}`;
     if (mode === "rider") {
       const x = r as Extract<typeof r, { toDeliver: Order[] }>;
-      return [head, `Livrées : ${x.delivered.length}`, `Échecs / retours : ${x.failed.length}`, `Encaissé : ${formatFcfa(x.collected)}`, `Frais livreur : ${formatFcfa(x.fees)}`, `Net à reverser : ${formatFcfa(x.net)}`, `Reste à livrer : ${x.toDeliver.length}`].join("\n");
+      return [head, `Livrées : ${x.delivered.length}`, `Échecs / retours : ${x.failed.length}`, `Encaissé : ${money(x.collected)}`, `Frais livreur : ${money(x.fees)}`, `Net à reverser : ${money(x.net)}`, `Reste à livrer : ${x.toDeliver.length}`].join("\n");
     }
     const x = r as Extract<typeof r, { received: Order[] }>;
-    return [head, `Reçues : ${x.received.length}`, `Traitées : ${x.handled.length}`, `Confirmées : ${x.confirmed.length} (${x.rate} %)`, `Injoignables : ${x.unreachable.length}`, `Reportées : ${x.postponed.length}`, `Rejetées / annulées : ${x.rejected.length}`, `Montant confirmé : ${formatFcfa(x.amount)}`, `Encore à traiter : ${x.pending.length}`].join("\n");
+    return [head, `Reçues : ${x.received.length}`, `Traitées : ${x.handled.length}`, `Confirmées : ${x.confirmed.length} (${x.rate} %)`, `Injoignables : ${x.unreachable.length}`, `Reportées : ${x.postponed.length}`, `Rejetées / annulées : ${x.rejected.length}`, `Montant confirmé : ${money(x.amount)}`, `Encore à traiter : ${x.pending.length}`].join("\n");
   }, [r, day, who, mode]);
 
   const copy = async () => {
@@ -185,11 +187,11 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
           <div className="grid grid-cols-2 gap-3">
             <Stat title="Livrées" value={x.delivered.length} tone="text-emerald-700" />
             <Stat title="Échecs / retours" value={x.failed.length} tone={x.failed.length ? "text-rose-700" : ""} />
-            <Stat title="Encaissé chez les clients" value={formatFcfa(x.collected)} />
-            <Stat title="Vos frais de livraison" value={formatFcfa(x.fees)} />
+            <Stat title="Encaissé chez les clients" value={money(x.collected)} />
+            <Stat title="Vos frais de livraison" value={money(x.fees)} />
             <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
               <p className="text-[11px] opacity-80">Net à reverser (encaissé − frais)</p>
-              <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(x.net)}</p>
+              <p className="text-2xl font-black tabular-nums mt-0.5">{money(x.net)}</p>
             </div>
             <Stat title="Reste à livrer (toutes dates)" value={x.toDeliver.length} />
           </div>
@@ -210,7 +212,7 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
             <Stat title="Livrées" value={x.delivered.length} />
             <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
               <p className="text-[11px] opacity-80">Montant des commandes confirmées</p>
-              <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(x.amount)}</p>
+              <p className="text-2xl font-black tabular-nums mt-0.5">{money(x.amount)}</p>
             </div>
             <Stat title="Encore à traiter (toutes dates)" value={x.pending.length} />
           </div>
@@ -232,7 +234,7 @@ export function DailyReportClient({ storeSlug, mode }: { storeSlug: string; mode
                       <p className="text-xs text-[#666660] truncate">{o.customerName} · {o.city}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-black tabular-nums">{formatFcfa(o.totalAmount)}</p>
+                      <p className="text-sm font-black tabular-nums">{money(o.totalAmount)}</p>
                       <p className="text-[11px] text-[#666660]">{label(String(o.status))}</p>
                     </div>
                   </Wrap>

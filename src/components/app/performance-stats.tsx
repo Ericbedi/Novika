@@ -5,8 +5,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useApp } from "@/components/layout/app-shell";
 import { mapApiOrder } from "@/lib/orders-api";
-import { formatFcfa } from "@/lib/money";
+
 import type { Order } from "@/server/data/types";
+import { useMoney } from "@/lib/store-currency";
 
 type Mode = "closer" | "rider";
 type Period = 7 | 30 | 90 | 0;
@@ -40,6 +41,7 @@ function Stat({ title, value, tone = "" }: { title: string; value: string | numb
 
 /** Statistiques de performance personnelles : closer (confirmation, livraison) ou livreur (réussite, encaissé, frais). */
 export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string; mode: Mode }) {
+  const money = useMoney();
   const { currentUser } = useApp();
   const base = `/app/${storeSlug}`;
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -130,7 +132,7 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
           <Stat title="Rejetées / annulées / perdues" value={d.rejected.length} tone={d.rejected.length ? "text-rose-700" : ""} />
           <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
             <p className="text-[11px] opacity-80">Chiffre d&apos;affaires livré</p>
-            <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(d.revenue)}</p>
+            <p className="text-2xl font-black tabular-nums mt-0.5">{money(d.revenue)}</p>
           </div>
           <Stat title="Encore à traiter (toutes dates)" value={d.pending} />
         </div>
@@ -142,11 +144,11 @@ export function PerformanceStatsClient({ storeSlug, mode }: { storeSlug: string;
           <Stat title="Échecs / retours" value={d.failed.length} tone={d.failed.length ? "text-rose-700" : ""} />
           <Stat title="Taux de réussite" value={`${d.rate} %`} />
           <Stat title="Reste à livrer (toutes dates)" value={d.toDeliver} />
-          <Stat title="Encaissé chez les clients" value={formatFcfa(d.collected)} />
-          <Stat title="Vos frais de livraison" value={formatFcfa(d.fees)} />
+          <Stat title="Encaissé chez les clients" value={money(d.collected)} />
+          <Stat title="Vos frais de livraison" value={money(d.fees)} />
           <div className="col-span-2 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] p-4">
             <p className="text-[11px] opacity-80">Net à reverser (encaissé − frais)</p>
-            <p className="text-2xl font-black tabular-nums mt-0.5">{formatFcfa(d.net)}</p>
+            <p className="text-2xl font-black tabular-nums mt-0.5">{money(d.net)}</p>
           </div>
         </div>
       )}

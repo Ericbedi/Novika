@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, Plus, Search, Trash2 } from "lucide-react";
 import { Product, QuantityOfferDraft } from "@/server/data/types";
-import { formatFcfa } from "@/lib/money";
+
 import { cn } from "@/lib/utils";
 import { getShopProducts, getShopProductsRaw, saveShopProductsList } from "@/lib/products-store";
 import { packTotal, toStorefrontOffers } from "@/lib/quantity-offer-groups";
+import { useMoney } from "@/lib/store-currency";
 
 interface OffreEditorClientProps {
   storeSlug: string;
@@ -33,6 +34,7 @@ function newOffer(quantity: number, isFirst: boolean): QuantityOfferDraft {
 
 /** Éditeur d'une offre de quantité : nom, produits, formules (remise, titre, tag, libellé) et aperçu en direct. */
 export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps) {
+  const money = useMoney();
   const router = useRouter();
   const isNew = groupId === "new";
   const [loaded, setLoaded] = useState(false);
@@ -112,7 +114,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
   /** Remise appliquée : libellé et tag se règlent automatiquement selon le type de remise. */
   const discountLabel = (o: QuantityOfferDraft) => {
     if (o.discountType === "percent") return `-${o.discountValue}%`;
-    if (o.discountType === "fixed") return `-${formatFcfa(o.discountValue)}`;
+    if (o.discountType === "fixed") return `-${money(o.discountValue)}`;
     return "Sans remise";
   };
 
@@ -256,7 +258,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                   <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#FAF8F5] text-sm">
                     <span className="truncate font-bold text-[#111111]">{p.name}</span>
                     <span className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs text-[#7A7A7A]">{formatFcfa(Number(p.salePrice) || 0)}</span>
+                      <span className="text-xs text-[#7A7A7A]">{money(Number(p.salePrice) || 0)}</span>
                       <button type="button" onClick={() => toggleProduct(p.id)} className="text-xs font-bold text-rose-600">
                         Retirer
                       </button>
@@ -464,8 +466,8 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                         )}
                       </div>
                       <div className="mt-1 text-right">
-                        <span className="block text-sm font-bold text-emerald-700">{formatFcfa(total)}</span>
-                        {regular > total && <span className="block text-[11px] text-[#7A7A7A] line-through">{formatFcfa(regular)}</span>}
+                        <span className="block text-sm font-bold text-emerald-700">{money(total)}</span>
+                        {regular > total && <span className="block text-[11px] text-[#7A7A7A] line-through">{money(regular)}</span>}
                       </div>
                     </div>
                   );
@@ -531,7 +533,7 @@ export function OffreEditorClient({ storeSlug, groupId }: OffreEditorClientProps
                   <label className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#FAF8F5] cursor-pointer">
                     <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggleProduct(p.id)} className="h-4 w-4" />
                     <span className="flex-1 text-sm text-[#111111] truncate">{p.name}</span>
-                    <span className="text-xs text-[#7A7A7A]">{formatFcfa(Number(p.salePrice) || 0)}</span>
+                    <span className="text-xs text-[#7A7A7A]">{money(Number(p.salePrice) || 0)}</span>
                   </label>
                 </li>
               ))}

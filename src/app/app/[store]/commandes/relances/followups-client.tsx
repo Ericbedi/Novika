@@ -22,7 +22,7 @@ import {
   TrendingDown,
   RefreshCw,
 } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { whatsappLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import {
@@ -47,12 +47,14 @@ import {
 import { canReassignFollowups, canViewCloserPerformance, canReopenRejectedOrders } from "@/config/permissions";
 import { UserRole, Order } from "@/server/data/types";
 import { useApp } from "@/components/layout/app-shell";
+import { useMoney } from "@/lib/store-currency";
 
 interface FollowupsClientProps {
   storeSlug: string;
 }
 
 export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
+  const money = useMoney();
   const { activeRole, currentUser } = useApp();
   const currentCloserId = currentUser?.id || "cls_user";
   const currentCloserName = currentUser?.fullName || currentUser?.email || "Utilisateur connecté";
@@ -818,7 +820,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
                     <h3 className="font-black text-base text-[#111111]">{item.customerName}</h3>
                     <p className="text-sm font-mono font-bold text-[#666660]">{item.customerPhone}</p>
                     <p className="text-[11px] text-[#888880] mt-0.5">
-                      Ville : <strong className="text-[#111111]">{item.city}</strong> • Montant : <strong className="text-emerald-700">{formatFcfa(item.totalAmount)}</strong>
+                      Ville : <strong className="text-[#111111]">{item.city}</strong> • Montant : <strong className="text-emerald-700">{money(item.totalAmount)}</strong>
                     </p>
                   </div>
 
@@ -1016,7 +1018,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
                     <span className="font-black text-sm text-[#111111]">{item.customerName}</span>
                     <span className="text-[#666660]"> ({item.customerPhone})</span>
                     <p className="text-[11px] text-[#888880]">
-                      {item.city} • {item.productName} • <strong>{formatFcfa(item.totalAmount)}</strong>
+                      {item.city} • {item.productName} • <strong>{money(item.totalAmount)}</strong>
                     </p>
                     {item.notes && (
                       <p className="text-[11px] text-[#666660] italic mt-1">« {item.notes} »</p>
@@ -1102,7 +1104,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
                   <div>
                     <h4 className="font-black text-sm text-[#111111]">{order.customerName}</h4>
                     <p className="text-[11px] text-[#666660]">
-                      Tél : {order.customerPhone} • {order.city} • Montant : {formatFcfa(order.totalAmount)}
+                      Tél : {order.customerPhone} • {order.city} • Montant : {money(order.totalAmount)}
                     </p>
                     <p className="text-[11px] text-red-700 font-semibold mt-1">
                       Motif de clôture : {order.rejectionReason || "Refus client"}
@@ -1449,7 +1451,7 @@ export function FollowupsClient({ storeSlug }: FollowupsClientProps) {
                   id="wa-template-3"
                   onClick={() =>
                     setSelectedTemplate(
-                      `Bonjour ${selectedOrderForWa.customerName}, nous arrivons à la date convenue pour la livraison de votre commande #${selectedOrderForWa.orderNumber} d'un montant de ${formatFcfa(selectedOrderForWa.totalAmount)}. Le livreur peut-il se mettre en route vers ${selectedOrderForWa.city} ?`
+                      `Bonjour ${selectedOrderForWa.customerName}, nous arrivons à la date convenue pour la livraison de votre commande #${selectedOrderForWa.orderNumber} d'un montant de ${money(selectedOrderForWa.totalAmount)}. Le livreur peut-il se mettre en route vers ${selectedOrderForWa.city} ?`
                     )
                   }
                   className="p-2 rounded-xl border border-black/[0.08] bg-white hover:bg-black/[0.03] text-left font-bold cursor-pointer"

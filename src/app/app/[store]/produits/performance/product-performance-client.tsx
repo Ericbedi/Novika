@@ -17,19 +17,21 @@ import { ProductsNavTabs } from "@/components/products/products-nav-tabs";
 import { useApp } from "@/components/layout/app-shell";
 import { canViewProductFinancials } from "@/config/permissions";
 import { getShopProductsRaw } from "@/lib/products-store";
-import { formatFcfa } from "@/lib/money";
+
 import {
   calculateProductIndicators,
   IndicatorPeriod,
   ProductDashboardIndicators,
 } from "@/lib/product-indicators";
 import { Order, Product } from "@/server/data/types";
+import { useMoney } from "@/lib/store-currency";
 
 interface ProductPerformanceClientProps {
   storeSlug: string;
 }
 
 export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClientProps) {
+  const money = useMoney();
   const { activeRole } = useApp();
   const isFounderDemoStore = storeSlug === "kelio";
   const canSeeFinancials = canViewProductFinancials(activeRole);
@@ -185,7 +187,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
               <p className="text-xs text-[#7A7A7A] mt-2">
                 {indicators.abc.hasData
                   ? canSeeFinancials
-                    ? `CA Total livré : ${formatFcfa(indicators.abc.totalRevenue)}`
+                    ? `CA Total livré : ${money(indicators.abc.totalRevenue)}`
                     : "Classement établi sur les commandes livrées"
                   : "Aucune vente livrée enregistrée"}
               </p>
@@ -243,7 +245,7 @@ export function ProductPerformanceClient({ storeSlug }: ProductPerformanceClient
                   </div>
                   <div className="text-right">
                     {canSeeFinancials ? (
-                      <p className="text-sm font-bold text-[#111111]">{formatFcfa(item.revenue)}</p>
+                      <p className="text-sm font-bold text-[#111111]">{money(item.revenue)}</p>
                     ) : (
                       <p className="text-xs text-[#7A7A7A] italic">Masqué (droits)</p>
                     )}

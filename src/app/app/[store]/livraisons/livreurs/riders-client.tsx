@@ -2,10 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Boxes, Loader2, MessageCircle, Pencil, Plus, Trash2, Truck, Wallet } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+
 import { whatsappLink } from "@/lib/phone";
 import type { RiderRow } from "@/lib/orders-api";
 import { useApp } from "@/components/layout/app-shell";
+import { useMoney } from "@/lib/store-currency";
 
 interface Draft {
   id?: string;
@@ -23,6 +24,7 @@ const KIND_LABEL: Record<string, string> = { assign: "Attribution", return: "Ret
 const EMPTY: Draft = { name: "", phone: "", city: "", default_fee: "1500", member_email: "", agency_email: "" };
 
 export function RidersClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const [riders, setRiders] = useState<RiderRow[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState("");
@@ -152,7 +154,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-[20px] border border-black/[0.08] bg-white p-4">
             <div className="text-[11px] text-[#666660] flex items-center gap-1.5"><Wallet className="w-3.5 h-3.5" /> CA des livreurs</div>
-            <div className="text-lg font-extrabold text-[#111111] mt-1">{formatFcfa(totalRevenue)}</div>
+            <div className="text-lg font-extrabold text-[#111111] mt-1">{money(totalRevenue)}</div>
             <div className="text-[11px] text-[#666660]">gain par client réellement livré</div>
           </div>
           <div className="rounded-[20px] border border-black/[0.08] bg-white p-4">
@@ -214,7 +216,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                   <div className="font-bold text-[#111111] truncate">{r.name}</div>
                   <div className="text-xs text-[#666660] font-mono">{r.phone}</div>
                   <div className="text-xs text-[#666660] mt-0.5">
-                    {r.city || "Ville non précisée"} · {formatFcfa(r.default_fee)} par course{r.member_email ? ` · compte : ${r.member_email}` : ""}{isDirection && (r as RiderRow & { agency_email?: string | null }).agency_email ? ` · agence : ${(r as RiderRow & { agency_email?: string | null }).agency_email}` : ""}
+                    {r.city || "Ville non précisée"} · {money(r.default_fee)} par course{r.member_email ? ` · compte : ${r.member_email}` : ""}{isDirection && (r as RiderRow & { agency_email?: string | null }).agency_email ? ` · agence : ${(r as RiderRow & { agency_email?: string | null }).agency_email}` : ""}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -240,7 +242,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
                 </div>
               </div>
               <div className="mt-3 rounded-xl bg-[#FAF8F5] px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-                <span className="text-[#555550]">CA : <b className="text-[#111111] text-sm">{formatFcfa(r.revenue || 0)}</b> <span className="text-[#888880]">({r.delivered_count} × {formatFcfa(r.default_fee)})</span></span>
+                <span className="text-[#555550]">CA : <b className="text-[#111111] text-sm">{money(r.revenue || 0)}</b> <span className="text-[#888880]">({r.delivered_count} × {money(r.default_fee)})</span></span>
                 <span className="flex items-center gap-1 whitespace-nowrap font-semibold text-[#0B0B0F]">
                   <Boxes className="w-3.5 h-3.5" /> Stock chez lui : {r.stock_units || 0}
                 </span>

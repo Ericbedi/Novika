@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, MapPin, Trash2 } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
+
 
 interface Rate {
   id: string;
@@ -11,6 +12,7 @@ interface Rate {
 }
 
 export function DeliveryRatesClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const [rates, setRates] = useState<Rate[] | null>(null);
   const [city, setCity] = useState("");
   const [fee, setFee] = useState("");
@@ -89,7 +91,7 @@ export function DeliveryRatesClient({ storeSlug }: { storeSlug: string }) {
             <div key={r.id} className="flex items-center justify-between px-4 py-3">
               <span className="text-sm font-semibold text-[#111111]">{r.city}</span>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-mono">{formatFcfa(r.fee)}</span>
+                <span className="text-sm font-mono">{money(r.fee)}</span>
                 <button type="button" aria-label={`Supprimer ${r.city}`} onClick={() => remove(r)} className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer">
                   <Trash2 className="w-4 h-4" />
                 </button>

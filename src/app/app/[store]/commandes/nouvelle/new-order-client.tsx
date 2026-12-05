@@ -17,10 +17,11 @@ import {
 import { getShopProducts } from "@/lib/products-store";
 import { ORDER_SOURCE_OPTIONS } from "@/lib/orders-api";
 import type { Product } from "@/server/data/types";
-import { formatFcfa } from "@/lib/money";
+
 import { CountryFlagSvg } from "@/components/app/bits";
 import { whatsappLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { useMoney } from "@/lib/store-currency";
 
 interface DynamicItem {
   id: string;
@@ -30,6 +31,7 @@ interface DynamicItem {
 }
 
 export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const router = useRouter();
 
   // Formulaire client
@@ -168,7 +170,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
 
       if (contactOnWa) {
         const firstItem = products.find((p) => p.id === items[0].productId);
-        const msg = `Bonjour ${customerName}, votre commande #${orderNum} (${firstItem?.name}) d'un montant de ${formatFcfa(
+        const msg = `Bonjour ${customerName}, votre commande #${orderNum} (${firstItem?.name}) d'un montant de ${money(
           data.order.total_amount
         )} a bien été enregistrée pour livraison à ${city}. Êtes-vous bien disponible pour réceptionner le colis ?`;
         window.open(whatsappLink(customerPhone, msg), "_blank");
@@ -387,7 +389,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
                         >
                           {products.map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name} ({formatFcfa(p.salePrice)})
+                              {p.name} ({money(p.salePrice)})
                             </option>
                           ))}
                         </select>
@@ -413,7 +415,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
                           </button>
                         </div>
                         <span className="text-xs font-black text-[#111111] sm:hidden">
-                          {formatFcfa(lineTotal)}
+                          {money(lineTotal)}
                         </span>
                       </div>
                     </div>
@@ -434,13 +436,13 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
             <div className="space-y-2 text-xs">
               <div className="flex justify-between text-[#666660]">
                 <span>Sous-total articles</span>
-                <span className="font-semibold text-[#111111]">{formatFcfa(subtotal)}</span>
+                <span className="font-semibold text-[#111111]">{money(subtotal)}</span>
               </div>
 
               <div>
                 <div className="flex justify-between items-center text-[#666660] mb-1">
                   <span>Frais de livraison</span>
-                  <span className="font-semibold text-[#111111]">{formatFcfa(shippingFee)}</span>
+                  <span className="font-semibold text-[#111111]">{money(shippingFee)}</span>
                 </div>
                 <input
                   type="number"
@@ -454,7 +456,7 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
               <div className="pt-3 border-t border-black/[0.08] flex justify-between items-center">
                 <span className="font-black text-xs text-[#111111]">À encaisser</span>
                 <span className="text-lg font-black text-[#111111]">
-                  {formatFcfa(totalAmount)}
+                  {money(totalAmount)}
                 </span>
               </div>
             </div>

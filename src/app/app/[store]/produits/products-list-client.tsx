@@ -65,7 +65,7 @@ import { MOCK_PRODUCTS } from "@/mock-data/products";
 import { MOCK_COLLECTIONS } from "@/mock-data/collections";
 import { MOCK_ORDERS } from "@/mock-data/orders";
 import { Product, Order, ProductStatus } from "@/server/data/types";
-import { formatFcfa } from "@/lib/money";
+
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/layout/app-shell";
 import { ensureListImagesRemote } from "@/lib/upload-data-images";
@@ -95,12 +95,14 @@ import {
 } from "@/lib/product-indicators";
 import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { ClientPreviewModal } from "@/components/preview/ClientPreviewModal";
+import { useMoney } from "@/lib/store-currency";
 
 interface ProductsListClientProps {
   storeSlug: string;
 }
 
 export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
+  const money = useMoney();
   const { activeRole } = useApp();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -1316,7 +1318,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
               <p className="mt-1 text-xs text-[#7A7A7A]">
                 {indicators.abc.hasData
                   ? canSeeFinancials
-                    ? `CA livré cumulé : ${formatFcfa(indicators.abc.totalRevenue)}`
+                    ? `CA livré cumulé : ${money(indicators.abc.totalRevenue)}`
                     : "Classement établi sur les livraisons"
                   : "Aucune vente livrée"}
               </p>
@@ -1758,7 +1760,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
 
                       {/* Prix (FCFA) */}
                       <td className="py-3.5 px-3 whitespace-nowrap font-bold text-[#111111]">
-                        {formatFcfa(product.salePrice ?? product.price ?? 0)}
+                        {money(product.salePrice ?? product.price ?? 0)}
                       </td>
 
                       {/* Offres (nombre de packs configurés) */}
@@ -1790,10 +1792,10 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                       {visibleColumns.margin && canSeeFinancials && (
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <div className="text-[11px] font-semibold text-emerald-700">
-                            +{formatFcfa((product.salePrice ?? 0) - (product.costPrice ?? 0))}
+                            +{money((product.salePrice ?? 0) - (product.costPrice ?? 0))}
                           </div>
                           <div className="text-[10px] text-[#888880]">
-                            Revient: {formatFcfa(product.costPrice ?? 0)}
+                            Revient: {money(product.costPrice ?? 0)}
                           </div>
                         </td>
                       )}
@@ -1943,7 +1945,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                       </Link>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="font-extrabold text-sm text-[#111111]">
-                          {formatFcfa(product.salePrice ?? product.price ?? 0)}
+                          {money(product.salePrice ?? product.price ?? 0)}
                         </span>
                         <span className="text-[10px] text-[#888880]">
                           SKU: {product.sku || "N/A"}
@@ -2105,7 +2107,7 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                     {product.name || product.title}
                   </h4>
                   <p className="text-sm font-extrabold text-[#111111] mt-1">
-                    {formatFcfa(product.salePrice ?? product.price ?? 0)}
+                    {money(product.salePrice ?? product.price ?? 0)}
                   </p>
                   <p className="text-[10px] text-[#7A7A7A]">
                     {!isStockTracked ? "Stock non suivi" : `${currentStock} en stock`}

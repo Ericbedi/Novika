@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
-import { formatFcfa } from "@/lib/money";
+import { useMoney } from "@/lib/store-currency";
+
 
 interface Summary {
   revenue: number;
@@ -43,6 +44,7 @@ function range(p: string): { from: string; to: string } {
 }
 
 export function FinancesClient({ storeSlug }: { storeSlug: string }) {
+  const money = useMoney();
   const [period, setPeriod] = useState<string>("30");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -126,7 +128,7 @@ export function FinancesClient({ storeSlug }: { storeSlug: string }) {
             <div className="text-xs font-semibold text-[#555550] flex items-center gap-1.5">
               {profit >= 0 ? <TrendingUp className="w-4 h-4 text-emerald-700" /> : <TrendingDown className="w-4 h-4 text-rose-700" />} Bénéfice net réel
             </div>
-            <div className={`text-3xl font-black mt-1 ${profit >= 0 ? "text-emerald-800" : "text-rose-800"}`}>{formatFcfa(profit)}</div>
+            <div className={`text-3xl font-black mt-1 ${profit >= 0 ? "text-emerald-800" : "text-rose-800"}`}>{money(profit)}</div>
             <div className="text-xs text-[#666660] mt-1">
               {summary.delivered_count} livraison{summary.delivered_count > 1 ? "s" : ""} réussie{summary.delivered_count > 1 ? "s" : ""}
               {margin !== null && ` · marge ${margin} %`}
@@ -144,7 +146,7 @@ export function FinancesClient({ storeSlug }: { storeSlug: string }) {
           <div className="grid grid-cols-3 gap-2 text-center">
             <Stat label="Commandes" value={String(summary.orders_count)} />
             <Stat label="Échecs / retours" value={String(summary.failed_count)} />
-            <Stat label="En cours chez livreurs" value={formatFcfa(summary.cash_in_transit)} />
+            <Stat label="En cours chez livreurs" value={money(summary.cash_in_transit)} />
           </div>
           {summary.product_cost === 0 && summary.delivered_count > 0 && (
             <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
@@ -180,7 +182,7 @@ export function FinancesClient({ storeSlug }: { storeSlug: string }) {
                   <div className="text-[11px] text-[#7A7A7A] truncate">{new Date(x.spent_on).toLocaleDateString("fr-FR")}{x.note ? ` · ${x.note}` : ""}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono text-sm">{formatFcfa(x.amount)}</span>
+                  <span className="font-mono text-sm">{money(x.amount)}</span>
                   <button type="button" aria-label="Supprimer" onClick={() => del(x)} className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
@@ -193,10 +195,11 @@ export function FinancesClient({ storeSlug }: { storeSlug: string }) {
 }
 
 function Row({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
+  const money = useMoney();
   return (
     <div className={`flex justify-between px-4 py-3 ${bold ? "font-bold" : ""}`}>
       <span>{label}</span>
-      <span className="font-mono">{formatFcfa(value)}</span>
+      <span className="font-mono">{money(value)}</span>
     </div>
   );
 }
