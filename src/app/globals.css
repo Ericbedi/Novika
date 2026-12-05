@@ -595,3 +595,7 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
 @media (prefers-reduced-motion: reduce) {
   .sf-order-btn, .sf-order-btn:hover { animation: none; transform: none; }
 }
+
+/* Typographie du rebrand : titres plus gras et plus serrés, sur toute la plateforme */
+h1, h2 { font-weight: 800; letter-spacing: -0.03em; }
+h3 { font-weight: 700; letter-spacing: -0.02em; }
