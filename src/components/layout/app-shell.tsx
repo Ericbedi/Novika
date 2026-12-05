@@ -297,7 +297,7 @@ function AppShellInner({
     };
   }, []);
 
-  // Son de nouvelle commande, sur toutes les pages : on interroge les commandes toutes les 15 s
+  // Son de nouvelle commande, sur toutes les pages : on interroge les commandes toutes les 5 s
   // (le temps réel Supabase n'est pas utilisable ici : la session est un cookie signé, pas Supabase Auth).
   useEffect(() => {
     // Les navigateurs bloquent le son tant que l'utilisateur n'a pas touché la page : on le déverrouille au premier geste.
@@ -337,7 +337,7 @@ function AppShellInner({
       }
     };
     void check();
-    const timer = setInterval(check, 15000);
+    const timer = setInterval(check, 5000);
     return () => {
       cancelled = true;
       clearInterval(timer);
