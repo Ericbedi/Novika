@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Copy, KeyRound, Loader2, PlugZap, Power, RefreshCw, ShieldCheck, Pencil } from "lucide-react";
+import { AccountConnectorCard } from "./account-connector-card";
 
 type Tool = { name: string; title: string; description: string; area: string; write: boolean };
 type Status = {
@@ -84,6 +85,7 @@ export function ClaudeConnectorClient({ storeSlug }: { storeSlug: string }) {
         <h1 className="mt-2 text-xl font-bold text-[#0B0B0F] flex items-center gap-2"><PlugZap className="h-5 w-5" /> Connecter à Claude</h1>
         <p className="text-sm text-[#666660] mt-1">Reliez cette boutique à Claude pour lui demander vos commandes du jour, votre stock bas ou vos ventes, directement dans une conversation.</p>
       </div>
+      <AccountConnectorCard />
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
