@@ -313,20 +313,22 @@ export function NovikaProductPage({
                       key={offer.id}
                       onClick={() => setSelectedPackQuantity(offer.quantity)}
                       className={cn(
-                        "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-colors duration-150",
+                        "relative p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer",
+                        "transition-[border-color,background-color,box-shadow,transform] duration-300 ease-out motion-reduce:transition-none",
+                        "active:scale-[0.99] motion-reduce:active:scale-100",
                         isSelected
-                          ? "border-[var(--sf-offer,#0F766E)] bg-[#FFFBF7]"
-                          : "border-black/[0.08] bg-white hover:border-black/20"
+                          ? "border-[var(--sf-offer,#0F766E)] bg-[#FFFBF7] -translate-y-px shadow-[0_8px_20px_-12px_rgba(15,118,110,0.55)]"
+                          : "border-black/[0.08] bg-white hover:border-black/20 hover:-translate-y-px hover:shadow-[0_4px_12px_-8px_rgba(0,0,0,0.25)]"
                       )}
                     >
                       <div className="flex items-center gap-3">
                         <div
                           className={cn(
-                            "w-5 h-5 rounded-full border-2 flex items-center justify-center",
-                            isSelected ? "border-[var(--sf-offer,#0F766E)]" : "border-gray-300"
+                            "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors duration-300 motion-reduce:transition-none",
+                            isSelected ? "border-[var(--sf-offer,#0F766E)] bg-[#FFFBF7]" : "border-gray-300"
                           )}
                         >
-                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-offer,#0F766E)] sf-pop" />}
+                          {isSelected && <Check className="w-3 h-3 text-[var(--sf-offer,#0F766E)] sf-pop" strokeWidth={3} />}
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
@@ -335,7 +337,11 @@ export function NovikaProductPage({
                             </span>
                             {offer.badge && (
                               <span
-                                className="px-2 py-0.5 rounded-full bg-[var(--sf-offer,#0F766E)] text-[var(--sf-on-offer,#FFFFFF)] text-sm font-semibold"
+                                key={isSelected ? "on" : "off"}
+                                className={cn(
+                                  "px-2 py-0.5 rounded-full bg-[var(--sf-offer,#0F766E)] text-[var(--sf-on-offer,#FFFFFF)] text-sm font-semibold",
+                                  isSelected && "sf-offer-badge"
+                                )}
                                 style={offer.badgeColor ? { backgroundColor: offer.badgeColor, color: readableTextColor(offer.badgeColor) } : undefined}
                               >
                                 {offer.badge}
@@ -353,7 +359,10 @@ export function NovikaProductPage({
                       </div>
 
                       <div className="text-right">
-                        <span className="text-sm font-semibold text-[#121212]">
+                        <span
+                          key={isSelected ? "on" : "off"}
+                          className={cn("inline-block text-sm font-semibold text-[#121212]", isSelected && "sf-offer-price")}
+                        >
                           {fmt(offer.totalPrice)}
                         </span>
                       </div>

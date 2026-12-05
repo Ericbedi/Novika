@@ -547,12 +547,24 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
 }
 .sf-slide-up { animation: sf-slide-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both; }
 .sf-pop { animation: sf-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Choix de formule (offres de quantité) : carte qui se soulève, coche qui s'affiche, badge qui glisse, prix qui se recale */
+@keyframes sf-offer-badge {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes sf-offer-price {
+  0% { transform: translateY(-4px); opacity: 0.2; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.sf-offer-badge { animation: sf-offer-badge 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sf-offer-price { animation: sf-offer-price 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* Cadre de commande : carte nette avec liseré de la couleur de la boutique */
 .sf-order-card { box-shadow: 0 1px 2px rgba(16,38,26,.06); border: 1px solid rgba(16,38,26,0.1); border-top: 3px solid var(--sf-primary, #0B4A14); }
 @media (prefers-reduced-motion: reduce) {
   .sf-enter { animation: none; }
   .sf-pop { animation: none; }
   .sf-slide-up { animation: none; }
+  .sf-offer-badge, .sf-offer-price { animation: none; }
 }
 
 /* Impression / PDF des fiches : on ne garde que le contenu de la page */
