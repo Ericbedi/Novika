@@ -96,11 +96,11 @@ function hslToHex(h: number, s: number, l: number): string {
   return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
-/** Couleurs des formules : celles de la boutique (--sf-primary), pour rester cohérent avec le reste de la vitrine. */
-function formulaTint(_idx: number): { bg: string; accent: string } {
+function formulaTint(idx: number): { bg: string; accent: string } {
+  const hue = (idx * 137.508) % 360;
   return {
-    bg: "color-mix(in srgb, var(--sf-primary, #0B4A14) 10%, white)",
-    accent: "var(--sf-primary, #0B4A14)",
+    bg: hslToHex(hue, 0.9, 0.92),
+    accent: hslToHex(hue, 0.88, 0.62),
   };
 }
 
@@ -371,7 +371,7 @@ export function NovikaProductPage({
                                 )}
                                 style={{
                                   backgroundColor: offer.badgeColor || tint.accent,
-                                  color: offer.badgeColor ? readableTextColor(offer.badgeColor) : "var(--sf-on-primary, #FFFFFF)",
+                                  color: readableTextColor(offer.badgeColor || tint.accent),
                                 }}
                               >
                                 {offer.badge}
