@@ -39,7 +39,7 @@ import { SESSION_COOKIE, isSessionSigningEnabled, verifySessionToken } from "@/l
 function isPublicApi(pathname: string, method: string): boolean {
   const m = method.toUpperCase();
   if (pathname.startsWith("/api/auth/")) return true;
-  if (pathname.startsWith("/api/public") || pathname.startsWith("/api/reviews") || pathname.startsWith("/api/tracking")) return true;
+  if (pathname.startsWith("/api/public") || /^\/api\/reviews\/(public|upload|submit)$/.test(pathname) || pathname.startsWith("/api/tracking")) return true;
   if (pathname.startsWith("/api/cron/") || pathname === "/api/followups/cron") return true; // protégées par leur propre secret
   if (pathname.startsWith("/api/mcp/")) return true; // protégées par la clé MCP de la boutique
   if (pathname === "/api/shop-brand" || pathname === "/api/shop-home" || pathname === "/api/zone/check" || pathname === "/api/shop-icon") return true;
@@ -114,7 +114,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Suivi de colis, reçu et robots.txt : pages de la plateforme servies telles quelles, avec la boutique en en-tête
-    if (/^\/(suivi|recu)\//.test(pathname) || pathname === "/robots.txt") {
+    if (/^\/(suivi|recu|avis)\//.test(pathname) || pathname === "/robots.txt") {
       const passthrough = NextResponse.next();
       passthrough.headers.set("x-shop-slug", storeMatch.storeSlug);
       return passthrough;

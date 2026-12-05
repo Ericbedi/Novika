@@ -33,6 +33,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Money } from "@/components/app/money";
 import { CountryChip, CountryFlagSvg, InitialsAvatar, ProductThumb } from "@/components/app/bits";
 import { PhoneActions } from "@/components/app/phone-actions";
+import { reviewRequestMessage } from "@/lib/review-links";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { useApp } from "@/components/layout/app-shell";
 import { cn } from "@/lib/utils";
@@ -854,6 +855,36 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 <strong>Confidentialité garantie :</strong> Le nom complet, le numéro complet et l&apos;adresse précise sont masqués sur la page publique.
               </span>
             </div>
+
+            {/* Avis client après livraison : lien à usage unique, envoyé par WhatsApp */}
+            {order.status === "delivered" && (
+              <div className="flex flex-col sm:flex-row justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const r = await fetch("/api/reviews/link", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ store: storeSlug, orderNumber: order.orderNumber }),
+                      });
+                      const d = await r.json();
+                      if (!r.ok || !d.success) { showToast(d.error || "Lien d'avis impossible."); return; }
+                      const first = String(order.customerName || "").split(" ")[0] || "";
+                      const product = order.items?.[0]?.productName || "votre commande";
+                      const msg = reviewRequestMessage(first, product, d.url);
+                      window.open(`https://wa.me/${order.customerPhone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+                    } catch {
+                      showToast("Lien d'avis impossible. Réessayez.");
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-black/[0.08] bg-white text-xs font-bold text-[#111111] hover:bg-[#FAF8F5] transition-colors cursor-pointer shadow-2xs"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>Demander un avis (WhatsApp)</span>
+                </button>
+              </div>
+            )}
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2 border-t border-black/[0.06]">
