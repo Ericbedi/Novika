@@ -29,8 +29,6 @@ import {
   Wand2,
   Undo2,
   Redo2,
-  Crop,
-  Trash2,
 } from "lucide-react";
 import {
   sanitizeProductDescription,
@@ -111,7 +109,6 @@ export function RichDescriptionEditor({
   const histRef = useRef<string[]>([]);
   const histIdxRef = useRef(-1);
   const lastPushRef = useRef(0);
-  const [cropOpen, setCropOpen] = useState(false);
 
   // Synchronisation du contenu dans l'éditeur visuel UNIQUEMENT lors des changements externes (Prompt 17-J)
   // Ne JAMAIS réécraser innerHTML pendant que l'utilisateur est en train de taper !
@@ -192,24 +189,69 @@ export function RichDescriptionEditor({
     window.addEventListener("pointerup", up);
   };
 
+  // Rognage par la poignée du bas : la hauteur passe à 50, 75, 100, 125 ou 150 % de la largeur
+  const CROP_STEPS = [50, 75, 100, 125, 150];
+  const CROP_ASPECT: Record<number, string> = { 50: "2 / 1", 75: "4 / 3", 100: "1 / 1", 125: "4 / 5", 150: "2 / 3" };
+  const applyCrop = (pct: number) => {
+    const img = selectedImg;
+    if (!img) return;
+    img.setAttribute("data-crop", String(pct));
+    img.style.aspectRatio = CROP_ASPECT[pct];
+    img.style.objectFit = "cover";
+    handleInput(true);
+    setImgTick((n) => n + 1);
+  };
+  const startCrop = (e: React.PointerEvent<HTMLDivElement>) => {
+    const img = selectedImg;
+    if (!img) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startY = e.clientY;
+    const rect = img.getBoundingClientRect();
+    const startH = rect.height;
+    const w = Math.max(1, rect.width);
+    const move = (ev: PointerEvent) => {
+      const h = Math.max(w * 0.4, startH + (ev.clientY - startY));
+      const pct = (h / w) * 100;
+      const nearest = CROP_STEPS.reduce((a, b) => (Math.abs(b - pct) < Math.abs(a - pct) ? b : a));
+      if (Number(img.getAttribute("data-crop")) !== nearest) applyCrop(nearest);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  // Alignement d'une image seule (gauche, centre, droite) : enregistré dans data-align
+  const setImgAlign = (img: HTMLImageElement, align: "left" | "center" | "right") => {
+    img.setAttribute("data-align", align);
+    img.style.display = "block";
+    img.style.marginLeft = align === "right" || align === "center" ? "auto" : "0";
+    img.style.marginRight = align === "left" || align === "center" ? "auto" : "0";
+    handleInput(true);
+    setImgTick((n) => n + 1);
+  };
+
   const removeSelectedImage = () => {
     if (!selectedImg) return;
     const figure = selectedImg.closest("figure");
     (figure || selectedImg).remove();
     setSelectedImg(null);
-    setCropOpen(false);
     handleInput(true);
   };
 
   const handleEditorClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     if (selectedImg) selectedImg.style.outline = "";
-    setCropOpen(false);
     if (target.tagName === "IMG") {
       const img = target as HTMLImageElement;
       img.style.outline = "3px solid #C2410C";
       img.style.outlineOffset = "2px";
       setSelectedImg(img);
+      const a = img.getAttribute("data-align");
+      if (a === "left" || a === "center" || a === "right") setFmt((prev) => ({ ...prev, align: a }));
     } else {
       setSelectedImg(null);
     }
@@ -244,7 +286,6 @@ export function RichDescriptionEditor({
     editorRef.current.innerHTML = h[idx];
     isInternalUpdateRef.current = true;
     setSelectedImg(null);
-    setCropOpen(false);
     onChange(h[idx]);
     setImgTick((n) => n + 1);
   };
@@ -262,6 +303,11 @@ export function RichDescriptionEditor({
   // Raccourcis clavier usuels (Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Z, Ctrl+Y, Ctrl+K)
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (mode !== "visual") return;
+    if (selectedImg && (e.key === "Delete" || e.key === "Backspace")) {
+      e.preventDefault();
+      removeSelectedImage();
+      return;
+    }
     const isMod = e.ctrlKey || e.metaKey;
 
     if (isMod) {
@@ -344,7 +390,14 @@ export function RichDescriptionEditor({
   };
 
   const applyAlign = (command: "justifyLeft" | "justifyCenter" | "justifyRight" | "justifyFull") => {
-    execCmd(command);
+    const img = selectedImg;
+    if (img) {
+      const v = command === "justifyLeft" ? "left" : command === "justifyCenter" ? "center" : command === "justifyRight" ? "right" : null;
+      if (v) setImgAlign(img, v);
+      setFmt((prev) => ({ ...prev, align: v ?? "justify" }));
+    } else {
+      execCmd(command);
+    }
     setAlignMenuOpen(false);
   };
 
@@ -916,15 +969,19 @@ export function RichDescriptionEditor({
         const root = rootRef.current.getBoundingClientRect();
         const ed = editorRef.current.getBoundingClientRect();
         if (r.bottom < ed.top + 20 || r.top > ed.bottom - 20) return null;
-        const top = Math.max(r.top, ed.top) - root.top + 8;
-        const left = Math.max(r.left, ed.left) - root.left + 8;
-        const cur = (a: string) => selectedImg.getAttribute(a) || null;
-        const chip = (active: boolean) =>
-          cn("px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer", active ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20");
         const hx = Math.min(r.right, ed.right) - root.left - 22;
         const hy = Math.min(r.bottom, ed.bottom) - root.top - 22;
+        const cx = Math.max(r.left, ed.left) + Math.min(r.width, ed.width) / 2 - root.left - 10;
+        const cy = Math.min(r.bottom, ed.bottom) - root.top - 10;
         return (
           <>
+          <div
+            data-testid="image-crop-handle"
+            onPointerDown={startCrop}
+            title="Glisser vers le haut ou le bas pour rogner"
+            style={{ left: cx, top: cy, touchAction: "none" }}
+            className="absolute z-20 h-5 w-5 cursor-ns-resize rounded-md border-2 border-white bg-[#C2410C] shadow-lg"
+          />
           <div
             data-testid="image-resize-handle"
             onPointerDown={startResize}
@@ -932,38 +989,6 @@ export function RichDescriptionEditor({
             style={{ left: hx, top: hy, touchAction: "none" }}
             className="absolute z-20 h-5 w-5 cursor-nwse-resize rounded-md border-2 border-white bg-[#C2410C] shadow-lg"
           />
-          <div data-testid="image-floating-bar" style={{ top, left }} className="absolute z-20 max-w-[calc(100%-1rem)] space-y-1.5" onMouseDown={(e) => e.preventDefault()}>
-            <div className="inline-flex items-center gap-1 rounded-xl bg-black/85 p-1 shadow-lg text-white">
-              <button type="button" onClick={() => setCropOpen((v) => !v)} className={cn("inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-white/15", cropOpen && "bg-white/15")}>
-                <Crop className="w-3.5 h-3.5" /> Rogner
-              </button>
-              <button type="button" onClick={removeSelectedImage} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold hover:bg-red-500/80">
-                <Trash2 className="w-3.5 h-3.5" /> Supprimer
-              </button>
-              <span className="px-2 text-[10px] text-white/70">{Math.round(r.width)} × {Math.round(r.height)}</span>
-            </div>
-            {cropOpen && (
-              <div className="rounded-xl bg-black/85 p-2 shadow-lg space-y-2">
-                <div className="flex flex-wrap gap-1">
-                  {([["Original", null], ["Carré", "1-1"], ["4:3", "4-3"], ["3:4", "3-4"], ["16:9", "16-9"]] as const).map(([l, v]) => (
-                    <button key={l} type="button" onClick={() => applyImgProps({ ratio: v })} className={chip(cur("data-ratio") === v)}>{l}</button>
-                  ))}
-                </div>
-                {cur("data-ratio") && (
-                  <div className="flex flex-wrap gap-1">
-                    {([["Haut", "top"], ["Centre", null], ["Bas", "bottom"]] as const).map(([l, v]) => (
-                      <button key={l} type="button" onClick={() => applyImgProps({ pos: v })} className={chip(cur("data-pos") === v)}>{l}</button>
-                    ))}
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-1">
-                  {([["Petite", "small"], ["Moyenne", "medium"], ["Pleine", null]] as const).map(([l, v]) => (
-                    <button key={l} type="button" onClick={() => applyImgProps({ size: v })} className={chip(cur("data-size") === v)}>{l}</button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
           </>
         );
       })()}

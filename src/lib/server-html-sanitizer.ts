@@ -82,7 +82,7 @@ export const ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
  */
 export const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   a: ["href", "title", "target", "rel"],
-  img: ["src", "alt", "title", "width", "height", "loading", "data-ratio", "data-pos", "data-size"],
+  img: ["src", "alt", "title", "width", "height", "loading", "data-ratio", "data-pos", "data-size", "data-align", "data-crop"],
   td: ["colspan", "rowspan"],
   th: ["colspan", "rowspan"],
   div: ["data-align", "style"],
@@ -359,6 +359,8 @@ export function sanitizeProductDescription(
         if (attribs["data-ratio"] && /^(1-1|4-3|3-4|16-9)$/.test(attribs["data-ratio"])) imgAttribs["data-ratio"] = attribs["data-ratio"];
         if (attribs["data-pos"] && /^(top|bottom)$/.test(attribs["data-pos"])) imgAttribs["data-pos"] = attribs["data-pos"];
         if (attribs["data-size"] && /^(small|medium|w25|w50|w75)$/.test(attribs["data-size"])) imgAttribs["data-size"] = attribs["data-size"];
+        if (attribs["data-align"] && /^(left|center|right)$/.test(attribs["data-align"])) imgAttribs["data-align"] = attribs["data-align"];
+        if (attribs["data-crop"] && /^(50|75|100|125|150)$/.test(attribs["data-crop"])) imgAttribs["data-crop"] = attribs["data-crop"];
 
         return {
           tagName: "img",
