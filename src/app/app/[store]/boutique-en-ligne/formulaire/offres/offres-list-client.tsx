@@ -2,9 +2,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Product } from "@/server/data/types";
-import { getShopProducts } from "@/lib/products-store";
+import { getShopProducts, getShopProductsRaw, saveShopProductsList } from "@/lib/products-store";
 import { groupsFromProducts } from "@/lib/quantity-offer-groups";
 import { cn } from "@/lib/utils";
 
@@ -18,10 +18,54 @@ type Filter = "tous" | "quantite";
 export function OffresListClient({ storeSlug }: OffresListClientProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<Filter>("tous");
+  const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     setProducts(getShopProducts(storeSlug));
   }, [storeSlug]);
+
+  /** Supprime définitivement l'offre : la formule est retirée de chaque produit, puis ces produits sont republiés. */
+  const deleteOffer = async (groupId: string, name: string) => {
+    if (!window.confirm(`Supprimer définitivement l'offre « ${name || "Sans nom"} » ? Les produits resteront, sans cette formule.`)) return;
+    setBusyId(groupId);
+    setMessage(null);
+    const raw = getShopProductsRaw(storeSlug);
+    const changed: Product[] = [];
+    const next = raw.map((p) => {
+      if (p.quantityOfferGroup?.id !== groupId) return p;
+      const updated: Product = { ...p, quantityOfferGroup: undefined, showQuantityOffers: false, quantityOffers: [] };
+      changed.push(updated);
+      return updated;
+    });
+    saveShopProductsList(storeSlug, next);
+    setProducts(getShopProducts(storeSlug));
+
+    const toPublish = changed.filter(
+      (p) => p.productStatus === "active" && (p as { published_to_storefront?: boolean }).published_to_storefront !== false
+    );
+    if (toPublish.length === 0) {
+      setMessage({ type: "ok", text: "Offre supprimée." });
+      setBusyId(null);
+      return;
+    }
+    try {
+      const res = await fetch("/api/products/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeSlug, products: toPublish }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setMessage(
+        !res.ok || !data.success
+          ? { type: "error", text: data.error || "Offre supprimée ici, mais la mise à jour de la vitrine a échoué." }
+          : { type: "ok", text: "Offre supprimée et vitrine mise à jour." }
+      );
+    } catch {
+      setMessage({ type: "error", text: "Connexion impossible : offre supprimée ici, vitrine à mettre à jour." });
+    }
+    setBusyId(null);
+  };
 
   const groups = useMemo(() => groupsFromProducts(products), [products]);
   const rows = filter === "quantite" ? groups : groups;
@@ -60,38 +104,63 @@ export function OffresListClient({ storeSlug }: OffresListClientProps) {
         ))}
       </div>
 
+      {message && (
+        <div
+          className={cn(
+            "rounded-2xl border px-4 py-3 text-sm font-semibold",
+            message.type === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"
+          )}
+        >
+          {message.text}
+        </div>
+      )}
+
       {rows.length === 0 ? (
         <div className="rounded-3xl border border-[#E6E0D4] bg-white p-8 text-sm text-[#7A7A7A]">
           Aucune offre pour le moment. Cliquez sur « Créer une offre » pour en ajouter une.
         </div>
       ) : (
         <div className="rounded-3xl border border-[#E6E0D4] bg-white overflow-hidden">
-          <div className="hidden sm:grid grid-cols-[minmax(0,2fr)_120px_120px_120px] gap-3 px-5 py-3 text-xs font-bold text-[#7A7A7A] border-b border-[#E6E0D4]">
+          <div className="hidden sm:grid grid-cols-[minmax(0,2fr)_120px_120px_120px_40px] gap-3 px-5 py-3 text-xs font-bold text-[#7A7A7A] border-b border-[#E6E0D4]">
             <span>Nom</span>
             <span>Produits</span>
             <span>Formules</span>
             <span>Statut</span>
           </div>
           {rows.map(({ group, productIds }) => (
-            <Link
+            <div
               key={group.id}
-              href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/${group.id}`}
-              className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_120px_120px_120px] gap-2 sm:gap-3 px-5 py-4 border-b border-[#E6E0D4] last:border-b-0 hover:bg-[#FAF8F5]"
+              className="flex items-center gap-2 px-5 py-4 border-b border-[#E6E0D4] last:border-b-0 hover:bg-[#FAF8F5]"
             >
-              <span className="text-sm font-bold text-[#111111] truncate">{group.name || "Sans nom"}</span>
-              <span className="text-sm text-[#111111]">{productIds.length}</span>
-              <span className="text-sm text-[#111111]">{group.offers.length}</span>
-              <span>
-                <span
-                  className={cn(
-                    "inline-block px-2 py-0.5 rounded-full text-xs font-bold",
-                    group.active ? "bg-emerald-100 text-emerald-800" : "bg-[#F1EEE8] text-[#7A7A7A]"
-                  )}
-                >
-                  {group.active ? "Actif" : "Inactif"}
+              <Link
+                href={`/app/${storeSlug}/boutique-en-ligne/formulaire/offres/${group.id}`}
+                className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_120px_120px_120px] gap-2 sm:gap-3"
+              >
+                <span className="text-sm font-bold text-[#111111] truncate">{group.name || "Sans nom"}</span>
+                <span className="text-sm text-[#111111]">{productIds.length}</span>
+                <span className="text-sm text-[#111111]">{group.offers.length}</span>
+                <span>
+                  <span
+                    className={cn(
+                      "inline-block px-2 py-0.5 rounded-full text-xs font-bold",
+                      group.active ? "bg-emerald-100 text-emerald-800" : "bg-[#F1EEE8] text-[#7A7A7A]"
+                    )}
+                  >
+                    {group.active ? "Actif" : "Inactif"}
+                  </span>
                 </span>
-              </span>
-            </Link>
+              </Link>
+              <button
+                type="button"
+                onClick={() => deleteOffer(group.id, group.name)}
+                disabled={busyId === group.id}
+                title="Supprimer l'offre"
+                aria-label={`Supprimer l'offre ${group.name || "Sans nom"}`}
+                className="shrink-0 p-2 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           ))}
         </div>
       )}
