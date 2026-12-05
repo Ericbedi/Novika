@@ -6,6 +6,7 @@ import { UserRole } from "@/server/data/types";
 import { logAuthAudit } from "@/lib/audit-auth";
 import { createClient } from "@/lib/supabase/server";
 import { applyUpdateToExisting } from "@/server/products/update-existing-prices";
+import { insertCopyOfProduct, isCopySlug } from "@/server/products/insert-copies";
 
 export async function POST(req: NextRequest) {
   try {
@@ -67,12 +68,24 @@ export async function POST(req: NextRequest) {
     });
 
     // 4. Persistance directe dans Supabase (Prompt 17-O)
-    if (report?.importedProducts && report.importedProducts.length > 0) {
+    const allImported: any[] = report?.importedProducts || [];
+    // Les copies (mode « Créer une copie distincte ») sont insérées à part : l'ancienne fiche reste intacte
+    const copies = duplicateStrategy === "copy" ? allImported.filter((p: any) => isCopySlug(p.slug)) : [];
+    const regular = allImported.filter((p: any) => !copies.includes(p));
+    if (copies.length > 0) {
+      try {
+        const supabase = await createClient();
+        for (const c of copies) await insertCopyOfProduct(supabase, storeSlug || "kelio", c);
+      } catch (copyErr) {
+        console.warn("[CSV Import] Copies non créées:", copyErr);
+      }
+    }
+    if (regular.length > 0) {
       try {
         const supabase = await createClient();
         await (supabase as any).rpc("sync_products_to_supabase", {
           p_shop_slug: storeSlug || "kelio",
-          p_products: report.importedProducts,
+          p_products: regular,
         });
       } catch (dbSyncErr) {
         console.warn("[CSV Import] Note: Écriture Supabase asynchrone / hors ligne:", dbSyncErr);
