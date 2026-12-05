@@ -400,7 +400,7 @@ export function StoreWizard() {
           Votre boutique en ligne, prête en quelques minutes.
         </h2>
         <p className="mt-5 text-[15px] sm:text-[17px] leading-relaxed text-white/75 max-w-[480px]">
-          Novika est pensée pour le paiement à la livraison : vos clients commandent en une minute, vous confirmez et vous livrez.
+          Kelio est pensée pour le paiement à la livraison : vos clients commandent en une minute, vous confirmez et vous livrez.
         </p>
         <ul className="mt-8 space-y-4 text-[15px] font-medium">
           {["Une boutique en ligne en quelques minutes", "Chaque commande sur votre téléphone, dès qu'elle arrive", "Formulaire, confirmation et suivi des commandes, tout est compris"].map((t) => (
