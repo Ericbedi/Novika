@@ -1,5 +1,6 @@
 import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getCountryByCode } from "@/config/countries";
+import { isOwnerEmail } from "@/config/owner";
 import { teamRpc } from "@/server/auth/team-store";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -44,7 +45,8 @@ async function overview(supabase: Client, secret: string, email: string | null, 
 export async function listSessionShops(supabase: Client, auth: { email: string; role: string }): Promise<ShopRow[]> {
   const secret = process.env.PRODUCT_SYNC_SECRET;
   if (!secret) return [];
-  if (auth.role === "owner") return overview(supabase, secret, auth.email, null);
+  // Le compte propriétaire voit toujours ses boutiques, même si la session porte un autre rôle.
+  if (auth.role === "owner" || isOwnerEmail(auth.email)) return overview(supabase, secret, auth.email, null);
   if (auth.role === "admin" || auth.role === "manager") {
     const m = await teamRpc("team_login_get_server", { p_email: auth.email });
     const slugs: string[] = m?.success && m.active && Array.isArray(m.store_slugs) ? m.store_slugs : [];
