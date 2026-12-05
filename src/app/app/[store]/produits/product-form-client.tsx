@@ -89,7 +89,8 @@ import { MOCK_SUPPLIERS } from "@/mock-data/suppliers";
 import { MOCK_COLLECTIONS } from "@/mock-data/collections";
 import { getProductPublicUrl } from "@/lib/storefront-urls";
 import { MOCK_ORDERS } from "@/mock-data/orders";
-import { formatFcfa } from "@/lib/money";
+import { currencyLabel, formatFcfa } from "@/lib/money";
+import { useStoreCurrency } from "@/lib/store-currency";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/components/layout/app-shell";
 import { ProductsNavTabs } from "@/components/products/products-nav-tabs";
@@ -164,6 +165,9 @@ export function ProductFormClient({
   // Clé de brouillon isolée par boutique et produit (Prompt 17-J)
   const currentProductId = initialProduct?.id || "new";
   const DRAFT_KEY = `draft_${storeSlug}_${currentProductId}`;
+  // Devise de la boutique (GNF, FCFA…) : jamais FCFA en dur
+  const storeCurrency = useStoreCurrency();
+  const currencyTag = currencyLabel(storeCurrency);
 
   // ========================================================
   // ÉTATS DE LA COLONNE PRINCIPALE (Phases 17-B, 17-C, 17-D)
@@ -1685,11 +1689,11 @@ export function ProductFormClient({
               <div>
                 <h3 className="text-sm font-bold text-[#111111]">Tarification</h3>
                 <p className="text-xs text-[#7A7A7A] mt-0.5">
-                  Montants en FCFA (sans décimales, entiers).
+                  Montants en {currencyTag} (sans décimales, entiers).
                 </p>
               </div>
               <span className="px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#E6E0D4] text-xs font-bold text-[#111111]">
-                FCFA
+                {currencyTag}
               </span>
             </div>
 
@@ -1707,7 +1711,7 @@ export function ProductFormClient({
                   className="w-full px-4 py-2.5 text-sm font-black rounded-xl border border-[#E6E0D4] bg-[#FAF8F5] text-[#111111] focus:outline-none focus:bg-white"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7A7A7A]">
-                  FCFA
+                  {currencyTag}
                 </span>
               </div>
             </div>
@@ -1758,7 +1762,7 @@ export function ProductFormClient({
                       type="text"
                       value={unitPriceLabel}
                       onChange={(e) => setUnitPriceLabel(e.target.value)}
-                      placeholder="Ex: 5 000 FCFA pour 100 ml"
+                      placeholder={`Ex: 5 000 ${currencyTag} pour 100 ml`}
                       className="w-full px-3 py-2 text-xs rounded-xl border border-[#E6E0D4] bg-[#FAF8F5] text-[#111111] focus:outline-none"
                     />
                   </div>
@@ -1801,7 +1805,7 @@ export function ProductFormClient({
                     Bénéfice estimé
                   </span>
                   <div className="text-sm font-extrabold text-emerald-700 py-1.5">
-                    +{formatFcfa(salePrice - costPrice)}
+                    +{formatFcfa(salePrice - costPrice, { currency: storeCurrency })}
                   </div>
                 </div>
                 <div>
@@ -2471,7 +2475,7 @@ export function ProductFormClient({
                         <thead className="bg-[#FAF8F5] border-b border-[#E6E0D4] font-bold text-[#111111]">
                           <tr>
                             <th className="p-3">Variante</th>
-                            <th className="p-3">Prix (FCFA)</th>
+                            <th className="p-3">Prix ({currencyTag})</th>
                             <th className="p-3">Stock</th>
                             <th className="p-3">SKU</th>
                             <th className="p-3">Statut</th>
@@ -3066,7 +3070,7 @@ export function ProductFormClient({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-[#111111] mb-1">
-                  Nouveau prix pour toutes les variantes (FCFA)
+                  Nouveau prix pour toutes les variantes ({currencyTag})
                 </label>
                 <input
                   type="number"

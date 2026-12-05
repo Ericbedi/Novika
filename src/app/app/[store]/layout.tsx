@@ -2,6 +2,19 @@ import React, { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProductsRemoteSync } from "@/components/products/products-remote-sync";
 import { MOCK_STORES } from "@/mock-data/stores";
+import { createClient } from "@/lib/supabase/server";
+import { StoreCurrencyProvider } from "@/lib/store-currency";
+
+/** Devise enregistrée pour la boutique (GNF pour une boutique de Guinée, même si le propriétaire est ailleurs). */
+async function loadStoreCurrency(slug: string): Promise<string> {
+  try {
+    const supabase = await createClient();
+    const { data } = await (supabase as any).from("shops").select("primary_currency").eq("slug", slug).maybeSingle();
+    return String(data?.primary_currency || "XOF").toUpperCase();
+  } catch {
+    return "XOF";
+  }
+}
 
 export function generateStaticParams() {
   return MOCK_STORES.map((s) => ({ store: s.slug }));
@@ -15,13 +28,16 @@ export default async function StoreLayout({
   params: Promise<{ store: string }>;
 }) {
   const { store } = await params;
+  const currency = await loadStoreCurrency(store);
 
   return (
     <Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">Chargement de la boutique...</div>}>
-      <AppShell initialStoreSlug={store}>
-        <ProductsRemoteSync storeSlug={store} />
-        {children}
-      </AppShell>
+      <StoreCurrencyProvider currency={currency}>
+        <AppShell initialStoreSlug={store}>
+          <ProductsRemoteSync storeSlug={store} />
+          {children}
+        </AppShell>
+      </StoreCurrencyProvider>
     </Suspense>
   );
 }
