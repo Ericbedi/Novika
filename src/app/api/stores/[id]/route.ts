@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { authorizeShop } from "@/server/auth/shop-access";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { getShopById, shopToStore } from "@/server/stores/shops-db";

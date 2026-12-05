@@ -5,7 +5,7 @@ import { createServerSession } from "@/server/auth/session-manager";
 import { recordLoginSuccess } from "@/server/auth/rate-limiter";
 import { isOwnerEmail, getOwnerEmail } from "@/config/owner";
 import { teamRpc } from "@/server/auth/team-store";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { listOwnerShops } from "@/server/auth/shop-owner";
 import { logAuthAudit } from "@/lib/audit-auth";
 

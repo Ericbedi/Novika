@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { handleMcpMessage, rpcError, type McpContext } from "./handler";
 import { hashMcpKey, looksLikeMcpKey } from "./keys";
 

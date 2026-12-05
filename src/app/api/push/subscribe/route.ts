@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShopOwnerRow } from "@/server/auth/shop-owner";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 
 /** Enregistre l'abonnement push de l'appareil du membre connecté. */

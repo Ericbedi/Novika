@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { isEmail, sendShopEmail } from "@/server/email/shop-mail";
 
 /** Jeton d'invitation : seul son hash est stocké en base. */

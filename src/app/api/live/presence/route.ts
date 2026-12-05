@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { classifyVisitSource, normalizeVisitPath } from "@/lib/visit-source";
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShopOwnerRow } from "@/server/auth/shop-owner";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { closerIdsForMember, riderIdsForMember } from "@/server/auth/rider-scope";
 import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";

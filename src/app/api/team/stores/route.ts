@@ -1,6 +1,6 @@
 import { listOwnerShops } from "@/server/auth/shop-owner";
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { teamRpc } from "@/server/auth/team-store";
 

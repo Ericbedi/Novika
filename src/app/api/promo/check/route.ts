@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
 
 export const dynamic = "force-dynamic";

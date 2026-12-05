@@ -1,7 +1,7 @@
 import { listOwnerShops } from "@/server/auth/shop-owner";
 import { NextRequest, NextResponse } from "next/server";
 import { applyModelConfigToNewShop } from "@/server/shop-sync";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 import { getCountryByCode, getCountriesInSameCurrencyZone } from "@/config/countries";
 

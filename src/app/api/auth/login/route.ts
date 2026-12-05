@@ -7,7 +7,7 @@ import { generate2FACode } from "@/server/auth/password-security";
 import { send2FAEmail } from "@/server/email/email-service";
 import { createServerSession } from "@/server/auth/session-manager";
 import { logAuthAudit } from "@/lib/audit-auth";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { verifyPasswordWithSupabase } from "@/server/auth/password-verify";
 import { SESSION_COOKIE, signSessionToken } from "@/lib/session-token";
 import { teamRpc, verifyPassword } from "@/server/auth/team-store";

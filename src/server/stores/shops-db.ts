@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getCountryByCode } from "@/config/countries";
 import { teamRpc } from "@/server/auth/team-store";
 

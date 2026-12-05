@@ -1,4 +1,4 @@
-import type { createClient } from "@/lib/supabase/server";
+import type { createAdminClient as createClient } from "@/lib/supabase/admin";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { metaPixelsStore, type ShopPixel, type StorePixelSettings, type PixelAuditLog } from "@/lib/meta-pixels";
 
 type PixelConfig = { pixels?: ShopPixel[]; settings?: StorePixelSettings; audit?: PixelAuditLog[] };
