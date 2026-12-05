@@ -96,6 +96,17 @@ function hslToHex(h: number, s: number, l: number): string {
   return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+/**
+ * Couleur du badge d'une formule. La couleur enregistrée n'est gardée que si elle est propre à
+ * cette formule ; si toutes les formules du produit ont la même, chacune prend sa propre teinte.
+ */
+function badgeColorFor(offer: { badgeColor?: string }, idx: number, offers: { badgeColor?: string }[]): string {
+  const stored = offers.map((o) => o.badgeColor || "");
+  const distinct = stored.every(Boolean) && new Set(stored).size === stored.length;
+  if (distinct && offer.badgeColor) return offer.badgeColor;
+  return formulaTint(idx).accent;
+}
+
 function formulaTint(idx: number): { bg: string; accent: string } {
   const hue = (idx * 137.508) % 360;
   return {
@@ -370,8 +381,8 @@ export function NovikaProductPage({
                                   isSelected && "sf-offer-badge"
                                 )}
                                 style={{
-                                  backgroundColor: offer.badgeColor || tint.accent,
-                                  color: readableTextColor(offer.badgeColor || tint.accent),
+                                  backgroundColor: badgeColorFor(offer, idx, quantityOffers),
+                                  color: readableTextColor(badgeColorFor(offer, idx, quantityOffers)),
                                 }}
                               >
                                 {offer.badge}
