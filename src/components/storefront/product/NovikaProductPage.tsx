@@ -96,12 +96,25 @@ function hslToHex(h: number, s: number, l: number): string {
   return "#" + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
-function formulaTint(idx: number): { bg: string; accent: string } {
-  const hue = (idx * 137.508) % 360;
-  return {
-    bg: hslToHex(hue, 0.9, 0.92),
-    accent: hslToHex(hue, 0.88, 0.62),
-  };
+/**
+ * Couleur de chaque formule d'un produit. Les couleurs enregistrées sont gardées seulement si elles
+ * sont toutes distinctes ; sinon chaque formule reçoit une nuance différente de la couleur de la boutique.
+ */
+const FORMULA_SHADES = [
+  "var(--sf-primary, #0B4A14)",
+  "color-mix(in srgb, var(--sf-primary, #0B4A14) 70%, #000)",
+  "color-mix(in srgb, var(--sf-primary, #0B4A14) 85%, #B45309)",
+  "color-mix(in srgb, var(--sf-primary, #0B4A14) 80%, #6D28D9)",
+  "color-mix(in srgb, var(--sf-primary, #0B4A14) 75%, #1D4ED8)",
+  "color-mix(in srgb, var(--sf-primary, #0B4A14) 80%, #BE123C)",
+];
+
+function resolveFormulaAccents(offers: { badgeColor?: string }[]): string[] {
+  const stored = offers.map((o) => o.badgeColor || "");
+  const allSet = stored.length > 0 && stored.every(Boolean);
+  const allDistinct = allSet && new Set(stored).size === stored.length;
+  if (allDistinct) return stored;
+  return offers.map((_, idx) => FORMULA_SHADES[idx % FORMULA_SHADES.length]);
 }
 
 export function NovikaProductPage({
@@ -327,7 +340,9 @@ export function NovikaProductPage({
               <div className="space-y-2">
                 {quantityOffers.map((offer, idx) => {
                   const isSelected = selectedPackQuantity === offer.quantity;
-                  const tint = formulaTint(idx);
+                  const accent = resolveFormulaAccents(quantityOffers)[idx];
+                  const tint = { bg: `color-mix(in srgb, ${accent} 12%, white)`, accent };
+                  const badgeText = accent.startsWith("#") ? readableTextColor(accent) : "#FFFFFF";
 
                   return (
                     <div
@@ -370,8 +385,8 @@ export function NovikaProductPage({
                                   isSelected && "sf-offer-badge"
                                 )}
                                 style={{
-                                  backgroundColor: offer.badgeColor || tint.accent,
-                                  color: readableTextColor(offer.badgeColor || tint.accent),
+                                  backgroundColor: tint.accent,
+                                  color: badgeText,
                                 }}
                               >
                                 {offer.badge}
