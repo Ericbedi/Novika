@@ -51,33 +51,33 @@
 /* Thème Kelio : fond crème clair, vert forêt (#1F3A26), accent vert citron (#C8F26B) */
 :root {
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --background: #F8F7F2; /* Fond principal : Crème doux / Ivoire chaud */
-  --foreground: #111111; /* Textes : Noir charbon profond */
+  --background: #FFFFFF; /* Fond principal : blanc */
+  --foreground: #0B0B0F; /* Textes : noir profond */
   --card: #FFFFFF;       /* Fond secondaire / Cartes : Blanc cassé / Lin clair */
   --card-foreground: #111111;
   --popover: #FFFFFF;
   --popover-foreground: #111111;
-  --primary: #1F3A26;    /* Boutons principaux : Noir charbon profond */
+  --primary: #0B0B0F;    /* Boutons principaux : noir */
   --primary-foreground: #FFFFFF;
-  --secondary: #EEF0E6;
+  --secondary: #F4F4F6;
   --secondary-foreground: #111111;
-  --muted: #EEF0E6;
-  --muted-foreground: #666660;
-  --accent: #DDF5A8;
+  --muted: #F4F4F6;
+  --muted-foreground: #6B6B75;
+  --accent: #FFB8D2;   /* accent rose */
   --accent-foreground: #111111;
   --destructive: #DC2626;
-  --border: rgba(17, 17, 17, 0.09); /* Bordure douce */
+  --border: rgba(11, 11, 15, 0.1); /* Bordure douce */
   --input: rgba(17, 17, 17, 0.12);
-  --ring: #1F3A26;
-  --radius: 0.85rem;
+  --ring: #0B0B0F;
+  --radius: 1rem;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #111111;
-  --sidebar-primary: #1F3A26;
-  --sidebar-primary-foreground: #C8F26B;
+  --sidebar-primary: #0B0B0F;
+  --sidebar-primary-foreground: #FFB8D2;
   --sidebar-accent: #EEF0E6;
   --sidebar-accent-foreground: #111111;
   --sidebar-border: rgba(17, 17, 17, 0.08);
-  --sidebar-ring: #1F3A26;
+  --sidebar-ring: #0B0B0F;
 }
 
 @layer base {
@@ -108,13 +108,13 @@
 /* SURFACES DU NAVIGATEUR : sélection, curseur, défilement, focus, chiffres */
 /* ======================================================== */
 :root {
-  --nv-ink: #10261A;        /* texte fort, vert très sombre */
-  --nv-ink-soft: #4A5A4F;   /* texte secondaire, contraste 7:1 sur le papier */
-  --nv-paper: #FAF8F5;
-  --nv-paper-deep: #F3EFE6;
-  --nv-line: rgba(16, 38, 26, 0.12);
-  --nv-signal: #C8F26B;     /* le seul accent vif : citron */
-  --nv-focus: #1F3A26;
+  --nv-ink: #0B0B0F;        /* texte fort, noir */
+  --nv-ink-soft: #55555F;   /* texte secondaire */
+  --nv-paper: #FFFFFF;
+  --nv-paper-deep: #F4F4F6;
+  --nv-line: rgba(11, 11, 15, 0.1);
+  --nv-signal: #FFB8D2;     /* accent rose */
+  --nv-focus: #0B0B0F;
 }
 
 ::selection { background: var(--nv-signal); color: var(--nv-ink); }
