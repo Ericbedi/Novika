@@ -84,6 +84,14 @@ interface NovikaProductPageProps {
   template?: ProductPageTemplateType;
 }
 
+/** Couleurs des formules : une par carte, en tons pastel et accent vif. */
+const FORMULA_TINTS = [
+  { bg: "#FFE3EE", accent: "#FF8FBF" },
+  { bg: "#FFF4B8", accent: "#FFD23F" },
+  { bg: "#E6DEFF", accent: "#A78BFA" },
+  { bg: "#D6F7E7", accent: "#34D399" },
+];
+
 export function NovikaProductPage({
   product,
   quantityOffers = [],
@@ -305,30 +313,37 @@ export function NovikaProductPage({
                 <span>{tr("Choisissez votre formule")}</span>
               </label>
               <div className="space-y-2">
-                {quantityOffers.map((offer) => {
+                {quantityOffers.map((offer, idx) => {
                   const isSelected = selectedPackQuantity === offer.quantity;
+                  const tint = FORMULA_TINTS[idx % FORMULA_TINTS.length];
 
                   return (
                     <div
                       key={offer.id}
                       onClick={() => setSelectedPackQuantity(offer.quantity)}
+                      style={{ "--d": `${idx * 90}ms`, "--tint": tint.bg, "--accent": tint.accent } as React.CSSProperties}
                       className={cn(
-                        "relative p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer",
+                        "sf-card-in relative p-3.5 rounded-2xl border-2 flex items-center justify-between cursor-pointer",
                         "transition-[border-color,background-color,box-shadow,transform] duration-300 ease-out motion-reduce:transition-none",
-                        "active:scale-[0.99] motion-reduce:active:scale-100",
+                        "active:scale-[0.98] motion-reduce:active:scale-100",
                         isSelected
-                          ? "border-[#0A0A0A] bg-white -translate-y-px shadow-[0_8px_20px_-12px_rgba(0,0,0,0.25)]"
-                          : "border-black/[0.08] bg-white hover:border-black/20 hover:-translate-y-px hover:shadow-[0_4px_12px_-8px_rgba(0,0,0,0.25)]"
+                          ? "sf-glow border-[#0A0A0A] -translate-y-0.5 shadow-[0_14px_28px_-14px_rgba(0,0,0,0.45)]"
+                          : "border-black/[0.08] bg-white hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-14px_rgba(0,0,0,0.35)]"
                       )}
+                      data-selected={isSelected ? "true" : "false"}
                     >
+                      {!isSelected && (
+                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 hover:opacity-100" style={{ background: tint.bg }} />
+                      )}
                       <div className="flex items-center gap-3">
                         <div
                           className={cn(
-                            "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors duration-300 motion-reduce:transition-none",
-                            isSelected ? "border-[#0A0A0A] bg-white" : "border-gray-300"
+                            "relative w-6 h-6 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color] duration-300 motion-reduce:transition-none",
+                            isSelected ? "border-[#0A0A0A]" : "border-gray-300"
                           )}
+                          style={isSelected ? { background: tint.accent } : undefined}
                         >
-                          {isSelected && <Check className="w-3 h-3 text-[#0A0A0A] sf-pop" strokeWidth={3} />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#0A0A0A] sf-check-bounce" strokeWidth={3.5} />}
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
@@ -339,10 +354,13 @@ export function NovikaProductPage({
                               <span
                                 key={isSelected ? "on" : "off"}
                                 className={cn(
-                                  "px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white text-sm font-semibold",
+                                  "px-2.5 py-0.5 rounded-full text-sm font-semibold",
                                   isSelected && "sf-offer-badge"
                                 )}
-                                style={offer.badgeColor ? { backgroundColor: offer.badgeColor, color: readableTextColor(offer.badgeColor) } : undefined}
+                                style={{
+                                  backgroundColor: offer.badgeColor || tint.accent,
+                                  color: readableTextColor(offer.badgeColor || tint.accent),
+                                }}
                               >
                                 {offer.badge}
                               </span>
