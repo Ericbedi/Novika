@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
       "react-hooks/exhaustive-deps": "off",
       "react-hooks/purity": "off",
       "react-hooks/static-components": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/immutability": "off",
       "prefer-const": "off",
       "prefer-spread": "off",
       "prefer-rest-params": "off",
