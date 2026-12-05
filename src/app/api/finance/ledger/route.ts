@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
+import { getAccountingStart, clampFrom } from "@/server/finance/accounting-start";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,9 @@ export async function GET(req: NextRequest) {
   const today = new Date().toISOString().slice(0, 10);
   const from = DATE.test(sp.get("from") || "") ? sp.get("from")! : today;
   const to = DATE.test(sp.get("to") || "") ? sp.get("to")! : today;
-  const { data, error } = await (a.supabase as any).rpc("ledger_server", { p_secret: a.secret, p_slug: store, p_from: from, p_to: to });
+  const start = await getAccountingStart(store);
+  const fromClamped = clampFrom(from, start);
+  const { data, error } = await (a.supabase as any).rpc("ledger_server", { p_secret: a.secret, p_slug: store, p_from: fromClamped, p_to: to });
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
   return NextResponse.json({ success: true, days: data.days, remittances: data.remittances });
 }

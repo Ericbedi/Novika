@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
+import { getAccountingStart } from "@/server/finance/accounting-start";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,9 @@ export async function GET(req: NextRequest) {
   if (!ALLOWED.includes(a.role)) return NextResponse.json({ success: false, error: "Accès réservé à la direction." }, { status: 403 });
   const { data, error } = await (a.supabase as any).rpc("purchase_list_server", { p_secret: a.secret, p_slug: store });
   if (error || !data?.success) return NextResponse.json({ success: false, error: "Lecture impossible." }, { status: 500 });
-  return NextResponse.json({ success: true, lots: data.lots });
+  const start = await getAccountingStart(store);
+  const lots = (data.lots || []).filter((l: any) => !start || String(l.purchased_on || "") >= start);
+  return NextResponse.json({ success: true, lots });
 }
 
 export async function POST(req: NextRequest) {
