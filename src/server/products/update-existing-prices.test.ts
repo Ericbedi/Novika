@@ -45,6 +45,19 @@ describe("applyUpdateToExisting", () => {
     expect(db.variants[0].price).toBe(160000);
   });
 
+  it("applique le prix à l'unique variante même si son SKU ou son nom diffère", async () => {
+    const db = {
+      shops: [{ id: "s1", slug: "kelio" }],
+      products: [{ id: "p2", store_id: "s1", legacy_id: "L2", slug: "x", title: "Produit X", sale_price: 100 }],
+      variants: [{ id: "v2", product_id: "p2", sku: "AUTO-1", title: "Standard", price: 160000 }],
+    };
+    const { client } = fakeSupabase(db);
+    await applyUpdateToExisting(client, "kelio", [
+      { legacy_id: "L2", title: "Produit X", salePrice: 10900, variants: [{ sku: "CSV-9", name: "Default Title", price: 10900 }] },
+    ]);
+    expect(db.variants[0].price).toBe(10900);
+  });
+
   it("compte les produits introuvables sans rien modifier", async () => {
     const db = { shops: [{ id: "s1", slug: "kelio" }], products: [], variants: [] };
     const { client, log } = fakeSupabase(db);

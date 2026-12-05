@@ -69,6 +69,12 @@ export async function applyUpdateToExisting(supabase: any, storeSlug: string, pr
             .from("variants")
             .update({ price: Math.round(Number(v.price ?? salePrice)) || 0, cost_price: Math.round(Number(v.costPrice || 0)) || 0 })
             .eq("id", target.id);
+        } else if (existing.length === 1 && incoming.length === 1) {
+          // Produit à une seule variante : pas d'ambiguïté, le prix du fichier s'applique (même si le nom ou le SKU diffère)
+          await supabase
+            .from("variants")
+            .update({ price: Math.round(Number(v.price ?? salePrice)) || 0, cost_price: Math.round(Number(v.costPrice || 0)) || 0 })
+            .eq("id", existing[0].id);
         }
       }
     } else if (existing.length === 1) {
