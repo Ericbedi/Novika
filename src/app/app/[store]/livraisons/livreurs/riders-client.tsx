@@ -247,6 +247,7 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
               </div>
               {/* Section stock de ce livreur : toujours visible, séparée des courses */}
               <RiderStockPanel
+                storeSlug={storeSlug}
                 rider={r}
                 canEdit={isDirection}
                 products={products}
@@ -274,7 +275,8 @@ export function RidersClient({ storeSlug }: { storeSlug: string }) {
   );
 }
 
-function RiderStockPanel({ rider, canEdit, products, lines, moves, onMove }: {
+function RiderStockPanel({ storeSlug, rider, canEdit, products, lines, moves, onMove }: {
+  storeSlug: string;
   rider: RiderRow;
   canEdit: boolean;
   products: StockProduct[];
@@ -342,6 +344,12 @@ function RiderStockPanel({ rider, canEdit, products, lines, moves, onMove }: {
             {busy ? "Enregistrement…" : "Enregistrer"}
           </button>
         </form>
+      )}
+      {canEdit && products.every((p) => p.warehouse <= 0) && (
+        <p className="text-xs text-[#666660] rounded-lg bg-white border border-black/[0.06] px-3 py-2">
+          Aucun produit n'est disponible à l'entrepôt pour l'instant. Ajoutez du stock dans la page{" "}
+          <a href={`/app/${storeSlug}/stock`} className="font-semibold text-[#1F3A26] underline">Stock</a>, puis attribuez-le ici.
+        </p>
       )}
       {canEdit && chosen && <p className="text-[11px] text-[#666660]">Disponible à l'entrepôt : {chosen.warehouse} sur {chosen.total} au total.</p>}
       {err && <p className="text-xs font-semibold text-rose-700">{err}</p>}
