@@ -368,13 +368,28 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
     return Array.from(m.entries()).sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 6);
   }, [curOrders]);
 
-  const topCities = useMemo(() => {
+  // Commandes par pays et par ville (pays + ville, pour ne pas confondre deux villes homonymes)
+  const topCountries = useMemo(() => {
     const m = new Map<string, number>();
     curOrders.forEach((o) => {
-      const c = (o.city || "").trim();
+      const c = (o.country || "").trim().toUpperCase();
       if (c) m.set(c, (m.get(c) || 0) + 1);
     });
     return Array.from(m.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  }, [curOrders]);
+
+  const topCities = useMemo(() => {
+    const m = new Map<string, { city: string; country: string; n: number }>();
+    curOrders.forEach((o) => {
+      const city = (o.city || "").trim();
+      if (!city) return;
+      const country = (o.country || "").trim().toUpperCase();
+      const key = `${country}|${city.toLowerCase()}`;
+      const e = m.get(key) || { city, country, n: 0 };
+      e.n += 1;
+      m.set(key, e);
+    });
+    return Array.from(m.values()).sort((a, b) => b.n - a.n).slice(0, 8);
   }, [curOrders]);
 
   const v = visitors?.cur || null;
@@ -579,12 +594,15 @@ export function StatsOverview({ storeSlug, orders, canSeeVisitors }: { storeSlug
         </>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card title="Ce qui se vend le mieux" hint="Vos produits, classés par valeur commandée.">
           <BarList rows={topProducts.map(([name, e]) => ({ label: name, value: e.revenue, sub: `· ${e.qty} vendu${e.qty > 1 ? "s" : ""}` }))} fmt={(n) => money(n)} />
         </Card>
-        <Card title="Où commandent vos clients" hint="Les villes, classées par nombre de commandes.">
-          <BarList rows={topCities.map(([c, n]) => ({ label: c, value: n }))} fmt={(n) => `${n} commande${n > 1 ? "s" : ""}`} />
+        <Card title="Pays d'où viennent vos commandes" hint="Les pays, classés par nombre de commandes.">
+          <BarList rows={topCountries.map(([c, n]) => ({ label: `${flag(c)} ${countryName(c)}`, value: n }))} fmt={(n) => `${n} commande${n > 1 ? "s" : ""}`} />
+        </Card>
+        <Card title="Villes qui commandent le plus" hint="Ville et pays, classés par nombre de commandes.">
+          <BarList rows={topCities.map((x) => ({ label: `${x.city}`, value: x.n, sub: `· ${flag(x.country)} ${countryName(x.country)}` }))} fmt={(n) => `${n} commande${n > 1 ? "s" : ""}`} />
         </Card>
       </div>
     </div>

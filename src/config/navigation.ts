@@ -348,14 +348,6 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             allowedRoles: ["owner", "admin", "manager"],
           },
           {
-            id: "item-product-performance",
-            name: "Performance produit",
-            shortName: "Scaling",
-            pathSuffix: "/performance-produit",
-            icon: TrendingUp,
-            allowedRoles: ["owner", "admin", "manager"],
-          },
-          {
             id: "item-stats-funnel",
             name: "Entonnoir de conversion",
             shortName: "Entonnoir",
