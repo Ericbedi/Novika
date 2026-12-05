@@ -22,7 +22,7 @@ export function Reveal({
   duration = 320,
   direction = "up",
   distance = 16,
-  threshold = 0.1,
+  threshold = 0,
   as: Component = "div",
 }: RevealProps) {
   const reducedMotion = useReducedMotion();
@@ -51,7 +51,7 @@ export function Reveal({
       },
       {
         threshold,
-        rootMargin: "0px 0px -40px 0px",
+        rootMargin: "0px 0px 0px 0px",
       }
     );
 

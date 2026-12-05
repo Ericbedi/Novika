@@ -367,7 +367,7 @@ export function StorefrontLayoutClient({
       <main className="flex-1">{children}</main>
 
       {/* PIED DE PAGE DE LA VITRINE (MODÈLE KAELIS) */}
-      <footer className="bg-[#F3F3F3] pt-12 pb-8 mt-16">
+      <footer className="bg-[#F3F3F3] pt-10 pb-8 mt-8 sm:mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
             {/* Colonne 1 (Gauche) : Logo & Slogan Kaelis */}
