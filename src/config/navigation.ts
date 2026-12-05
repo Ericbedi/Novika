@@ -25,6 +25,7 @@ import {
   LucideIcon,
   Image as ImageIcon,
   Gift,
+  BookOpen,
 } from "lucide-react";
 import { UserRole } from "@/server/data/types";
 
@@ -313,6 +314,13 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             name: "Résultat & Dépenses",
             pathSuffix: "/finances",
             icon: Wallet,
+            allowedRoles: ["owner", "admin"],
+          },
+          {
+            id: "item-ledger",
+            name: "Livre des comptes",
+            pathSuffix: "/finances/livre-des-comptes",
+            icon: BookOpen,
             allowedRoles: ["owner", "admin"],
           },
           {
