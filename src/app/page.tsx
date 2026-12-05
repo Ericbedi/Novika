@@ -261,9 +261,9 @@ export default function RootPage() {
         {/* Les rôles */}
         <section className="border-t border-[#0B0B0F]/10">
           <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 md:py-28">
-            <h2 className="max-w-2xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+            <Reveal><h2 className="max-w-2xl text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
               Chacun voit ce qui le concerne.
-            </h2>
+            </h2></Reveal>
             <dl className="mt-12 divide-y divide-[#0B0B0F]/10 border-y border-[#0B0B0F]/10">
               {roles.map((r, i) => (
                 <Reveal key={r.who} delay={i * 90}>
@@ -280,9 +280,9 @@ export default function RootPage() {
         {/* La boutique */}
         <section className="bg-[#0B0B0F] text-white">
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-            <h2 className="min-w-0 text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+            <Reveal><h2 className="min-w-0 text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
               Une boutique qui prend la commande.
-            </h2>
+            </h2></Reveal>
             <ul className="min-w-0 space-y-6 text-[17px] leading-relaxed text-white/80">
               <li>
                 <Reveal>Une fiche produit avec variantes et formules, aux couleurs de votre marque.</Reveal>
@@ -303,17 +303,17 @@ export default function RootPage() {
         <section>
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
             <div className="min-w-0">
-              <h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+              <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 Plusieurs boutiques, plusieurs pays.
-              </h2>
+              </h2></Reveal>
               <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
                 Chaque boutique a ses produits, son équipe, sa devise et ses chiffres. Rien n&apos;est mélangé.
               </p>
             </div>
             <div className="min-w-0">
-              <h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+              <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 Savoir ce qui est vraiment encaissé.
-              </h2>
+              </h2></Reveal>
               <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
                 Le tableau de bord sépare les ventes passées des ventes livrées. Le stock, les dépenses et le bénéfice net suivent.
               </p>
@@ -325,9 +325,9 @@ export default function RootPage() {
         <section className="border-t border-[#0B0B0F]/10">
           <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start gap-8 px-5 py-20 sm:px-8 md:flex-row md:items-center md:justify-between md:py-24">
             <div className="min-w-0">
-              <h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
+              <Reveal><h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 L&apos;accès se fait sur invitation.
-              </h2>
+              </h2></Reveal>
               <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#55555F]">
                 Dites-nous ce que vous vendez, nous vous répondons.
               </p>
@@ -340,9 +340,9 @@ export default function RootPage() {
         {/* Appel à l'action rose, comme sur les pages de référence */}
         <section className="mx-auto w-full max-w-[1200px] px-5 pb-20 sm:px-8 md:pb-28">
           <div className="flex flex-col gap-8 rounded-[2rem] bg-[#FFB8D2] px-8 py-12 text-[#0B0B0F] md:flex-row md:items-center md:justify-between md:px-14 md:py-16">
-            <h2 className="text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
+            <Reveal><h2 className="text-[clamp(2rem,4.5vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.035em] [text-wrap:balance]">
               Commencez en quelques minutes.
-            </h2>
+            </h2></Reveal>
             <Link href="/acces" className="inline-flex h-14 shrink-0 items-center justify-center rounded-full bg-[#0B0B0F] px-8 text-[16px] font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]">
               Demander l&apos;accès
             </Link>
