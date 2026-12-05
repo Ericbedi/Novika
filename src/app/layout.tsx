@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Inter_Tight, JetBrains_Mono, Playfair_Display, Poppins, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Inter_Tight, JetBrains_Mono, Playfair_Display, Poppins, Montserrat, Plus_Jakarta_Sans, Lora, DM_Sans, Nunito, Oswald, Space_Grotesk } from "next/font/google";
 import { brandConfig } from "@/config/brand";
 import "./globals.css";
 
@@ -14,6 +14,11 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], display: "swap" });
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
+const lora = Lora({ variable: "--font-lora", subsets: ["latin"], display: "swap" });
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], display: "swap" });
+const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], display: "swap" });
+const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], display: "swap" });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -44,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} ${playfair.variable} ${poppins.variable} ${montserrat.variable} ${jakarta.variable} font-sans h-full`} suppressHydrationWarning>
+    <html lang="fr" className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable} ${playfair.variable} ${poppins.variable} ${montserrat.variable} ${jakarta.variable} ${lora.variable} ${dmSans.variable} ${nunito.variable} ${oswald.variable} ${spaceGrotesk.variable} font-sans h-full`} suppressHydrationWarning>
       <body className="min-h-full font-sans antialiased bg-[#F8F7F2] text-[#0B0B0F]" suppressHydrationWarning>{children}</body>
     </html>
   );

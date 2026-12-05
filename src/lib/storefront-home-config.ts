@@ -4,7 +4,7 @@
  */
 import type { BannerReview, HomeBanner, PageSection, StorefrontData, ThemeFontFamily } from "@/server/data/storefront-types";
 
-export const HOME_FONTS = ["Playfair Display", "Inter", "Poppins", "Montserrat", "Plus Jakarta Sans"] as const;
+export const HOME_FONTS = ["Playfair Display", "Inter", "Poppins", "Montserrat", "Plus Jakarta Sans", "Lora", "DM Sans", "Nunito", "Oswald", "Space Grotesk"] as const;
 
 export const DISABLABLE_PAGES = ["catalogue", "contact"] as const;
 export type DisablablePage = (typeof DISABLABLE_PAGES)[number];
@@ -196,6 +196,16 @@ export function storefrontFontStack(font?: string): string {
       return 'var(--font-montserrat), "Montserrat", system-ui, sans-serif';
     case "Plus Jakarta Sans":
       return 'var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif';
+    case "Lora":
+      return 'var(--font-lora), "Lora", Georgia, serif';
+    case "DM Sans":
+      return 'var(--font-dm-sans), "DM Sans", system-ui, sans-serif';
+    case "Nunito":
+      return 'var(--font-nunito), "Nunito", system-ui, sans-serif';
+    case "Oswald":
+      return 'var(--font-oswald), "Oswald", Impact, sans-serif';
+    case "Space Grotesk":
+      return 'var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif';
     default:
       return 'var(--font-inter), "Inter", system-ui, sans-serif';
   }

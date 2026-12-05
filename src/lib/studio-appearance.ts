@@ -5,6 +5,11 @@ export const FONT_LABELS: Record<string, string> = {
   Poppins: "Arrondie (Poppins)",
   Montserrat: "Géométrique (Montserrat)",
   "Plus Jakarta Sans": "Douce (Jakarta)",
+  Lora: "Classique (Lora)",
+  "DM Sans": "Nette (DM Sans)",
+  Nunito: "Ronde (Nunito)",
+  Oswald: "Affiche (Oswald)",
+  "Space Grotesk": "Technique (Space Grotesk)",
 };
 
 export const APPEARANCE_PRESETS = [
