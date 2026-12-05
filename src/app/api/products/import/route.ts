@@ -5,6 +5,7 @@ import { executeAutoCsvImport } from "@/lib/csv-import-engine";
 import { UserRole } from "@/server/data/types";
 import { logAuthAudit } from "@/lib/audit-auth";
 import { createClient } from "@/lib/supabase/server";
+import { applyUpdateToExisting } from "@/server/products/update-existing-prices";
 
 export async function POST(req: NextRequest) {
   try {
@@ -75,6 +76,16 @@ export async function POST(req: NextRequest) {
         });
       } catch (dbSyncErr) {
         console.warn("[CSV Import] Note: Écriture Supabase asynchrone / hors ligne:", dbSyncErr);
+      }
+    }
+
+    // 5. Mode « Mettre à jour » : les produits existants reçoivent les nouveaux prix et variantes
+    if (duplicateStrategy === "update" && report?.importedProducts && report.importedProducts.length > 0) {
+      try {
+        const supabase = await createClient();
+        await applyUpdateToExisting(supabase, storeSlug || "kelio", report.importedProducts);
+      } catch (updErr) {
+        console.warn("[CSV Import] Mise à jour des produits existants échouée:", updErr);
       }
     }
 
