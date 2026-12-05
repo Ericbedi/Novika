@@ -135,6 +135,7 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             },
             { id: "item-rider-daily", name: "Point du jour", pathSuffix: "/livraisons/point-du-jour", icon: FileText, allowedRoles: ["rider", "courier"] },
             { id: "item-rider-stats", name: "Mes statistiques", pathSuffix: "/livraisons/statistiques", icon: TrendingUp, allowedRoles: ["rider", "courier"] },
+            { id: "item-rider-stock", name: "Mon stock", pathSuffix: "/livraisons/stock", icon: Package, allowedRoles: ["rider", "courier"] },
           ],
         },
       ],
