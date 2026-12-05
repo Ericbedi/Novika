@@ -28,6 +28,7 @@ export function shopToStore(s: ShopRow, role: string) {
     countryName: c?.name || s.country_code,
     currency: s.currency || c?.currency || "",
     whatsappNumber: typeof b.whatsapp === "string" ? b.whatsapp : "",
+    fxRateXof: typeof b.fx_rate_xof === "number" ? b.fx_rate_xof : null,
     description: typeof b.description === "string" ? b.description : "",
     role,
     status: "active" as const,

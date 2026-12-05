@@ -31,6 +31,7 @@ export interface EditStoreDrawerProps {
     country: string;
     countryName: string;
     currency: string;
+    fxRateXof?: number | null;
     flag?: string;
     whatsappNumber: string;
     contactEmail?: string;
@@ -63,6 +64,7 @@ export function EditStoreDrawer({
   const [description, setDescription] = useState("");
   const [country, setCountry] = useState("TG");
   const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [fxRate, setFxRate] = useState("");
 
   // Contrôles de validation et d'état
   const [whatsappError, setWhatsappError] = useState("");
@@ -78,6 +80,7 @@ export function EditStoreDrawer({
       setDescription(store.description || "");
       setCountry(store.country || "TG");
       setWhatsappNumber(store.whatsappNumber || "");
+      setFxRate(store.fxRateXof ? String(store.fxRateXof) : "");
       setWhatsappError("");
       setErrorMessage(null);
       setConflictError(false);
@@ -91,7 +94,8 @@ export function EditStoreDrawer({
       (name !== (store.name || "") ||
         description !== (store.description || "") ||
         country !== (store.country || "TG") ||
-        whatsappNumber !== (store.whatsappNumber || ""))
+        whatsappNumber !== (store.whatsappNumber || "") ||
+        fxRate !== (store.fxRateXof ? String(store.fxRateXof) : ""))
   );
 
 
@@ -163,6 +167,7 @@ export function EditStoreDrawer({
         description: description.trim(),
         whatsappNumber: whatsappNumber.trim().startsWith("+") ? whatsappNumber.trim() : `+${whatsappNumber.trim()}`,
         country: country !== store.country ? country : undefined,
+        fxRateXof: !["XOF", "XAF"].includes(store.currency) ? (Number(fxRate.replace(",", ".")) || null) : undefined,
       };
 
       const res = await fetch(`/api/stores/${store.id}`, {
@@ -396,6 +401,28 @@ export function EditStoreDrawer({
                 </p>
               )}
             </div>
+
+            {store && !(["XOF", "XAF"] as string[]).includes(store.currency) && (
+              <div>
+                <label className="block text-xs font-bold text-[#111111] mb-1">
+                  Taux de change vers le FCFA <span className="text-[#888880] font-normal">(1 {store.currency} = ? FCFA)</span>
+                </label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={fxRate}
+                  disabled={isReadOnly}
+                  onChange={(e) => setFxRate(e.target.value)}
+                  placeholder="Ex : 0.071"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-black/[0.1] bg-[#FAF8F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/15 transition-all font-mono font-bold text-[#111111] disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+                <p className="text-[11px] text-[#888880] mt-1">
+                  Utilisé pour convertir les prix quand tu copies un produit vers une autre boutique. Mets-le à jour à la main.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* SECTION 4 : PAYS ET DEVISE (RÈGLES STRICTES D'INTÉGRITÉ) */}

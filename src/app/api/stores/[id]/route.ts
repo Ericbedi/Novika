@@ -17,6 +17,7 @@ const UpdateStoreSchema = z.object({
   description: z.string().trim().max(250).optional(),
   whatsappNumber: z.string().trim().min(8).max(20).optional(),
   country: z.string().length(2).optional(),
+  fxRateXof: z.number().positive().max(1000000000).nullable().optional(),
 });
 
 const DeleteStoreSchema = z.object({ confirmName: z.string().min(1) });
@@ -56,9 +57,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (!parsed.success) return fail("Données de modification invalides.", 400);
     const u = parsed.data;
 
-    const brand: Record<string, string> = {};
+    const brand: Record<string, string | number | null> = {};
     if (u.description !== undefined) brand.description = u.description;
     if (u.whatsappNumber !== undefined) brand.whatsapp = u.whatsappNumber;
+    if (u.fxRateXof !== undefined) brand.fx_rate_xof = u.fxRateXof;
 
     let currency: string | null = null;
     if (u.country && u.country !== r.shop.country_code) {
