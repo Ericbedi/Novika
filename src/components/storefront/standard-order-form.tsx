@@ -39,6 +39,7 @@ import {
 import { recalculateOrderOnServer, checkOrder24hDuplicate } from "@/lib/order-form-security";
 import { cn } from "@/lib/utils";
 import { useCurrencyLabel, useStoreCurrency } from "@/lib/store-currency";
+import { useShopLocale } from "@/lib/shop-locale";
 import { currencyLabel } from "@/lib/money";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { getSortedAfricanCountries, getCountryByCode, getCountriesInSameCurrencyZone, AfricanCountryConfig } from "@/config/countries";
@@ -149,14 +150,15 @@ export function StandardOrderForm({
 
   // Champs de saisie
   const [customerName, setCustomerName] = useState("");
-  const [countryCode, setCountryCode] = useState("TG");
+  const shopLocale = useShopLocale();
+  const [countryCode, setCountryCode] = useState(shopLocale.country);
   const [phonePrefix, setPhonePrefix] = useState("+228");
   const [phoneLocal, setPhoneLocal] = useState("");
   const [isWhatsApp, setIsWhatsApp] = useState(true);
   const [showAlternateWhatsApp, setShowAlternateWhatsApp] = useState(false);
   const [alternateWhatsApp, setAlternateWhatsApp] = useState("");
   const [showLocationPrecision, setShowLocationPrecision] = useState(false);
-  const [city, setCity] = useState("Lomé");
+  const [city, setCity] = useState(shopLocale.capital);
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [deliveryPrecision, setDeliveryPrecision] = useState("");
@@ -175,7 +177,7 @@ export function StandardOrderForm({
     status: "local",
     message: "Livraison gratuite à domicile · Aujourd'hui ou demain",
     delay: "Aujourd'hui ou demain",
-    zoneName: "Lomé",
+    zoneName: shopLocale.capital,
   });
   const [isCheckingZone, setIsCheckingZone] = useState(false);
   const [isLocating, setIsLocating] = useState(false);

@@ -33,6 +33,7 @@ import { makeTr, normalizeLang, type StoreLang } from "@/lib/storefront-i18n";
 import { brandConfig, APP_NAME } from "@/config/brand";
 import { useStudioDraft, postStudioBase } from "@/lib/studio-bridge";
 import { StoreCurrencyProvider } from "@/lib/store-currency";
+import { useShopLocale } from "@/lib/shop-locale";
 import { AnnouncementBanner } from "@/components/storefront/announcement-banner";
 import { StorefrontBrand } from "@/components/storefront/storefront-brand";
 import { StorefrontPresencePing } from "@/components/storefront/storefront-presence-ping";
@@ -95,7 +96,8 @@ export function StorefrontLayoutClient({
   }, [storeSlug]);
 
   const resolved = resolveStorefrontData(storeSlug);
-  const store = resolved.store;
+  const shopLocale = useShopLocale();
+  const store = { ...resolved.store, country: shopLocale.country, countryName: shopLocale.countryName, currency: shopLocale.currency, flag: shopLocale.flag || resolved.store.flag };
   const studioDraft = useStudioDraft();
   const storefront = applyHomeConfig(resolved.storefront, studioDraft.draft.config ?? homeConfig);
   const hasStudioDraft = !!studioDraft.draft.config;
