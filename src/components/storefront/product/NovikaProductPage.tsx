@@ -301,7 +301,7 @@ export function NovikaProductPage({
           {product.showQuantityOffers && quantityOffers.length > 0 ? (
             <div className="space-y-2.5">
               <label className="text-sm font-semibold text-[#121212] flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5 text-[var(--sf-primary,#C2410C)]" />
+                <Package className="w-3.5 h-3.5 text-[var(--sf-offer,#0F766E)]" />
                 <span>{tr("Choisissez votre formule")}</span>
               </label>
               <div className="space-y-2">
@@ -315,7 +315,7 @@ export function NovikaProductPage({
                       className={cn(
                         "p-3.5 rounded-md border-2 flex items-center justify-between cursor-pointer transition-colors duration-150",
                         isSelected
-                          ? "border-[var(--sf-primary,#C2410C)] bg-[#FFFBF7]"
+                          ? "border-[var(--sf-offer,#0F766E)] bg-[#FFFBF7]"
                           : "border-black/[0.08] bg-white hover:border-black/20"
                       )}
                     >
@@ -323,10 +323,10 @@ export function NovikaProductPage({
                         <div
                           className={cn(
                             "w-5 h-5 rounded-full border-2 flex items-center justify-center",
-                            isSelected ? "border-[var(--sf-primary,#C2410C)]" : "border-gray-300"
+                            isSelected ? "border-[var(--sf-offer,#0F766E)]" : "border-gray-300"
                           )}
                         >
-                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-primary,#C2410C)] sf-pop" />}
+                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[var(--sf-offer,#0F766E)] sf-pop" />}
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
@@ -335,7 +335,7 @@ export function NovikaProductPage({
                             </span>
                             {offer.badge && (
                               <span
-                                className="px-2 py-0.5 rounded-full bg-[var(--sf-primary,#C2410C)] text-[var(--sf-on-primary,#fff)] text-sm font-semibold"
+                                className="px-2 py-0.5 rounded-full bg-[var(--sf-offer,#0F766E)] text-[var(--sf-on-offer,#FFFFFF)] text-sm font-semibold"
                                 style={offer.badgeColor ? { backgroundColor: offer.badgeColor, color: readableTextColor(offer.badgeColor) } : undefined}
                               >
                                 {offer.badge}
