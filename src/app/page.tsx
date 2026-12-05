@@ -232,9 +232,9 @@ export default function RootPage() {
               <h2 className="text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
                 Le trajet d&apos;une commande.
               </h2>
-              <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
+              <Reveal delay={120}><p className="mt-6 max-w-lg text-[17px] leading-relaxed text-[#55555F]">
                 Client injoignable, sans réponse, livraison reportée ou refusée : chaque cas a son statut, et rien ne se perd.
-              </p>
+              </p></Reveal>
             </div>
             <Reveal className="nv-journey min-w-0">
               <ol>
