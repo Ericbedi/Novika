@@ -44,9 +44,9 @@ export const ALL_54_AFRICAN_COUNTRIES: AfricanCountryConfig[] = [
   // Comores
   { code: "KM", name: "Comores", currency: "KMF", dialCode: "+269", region: "east", platformEligible: true, majorCities: ["Moroni", "Mutsamudu"] },
   // République du Congo
-  { code: "CG", name: "République du Congo", currency: "XAF", dialCode: "+242", region: "central", platformEligible: true, defaultVatRate: 18, majorCities: ["Brazzaville", "Pointe-Noire"] },
+  { code: "CG", name: "Congo (Brazzaville)", currency: "XAF", dialCode: "+242", region: "central", platformEligible: true, defaultVatRate: 18, majorCities: ["Brazzaville", "Pointe-Noire"] },
   // République démocratique du Congo
-  { code: "CD", name: "République démocratique du Congo", currency: "CDF", dialCode: "+243", region: "central", platformEligible: true, defaultVatRate: 16, majorCities: ["Kinshasa", "Lubumbashi", "Goma"] },
+  { code: "CD", name: "Congo RD (Kinshasa)", currency: "CDF", dialCode: "+243", region: "central", platformEligible: true, defaultVatRate: 16, majorCities: ["Kinshasa", "Lubumbashi", "Goma"] },
   // Côte d'Ivoire
   { code: "CI", name: "Côte d'Ivoire", currency: "XOF", dialCode: "+225", region: "west", platformEligible: true, defaultVatRate: 18, majorCities: ["Abidjan", "Bouaké", "Yamoussoukro", "San-Pédro"] },
   // Djibouti
