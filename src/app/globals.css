@@ -559,7 +559,7 @@ html[data-nv-style="bold"] .bg-\[\#C2410C\] {
 .sf-offer-badge { animation: sf-offer-badge 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .sf-offer-price { animation: sf-offer-price 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* Cadre de commande : carte nette avec liseré de la couleur de la boutique */
-.sf-order-card { box-shadow: 0 1px 2px rgba(16,38,26,.06); border: 1px solid rgba(16,38,26,0.1); border-top: 3px solid var(--sf-primary, #0B4A14); }
+.sf-order-card { box-shadow: 0 1px 2px rgba(16,38,26,.06); border: 1px solid rgba(16,38,26,0.1); border-top: 1px solid rgba(16,38,26,0.1); }
 @media (prefers-reduced-motion: reduce) {
   .sf-enter { animation: none; }
   .sf-pop { animation: none; }

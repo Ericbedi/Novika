@@ -704,7 +704,7 @@ export function StandardOrderForm({
           </div>
           <div className="flex items-baseline justify-between gap-4 border-t border-[var(--sf-line,#B9D6BE)] pt-3">
             <span className="font-bold">{isOrderPrepaid ? tr("Total à régler avant l'envoi") : tr("Total à payer à la livraison")}</span>
-            <span className="num text-xl font-bold" style={{ color: "var(--sf-primary, #0B4A14)" }}>{money(successOrder.totalAmount)}</span>
+            <span className="num text-xl font-bold" style={{ color: "#0A0A0A" }}>{money(successOrder.totalAmount)}</span>
           </div>
         </div>
 
@@ -748,7 +748,7 @@ export function StandardOrderForm({
   // ========================================================
   // FORMULAIRE DE COMMANDE
   // ========================================================
-  const GREEN = "var(--sf-primary, #0B4A14)";
+  const GREEN = "#0A0A0A";
   const fieldCls =
     "w-full h-[52px] pl-12 pr-4 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[#0A0A0A] placeholder:text-[#0A0A0A]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
   const selectedVariantName = product.variants?.find((v) => v.id === selectedVariantId)?.name;
@@ -1151,7 +1151,7 @@ export function StandardOrderForm({
 
         {/* Case d'engagement (S'adapte dynamiquement si expédition prépayée) */}
         {settings.requireCommitmentCheckbox && !isNotServed && (
-          <label style={{ order: 900 }} className="flex items-start gap-2.5 p-3 rounded-md bg-[#FAF8F5] border border-black/[0.06] cursor-pointer select-none">
+          <label style={{ order: 900 }} className="flex items-start gap-2.5 p-3 rounded-md bg-[#FAFAF9] border border-black/[0.06] cursor-pointer select-none">
             <input
               type="checkbox"
               required
