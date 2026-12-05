@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import type { NextRequest } from "next/server";
 
 /** Adresse IP du visiteur (Vercel place la vraie IP en premier dans x-forwarded-for). */
@@ -29,3 +30,13 @@ export async function allowRequest(supabase: unknown, key: string, limit: number
 }
 
 export const TOO_MANY = { success: false, error: "Trop de demandes. Réessayez dans quelques minutes.", code: "RATE_LIMITED" };
+
+/**
+ * Clé de limitation pour un visiteur, sans jamais stocker son adresse IP :
+ * l'IP est hachée (salée avec un secret serveur) avant d'entrer dans la base.
+ */
+export function visitorRateKey(req: NextRequest, scope: string): string {
+  const salt = process.env.AUTH_COOKIE_SECRET || "";
+  const digest = createHash("sha256").update(`${clientIp(req)}|${salt}`).digest("hex").slice(0, 32);
+  return `${scope}:${digest}`;
+}

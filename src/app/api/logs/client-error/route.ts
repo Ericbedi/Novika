@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { allowRequest, visitorRateKey } from "@/server/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(req: NextRequest) {
+  // Limite de débit par visiteur (IP hachée, jamais stockée en clair)
+  if (!(await allowRequest(await createAdminClient(), visitorRateKey(req, "client-error"), 30, 60))) {
+    return NextResponse.json({ success: false, error: "Trop de requêtes." }, { status: 429 });
+  }
   try {
     const body = await req.json();
     const {

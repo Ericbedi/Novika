@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { allowRequest, visitorRateKey } from "@/server/rate-limit";
 import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { classifyVisitSource, normalizeVisitPath } from "@/lib/visit-source";
 
@@ -11,6 +12,10 @@ export const dynamic = "force-dynamic";
 const PAGES = ["home", "catalog", "product", "checkout"];
 
 export async function POST(req: NextRequest) {
+  // Limite de débit par visiteur (IP hachée, jamais stockée en clair)
+  if (!(await allowRequest(await createClient(), visitorRateKey(req, "presence"), 60, 60))) {
+    return NextResponse.json({ success: false, error: "Trop de requêtes." }, { status: 429 });
+  }
   try {
     const body = await req.json().catch(() => ({}));
     const shopSlug = String(body.shopSlug || "").replace(/[^a-z0-9-]/gi, "").slice(0, 60);

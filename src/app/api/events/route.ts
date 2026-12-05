@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { allowRequest, visitorRateKey } from "@/server/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Prompt 05-E : Collecte anonyme des événements du parcours client & entonnoir
 // Interdictions strictes : Aucune valeur saisie (nom, tel, adresse), aucune IP stockée, aucune empreinte d'appareil.
@@ -35,6 +37,10 @@ export interface AnonymousEventPayload {
 const IN_MEMORY_EVENTS: AnonymousEventPayload[] = [];
 
 export async function POST(req: NextRequest) {
+  // Limite de débit par visiteur (IP hachée, jamais stockée en clair)
+  if (!(await allowRequest(await createAdminClient(), visitorRateKey(req, "events"), 120, 60))) {
+    return NextResponse.json({ success: false, error: "Trop de requêtes." }, { status: 429 });
+  }
   try {
     const body = await req.json();
     const events: AnonymousEventPayload[] = (Array.isArray(body) ? body : [body]).slice(0, 50);
