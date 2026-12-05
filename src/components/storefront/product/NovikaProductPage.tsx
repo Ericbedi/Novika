@@ -35,7 +35,7 @@ import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
 import { VariantPicker } from "@/components/storefront/product/variant-picker";
 import { ProductDescription } from "@/components/products/product-description";
-import { useMoney } from "@/lib/store-currency";
+import { useCurrencyLabel, useMoney } from "@/lib/store-currency";
 import { ProductPageTemplateType } from "@/lib/theme-engine/types";
 import { cn } from "@/lib/utils";
 import { useShopBrand } from "@/lib/use-shop-brand";
@@ -125,6 +125,10 @@ export function NovikaProductPage({
   template = "standard",
 }: NovikaProductPageProps) {
   const fmt = useMoney();
+  const curLabel = useCurrencyLabel();
+  // Ajoute le signe de la devise après un montant saisi en texte libre (« Économisez 40.000 »), sans toucher aux pourcentages.
+  const withCurrency = (text: string) =>
+    /\d/.test(text) && !/(%|FCFA|CFA|XOF|XAF|GNF|GHS|NGN|€|\$|£)/i.test(text) ? `${text.trim()} ${curLabel}` : text;
   const activeTemplate: ProductPageTemplateType =
     (product as any).pageTemplate || (product as any).template === "Page de vente longue"
       ? "long_form"
@@ -375,7 +379,7 @@ export function NovikaProductPage({
                             </span>
                           </div>
                           {offer.savingsText ? (
-                            <p className="text-[13px] font-bold text-[var(--sf-ink,#0A0A0A)]">{offer.savingsText}</p>
+                            <p className="text-[13px] font-bold text-[var(--sf-ink,#0A0A0A)]">{withCurrency(offer.savingsText)}</p>
                           ) : offer.savingsAmount && offer.savingsAmount > 0 ? (
                             <p className="text-[13px] font-bold text-[var(--sf-ink,#0A0A0A)]">
                               Économisez {fmt(offer.savingsAmount)}
