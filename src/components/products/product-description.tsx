@@ -19,6 +19,8 @@ interface ProductDescriptionProps {
 export const DESCRIPTION_TYPOGRAPHY = [
   "text-[17px] sm:text-[19px] leading-[1.8] text-[#111111] break-words",
   "[&_p]:mb-5 [&_p:last-child]:mb-0",
+  // Texte courant aligné à gauche, comme Shopify : pas de justification (mots étirés) ni de centrage forcé par un ancien réglage
+  "[&_p]:!text-left [&_li]:!text-left [&_blockquote]:!text-left",
   // Titre 1 à Titre 6 (le niveau 1 est rendu en <h2 data-title-level='1'> sur la vitrine : un seul <h1> par page pour le référencement)
   "[&_h1]:text-[2rem] sm:[&_h1]:text-[2.6rem] [&_h1]:leading-[1.15] [&_h1]:font-black [&_h1]:tracking-tight [&_h1]:mt-8 [&_h1]:mb-4",
   "[&_h2[data-title-level='1']]:text-[2rem] sm:[&_h2[data-title-level='1']]:text-[2.6rem] [&_h2[data-title-level='1']]:leading-[1.15] [&_h2[data-title-level='1']]:font-black",
