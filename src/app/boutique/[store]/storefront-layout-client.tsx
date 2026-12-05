@@ -1,6 +1,7 @@
 "use client";
 
 import { storefrontPaletteVars, readableOn } from "@/lib/storefront-palette";
+import { storeThemeVars } from "@/lib/store-themes";
 import React, { useState, use, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -213,6 +214,7 @@ export function StorefrontLayoutClient({
         color: storefront.activeTheme?.colors?.text || "#111111",
         fontFamily: storefrontFontStack(storefront.activeTheme?.typography?.fontFamily),
         ...storefrontPaletteVars((studioDraft.draft.config ?? homeConfig).colors?.primary),
+        ...storeThemeVars((studioDraft.draft.config ?? homeConfig).theme),
         ["--sf-heading-font" as string]: storefrontFontStack(
           storefront.activeTheme?.typography?.headingFont || storefront.activeTheme?.typography?.fontFamily,
         ),

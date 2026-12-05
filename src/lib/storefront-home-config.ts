@@ -16,6 +16,8 @@ export interface HomeConfig {
   footer?: { tagline?: string; copyright?: string };
   typography?: { fontFamily?: string; headingFont?: string };
   colors?: { primary?: string; background?: string; text?: string };
+  /** Thème de la bibliothèque (identifiant, ex. « minimal »). */
+  theme?: string;
   banners?: HomeBanner[];
   order?: string[];
   /** Pages de la vitrine désactivées par le vendeur (les visiteurs sont renvoyés vers l'accueil). */
@@ -133,6 +135,7 @@ export function sanitizeHomeConfig(input: unknown): HomeConfig {
   if (Array.isArray(c.order)) {
     out.order = c.order.filter((x: unknown): x is string => typeof x === "string" && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 20);
   }
+  if (typeof c.theme === "string" && /^[a-z]{1,30}$/.test(c.theme)) out.theme = c.theme;
   if (c.colors && typeof c.colors === "object") {
     out.colors = {};
     for (const k of ["primary", "background", "text"] as const) {

@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
     bannerReviews: incoming.bannerReviews ?? prev.bannerReviews,
     disabledPages: incoming.disabledPages ?? prev.disabledPages,
     order: incoming.order ?? prev.order,
+    theme: incoming.theme ?? prev.theme,
   });
   const { data, error } = await supabase.rpc("shop_home_save_server", { p_secret: a.secret, p_slug: body.store, p_config: merged });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Enregistrement impossible." }, { status: 500 });

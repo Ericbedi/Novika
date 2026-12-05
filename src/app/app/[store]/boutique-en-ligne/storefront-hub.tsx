@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useApp } from "@/components/layout/app-shell";
+import { STORE_THEMES } from "@/lib/store-themes";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, FilePlus2, FileText, LayoutTemplate, Settings2, ShoppingBag } from "lucide-react";
@@ -9,6 +10,84 @@ import { ArrowRight, Eye, FilePlus2, FileText, LayoutTemplate, Settings2, Shoppi
 interface PageRow {
   id: string;
   published: boolean;
+}
+
+
+/** Bibliothèque de thèmes : choisir le thème de la vitrine de cette boutique. */
+function ThemeLibrary({ storeSlug }: { storeSlug: string }) {
+  const [current, setCurrent] = useState<string>("minimal");
+  const [saving, setSaving] = useState<string>("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetch(`/api/shop-home?store=${encodeURIComponent(storeSlug)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        const t = d?.config?.theme;
+        if (typeof t === "string") setCurrent(t);
+      })
+      .catch(() => undefined);
+  }, [storeSlug]);
+
+  const apply = async (id: string) => {
+    setSaving(id);
+    setMessage("");
+    try {
+      const r = await fetch("/api/stores/home", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store: storeSlug, config: { theme: id } }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d?.success) {
+        setCurrent(id);
+        setMessage("Thème appliqué à la vitrine.");
+      } else {
+        setMessage("Le thème n'a pas pu être enregistré.");
+      }
+    } catch {
+      setMessage("Le thème n'a pas pu être enregistré.");
+    } finally {
+      setSaving("");
+    }
+  };
+
+  return (
+    <section className="rounded-[24px] border border-black/[0.08] bg-white p-5 sm:p-6 shadow-2xs space-y-4">
+      <div>
+        <h2 className="text-lg font-bold text-[#0B0B0F]">Thème de la boutique</h2>
+        <p className="text-sm text-[#55555F]">Choisissez le style de votre vitrine. La couleur de vos boutons ne change pas.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {STORE_THEMES.map((t) => {
+          const on = current === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => apply(t.id)}
+              disabled={saving !== ""}
+              aria-pressed={on}
+              className={`group rounded-2xl border-2 p-3 text-left transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-60 ${on ? "border-[#0B0B0F]" : "border-black/[0.08]"}`}
+            >
+              <div className="relative h-24 overflow-hidden rounded-xl" style={{ background: t.preview.bg }}>
+                <span className="absolute left-3 top-3 h-3 w-12 rounded-full" style={{ background: t.preview.ink }} />
+                <span className="absolute bottom-3 left-3 h-6 w-16 rounded-full" style={{ background: t.preview.accent }} />
+                <span className="absolute bottom-3 right-3 h-6 w-6 rounded-full border-2" style={{ borderColor: t.preview.ink }} />
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[#0B0B0F]">{t.name}</span>
+                {on && <span className="rounded-full bg-[#0B0B0F] px-2 py-0.5 text-[11px] font-semibold text-white">Actif</span>}
+                {saving === t.id && <span className="text-[11px] text-[#55555F]">…</span>}
+              </div>
+              <p className="mt-0.5 text-xs text-[#55555F]">{t.description}</p>
+            </button>
+          );
+        })}
+      </div>
+      {message && <p role="status" className="text-sm text-[#0B0B0F]">{message}</p>}
+    </section>
+  );
 }
 
 export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
@@ -44,7 +123,8 @@ export function StorefrontHub({ storeSlug }: { storeSlug: string }) {
         <p className="text-xs text-[#666660] mt-1">Gérez le design et le contenu de votre vitrine</p>
       </div>
 
-      <div className="rounded-[24px] bg-[#1f3a26] p-6 sm:p-8 text-white shadow-md flex items-center justify-between gap-4 overflow-hidden">
+      <ThemeLibrary storeSlug={storeSlug} />
+      <div className="rounded-[24px] bg-[#0B0B0F] p-6 sm:p-8 text-white shadow-md flex items-center justify-between gap-4 overflow-hidden">
         <div className="space-y-4 min-w-0">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-[#c8f26b]">Personnalisez votre store</h2>
