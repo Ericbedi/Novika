@@ -24,7 +24,7 @@ export function storefrontPaletteVars(primary?: string | null): Record<string, s
     "--sf-soft": `color-mix(in srgb, ${primary} 12%, #ffffff)`,
     "--sf-soft2": `color-mix(in srgb, ${primary} 6%, #ffffff)`,
     "--sf-line": `color-mix(in srgb, ${primary} 35%, #ffffff)`,
-    "--sf-ink": `color-mix(in srgb, ${primary} 35%, #000000)`,
+    "--sf-ink": "#0A0A0A",
   };
 }
 

@@ -645,7 +645,7 @@ export function StandardOrderForm({
         ];
 
     const thankYouCard = (
-      <div id={formId} className="rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white p-6 text-[var(--sf-primary,#0B4A14)] sm:p-8 space-y-6">
+      <div id={formId} className="rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white p-6 text-[#0A0A0A] sm:p-8 space-y-6">
         <div className="space-y-3">
           <span
             className="flex h-12 w-12 items-center justify-center rounded-full text-[var(--sf-on-primary,#fff)]"
@@ -655,8 +655,8 @@ export function StandardOrderForm({
           </span>
           <div className="space-y-1">
             <h3 className="text-2xl font-bold tracking-[-0.02em]">Merci {successOrder.customerName}, votre commande est enregistrée</h3>
-            <p className="text-[15px] text-[var(--sf-primary,#0B4A14)]/70">
-              Commande n° <span className="num font-semibold text-[var(--sf-primary,#0B4A14)]">{successOrder.orderNumber}</span>
+            <p className="text-[15px] text-[#0A0A0A]/70">
+              Commande n° <span className="num font-semibold text-[#0A0A0A]">{successOrder.orderNumber}</span>
             </p>
           </div>
         </div>
@@ -674,7 +674,7 @@ export function StandardOrderForm({
                 </span>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">{st.title}</p>
-                  <p className="mt-0.5 text-[15px] leading-snug text-[var(--sf-primary,#0B4A14)]/75">{st.text}</p>
+                  <p className="mt-0.5 text-[15px] leading-snug text-[#0A0A0A]/75">{st.text}</p>
                 </div>
               </li>
             ))}
@@ -683,23 +683,23 @@ export function StandardOrderForm({
 
         <div className="rounded-xl bg-[var(--sf-soft2,#F7FAF8)] p-4 text-[15px] space-y-2">
           <div className="flex justify-between gap-4">
-            <span className="min-w-0 break-words text-[var(--sf-primary,#0B4A14)]/75">{successOrder.productTitle} × {successOrder.quantity}</span>
+            <span className="min-w-0 break-words text-[#0A0A0A]/75">{successOrder.productTitle} × {successOrder.quantity}</span>
             <span className="num shrink-0 font-semibold">{money(successOrder.subtotal)}</span>
           </div>
           {successOrder.savingsAmount > 0 && (
             <div className="flex justify-between gap-4">
-              <span className="text-[var(--sf-primary,#0B4A14)]/75">{tr("Économie sur la formule")}</span>
+              <span className="text-[#0A0A0A]/75">{tr("Économie sur la formule")}</span>
               <span className="num shrink-0 font-semibold">-{money(successOrder.savingsAmount)}</span>
             </div>
           )}
           {(successOrder.promoDiscount || 0) > 0 && (
             <div className="flex justify-between gap-4">
-              <span className="text-[var(--sf-primary,#0B4A14)]/75">{tr("Code promo")}</span>
+              <span className="text-[#0A0A0A]/75">{tr("Code promo")}</span>
               <span className="num shrink-0 font-semibold">-{money(successOrder.promoDiscount || 0)}</span>
             </div>
           )}
           <div className="flex justify-between gap-4">
-            <span className="text-[var(--sf-primary,#0B4A14)]/75">Livraison à {successOrder.city}</span>
+            <span className="text-[#0A0A0A]/75">Livraison à {successOrder.city}</span>
             <span className="num shrink-0 font-semibold">{successOrder.shippingFee > 0 ? money(successOrder.shippingFee) : "Offerte"}</span>
           </div>
           <div className="flex items-baseline justify-between gap-4 border-t border-[var(--sf-line,#B9D6BE)] pt-3">
@@ -750,7 +750,7 @@ export function StandardOrderForm({
   // ========================================================
   const GREEN = "var(--sf-primary, #0B4A14)";
   const fieldCls =
-    "w-full h-[52px] pl-12 pr-4 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
+    "w-full h-[52px] pl-12 pr-4 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[#0A0A0A] placeholder:text-[#0A0A0A]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
   const selectedVariantName = product.variants?.find((v) => v.id === selectedVariantId)?.name;
   const summaryName = selectedVariantName && selectedVariantName !== "Standard" ? `${product.name} — ${selectedVariantName}` : product.name;
   const summaryQty = activeOffer.quantity || 1;
@@ -759,16 +759,16 @@ export function StandardOrderForm({
     <div className="space-y-4">
       {/* Résumé de la commande */}
       {!compact && (
-        <div className="sf-order-card overflow-hidden rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white px-5 py-4 text-[var(--sf-primary,#0B4A14)]">
+        <div className="sf-order-card overflow-hidden rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white px-5 py-4 text-[#0A0A0A]">
           <p className="text-sm font-semibold">{tr("Résumé de la commande")}</p>
           <div className="mt-2 flex items-start justify-between gap-4 border-b border-[var(--sf-line,#B9D6BE)] pb-3 text-sm">
-            <span className="min-w-0 flex-1 break-words text-[var(--sf-primary,#0B4A14)]/80">{summaryName}</span>
-            <span className="shrink-0 text-[var(--sf-primary,#0B4A14)]/80">
+            <span className="min-w-0 flex-1 break-words text-[#0A0A0A]/80">{summaryName}</span>
+            <span className="shrink-0 text-[#0A0A0A]/80">
               {summaryQty} × {Math.round((activeOffer.totalPrice || 0) / summaryQty).toLocaleString(numLocale)} {curLabel}
             </span>
           </div>
           {promoDiscount > 0 && (
-            <div className="mt-2 flex items-center justify-between text-sm text-[var(--sf-primary,#0B4A14)]/80">
+            <div className="mt-2 flex items-center justify-between text-sm text-[#0A0A0A]/80">
               <span>Code {promo?.code}</span>
               <span className="num">-{promoDiscount.toLocaleString(numLocale)} {curLabel}</span>
             </div>
@@ -782,7 +782,7 @@ export function StandardOrderForm({
     <div
       id={formId}
       className={cn(
-        "text-[var(--sf-primary,#0B4A14)]",
+        "text-[#0A0A0A]",
         compact
           ? "p-1 space-y-4 bg-white"
           : "sf-order-card overflow-hidden rounded-2xl border border-[var(--sf-line,#B9D6BE)] bg-white p-5 sm:p-6 space-y-5"
@@ -790,7 +790,7 @@ export function StandardOrderForm({
     >
       {/* 1. Titre & Avertissement optionnel */}
       <div className={cn("space-y-1.5", compact && "hidden")}>
-        <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[var(--sf-primary,#0B4A14)]">
+        <h3 className="text-xl sm:text-2xl font-semibold leading-snug text-[#0A0A0A]">
           Remplissez ce formulaire pour commander
         </h3>
         {settings.isWarningEnabled && settings.warningText && (
@@ -804,7 +804,7 @@ export function StandardOrderForm({
       {/* 2. Variantes du produit (Prompt 05-V : Taille, Couleur, Pointure, etc.) */}
       {!isVariantControlled && product.variants && product.variants.length > 0 && (
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-[var(--sf-primary,#0B4A14)]">
+          <label className="block text-sm font-bold text-[#0A0A0A]">
             Choisissez votre variante
           </label>
           <div className="flex flex-wrap gap-2">
@@ -822,8 +822,8 @@ export function StandardOrderForm({
                     isSelected
                       ? "border-2 border-[#121212] bg-[#121212] text-[#FAF8F5]"
                       : isOutOfStock
-                        ? "border-black/[0.08] bg-black/[0.03] text-[var(--sf-primary,#0B4A14)] cursor-not-allowed opacity-60 line-through"
-                        : "border-black/[0.1] bg-white text-[var(--sf-primary,#0B4A14)] hover:border-black/30"
+                        ? "border-black/[0.08] bg-black/[0.03] text-[#0A0A0A] cursor-not-allowed opacity-60 line-through"
+                        : "border-black/[0.1] bg-white text-[#0A0A0A] hover:border-black/30"
                   )}
                 >
                   <span>{variant.name}</span>
@@ -842,7 +842,7 @@ export function StandardOrderForm({
       {/* 3. Offres de quantité (si configurées) */}
       {!isOfferControlled && quantityOffers.length > 1 && (
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-[var(--sf-primary,#0B4A14)]">
+          <label className="block text-sm font-bold text-[#0A0A0A]">
             Sélectionnez votre formule :
           </label>
           <div className="grid grid-cols-1 gap-2">
@@ -865,19 +865,19 @@ export function StandardOrderForm({
                       name="quantity_offer_choice"
                       checked={isSelected}
                       onChange={() => setSelectedOfferId(offer.id)}
-                      className="h-4 w-4 accent-[#121212] text-[var(--sf-primary,#0B4A14)] cursor-pointer"
+                      className="h-4 w-4 accent-[#121212] text-[#0A0A0A] cursor-pointer"
                     />
                     <div>
-                      <span className="text-[var(--sf-primary,#0B4A14)] block font-extrabold">{offer.label}</span>
+                      <span className="text-[#0A0A0A] block font-extrabold">{offer.label}</span>
                       {offer.savingsAmount > 0 && (
-                        <span className="text-[13px] text-[var(--sf-primary,#0B4A14)] font-bold">
+                        <span className="text-[13px] text-[#0A0A0A] font-bold">
                           Économisez {offer.savingsAmount.toLocaleString(numLocale)} {curLabel}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+                    <span className="text-sm font-semibold text-[#0A0A0A]">
                       {offer.totalPrice.toLocaleString(numLocale)} {curLabel}
                     </span>
                   </div>
@@ -902,7 +902,7 @@ export function StandardOrderForm({
             <button
               type="button"
               onClick={() => setDuplicateWarning(null)}
-              className="px-3 py-1.5 rounded-md border border-black/[0.1] bg-white text-[13px] font-bold text-[var(--sf-primary,#0B4A14)]"
+              className="px-3 py-1.5 rounded-md border border-black/[0.1] bg-white text-[13px] font-bold text-[#0A0A0A]"
             >
               Modifier mes informations
             </button>
@@ -937,7 +937,7 @@ export function StandardOrderForm({
 
         {/* Nom & Prénom */}
         <div style={{ order: ordOf(fName?.id, 10) }}>
-          <label className="block text-sm font-semibold text-[var(--sf-primary,#0B4A14)] mb-1.5">
+          <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
             {fName?.label || tr("Nom complet")} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
@@ -956,15 +956,15 @@ export function StandardOrderForm({
 
         {/* Téléphone avec indicatif pays dans un conteneur unique arrondi (Prompt 05-F) */}
         <div className="space-y-1.5" style={{ order: ordOf(fPhone?.id, 20) }}>
-          <label className="block text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+          <label className="block text-sm font-semibold text-[#0A0A0A]">
             {fPhone?.label || tr("Téléphone")} <span className="text-rose-600">*</span>
           </label>
           <div className="flex items-center rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] overflow-hidden focus-within:border-[var(--sf-primary,#0B4A14)] focus-within:ring-2 focus-within:ring-[var(--sf-primary,#0B4A14)]/30 h-[52px]">
             {/* Sélecteur de pays compact ~96px avec drapeau SVG + indicatif */}
             <div className="relative flex items-center shrink-0 w-[104px] bg-[#D5E8D9] pl-4 pr-2.5 h-[52px]">
               <CountryFlag code={countryCode} width={18} height={12} className="shrink-0" />
-              <span className="text-sm font-mono font-bold text-[var(--sf-primary,#0B4A14)] ml-1.5">{phonePrefix}</span>
-              <ChevronDown className="h-3 w-3 text-[var(--sf-primary,#0B4A14)] ml-auto shrink-0 pointer-events-none" />
+              <span className="text-sm font-mono font-bold text-[#0A0A0A] ml-1.5">{phonePrefix}</span>
+              <ChevronDown className="h-3 w-3 text-[#0A0A0A] ml-auto shrink-0 pointer-events-none" />
               <select
                 value={countryCode}
                 onChange={(e) => handleCountryChange(e.target.value)}
@@ -988,7 +988,7 @@ export function StandardOrderForm({
               value={phoneLocal}
               onChange={(e) => setPhoneLocal(e.target.value)}
               placeholder={fPhone?.placeholder || "Ex. : 90 12 34 56"}
-              className="flex-1 min-w-0 h-[52px] px-4 text-base text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)]/45 focus:outline-none bg-transparent"
+              className="flex-1 min-w-0 h-[52px] px-4 text-base text-[#0A0A0A] placeholder:text-[#0A0A0A]/45 focus:outline-none bg-transparent"
             />
           </div>
 
@@ -1018,7 +1018,7 @@ export function StandardOrderForm({
 
         {/* Ville ou quartier saisie librement avec détection de zone par signaux */}
         <div className="space-y-1.5" style={{ order: ordOf(fCity?.id, 30) }}>
-          <label className="block text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+          <label className="block text-sm font-semibold text-[#0A0A0A]">
             {fCity?.label || tr("Ville de livraison")} <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
@@ -1034,7 +1034,7 @@ export function StandardOrderForm({
               className={fieldCls}
             />
             {isCheckingZone && (
-              <span className="absolute right-4 top-4 text-[13px] text-[var(--sf-primary,#0B4A14)]/50">
+              <span className="absolute right-4 top-4 text-[13px] text-[#0A0A0A]/50">
                 Vérification...
               </span>
             )}
@@ -1069,7 +1069,7 @@ export function StandardOrderForm({
         {/* Adresse ou point de repère précis */}
         {showAddress && (
         <div style={{ order: ordOf(fAddress?.id, 50) }}>
-          <label className="block text-sm font-bold text-[var(--sf-primary,#0B4A14)] mb-1">
+          <label className="block text-sm font-bold text-[#0A0A0A] mb-1">
             {fAddress?.label || tr("Adresse exacte ou point de repère")} {(!fAddress || fAddress.required) && <span className="text-rose-600">*</span>}
           </label>
           <input
@@ -1078,19 +1078,19 @@ export function StandardOrderForm({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder={fAddress?.placeholder || tr("Ex: Près de la Pharmacie de la Paix, maison clôturée...")}
-            className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-md border border-black/[0.1] bg-white text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-md border border-black/[0.1] bg-white text-[#0A0A0A] placeholder:text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-black/[0.15]"
           />
         </div>
         )}
 
         {/* Champs ajoutés par le vendeur (Formulaire de commande) */}
         {extraFields.map((f) => {
-          const common = "w-full px-4 text-base rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
+          const common = "w-full px-4 text-base rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-[#0A0A0A] placeholder:text-[#0A0A0A]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30";
           const val = extras[f.id] || "";
           const set = (v: string) => setExtras((x) => ({ ...x, [f.id]: v }));
           return (
             <div key={f.id} style={{ order: ordOf(f.id, 60) }}>
-              <label className="block text-sm font-semibold text-[var(--sf-primary,#0B4A14)] mb-1.5">
+              <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">
                 {f.label} {f.required && <span className="text-rose-600">*</span>}
               </label>
               {f.kind === "textarea" ? (
@@ -1120,7 +1120,7 @@ export function StandardOrderForm({
         {/* Note */}
         {!hasNoteExtra && (
         <div style={{ order: 70 }}>
-          <label className="block text-sm font-semibold text-[var(--sf-primary,#0B4A14)] mb-1.5">{tr("Précisions pour la livraison")}</label>
+          <label className="block text-sm font-semibold text-[#0A0A0A] mb-1.5">{tr("Précisions pour la livraison")}</label>
           <div className="relative">
             <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4" style={{ color: GREEN }} />
             <textarea
@@ -1128,7 +1128,7 @@ export function StandardOrderForm({
               value={deliveryPrecision}
               onChange={(e) => setDeliveryPrecision(e.target.value)}
               placeholder={tr("Informations complémentaires")}
-              className="w-full min-h-[64px] pl-12 pr-4 py-3 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30"
+              className="w-full min-h-[64px] pl-12 pr-4 py-3 rounded-xl border border-[var(--sf-line,#B9D6BE)] bg-[var(--sf-soft2,#F7FAF8)] text-base text-[#0A0A0A] placeholder:text-[#0A0A0A]/45 focus:outline-none focus:border-[var(--sf-primary,#0B4A14)] focus:ring-2 focus:ring-[var(--sf-primary,#0B4A14)]/30"
             />
           </div>
         </div>
@@ -1136,7 +1136,7 @@ export function StandardOrderForm({
         {/* E-mail optionnel */}
         {settings.showEmailField && (
           <div style={{ order: 80 }}>
-            <label className="block text-sm font-bold text-[var(--sf-primary,#0B4A14)] mb-1">
+            <label className="block text-sm font-bold text-[#0A0A0A] mb-1">
               Adresse e-mail (Facultatif)
             </label>
             <input
@@ -1144,7 +1144,7 @@ export function StandardOrderForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={tr("Pour recevoir votre reçu par e-mail")}
-              className="w-full min-h-[40px] px-3 py-2 text-sm rounded-md border border-black/[0.08] bg-white text-[var(--sf-primary,#0B4A14)] placeholder:text-[var(--sf-primary,#0B4A14)] focus:outline-none"
+              className="w-full min-h-[40px] px-3 py-2 text-sm rounded-md border border-black/[0.08] bg-white text-[#0A0A0A] placeholder:text-[#0A0A0A] focus:outline-none"
             />
           </div>
         )}
@@ -1159,7 +1159,7 @@ export function StandardOrderForm({
               onChange={(e) => setCommitmentChecked(e.target.checked)}
               className="h-4 w-4 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-600 cursor-pointer shrink-0"
             />
-            <span className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)] leading-relaxed">
+            <span className="text-sm font-semibold text-[#0A0A0A] leading-relaxed">
               {isExpedition
                 ? tr("Je confirme ma commande et je m'engage à payer sous 24h par Mobile Money pour que mon colis soit expédié.")
                 : settings.commitmentCheckboxText}
@@ -1170,7 +1170,7 @@ export function StandardOrderForm({
         {/* Code promo */}
         <div style={{ order: 910 }} className="text-sm">
           {promo ? (
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--sf-primary,#0B4A14)]">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#0A0A0A]">
               <span>Code {promo.code} appliqué, vous économisez {promo.discount.toLocaleString(numLocale)} {curLabel}.</span>
               <button
                 type="button"
@@ -1182,7 +1182,7 @@ export function StandardOrderForm({
             </p>
           ) : promoOpen ? (
             <div className="space-y-1.5">
-              <label htmlFor={`${formId}-promo`} className="font-semibold text-[var(--sf-primary,#0B4A14)]">{tr("Code promo")}</label>
+              <label htmlFor={`${formId}-promo`} className="font-semibold text-[#0A0A0A]">{tr("Code promo")}</label>
               <div className="flex gap-2">
                 <input
                   id={`${formId}-promo`}
@@ -1197,7 +1197,7 @@ export function StandardOrderForm({
                   type="button"
                   onClick={() => void checkPromo(promoInput)}
                   disabled={promoBusy || promoInput.length < 3}
-                  className="h-12 shrink-0 cursor-pointer rounded-xl border border-[var(--sf-primary,#0B4A14)] px-4 font-semibold text-[var(--sf-primary,#0B4A14)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 shrink-0 cursor-pointer rounded-xl border border-[var(--sf-primary,#0B4A14)] px-4 font-semibold text-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {promoBusy ? tr("Vérification") : tr("Appliquer")}
                 </button>
@@ -1208,7 +1208,7 @@ export function StandardOrderForm({
             <button
               type="button"
               onClick={() => setPromoOpen(true)}
-              className="min-h-[44px] cursor-pointer font-semibold text-[var(--sf-primary,#0B4A14)] underline underline-offset-4"
+              className="min-h-[44px] cursor-pointer font-semibold text-[#0A0A0A] underline underline-offset-4"
             >
               {tr("J'ai un code promo")}
             </button>
@@ -1250,7 +1250,7 @@ export function StandardOrderForm({
         </button>
 
         {/* Réassurance */}
-        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-sm text-[var(--sf-primary,#0B4A14)]/70">
+        <p style={{ order: 940 }} className="flex items-center justify-center gap-1.5 text-center text-sm text-[#0A0A0A]/70">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>{tr("Utilisées uniquement pour votre livraison.")}</span>
         </p>
@@ -1292,8 +1292,8 @@ export function StickyMobileOrderBar({
       className="fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 backdrop-blur-md border-t border-black/[0.08] lg:hidden shadow-2xl flex items-center justify-between gap-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <div>
-        <span className="text-sm font-bold text-[var(--sf-primary,#0B4A14)] block">{tr("Paiement à la livraison")}</span>
-        <span className="text-base font-semibold text-[var(--sf-primary,#0B4A14)]">
+        <span className="text-sm font-bold text-[#0A0A0A] block">{tr("Paiement à la livraison")}</span>
+        <span className="text-base font-semibold text-[#0A0A0A]">
           {productPrice.toLocaleString(numLocale)} {curLabel}
         </span>
       </div>

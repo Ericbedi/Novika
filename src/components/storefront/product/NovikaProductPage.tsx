@@ -205,7 +205,7 @@ export function NovikaProductPage({
           {/* En-tête : Titre, Étoiles réelles & Partage */}
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-4">
-              <h1 className="text-xl sm:text-3xl font-semibold text-[var(--sf-primary,#0B4A14)] tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-3xl font-semibold text-[#0A0A0A] tracking-tight leading-tight">
                 {product.title || product.name}
               </h1>
             </div>
@@ -226,8 +226,8 @@ export function NovikaProductPage({
                   />
                 ))}
               </div>
-              <span className="font-semibold text-[var(--sf-primary,#0B4A14)]">{averageRating}</span>
-              <span className="text-[var(--sf-primary,#0B4A14)] font-semibold">{reviewCount} avis de clients livrés</span>
+              <span className="font-semibold text-[#0A0A0A]">{averageRating}</span>
+              <span className="text-[#0A0A0A] font-semibold">{reviewCount} avis de clients livrés</span>
             </div>
             )}
 
@@ -235,7 +235,7 @@ export function NovikaProductPage({
             <div className="flex items-baseline gap-3 pt-1">
               <span className="text-2xl sm:text-3xl font-bold text-[var(--sf-primary,#121212)]">{fmt(effectivePrice)}</span>
               {compareAtPrice > basePrice && (
-                <span className="text-sm sm:text-base text-[var(--sf-primary,#0B4A14)] line-through">
+                <span className="text-sm sm:text-base text-[#0A0A0A] line-through">
                   {fmt(compareAtPrice * selectedPackQuantity)}
                 </span>
               )}
@@ -262,7 +262,7 @@ export function NovikaProductPage({
                   <div className="w-7 h-7 rounded-md text-[var(--sf-primary,#C2410C)] flex items-center justify-center shrink-0" style={{ backgroundColor: "color-mix(in srgb, var(--sf-primary, #C2410C) 12%, white)" }}>
                     <Sparkles className="w-4 h-4" />
                   </div>
-                  <h3 className="text-sm sm:text-base font-semibold text-[var(--sf-primary,#0B4A14)]">
+                  <h3 className="text-sm sm:text-base font-semibold text-[#0A0A0A]">
                     {product.benefits.title || tr("Pourquoi vous allez l'aimer")}
                   </h3>
                 </div>
@@ -272,15 +272,15 @@ export function NovikaProductPage({
                     .filter((b) => b.title && b.title.trim())
                     .map((b) => (
                       <div key={b.id} className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-lg bg-emerald-50 text-[var(--sf-primary,#0B4A14)] border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-6 h-6 rounded-lg bg-emerald-50 text-[#0A0A0A] border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
                           <BenefitIcon icon={b.icon} className="w-3.5 h-3.5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1">
-                          <h4 className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)] leading-snug">
+                          <h4 className="text-sm font-semibold text-[#0A0A0A] leading-snug">
                             {b.title}
                           </h4>
                           {b.description && (
-                            <p className="text-[13px] text-[var(--sf-primary,#0B4A14)] leading-relaxed">
+                            <p className="text-[13px] text-[#0A0A0A] leading-relaxed">
                               {b.description}
                             </p>
                           )}
@@ -300,7 +300,7 @@ export function NovikaProductPage({
           {/* Offres de formules groupées (uniquement si activées et configurées par l'admin, Prompt 17-L) */}
           {product.showQuantityOffers && quantityOffers.length > 0 ? (
             <div className="space-y-2.5">
-              <label className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)] flex items-center gap-1.5">
+              <label className="text-sm font-semibold text-[#0A0A0A] flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5 text-[var(--sf-offer,#0F766E)]" />
                 <span>{tr("Choisissez votre formule")}</span>
               </label>
@@ -332,7 +332,7 @@ export function NovikaProductPage({
                         </div>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+                            <span className="text-sm font-semibold text-[#0A0A0A]">
                               {offer.label}
                             </span>
                             {offer.badge && (
@@ -349,9 +349,9 @@ export function NovikaProductPage({
                             )}
                           </div>
                           {offer.savingsText ? (
-                            <p className="text-[13px] font-bold text-[var(--sf-primary,#0B4A14)]">{offer.savingsText}</p>
+                            <p className="text-[13px] font-bold text-[#0A0A0A]">{offer.savingsText}</p>
                           ) : offer.savingsAmount && offer.savingsAmount > 0 ? (
-                            <p className="text-[13px] font-bold text-[var(--sf-primary,#0B4A14)]">
+                            <p className="text-[13px] font-bold text-[#0A0A0A]">
                               Économisez {fmt(offer.savingsAmount)}
                             </p>
                           ) : null}
@@ -361,7 +361,7 @@ export function NovikaProductPage({
                       <div className="text-right">
                         <span
                           key={isSelected ? "on" : "off"}
-                          className={cn("inline-block text-sm font-semibold text-[var(--sf-primary,#0B4A14)]", isSelected && "sf-offer-price")}
+                          className={cn("inline-block text-sm font-semibold text-[#0A0A0A]", isSelected && "sf-offer-price")}
                         >
                           {fmt(offer.totalPrice)}
                         </span>
@@ -374,7 +374,7 @@ export function NovikaProductPage({
           ) : (
             /* Sélecteur de quantité simple (− 1 +) si aucune formule (Prompt 17-L) */
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)] block">
+              <label className="text-sm font-semibold text-[#0A0A0A] block">
                 Quantité
               </label>
               <div className="inline-flex items-center rounded-md border-2 border-black/[0.1] bg-white p-1">
@@ -382,19 +382,19 @@ export function NovikaProductPage({
                   type="button"
                   onClick={() => setSelectedPackQuantity((prev) => Math.max(1, prev - 1))}
                   disabled={selectedPackQuantity <= 1 || isOutOfStock}
-                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[var(--sf-primary,#0B4A14)] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[#0A0A0A] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Diminuer la quantité"
                 >
                   −
                 </button>
-                <span className="w-10 text-center text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+                <span className="w-10 text-center text-sm font-semibold text-[#0A0A0A]">
                   {selectedPackQuantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedPackQuantity((prev) => prev + 1)}
                   disabled={false}
-                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[var(--sf-primary,#0B4A14)] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-md flex items-center justify-center font-semibold text-sm text-[#0A0A0A] hover:bg-[#FAF8F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Augmenter la quantité"
                 >
                   +
@@ -425,7 +425,7 @@ export function NovikaProductPage({
                   {addedToCartAnim ? (
                     <>
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <span className="text-[var(--sf-primary,#0B4A14)]">Ajouté au panier !</span>
+                      <span className="text-[#0A0A0A]">Ajouté au panier !</span>
                     </>
                   ) : (
                     <>
@@ -469,7 +469,7 @@ export function NovikaProductPage({
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
             <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
-              <h3 className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">
+              <h3 className="text-sm font-semibold text-[#0A0A0A]">
                 Description du produit
               </h3>
               <ProductDescription
@@ -487,19 +487,19 @@ export function NovikaProductPage({
         <div className="pt-10 border-t border-black/[0.08]">
           {/* FAQ Accordion */}
           <Reveal className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
-            <h3 className="text-lg sm:text-xl font-semibold text-[var(--sf-primary,#0B4A14)] tracking-tight">
+            <h3 className="text-lg sm:text-xl font-semibold text-[#0A0A0A] tracking-tight">
               {tr("Questions fréquentes")}
             </h3>
             <div className="space-y-3">
               <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">{tr("Comment fonctionne le paiement à la livraison ?")}</h4>
-                <p className="text-[13px] text-[var(--sf-primary,#0B4A14)] leading-relaxed">
+                <h4 className="text-sm font-semibold text-[#0A0A0A]">{tr("Comment fonctionne le paiement à la livraison ?")}</h4>
+                <p className="text-[13px] text-[#0A0A0A] leading-relaxed">
                   {tr("Vous passez commande via le formulaire sans payer d'avance. Notre livreur vous contacte avant son passage. Vous vérifiez le produit et vous payez en espèces ou par Mobile Money.")}
                 </p>
               </div>
               <div className="p-4 rounded-md bg-[#FAF8F5] border border-black/[0.04] space-y-1">
-                <h4 className="text-sm font-semibold text-[var(--sf-primary,#0B4A14)]">{tr("Puis-je changer d'avis ?")}</h4>
-                <p className="text-[13px] text-[var(--sf-primary,#0B4A14)] leading-relaxed">
+                <h4 className="text-sm font-semibold text-[#0A0A0A]">{tr("Puis-je changer d'avis ?")}</h4>
+                <p className="text-[13px] text-[#0A0A0A] leading-relaxed">
                   {tr("Oui, notre équipe de suivi vous appelle pour valider vos disponibilités et votre adresse. Vous pouvez confirmer ou annuler sans aucun frais.")}
                 </p>
               </div>
@@ -522,8 +522,8 @@ export function NovikaProductPage({
               <Icon className="h-6 w-6" strokeWidth={1.8} />
             </span>
             <div className="min-w-0">
-              <h4 className="text-[15px] font-semibold leading-snug text-[var(--sf-primary,#0B4A14)]">{title}</h4>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--sf-primary,#0B4A14)]">{text}</p>
+              <h4 className="text-[15px] font-semibold leading-snug text-[#0A0A0A]">{title}</h4>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#0A0A0A]">{text}</p>
             </div>
           </Reveal>
         ))}
