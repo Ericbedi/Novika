@@ -2,13 +2,13 @@
 
 import { cleanSlug, safeDecode } from "@/lib/slug";
 import React, { useState, useEffect, useMemo } from "react";
+import type { CustomerReview } from "@/server/data/storefront-types";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MOCK_STORES } from "@/mock-data/stores";
 import {
   MOCK_ORDER_FORM_SETTINGS,
   MOCK_SHOP_GUARANTEES,
-  MOCK_PRODUCT_REVIEWS,
 } from "@/mock-data/product-page-data";
 import { NovikaProductPage } from "@/components/storefront/product/NovikaProductPage";
 import {
@@ -60,6 +60,29 @@ export function ProductCanonicalDetailPageClient({
   const searchParams = useSearchParams();
   const [publishState, setPublishState] = useState<"idle" | "loading" | "error">("idle");
   const [publishMessage, setPublishMessage] = useState("");
+  const [productReviews, setProductReviews] = useState<CustomerReview[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/reviews/product?store=${encodeURIComponent(storeSlug)}&product=${encodeURIComponent(productId)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled || !Array.isArray(d?.reviews)) return;
+        setProductReviews(d.reviews.map((r: any, i: number) => ({
+          id: `${productId}-${i}`,
+          authorName: r.customer || "Client",
+          authorCity: "",
+          authorCountry: "",
+          rating: Number(r.rating) || 0,
+          comment: r.comment || "",
+          date: r.date || "",
+          verifiedPurchase: true,
+          photos: Array.isArray(r.photos) ? r.photos : [],
+          audio: r.audio || null,
+        })));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [storeSlug, productId]);
 
   const urlTemplate = searchParams?.get("template") as any;
   const token = searchParams?.get("token");
@@ -600,16 +623,7 @@ export function ProductCanonicalDetailPageClient({
         product={product}
         settings={MOCK_ORDER_FORM_SETTINGS}
         quantityOffers={productOffers}
-        reviews={MOCK_PRODUCT_REVIEWS.map((r) => ({
-          id: r.id,
-          authorName: r.customerName,
-          authorCity: r.customerCity,
-          authorCountry: "TG",
-          rating: r.rating,
-          comment: r.comment,
-          date: r.createdAt,
-          verifiedPurchase: r.isVerifiedBuyer,
-        }))}
+        reviews={productReviews}
         guarantees={MOCK_SHOP_GUARANTEES}
         storeSlug={storeSlug}
         template={urlTemplate || (product as any).pageTemplate || (product as any).template}

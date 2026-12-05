@@ -74,6 +74,8 @@ export interface CustomerReview {
   date: string;
   productName?: string;
   verifiedPurchase: boolean;
+  photos?: string[];
+  audio?: string | null;
 }
 
 export interface StoreContactInfo {

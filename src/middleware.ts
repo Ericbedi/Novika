@@ -39,7 +39,7 @@ import { SESSION_COOKIE, isSessionSigningEnabled, verifySessionToken } from "@/l
 function isPublicApi(pathname: string, method: string): boolean {
   const m = method.toUpperCase();
   if (pathname.startsWith("/api/auth/")) return true;
-  if (pathname.startsWith("/api/public") || /^\/api\/reviews\/(public|upload|submit)$/.test(pathname) || pathname.startsWith("/api/tracking")) return true;
+  if (pathname.startsWith("/api/public") || /^\/api\/reviews\/(public|upload|submit|product)$/.test(pathname) || pathname.startsWith("/api/tracking")) return true;
   if (pathname.startsWith("/api/cron/") || pathname === "/api/followups/cron") return true; // protégées par leur propre secret
   if (pathname.startsWith("/api/mcp/")) return true; // protégées par la clé MCP de la boutique
   if (pathname === "/api/shop-brand" || pathname === "/api/shop-home" || pathname === "/api/zone/check" || pathname === "/api/shop-icon") return true;

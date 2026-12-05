@@ -503,6 +503,38 @@ export function NovikaProductPage({
               />
             </div>
 
+          {/* Avis clients : uniquement ceux validés par la boutique (clients ayant reçu leur commande) */}
+          {deliveredReviews.length > 0 && (
+            <section className="space-y-4" aria-label="Avis clients">
+              <div className="flex items-baseline gap-2">
+                <h2 className="text-lg font-semibold text-[var(--sf-ink,#0A0A0A)]">Avis clients</h2>
+                <span className="text-sm text-[var(--sf-ink,#0A0A0A)]/70">{averageRating} / 5 · {reviewCount} avis</span>
+              </div>
+              <ul className="space-y-4">
+                {deliveredReviews.map((r) => (
+                  <li key={r.id} className="rounded-2xl border border-black/[0.08] bg-white p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--sf-ink,#0A0A0A)]">{r.authorName}</span>
+                      <span className="text-sm text-[var(--sf-ink,#0A0A0A)]" aria-label={`${r.rating} sur 5`}>
+                        {"★".repeat(r.rating)}{"☆".repeat(Math.max(0, 5 - r.rating))}
+                      </span>
+                    </div>
+                    {r.comment && <p className="text-sm leading-relaxed text-[var(--sf-ink,#0A0A0A)]">{r.comment}</p>}
+                    {r.photos && r.photos.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {r.photos.map((u) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={u} src={u} alt="Photo envoyée par le client" loading="lazy" className="h-24 w-24 rounded-xl object-cover" />
+                        ))}
+                      </div>
+                    )}
+                    {r.audio && <audio controls preload="none" src={r.audio} className="w-full" />}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
           {Boolean(product.description) && (
             <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">

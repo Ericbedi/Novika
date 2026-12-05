@@ -26,6 +26,7 @@ import {
   Image as ImageIcon,
   Gift,
   BookOpen,
+  Star,
 } from "lucide-react";
 import { UserRole } from "@/server/data/types";
 
@@ -271,6 +272,13 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             name: "Stock",
             pathSuffix: "/produits/stock",
             icon: Layers,
+            allowedRoles: ["owner", "admin", "manager"],
+          },
+          {
+            id: "item-avis-clients",
+            name: "Avis clients",
+            pathSuffix: "/avis",
+            icon: Star,
             allowedRoles: ["owner", "admin", "manager"],
           },
           {
