@@ -317,6 +317,20 @@ export const getNavigationConfig = (basePath: string, role: UserRole = "owner"):
             allowedRoles: ["owner", "admin"],
           },
           {
+            id: "item-comptabilite",
+            name: "Comptabilité",
+            pathSuffix: "/finances/comptabilite",
+            icon: Wallet,
+            allowedRoles: ["owner", "admin"],
+          },
+          {
+            id: "item-achats",
+            name: "Achats de stock",
+            pathSuffix: "/finances/achats",
+            icon: Layers,
+            allowedRoles: ["owner", "admin"],
+          },
+          {
             id: "item-ledger",
             name: "Livre des comptes",
             pathSuffix: "/finances/livre-des-comptes",
