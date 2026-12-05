@@ -119,7 +119,7 @@ export function StoreWizard() {
     }
   }, [fullPhone]);
 
-  const step1Ok = name.trim().length >= 2 && what.trim().length >= 3 && phoneOk;
+  const step1Ok = name.trim().length >= 2 && what.trim().length >= 3;
   const priceNum = Math.round(Number(price.replace(/\s/g, "")) || 0);
   const step3Ok = images.length > 0 && priceNum > 0;
 
@@ -374,7 +374,7 @@ export function StoreWizard() {
 
   const brandText = readableTextOn(color);
   const inputCls =
-    "w-full h-12 px-4 rounded-xl border border-black/10 bg-white text-base text-[#111111] placeholder:text-[#9A9A94] focus:outline-none focus:ring-2 focus:ring-offset-0";
+    "w-full h-14 px-5 rounded-2xl border border-black/[0.07] bg-[#FBFAF7] text-[15px] text-[#111111] placeholder:text-[#A3A39B] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow,background-color] duration-200 focus:bg-white focus:outline-none focus:border-black/20 focus:shadow-[0_0_0_4px_rgba(0,0,0,0.05)]";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F4F5FF] to-[#FAF8F5] px-4 py-10 flex flex-col items-center">
@@ -472,8 +472,8 @@ export function StoreWizard() {
             {step === 1 && (
               <div className="space-y-5">
                 <div>
-                  <h1 className="text-2xl font-extrabold text-[#111111]">Votre boutique</h1>
-                  <p className="text-sm text-[#666660] mt-1">Parlez-nous de ce que vous vendez</p>
+                  <h1 className="text-3xl font-semibold tracking-tight text-[#111111]">Votre boutique</h1>
+                  <p className="text-[15px] text-[#6B6B64] mt-2 leading-relaxed">Parlez-nous de ce que vous vendez. Le reste se règle ensuite.</p>
                 </div>
 
                 <div>
@@ -564,38 +564,14 @@ export function StoreWizard() {
                   </p>
                 </div>
 
-                <div>
-                  <label htmlFor="sw-wa" className="block text-sm font-semibold text-[#111111] mb-1.5">
-                    Votre numéro WhatsApp <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="flex">
-                    <span className="h-12 px-3 inline-flex items-center rounded-l-xl border border-r-0 border-black/10 bg-[#F4F4F0] text-sm font-mono text-[#555550]">
-                      {country.dial}
-                    </span>
-                    <input
-                      id="sw-wa"
-                      type="tel"
-                      inputMode="tel"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="90 12 34 56"
-                      className={cn(inputCls, "rounded-l-none font-mono")}
-                      style={{ ["--tw-ring-color" as string]: color }}
-                    />
-                  </div>
-                  <p className={cn("text-xs mt-1.5", whatsapp && !phoneOk ? "text-rose-600" : "text-[#7A7A7A]")}>
-                    {whatsapp && !phoneOk ? "Numéro invalide pour ce pays." : "Les clients vous écriront et vous recevrez les alertes de commande sur ce numéro."}
-                  </p>
-                </div>
-
                 <button
                   type="button"
                   disabled={!step1Ok}
                   onClick={() => setStep(2)}
-                  className="w-full h-12 rounded-xl font-bold text-sm transition-opacity disabled:bg-[#E5E7EB] disabled:text-[#9A9A94] cursor-pointer disabled:cursor-not-allowed"
-                  style={step1Ok ? { background: color, color: brandText } : undefined}
+                  className="w-full h-14 rounded-2xl font-semibold text-[15px] tracking-tight transition-all duration-200 hover:brightness-110 active:scale-[0.99] disabled:bg-[#EEEDE8] disabled:text-[#A3A39B] cursor-pointer disabled:cursor-not-allowed"
+                  style={step1Ok ? { background: color, color: brandText, boxShadow: `0 12px 24px -12px ${color}` } : undefined}
                 >
-                  Continuer →
+                  Continuer
                 </button>
               </div>
             )}
