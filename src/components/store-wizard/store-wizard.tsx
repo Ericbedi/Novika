@@ -374,57 +374,57 @@ export function StoreWizard() {
 
   const brandText = readableTextOn(color);
   const inputCls =
-    "w-full h-14 px-5 rounded-2xl border border-black/[0.07] bg-[#FBFAF7] text-[15px] text-[#111111] placeholder:text-[#A3A39B] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow,background-color] duration-200 focus:bg-white focus:outline-none focus:border-black/20 focus:shadow-[0_0_0_4px_rgba(0,0,0,0.05)]";
+    "w-full h-14 px-5 rounded-2xl border border-white/[0.09] bg-[#0E0E10] text-[15px] text-[#F5F5F2] placeholder:text-white/30 transition-[border-color,box-shadow,background-color] duration-200 focus:bg-[#0E0E10] focus:outline-none focus:border-white/25 focus:shadow-[0_0_0_4px_rgba(255,255,255,0.06)]";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F4F5FF] to-[#FAF8F5] px-4 py-10 flex flex-col items-center">
+    <div className="min-h-screen bg-[#0C0C0E] px-4 py-10 flex flex-col items-center">
       <div className="text-center mb-6">
         <div className="text-2xl font-black tracking-tight" style={{ color }}>
           Kelio
         </div>
-        <div className="text-xs text-[#7A7A7A] mt-0.5">Créez votre boutique en 3 étapes</div>
+        <div className="text-xs text-white/45 mt-0.5">Créez votre boutique en 3 étapes</div>
       </div>
 
-      <div className="w-full max-w-[460px] rounded-[28px] bg-white shadow-[0_20px_60px_-20px_rgba(20,20,60,0.25)] p-6 sm:p-8">
+      <div className="w-full max-w-[460px] rounded-[28px] bg-[#161618] border border-white/[0.07] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)] p-6 sm:p-8">
         {phase === "working" && (
           <div className="py-8 text-center" aria-live="polite">
             <div className="mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center" style={{ background: `${color}18` }}>
               <Zap className="w-7 h-7 animate-pulse" style={{ color }} />
             </div>
-            <h2 className="text-xl font-extrabold text-[#111111]">Création de votre boutique</h2>
-            <p className="text-sm text-[#666660] mt-1 mb-5">{current}</p>
+            <h2 className="text-xl font-extrabold text-[#F5F5F2]">Création de votre boutique</h2>
+            <p className="text-sm text-white/60 mt-1 mb-5">{current}</p>
             <ul className="text-left text-sm space-y-2 max-w-[300px] mx-auto">
               {progress.map((p) => (
-                <li key={p} className="flex items-center gap-2 text-[#111111]">
+                <li key={p} className="flex items-center gap-2 text-[#F5F5F2]">
                   <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                   {p}
                 </li>
               ))}
-              <li className="flex items-center gap-2 text-[#9A9A94]">
+              <li className="flex items-center gap-2 text-white/40">
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 {current}
               </li>
             </ul>
-            <p className="text-xs text-[#9A9A94] mt-6">Cela prend généralement 10 à 30 secondes.</p>
+            <p className="text-xs text-white/40 mt-6">Cela prend généralement 10 à 30 secondes.</p>
           </div>
         )}
 
         {phase === "done" && result && (
           <div className="py-4 text-center">
-            <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center">
-              <Check className="w-8 h-8 text-emerald-600" />
+            <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-emerald-400/10 flex items-center justify-center">
+              <Check className="w-8 h-8 text-emerald-400" />
             </div>
-            <h2 className="text-xl font-extrabold text-[#111111]">Votre boutique est prête</h2>
-            <p className="text-sm text-[#666660] mt-1">
+            <h2 className="text-xl font-extrabold text-[#F5F5F2]">Votre boutique est prête</h2>
+            <p className="text-sm text-white/60 mt-1">
               {name.trim()} est en ligne avec son premier produit. Vos clients peuvent déjà commander et payer à la livraison.
             </p>
-            <div className="mt-5 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 text-left text-xs text-[#555550] space-y-1.5">
+            <div className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-left text-xs text-white/65 space-y-1.5">
               <p>
                 {result.aiUsed
                   ? "Les textes ont été rédigés par l'IA à partir de votre photo : relisez-les."
                   : "Les textes sont une base simple. Complétez-les depuis la fiche produit."}
               </p>
-              {result.imagesOk < images.length && <p className="text-amber-700">Certaines photos n'ont pas pu être envoyées : ajoutez-les depuis la fiche produit.</p>}
+              {result.imagesOk < images.length && <p className="text-amber-300">Certaines photos n'ont pas pu être envoyées : ajoutez-les depuis la fiche produit.</p>}
               <p>Prix de revient et stock ne sont pas renseignés : ajoutez-les pour suivre votre bénéfice.</p>
             </div>
             <div className="mt-6 space-y-2.5">
@@ -439,7 +439,7 @@ export function StoreWizard() {
               <button
                 type="button"
                 onClick={() => router.push(`/app/${result.slug}/produits`)}
-                className="w-full h-12 rounded-xl border border-black/10 bg-white font-bold text-sm text-[#111111] cursor-pointer"
+                className="w-full h-12 rounded-xl border border-white/10 bg-white/[0.04] font-bold text-sm text-[#F5F5F2] cursor-pointer"
               >
                 Ouvrir mon espace
               </button>
@@ -455,15 +455,15 @@ export function StoreWizard() {
                   <span
                     key={n}
                     className={cn("h-1.5 rounded-full transition-all", n === step ? "w-6" : "w-1.5")}
-                    style={{ background: n <= step ? color : "#E5E7EB" }}
+                    style={{ background: n <= step ? color : "rgba(255,255,255,0.12)" }}
                   />
                 ))}
               </div>
-              <span className="text-xs text-[#7A7A7A]">Étape {step} sur 3</span>
+              <span className="text-xs text-white/45">Étape {step} sur 3</span>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-400/30 text-xs text-rose-200 flex gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -472,19 +472,19 @@ export function StoreWizard() {
             {step === 1 && (
               <div className="space-y-5">
                 <div>
-                  <h1 className="text-3xl font-semibold tracking-tight text-[#111111]">Votre boutique</h1>
-                  <p className="text-[15px] text-[#6B6B64] mt-2 leading-relaxed">Parlez-nous de ce que vous vendez. Le reste se règle ensuite.</p>
+                  <h1 className="text-3xl font-semibold tracking-tight text-[#F5F5F2]">Votre boutique</h1>
+                  <p className="text-[15px] text-white/60 mt-2 leading-relaxed">Parlez-nous de ce que vous vendez. Le reste se règle ensuite.</p>
                 </div>
 
                 <div>
-                  <label htmlFor="sw-name" className="block text-sm font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="sw-name" className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">
                     Nom de la boutique <span className="text-rose-500">*</span>
                   </label>
                   <input id="sw-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. Faras Bags" maxLength={40} className={inputCls} style={{ ["--tw-ring-color" as string]: color }} />
                 </div>
 
                 <div>
-                  <label htmlFor="sw-what" className="block text-sm font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="sw-what" className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">
                     Que vendez-vous ? Décrivez votre produit <span className="text-rose-500">*</span>
                   </label>
                   <textarea
@@ -497,15 +497,15 @@ export function StoreWizard() {
                     className={cn(inputCls, "h-auto py-3 resize-none")}
                     style={{ ["--tw-ring-color" as string]: color }}
                   />
-                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Plus votre description est précise, plus les textes de votre boutique seront justes.</p>
+                  <p className="text-xs mt-1.5 text-white/45">Plus votre description est précise, plus les textes de votre boutique seront justes.</p>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-[#111111] mb-1.5">Photo de votre produit</span>
+                  <span className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">Photo de votre produit</span>
                   <input ref={fileInputStep1} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
                   <div className="flex flex-wrap gap-2.5 items-center">
                     {images.map((img, i) => (
-                      <div key={img.id} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-black/10">
+                      <div key={img.id} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-white/10">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={img.preview} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
                         <button type="button" aria-label="Retirer la photo" onClick={() => removeImage(img.id)} className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center">
@@ -514,16 +514,16 @@ export function StoreWizard() {
                       </div>
                     ))}
                     {images.length < MAX_IMAGES && (
-                      <button type="button" onClick={() => fileInputStep1.current?.click()} className="h-[72px] px-4 rounded-xl border-2 border-dashed border-black/15 flex items-center gap-2 text-sm font-semibold text-[#555550] cursor-pointer hover:bg-[#FAF8F5]">
+                      <button type="button" onClick={() => fileInputStep1.current?.click()} className="h-[72px] px-4 rounded-xl border-2 border-dashed border-white/15 flex items-center gap-2 text-sm font-semibold text-white/65 cursor-pointer hover:bg-white/[0.05]">
                         <ImagePlus className="w-5 h-5" /> {images.length === 0 ? "Importer une photo" : "Ajouter"}
                       </button>
                     )}
                   </div>
-                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Nous l'utilisons pour rédiger vos textes et pour la bannière de votre page d'accueil.</p>
+                  <p className="text-xs mt-1.5 text-white/45">Nous l'utilisons pour rédiger vos textes et pour la bannière de votre page d'accueil.</p>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-[#111111] mb-1.5">Pays de vente</span>
+                  <span className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">Pays de vente</span>
                   <div className="grid grid-cols-2 gap-2">
                     {WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).map((c) => (
                       <button
@@ -532,7 +532,7 @@ export function StoreWizard() {
                         onClick={() => setCountryCode(c.code)}
                         className={cn(
                           "h-11 px-3 rounded-xl border-2 text-sm text-left flex items-center gap-2 cursor-pointer transition-colors",
-                          c.code === countryCode ? "bg-opacity-10" : "border-black/[0.08] bg-white hover:bg-[#FAF8F5]"
+                          c.code === countryCode ? "bg-opacity-10" : "border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.06]"
                         )}
                         style={c.code === countryCode ? { borderColor: color, background: `${color}12` } : undefined}
                       >
@@ -545,7 +545,7 @@ export function StoreWizard() {
                   <select
                     value={WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).some((c) => c.code === countryCode) ? "" : countryCode}
                     onChange={(e) => e.target.value && setCountryCode(e.target.value)}
-                    className="mt-2 w-full h-11 px-3 rounded-xl border-2 border-black/[0.08] bg-white text-sm cursor-pointer"
+                    className="mt-2 w-full h-11 px-3 rounded-xl border-2 border-white/[0.09] bg-[#0E0E10] text-sm text-[#F5F5F2] cursor-pointer"
                     style={!WIZARD_COUNTRIES.slice(0, WIZARD_MAIN_COUNTRY_COUNT).some((c) => c.code === countryCode) ? { borderColor: color, background: `${color}12` } : undefined}
                     aria-label="Autre pays d'Afrique"
                   >
@@ -556,7 +556,7 @@ export function StoreWizard() {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-2 text-xs text-[#555550]">
+                  <p className="mt-2 text-xs text-white/65">
                     Monnaie de la boutique : <strong>{currencyLabel(country.currency)}</strong>
                     {getCountriesInSameCurrencyZone(country.currency).length > 1
                       ? `. Vous pourrez vendre dans les ${getCountriesInSameCurrencyZone(country.currency).length} pays de cette zone : ${getCountriesInSameCurrencyZone(country.currency).map((c) => c.name).join(", ")}.`
@@ -568,7 +568,7 @@ export function StoreWizard() {
                   type="button"
                   disabled={!step1Ok}
                   onClick={() => setStep(2)}
-                  className="w-full h-14 rounded-2xl font-semibold text-[15px] tracking-tight transition-all duration-200 hover:brightness-110 active:scale-[0.99] disabled:bg-[#EEEDE8] disabled:text-[#A3A39B] cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full h-14 rounded-2xl font-semibold text-[15px] tracking-tight transition-all duration-200 hover:brightness-110 active:scale-[0.99] disabled:bg-white/[0.06] disabled:text-white/30 cursor-pointer disabled:cursor-not-allowed"
                   style={step1Ok ? { background: color, color: brandText, boxShadow: `0 12px 24px -12px ${color}` } : undefined}
                 >
                   Continuer
@@ -579,12 +579,12 @@ export function StoreWizard() {
             {step === 2 && (
               <div className="space-y-5">
                 <div>
-                  <h1 className="text-2xl font-extrabold text-[#111111]">Votre style</h1>
-                  <p className="text-sm text-[#666660] mt-1">Choisissez une couleur et un style de design</p>
+                  <h1 className="text-2xl font-extrabold text-[#F5F5F2]">Votre style</h1>
+                  <p className="text-sm text-white/60 mt-1">Choisissez une couleur et un style de design</p>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-[#111111] mb-2">Couleur principale</span>
+                  <span className="block text-sm font-semibold text-[#F5F5F2] mb-2">Couleur principale</span>
                   <div className="flex items-center gap-2.5 flex-wrap">
                     {WIZARD_COLORS.map((c) => (
                       <button
@@ -595,44 +595,44 @@ export function StoreWizard() {
                         className="w-9 h-9 rounded-full cursor-pointer transition-transform hover:scale-105"
                         style={{
                           background: c,
-                          boxShadow: color.toLowerCase() === c.toLowerCase() ? `0 0 0 3px #fff, 0 0 0 5px ${c}` : undefined,
+                          boxShadow: color.toLowerCase() === c.toLowerCase() ? `0 0 0 3px #161618, 0 0 0 5px ${c}` : undefined,
                         }}
                       />
                     ))}
                     <label className="w-9 h-9 rounded-full border-2 border-dashed border-black/20 flex items-center justify-center cursor-pointer overflow-hidden relative" title="Couleur personnalisée">
-                      <span className="text-[10px] font-bold text-[#7A7A7A]">+</span>
+                      <span className="text-[10px] font-bold text-white/45">+</span>
                       <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="absolute inset-0 opacity-0 cursor-pointer" />
                     </label>
                   </div>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-[#111111] mb-2">Style prédéfini</span>
+                  <span className="block text-sm font-semibold text-[#F5F5F2] mb-2">Style prédéfini</span>
                   <div className="grid grid-cols-2 gap-2.5">
                     {WIZARD_STYLES.map((s) => (
                       <button
                         key={s.key}
                         type="button"
                         onClick={() => setStyle(s.key)}
-                        className="p-3 rounded-2xl border-2 text-left cursor-pointer transition-colors bg-white hover:bg-[#FAF8F5]"
-                        style={s.key === style ? { borderColor: color, background: `${color}10` } : { borderColor: "rgba(0,0,0,0.08)" }}
+                        className="p-3 rounded-2xl border-2 text-left cursor-pointer transition-colors bg-white/[0.03] hover:bg-white/[0.06]"
+                        style={s.key === style ? { borderColor: color, background: `${color}10` } : { borderColor: "rgba(255,255,255,0.09)" }}
                       >
-                        <div className={cn("text-sm text-[#111111]", s.titleClass)}>Titre</div>
+                        <div className={cn("text-sm text-[#F5F5F2]", s.titleClass)}>Titre</div>
                         <div className="my-1.5 inline-block px-2.5 py-1 text-[10px] font-bold" style={{ background: color, color: brandText, borderRadius: s.radius }}>
                           Bouton
                         </div>
-                        <div className="text-xs font-bold text-[#111111]">{s.label}</div>
-                        <div className="text-[10px] text-[#7A7A7A]">{s.hint}</div>
+                        <div className="text-xs font-bold text-[#F5F5F2]">{s.label}</div>
+                        <div className="text-[10px] text-white/45">{s.hint}</div>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-[#111111] mb-1.5">Bannière de la page d'accueil <span className="font-normal text-[#7A7A7A]">(facultatif)</span></span>
+                  <span className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">Bannière de la page d'accueil <span className="font-normal text-white/45">(facultatif)</span></span>
                   <input ref={bannerInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { if (e.target.files) pickBanner(e.target.files); e.target.value = ""; }} />
                   {banner ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-black/10">
+                    <div className="relative rounded-2xl overflow-hidden border border-white/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={banner.preview} alt="Bannière choisie" className="w-full h-32 object-cover" />
                       <button type="button" aria-label="Retirer la bannière" onClick={clearBanner} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer">
@@ -640,24 +640,24 @@ export function StoreWizard() {
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => bannerInput.current?.click()} className="w-full h-14 rounded-2xl border-2 border-dashed border-black/15 flex items-center justify-center gap-2 text-sm font-semibold text-[#555550] cursor-pointer hover:bg-[#FAF8F5]">
+                    <button type="button" onClick={() => bannerInput.current?.click()} className="w-full h-14 rounded-2xl border-2 border-dashed border-white/15 flex items-center justify-center gap-2 text-sm font-semibold text-white/65 cursor-pointer hover:bg-white/[0.05]">
                       <ImagePlus className="w-5 h-5" /> Importer une bannière
                     </button>
                   )}
-                  <p className="text-xs mt-1.5 text-[#7A7A7A]">Sans bannière, nous utilisons la photo principale de votre produit. Image large conseillée (JPG, PNG ou WebP).</p>
+                  <p className="text-xs mt-1.5 text-white/45">Sans bannière, nous utilisons la photo principale de votre produit. Image large conseillée (JPG, PNG ou WebP).</p>
                 </div>
 
-                <div className="rounded-2xl border border-black/[0.08] p-4 bg-[#FAF8F5]">
-                  <div className="text-xs text-[#9A9A94] mb-1.5">Aperçu</div>
-                  <div className={cn("text-lg text-[#111111]", styleDef.titleClass)}>{name.trim() || "Ma boutique"}</div>
-                  <div className="text-xs text-[#666660] mb-3">{what.trim() || "Mes produits"}</div>
+                <div className="rounded-2xl border border-white/[0.08] p-4 bg-white/[0.03]">
+                  <div className="text-xs text-white/40 mb-1.5">Aperçu</div>
+                  <div className={cn("text-lg text-[#F5F5F2]", styleDef.titleClass)}>{name.trim() || "Ma boutique"}</div>
+                  <div className="text-xs text-white/60 mb-3">{what.trim() || "Mes produits"}</div>
                   <span className="inline-block px-4 py-2 text-xs font-bold" style={{ background: color, color: brandText, borderRadius: styleDef.radius }}>
                     Commander maintenant
                   </span>
                 </div>
 
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(1)} className="flex-1 h-12 rounded-xl border border-black/10 bg-white font-bold text-sm text-[#111111] cursor-pointer">
+                  <button type="button" onClick={() => setStep(1)} className="flex-1 h-12 rounded-xl border border-white/10 bg-white/[0.04] font-bold text-sm text-[#F5F5F2] cursor-pointer">
                     ← Retour
                   </button>
                   <button type="button" onClick={() => setStep(3)} className="flex-1 h-12 rounded-xl font-bold text-sm cursor-pointer" style={{ background: color, color: brandText }}>
@@ -670,8 +670,8 @@ export function StoreWizard() {
             {step === 3 && (
               <div className="space-y-5">
                 <div>
-                  <h1 className="text-2xl font-extrabold text-[#111111]">Votre produit</h1>
-                  <p className="text-sm text-[#666660] mt-1">Ajoutez des photos et le prix : l'IA rédige le titre et la description</p>
+                  <h1 className="text-2xl font-extrabold text-[#F5F5F2]">Votre produit</h1>
+                  <p className="text-sm text-white/60 mt-1">Ajoutez des photos et le prix : l'IA rédige le titre et la description</p>
                 </div>
 
                 <div
@@ -692,16 +692,16 @@ export function StoreWizard() {
                   <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
                   {images.length === 0 ? (
                     <div className="py-6">
-                      <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-[#F4F4F0] flex items-center justify-center">
-                        <ImagePlus className="w-5 h-5 text-[#7A7A7A]" />
+                      <div className="mx-auto mb-3 w-11 h-11 rounded-full bg-white/[0.06] flex items-center justify-center">
+                        <ImagePlus className="w-5 h-5 text-white/45" />
                       </div>
-                      <p className="text-sm font-semibold text-[#111111]">Déposez des images ici ou touchez pour parcourir</p>
-                      <p className="text-xs text-[#9A9A94] mt-1">Jusqu'à {MAX_IMAGES} images · JPG, PNG, WebP</p>
+                      <p className="text-sm font-semibold text-[#F5F5F2]">Déposez des images ici ou touchez pour parcourir</p>
+                      <p className="text-xs text-white/40 mt-1">Jusqu'à {MAX_IMAGES} images · JPG, PNG, WebP</p>
                     </div>
                   ) : (
                     <div className="flex flex-wrap gap-2.5 justify-center">
                       {images.map((img, i) => (
-                        <div key={img.id} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-black/10">
+                        <div key={img.id} className="relative w-[72px] h-[72px] rounded-xl overflow-hidden border border-white/10">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={img.preview} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
                           <button
@@ -719,7 +719,7 @@ export function StoreWizard() {
                         </div>
                       ))}
                       {images.length < MAX_IMAGES && (
-                        <div className="w-[72px] h-[72px] rounded-xl border-2 border-dashed border-black/15 flex items-center justify-center text-[#7A7A7A]">
+                        <div className="w-[72px] h-[72px] rounded-xl border-2 border-dashed border-white/15 flex items-center justify-center text-white/45">
                           <ImagePlus className="w-5 h-5" />
                         </div>
                       )}
@@ -729,7 +729,7 @@ export function StoreWizard() {
                 {images.length > 0 && <p className="text-xs text-center" style={{ color }}>{images.length} image{images.length > 1 ? "s" : ""} prête{images.length > 1 ? "s" : ""}</p>}
 
                 <div>
-                  <label htmlFor="sw-price" className="block text-sm font-semibold text-[#111111] mb-1.5">
+                  <label htmlFor="sw-price" className="block text-sm font-semibold text-[#F5F5F2] mb-1.5">
                     Prix de vente ({currencyLabel(country.currency)}) <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -741,18 +741,18 @@ export function StoreWizard() {
                     className={cn(inputCls, "font-mono")}
                     style={{ ["--tw-ring-color" as string]: color }}
                   />
-                  <p className="text-xs text-[#7A7A7A] mt-1.5">Le prix est toujours celui que vous fixez : l'IA n'en invente jamais.</p>
+                  <p className="text-xs text-white/45 mt-1.5">Le prix est toujours celui que vous fixez : l'IA n'en invente jamais.</p>
                 </div>
 
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(2)} className="flex-1 h-12 rounded-xl border border-black/10 bg-white font-bold text-sm text-[#111111] cursor-pointer">
+                  <button type="button" onClick={() => setStep(2)} className="flex-1 h-12 rounded-xl border border-white/10 bg-white/[0.04] font-bold text-sm text-[#F5F5F2] cursor-pointer">
                     ← Retour
                   </button>
                   <button
                     type="button"
                     disabled={!step3Ok}
                     onClick={generate}
-                    className="flex-[1.4] h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:bg-[#E5E7EB] disabled:text-[#9A9A94] cursor-pointer disabled:cursor-not-allowed"
+                    className="flex-[1.4] h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:bg-white/[0.06] disabled:text-white/30 cursor-pointer disabled:cursor-not-allowed"
                     style={step3Ok ? { background: color, color: brandText } : undefined}
                   >
                     <Sparkles className="w-4 h-4" />
