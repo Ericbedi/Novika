@@ -59,8 +59,9 @@ export function resolveOrderEvents(
         : settings?.orderEventToSend === "Lead"
           ? "lead_only"
           : "on_order";
-  // Paiement à la livraison : jamais de « Purchase » à la commande (le client n'a pas encore payé), quel que soit le réglage
-  const when: PurchaseWhen = mode === "cod" && resolved === "on_order" ? "on_delivery" : resolved;
+  // « on_order » = « Purchase » au clic sur Commander, y compris pour le paiement à la livraison (optimisation Meta).
+  // L'événement « Livraison » reste séparé et part à la livraison réelle.
+  const when: PurchaseWhen = resolved;
   // « order_and_delivery » : « Purchase » à la commande ET un second « Purchase » à la livraison réelle (identifiants distincts)
   const orderEvent: "Purchase" | "Lead" = when === "on_order" || when === "order_and_delivery" ? "Purchase" : "Lead";
   const purchaseOnDelivery = when === "on_delivery" || when === "order_and_delivery";
