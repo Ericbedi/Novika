@@ -146,7 +146,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       isMounted = false;
     };
   }, [storeSlug]);
-  const [activeTab, setActiveTab] = useState<TabStatus>("all");
+  const [activeTab, setActiveTab] = useState<TabStatus>("pending");
   const [searchQuery, setSearchQuery] = useState("");
   // Rappels : commandes programmées / reportées dont l'heure est arrivée (relu chaque minute)
   const [nowTs, setNowTs] = useState(() => Date.now());
