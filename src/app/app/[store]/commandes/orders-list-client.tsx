@@ -62,7 +62,11 @@ interface OrdersListClientProps {
   storeSlug: string;
 }
 
-type TabStatus = "all" | OrderStatus | "rejected_cancelled";
+type TabStatus = "all" | OrderStatus | "rejected_cancelled" | "loyal";
+
+/** Client fidèle : au moins ce nombre de commandes livrées (même numéro de téléphone) */
+const LOYAL_MIN_DELIVERED = 2;
+const phoneKey = (o: Order) => String(o.customerPhone || "").replace(/\D/g, "");
 
 export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   const shopName = useShopBrand(storeSlug).name || "notre boutique";
@@ -175,9 +179,20 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   };
 
   // Compteurs par statut
+  const loyalPhones = useMemo(() => {
+    const delivered = new Map<string, number>();
+    orders.forEach((o) => {
+      if (o.status !== "delivered") return;
+      const k = phoneKey(o);
+      if (k) delivered.set(k, (delivered.get(k) || 0) + 1);
+    });
+    return new Set([...delivered.entries()].filter(([, n]) => n >= LOYAL_MIN_DELIVERED).map(([k]) => k));
+  }, [orders]);
+
   const counts = useMemo(() => {
     const res: Record<string, number> = {
       all: orders.length,
+      loyal: 0,
       pending: 0,
       pending_stock: 0,
       unreachable: 0,
@@ -200,9 +215,10 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       else if (o.status === "postponed") res.postponed++;
       else if (o.status === "delivered") res.delivered++;
       else if (o.status === "rejected" || o.status === "cancelled") res.rejected_cancelled++;
+      if (loyalPhones.has(phoneKey(o))) res.loyal++;
     });
     return res;
-  }, [orders]);
+  }, [orders, loyalPhones]);
 
   // Filtrage combiné (Statut + Recherche + Pays + Closeuse + Livreur + Produit + Calendrier + RLS Rôle)
   const filteredOrders = useMemo(() => {
@@ -212,6 +228,8 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
       // 1. Filtre par onglet statut
       if (activeTab === "rejected_cancelled") {
         if (order.status !== "rejected" && order.status !== "cancelled") return false;
+      } else if (activeTab === "loyal") {
+        if (!loyalPhones.has(phoneKey(order))) return false;
       } else if (activeTab !== "all" && order.status !== activeTab) {
         return false;
       }
@@ -278,6 +296,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     });
   }, [
     orders,
+    loyalPhones,
     activeTab,
     searchQuery,
     selectedCountry,
@@ -363,6 +382,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
     { key: "pending_stock" as const, label: "En attente de stock", count: counts.pending_stock },
     { key: "variant_unavailable" as const, label: "Variante non disponible", count: counts.variant_unavailable },
     { key: "duplicate" as const, label: "Doubles commandes", count: counts.duplicate },
+    { key: "loyal" as const, label: "Clients fidèles", count: counts.loyal },
     { key: "all" as const, label: "Toutes", count: counts.all },
     { key: "delivered" as const, label: "Livrées", count: counts.delivered },
     { key: "rejected_cancelled" as const, label: "Rejetées ou annulées", count: counts.rejected_cancelled },

@@ -186,6 +186,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Doublon automatique (même client, mêmes produits, 24 h) — jamais bloquant
+    try {
+      await (supabase as any).rpc("order_flag_duplicate_server", {
+        p_secret: secret,
+        p_slug: storeSlug,
+        p_order_number: data.order_number || orderNumber,
+      });
+    } catch {
+      // ignoré : la commande reste enregistrée
+    }
+
     // API Conversions de Meta (pixels réglés « à la commande ») — jamais bloquant
     if (orderMeta.consent) {
       await sendCapiEvent(storeSlug, "on_order", {
