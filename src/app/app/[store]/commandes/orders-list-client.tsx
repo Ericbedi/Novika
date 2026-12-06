@@ -64,9 +64,19 @@ interface OrdersListClientProps {
 
 type TabStatus = "all" | OrderStatus | "rejected_cancelled" | "loyal";
 
-/** Client fidèle : au moins ce nombre de commandes livrées (même numéro de téléphone) */
-const LOYAL_MIN_DELIVERED = 2;
+/** Client fidèle : à partir de ce nombre total de commandes (même numéro de téléphone) */
+const LOYAL_MIN_ORDERS = 10;
 const phoneKey = (o: Order) => String(o.customerPhone || "").replace(/\D/g, "");
+
+/** Badge « Client fidèle » affiché à côté du nom */
+function LoyalBadge() {
+  return (
+    <span className="my-0.5 inline-flex w-fit items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
+      <Sparkles className="h-3 w-3" aria-hidden="true" />
+      Client fidèle
+    </span>
+  );
+}
 
 export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   const shopName = useShopBrand(storeSlug).name || "notre boutique";
@@ -180,13 +190,12 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
   // Compteurs par statut
   const loyalPhones = useMemo(() => {
-    const delivered = new Map<string, number>();
+    const total = new Map<string, number>();
     orders.forEach((o) => {
-      if (o.status !== "delivered") return;
       const k = phoneKey(o);
-      if (k) delivered.set(k, (delivered.get(k) || 0) + 1);
+      if (k) total.set(k, (total.get(k) || 0) + 1);
     });
-    return new Set([...delivered.entries()].filter(([, n]) => n >= LOYAL_MIN_DELIVERED).map(([k]) => k));
+    return new Set([...total.entries()].filter(([, n]) => n >= LOYAL_MIN_ORDERS).map(([k]) => k));
   }, [orders]);
 
   const counts = useMemo(() => {
@@ -408,6 +417,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           <div className="min-w-0">
             <p className="font-bold text-xs text-[#111111] truncate">{order.customerName}</p>
             <p className="num text-xs text-[#55555F]">{order.customerPhone}</p>
+            {loyalPhones.has(phoneKey(order)) && <LoyalBadge />}
           </div>
         </div>
       ),
@@ -580,6 +590,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
           <InitialsAvatar name={order.customerName} size="md" />
           <div>
             <p className="text-sm font-bold text-[#111111]">{order.customerName}</p>
+            {loyalPhones.has(phoneKey(order)) && <LoyalBadge />}
             <p className="text-xs text-[#666660]">{order.city}</p>
             <p className="text-[11px] text-[#888880] mt-0.5">{formatOrderDate(order.createdAt)}</p>
           </div>
