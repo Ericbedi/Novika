@@ -628,8 +628,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
       {/* MODALE : Changer le statut avec motif ou date obligatoire */}
       {isStatusModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-black/[0.1] bg-[#FAF8F5] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl border border-black/[0.1] bg-[#FAF8F5] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-black/[0.06] pb-3">
               <h3 className="text-base font-bold text-[#111111]">Modifier le statut</h3>
               <button
