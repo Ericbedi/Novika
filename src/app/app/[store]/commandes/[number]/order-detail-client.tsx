@@ -632,8 +632,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
       {/* Accès direct au statut sur téléphone, sans défiler */}
       {!isStatusLockedForRole(activeRole, order.status) && (
         <>
-          <div className="h-20 sm:hidden" aria-hidden="true" />
-          <div className="sm:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] bg-[#FAF8F5]/95 backdrop-blur-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="h-36 sm:hidden" aria-hidden="true" />
+          <div className="sm:hidden fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 border-t border-black/[0.08] bg-[#FAF8F5]/95 backdrop-blur-md p-3">
             <button
               type="button"
               id="order-change-status-bottom-btn"
