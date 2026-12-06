@@ -38,7 +38,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body || "Nouvelle mise à jour sur votre boutique COD",
     icon: data.icon || "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png",
     tag: data.tag || "novika-order",
     renotify: true,
     // Reste affichée à l'écran jusqu'à ce que la personne la touche (et non effacée au bout de quelques secondes)

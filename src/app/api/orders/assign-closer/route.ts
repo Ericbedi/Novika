@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
         await sendOrderPush(a.supabase, a.secret, body.store, closer.member_email, {
           title: `Commande #${orderNumber}`,
           body: `Vous est confiée · ${String(sh?.name || body.store).slice(0, 60)}`,
-          icon: `/api/shop-icon?store=${encodeURIComponent(body.store)}`,
+          icon: "/icons/icon-192.png",
           url: `/app/${body.store}/commandes`,
           tag: `order-${orderNumber}`,
         }, false);

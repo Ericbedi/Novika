@@ -245,7 +245,7 @@ export async function POST(req: NextRequest) {
         body: `${total > 0 ? formatPushAmount(total, currency) : "Nouvelle commande"} · ${shopName.slice(0, 60)}`,
         url: `/app/${storeSlug}/commandes`,
         tag: `order-${data.order_number || orderNumber}`,
-        icon: `/api/shop-icon?store=${encodeURIComponent(storeSlug)}`,
+        icon: "/icons/icon-192.png",
       });
     }
 
