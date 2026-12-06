@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getShopOwnerRow } from "@/server/auth/shop-owner";
+import { getShopOwnerRow, listOwnerShops } from "@/server/auth/shop-owner";
 import { createAdminClient as createClient } from "@/lib/supabase/admin";
 import { getAuthFromRequest } from "@/server/auth/request-auth";
 
@@ -18,24 +18,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Abonnement invalide." }, { status: 400 });
     }
     const supabase = await createClient();
+    // Boutiques pour lesquelles cet appareil reçoit les alertes : la boutique demandée + toutes celles auxquelles le compte a accès
+    let slugs: string[] = [store];
     if (auth.role !== "owner") {
       const { teamRpc } = await import("@/server/auth/team-store");
       const m = await teamRpc("team_login_get_server", { p_email: auth.email });
       if (!m?.success || !m.active || !Array.isArray(m.store_slugs) || !m.store_slugs.includes(store)) {
         return NextResponse.json({ success: false, error: "Accès refusé." }, { status: 403 });
       }
+      slugs = Array.from(new Set([store, ...m.store_slugs.map(String)]));
     } else {
       const shop = await getShopOwnerRow(supabase, store);
       if (shop?.owner_email && shop.owner_email.toLowerCase() !== auth.email) {
         return NextResponse.json({ success: false, error: "Accès refusé." }, { status: 403 });
       }
+      const owned = await listOwnerShops(supabase, auth.email);
+      slugs = Array.from(new Set([store, ...owned.map((s) => s.slug)]));
     }
-    const { data, error } = await (supabase as any).rpc("push_subscribe_server", {
-      p_secret: secret, p_slug: store, p_email: auth.email, p_role: auth.role,
-      p_endpoint: endpoint, p_p256dh: p256dh, p_auth: authKey,
-    });
-    if (error || !data?.success) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
-    return NextResponse.json({ success: true });
+    let saved = 0;
+    for (const slug of slugs) {
+      const { data, error } = await (supabase as any).rpc("push_subscribe_server", {
+        p_secret: secret, p_slug: slug, p_email: auth.email, p_role: auth.role,
+        p_endpoint: endpoint, p_p256dh: p256dh, p_auth: authKey,
+      });
+      if (!error && data?.success) saved++;
+    }
+    if (saved === 0) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
+    return NextResponse.json({ success: true, stores: saved });
   } catch {
     return NextResponse.json({ success: false, error: "Erreur interne" }, { status: 500 });
   }
