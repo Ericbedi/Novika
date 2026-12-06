@@ -24,6 +24,11 @@ interface DataTableProps<T> {
   className?: string;
 }
 
+/** Décalage d'entrée en cascade : 40 ms par ligne, plafonné à 400 ms. */
+function rowDelay(index: number): React.CSSProperties {
+  return { animationDelay: `${Math.min(index * 40, 400)}ms` };
+}
+
 export function DataTable<T>({
   columns,
   data,
@@ -66,16 +71,17 @@ export function DataTable<T>({
               </tr>
             </thead>
             <tbody className="divide-y divide-black/[0.05]">
-              {data.map((item) => {
+              {data.map((item, index) => {
                 const key = keyExtractor(item);
                 return (
                   <tr
                     key={key}
                     onClick={() => onRowClick?.(item)}
                     className={cn(
-                      "transition-colors hover:bg-[#F3EFE6]/40",
+                      "nv-row-in transition-colors hover:bg-[#F3EFE6]/40",
                       onRowClick && "cursor-pointer"
                     )}
+                    style={rowDelay(index)}
                   >
                     {columns.map((col) => (
                       <td key={col.key} className={cn("px-4 py-3.5 text-[#111111]", col.className)}>
@@ -92,11 +98,11 @@ export function DataTable<T>({
 
       {/* VUE MOBILE */}
       <div className="flex flex-col gap-3 md:hidden">
-        {data.map((item) => {
+        {data.map((item, index) => {
           const key = keyExtractor(item);
           if (renderMobileCard) {
             return (
-              <div key={key} onClick={() => onRowClick?.(item)}>
+              <div key={key} onClick={() => onRowClick?.(item)} className="nv-row-in" style={rowDelay(index)}>
                 {renderMobileCard(item)}
               </div>
             );
