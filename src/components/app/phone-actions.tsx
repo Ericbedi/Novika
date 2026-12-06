@@ -86,10 +86,10 @@ export function PhoneActions({
         title="Écrire sur WhatsApp"
         aria-label="Écrire au client sur WhatsApp"
         onClick={(e) => e.stopPropagation()}
-        className={cn(base, "bg-[#0B0B0F] text-[#FAF8F5] hover:bg-[#1F1F26]", size === "lg" && "flex-1", buttonSizeClasses[size])}
+        className={cn(base, "bg-[#0B0B0F] text-[#FAF8F5] hover:bg-[#1F1F26]", size === "lg" && "flex-1 min-w-0 px-2", buttonSizeClasses[size])}
       >
         <MessageCircle className={iconSizes[size]} aria-hidden="true" />
-        {size === "lg" && <span>WhatsApp</span>}
+        {size === "lg" && <span className="truncate">WhatsApp</span>}
       </a>
 
       <a
@@ -97,10 +97,10 @@ export function PhoneActions({
         title="Appeler le client"
         aria-label="Appeler le client"
         onClick={(e) => e.stopPropagation()}
-        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#0B0B0F] hover:border-[#0B0B0F]/40", size === "lg" && "flex-1", buttonSizeClasses[size])}
+        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#0B0B0F] hover:border-[#0B0B0F]/40", size === "lg" && "flex-1 min-w-0 px-2", buttonSizeClasses[size])}
       >
         <Phone className={iconSizes[size]} aria-hidden="true" />
-        {size === "lg" && <span>Appeler</span>}
+        {size === "lg" && <span className="truncate">Appeler</span>}
       </a>
 
       <button
@@ -108,7 +108,7 @@ export function PhoneActions({
         title={copied ? "Copié" : "Copier le numéro"}
         aria-label={copied ? "Numéro copié" : "Copier le numéro"}
         onClick={handleCopy}
-        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#55555F] hover:border-[#0B0B0F]/40 hover:text-[#0B0B0F]", size === "lg" && "w-12 shrink-0 px-0", buttonSizeClasses[size])}
+        className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#55555F] hover:border-[#0B0B0F]/40 hover:text-[#0B0B0F]", size === "lg" && "w-11 shrink-0 px-0", buttonSizeClasses[size])}
       >
         {copied ? <Check className={cn(iconSizes[size], "text-[#0B0B0F]")} aria-hidden="true" /> : <Copy className={iconSizes[size]} aria-hidden="true" />}
       </button>
