@@ -1204,7 +1204,19 @@ export function ProductFormClient({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-top-upload-media"
+            onClick={() => fileInputRef.current?.click()}
+            title="Ajouter des images"
+            aria-label="Ajouter des images"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E0D4] bg-white text-xs font-semibold text-[#111111] hover:bg-[#F3EFE6] transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#666660]" />
+            <span className="hidden sm:inline">Ajouter des images</span>
+          </button>
+
           {initialProduct && (
             <a
               id="btn-product-preview-store"
