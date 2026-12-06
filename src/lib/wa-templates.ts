@@ -3,16 +3,18 @@
  * enregistrés dans brand.waTemplates. Variables : {nom} {commande} {produit} {montant} {ville} {lien}.
  */
 
-export type WaTemplateKey = "confirm" | "shipped" | "followup";
+export type WaTemplateKey = "confirm" | "shipped" | "followup" | "new_order" | "abandoned";
 export type WaTemplates = Record<WaTemplateKey, string>;
 
-export const WA_TEMPLATE_KEYS: WaTemplateKey[] = ["confirm", "shipped", "followup"];
+export const WA_TEMPLATE_KEYS: WaTemplateKey[] = ["confirm", "shipped", "followup", "new_order", "abandoned"];
 export const WA_TEMPLATE_MAX = 600;
 
 export const WA_TEMPLATE_LABELS: Record<WaTemplateKey, { title: string; hint: string }> = {
   confirm: { title: "Confirmation de commande", hint: "Pour une commande à confirmer ou confirmée." },
   shipped: { title: "Colis en route", hint: "Quand la commande est expédiée. Le lien de suivi s'ajoute avec {lien}." },
   followup: { title: "Client injoignable", hint: "Relance quand le client ne répond pas." },
+  new_order: { title: "Nouvelle commande", hint: "Envoyé au client après une commande saisie à la main (bouton « Contacter sur WhatsApp »)." },
+  abandoned: { title: "Panier abandonné", hint: "Relance d'un client qui a commencé une commande sans la valider. {produit} = nom du produit." },
 };
 
 export const WA_VARIABLES = ["{nom}", "{commande}", "{produit}", "{montant}", "{ville}", "{lien}"] as const;
@@ -21,6 +23,8 @@ export const DEFAULT_WA_TEMPLATES: WaTemplates = {
   confirm: "Bonjour {nom}, nous vous contactons au sujet de votre commande {commande} : {produit}, d'un montant de {montant}. Pourriez-vous nous confirmer votre disponibilité pour la livraison à {ville} ? Merci beaucoup et très bonne journée.",
   shipped: "Bonjour {nom}, bonne nouvelle : votre commande {commande} ({produit}) est en route et sera livrée très prochainement. Merci de préparer {montant} pour le paiement à la livraison. Vous pouvez suivre votre commande ici : {lien}. Merci de votre confiance !",
   followup: "Bonjour {nom}, nous avons essayé de vous joindre au sujet de votre commande {commande}. Quand pouvons-nous vous livrer à {ville} ?",
+  new_order: "Bonjour {nom}, votre commande de {produit} d'un montant de {montant} a bien été enregistrée pour livraison à {ville}. Êtes-vous bien disponible pour réceptionner le colis ? Merci de votre confiance !",
+  abandoned: "Bonjour {nom}, vous avez commencé la commande de {produit} sur notre boutique. Souhaitez-vous la finaliser ? Paiement à la livraison.",
 };
 
 /** Fusionne les modèles de la boutique avec les modèles par défaut (un modèle vide revient au défaut). */

@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, MessageCircle, ShoppingCart, Trash2 } from "lucide-react";
 import { whatsappLink } from "@/lib/phone";
+import { useShopBrand } from "@/lib/use-shop-brand";
+import { renderWaTemplate, resolveWaTemplates } from "@/lib/wa-templates";
 
 interface Cart {
   id: string;
@@ -25,6 +27,7 @@ function ago(iso: string) {
 }
 
 export function AbandonedClient({ storeSlug }: { storeSlug: string }) {
+  const shopBrand = useShopBrand(storeSlug);
   const [carts, setCarts] = useState<Cart[] | null>(null);
   const [tab, setTab] = useState<Tab>("todo");
   const [error, setError] = useState("");
@@ -56,7 +59,14 @@ export function AbandonedClient({ storeSlug }: { storeSlug: string }) {
   const list = (carts || []).filter((c) => (tab === "recovered" ? c.recovered : tab === "contacted" ? !c.recovered && c.contacted_at : !c.recovered && !c.contacted_at));
   const count = (t: Tab) => (carts || []).filter((c) => (t === "recovered" ? c.recovered : t === "contacted" ? !c.recovered && c.contacted_at : !c.recovered && !c.contacted_at)).length;
   const msg = (c: Cart) =>
-    `Bonjour ${c.name || ""}, vous avez commencé une commande${c.product_name ? ` pour « ${c.product_name} »` : ""} sur notre boutique. Souhaitez-vous la finaliser ? Paiement à la livraison.`;
+    renderWaTemplate(resolveWaTemplates(shopBrand.waTemplates).abandoned, {
+      nom: (c.name || "").split(" ")[0] || "",
+      commande: "",
+      produit: c.product_name || "votre commande",
+      montant: "",
+      ville: "",
+      lien: "",
+    });
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-24">

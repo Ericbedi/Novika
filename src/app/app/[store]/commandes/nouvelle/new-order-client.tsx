@@ -20,6 +20,8 @@ import type { Product } from "@/server/data/types";
 
 import { CountryFlagSvg } from "@/components/app/bits";
 import { whatsappLink } from "@/lib/phone";
+import { useShopBrand } from "@/lib/use-shop-brand";
+import { renderWaTemplate, resolveWaTemplates } from "@/lib/wa-templates";
 import { cn } from "@/lib/utils";
 import { useMoney } from "@/lib/store-currency";
 
@@ -31,6 +33,7 @@ interface DynamicItem {
 }
 
 export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
+  const shopBrand = useShopBrand(storeSlug);
   const money = useMoney();
   const router = useRouter();
 
@@ -170,9 +173,14 @@ export function NewManualOrderClient({ storeSlug }: { storeSlug: string }) {
 
       if (contactOnWa) {
         const firstItem = products.find((p) => p.id === items[0].productId);
-        const msg = `Bonjour ${customerName}, votre commande #${orderNum} (${firstItem?.name}) d'un montant de ${money(
-          data.order.total_amount
-        )} a bien été enregistrée pour livraison à ${city}. Êtes-vous bien disponible pour réceptionner le colis ?`;
+        const msg = renderWaTemplate(resolveWaTemplates(shopBrand.waTemplates).new_order, {
+          nom: (customerName || "").split(" ")[0] || "",
+          commande: orderNum,
+          produit: firstItem?.name || "votre commande",
+          montant: money(data.order.total_amount),
+          ville: city,
+          lien: "",
+        });
         window.open(whatsappLink(customerPhone, msg), "_blank");
       }
 
