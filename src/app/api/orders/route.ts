@@ -290,7 +290,7 @@ export async function PATCH(req: NextRequest) {
     const auth = await getAuthFromRequest(req);
     if (!auth) return NextResponse.json({ success: false, error: "Session absente ou expirée." }, { status: 401 });
 
-    const { store, orderNumber, status, note } = await req.json();
+    const { store, orderNumber, status, note, scheduledAt } = await req.json();
     if (!store || !orderNumber || !DB_STATUSES.includes(status)) {
       return NextResponse.json({ success: false, error: "Paramètres invalides." }, { status: 400 });
     }
@@ -350,6 +350,7 @@ export async function PATCH(req: NextRequest) {
       p_status: status,
       p_note: typeof note === "string" ? note.slice(0, 300) : null,
       p_actor: auth.email || auth.role,
+      p_scheduled_at: typeof scheduledAt === "string" && !Number.isNaN(Date.parse(scheduledAt)) ? new Date(scheduledAt).toISOString() : null,
     });
     if (error || !data?.success) {
       return NextResponse.json({ success: false, error: data?.error || "Mise à jour impossible." }, { status: error ? 500 : 422 });

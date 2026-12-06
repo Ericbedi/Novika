@@ -40,6 +40,7 @@ export function mapApiOrder(o: any): Order {
       unitPrice: Number(i.unit_price ?? i.unitPrice) || 0,
       totalPrice: Number(i.total_price ?? i.totalPrice) || (Number(i.unit_price ?? i.unitPrice) || 0) * (Number(i.quantity) || 1),
     })),
+    scheduledAt: o.scheduled_at || undefined,
     notes: o.notes || undefined,
     statusReason: o.failure_reason || o.status_reason || null,
     assignedRider: o.rider_id ? { id: o.rider_id, name: o.rider_name || "", phone: o.rider_phone || "" } : undefined,
@@ -56,13 +57,14 @@ export async function persistOrderStatus(
   storeSlug: string,
   orderNumber: string,
   status: string,
-  note?: string
+  note?: string,
+  scheduledAt?: string
 ): Promise<string | null> {
   try {
     const res = await fetch("/api/orders", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ store: storeSlug, orderNumber, status, note }),
+      body: JSON.stringify({ store: storeSlug, orderNumber, status, note, scheduledAt }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.success) return data?.error || "Le statut n'a pas pu être enregistré.";

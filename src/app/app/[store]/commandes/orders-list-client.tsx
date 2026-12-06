@@ -134,6 +134,19 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   }, [storeSlug]);
   const [activeTab, setActiveTab] = useState<TabStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  // Rappels : commandes programmées / reportées dont l'heure est arrivée (relu chaque minute)
+  const [nowTs, setNowTs] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNowTs(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  const dueReminders = useMemo(
+    () =>
+      orders
+        .filter((o) => (o.status === "scheduled" || o.status === "postponed") && o.scheduledAt && Date.parse(o.scheduledAt) <= nowTs)
+        .sort((a, b) => Date.parse(a.scheduledAt || "") - Date.parse(b.scheduledAt || "")),
+    [orders, nowTs]
+  );
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedCloser, setSelectedCloser] = useState<string>("all");
   const [selectedRider, setSelectedRider] = useState<string>("all");
@@ -604,6 +617,28 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
         <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#0B0B0F] text-[#FAF8F5] px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-3">
           <Check className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Rappels à traiter : l'heure prévue par la closeuse est arrivée */}
+      {dueReminders.length > 0 && (
+        <div id="order-reminders-banner" className="rounded-2xl border border-purple-300 bg-purple-50 p-4 space-y-2">
+          <p className="text-sm font-extrabold text-purple-900">
+            Rappels à traiter ({dueReminders.length})
+          </p>
+          <ul className="space-y-1.5">
+            {dueReminders.map((o) => (
+              <li key={o.id}>
+                <Link
+                  href={`/app/${storeSlug}/commandes/${o.orderNumber}`}
+                  className="block rounded-xl bg-white border border-purple-200 px-3 py-2 text-sm font-semibold text-[#111111] hover:bg-purple-100 transition-colors"
+                >
+                  #{o.orderNumber} · {o.customerName} · prévu le{" "}
+                  {new Date(o.scheduledAt || "").toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

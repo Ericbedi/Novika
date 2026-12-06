@@ -101,6 +101,8 @@ export interface Order {
   status: OrderStatus;
   statusReason?: string;
   scheduledDate?: string;
+  /** Date et heure réelles de rappel (commande programmée ou reportée), ISO */
+  scheduledAt?: string;
   assignedCloser?: {
     id: string;
     name: string;

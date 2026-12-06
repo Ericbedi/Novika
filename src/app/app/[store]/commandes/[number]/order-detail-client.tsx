@@ -144,7 +144,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
       return;
     }
     if ((selectedNewStatus === "scheduled" || selectedNewStatus === "postponed") && !scheduledDateInput.trim()) {
-      setFormError("Indiquez la date et le créneau de la livraison.");
+      setFormError("Indiquez la date et l'heure du rappel.");
       return;
     }
 
@@ -161,11 +161,13 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     if (selectedNewStatus === "delivered") {
       reasonText = "Espèces encaissées à la livraison";
     } else if (selectedNewStatus === "scheduled" || selectedNewStatus === "postponed") {
-      reasonText = `Programmée pour : ${scheduledDateInput}`;
+      reasonText = `Rappel prévu le ${new Date(scheduledDateInput).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}`;
     }
 
     // Enregistrement en base : en cas d'échec, rien ne change à l'écran
-    const persistErr = await persistOrderStatus(storeSlug, order.orderNumber, selectedNewStatus, reasonText || undefined);
+    const isReminder = selectedNewStatus === "scheduled" || selectedNewStatus === "postponed";
+    const scheduledAtIso = isReminder ? new Date(scheduledDateInput).toISOString() : undefined;
+    const persistErr = await persistOrderStatus(storeSlug, order.orderNumber, selectedNewStatus, reasonText || undefined, scheduledAtIso);
     if (persistErr) {
       setFormError(persistErr);
       return;
@@ -174,7 +176,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     setOrder((prev) => ({
       ...prev,
       status: selectedNewStatus,
-      scheduledDate: selectedNewStatus === "scheduled" || selectedNewStatus === "postponed" ? scheduledDateInput : prev.scheduledDate,
+      scheduledDate: isReminder ? scheduledDateInput : prev.scheduledDate,
+      scheduledAt: isReminder ? scheduledAtIso : undefined,
       updatedAt: new Date().toISOString(),
     }));
     setHistory((prev) => [
@@ -715,15 +718,14 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
               {(selectedNewStatus === "scheduled" || selectedNewStatus === "postponed") && (
                 <div className="p-3 rounded-xl bg-purple-50 border border-purple-200 space-y-1.5">
                   <label className="block text-xs font-bold text-purple-900">
-                    Date & créneau obligatoire :
+                    Date et heure du rappel (obligatoire) :
                   </label>
                   <input
-                    type="text"
+                    type="datetime-local"
                     required
                     value={scheduledDateInput}
                     onChange={(e) => setScheduledDateInput(e.target.value)}
-                    placeholder="Ex: Demain 16/11 entre 14h et 17h"
-                    className="w-full p-2 text-xs rounded-lg border border-purple-300 bg-white text-[#111111] focus:outline-none"
+                    className="w-full p-2 text-sm rounded-lg border border-purple-300 bg-white text-[#111111] focus:outline-none"
                   />
                 </div>
               )}
