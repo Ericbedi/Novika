@@ -1,7 +1,8 @@
 "use client";
 
 import { isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -250,6 +251,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     showToast(riderId ? `Livreur assigné : ${riderName}` : "Livreur retiré");
   };
 
+  const mountedOnClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const openStatusModal = () => {
     setSelectedNewStatus(order.status);
     setStatusReason("");
@@ -629,10 +635,9 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         </div>
       </div>
 
-      {/* Accès direct au statut sur téléphone, sans défiler */}
-      {!isStatusLockedForRole(activeRole, order.status) && (
-        <>
-          <div className="h-36 sm:hidden" aria-hidden="true" />
+      {/* Accès direct au statut sur téléphone, sans défiler : rendu dans <body> pour rester fixé à l'écran */}
+      {mountedOnClient && !isStatusLockedForRole(activeRole, order.status) &&
+        createPortal(
           <div className="sm:hidden fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 border-t border-black/[0.08] bg-[#FAF8F5]/95 backdrop-blur-md p-3">
             <button
               type="button"
@@ -642,9 +647,9 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
             >
               Changer le statut
             </button>
-          </div>
-        </>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* MODALE : Changer le statut avec motif ou date obligatoire */}
       {isStatusModalOpen && (
