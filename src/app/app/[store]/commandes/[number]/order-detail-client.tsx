@@ -250,14 +250,6 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     showToast(riderId ? `Livreur assigné : ${riderName}` : "Livreur retiré");
   };
 
-  const openStatusModal = () => {
-    setSelectedNewStatus(order.status);
-    setStatusReason("");
-    setScheduledDateInput("");
-    setFormError(null);
-    setIsStatusModalOpen(true);
-  };
-
   return (
     <div className="space-y-6 pb-20 max-w-[1200px] mx-auto">
       {/* Toast Alert */}
@@ -291,7 +283,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         </div>
 
         {/* Boutons d'action droite */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             id="order-send-tracking-btn"
@@ -309,8 +301,13 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           ) : (
           <button
             type="button"
-            id="order-change-status-btn"
-            onClick={openStatusModal}
+            onClick={() => {
+              setSelectedNewStatus(order.status);
+              setStatusReason("");
+              setScheduledDateInput("");
+              setFormError(null);
+              setIsStatusModalOpen(true);
+            }}
             className="px-3.5 py-2 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors shadow-2xs cursor-pointer"
           >
             Changer le statut
@@ -628,23 +625,6 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
 
         </div>
       </div>
-
-      {/* Accès direct au statut sur téléphone, sans défiler */}
-      {!isStatusLockedForRole(activeRole, order.status) && (
-        <>
-          <div className="h-20 sm:hidden" aria-hidden="true" />
-          <div className="sm:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] bg-[#FAF8F5]/95 backdrop-blur-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <button
-              type="button"
-              id="order-change-status-bottom-btn"
-              onClick={openStatusModal}
-              className="w-full py-3.5 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-base font-bold hover:bg-[#162B1C] transition-colors"
-            >
-              Changer le statut
-            </button>
-          </div>
-        </>
-      )}
 
       {/* MODALE : Changer le statut avec motif ou date obligatoire */}
       {isStatusModalOpen && (
