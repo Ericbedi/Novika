@@ -1,7 +1,7 @@
 {
   "id": "/app",
-  "name": "Kelio",
-  "short_name": "Kelio",
+  "name": "Oppskelio",
+  "short_name": "Oppskelio",
   "description": "Boutique, commandes, closeuses, livreurs, stock et finances dans un seul outil pour vendre en paiement à la livraison en Afrique.",
   "lang": "fr",
   "start_url": "/app",
