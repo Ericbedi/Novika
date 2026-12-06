@@ -119,6 +119,8 @@ export function RecentOrdersTable({
             phoneE164={order.customerPhone}
             name={order.customerName}
             orderNumber={order.orderNumber}
+            storeSlug={storeSlug}
+            waOrder={order}
             size="sm"
           />
           <Link
@@ -188,6 +190,8 @@ export function RecentOrdersTable({
             phoneE164={order.customerPhone}
             name={order.customerName}
             orderNumber={order.orderNumber}
+            storeSlug={storeSlug}
+            waOrder={order}
             size="lg"
             className="w-full flex"
           />

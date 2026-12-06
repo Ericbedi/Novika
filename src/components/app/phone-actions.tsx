@@ -4,11 +4,17 @@ import React, { useState } from "react";
 import { Check, Copy, MessageCircle, Phone } from "lucide-react";
 import { formatNational, telLink, whatsappLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { useShopBrand } from "@/lib/use-shop-brand";
+import { orderWaVars, renderWaTemplate, resolveWaTemplates, type WaOrderLike } from "@/lib/wa-templates";
 
 interface PhoneActionsProps {
   phoneE164: string;
   name?: string;
   orderNumber?: string;
+  /** Boutique : son modèle « Confirmation de commande » (Réglages > WhatsApp) sert au message */
+  storeSlug?: string;
+  /** Commande : nom du produit, montant, ville pour le modèle */
+  waOrder?: WaOrderLike;
   size?: "sm" | "md" | "lg";
   showNumber?: boolean;
   className?: string;
@@ -18,17 +24,27 @@ export function PhoneActions({
   phoneE164,
   name,
   orderNumber,
+  storeSlug,
+  waOrder,
   size = "md",
   showNumber = false,
   className,
 }: PhoneActionsProps) {
   const [copied, setCopied] = useState(false);
+  const brand = useShopBrand(storeSlug || "");
 
-  const defaultMessage = name
-    ? `Bonjour ${name}, je vous contacte depuis notre boutique concernant votre commande${
-        orderNumber ? ` #${orderNumber}` : ""
-      }. Êtes-vous disponible pour la livraison ?`
-    : undefined;
+  const templateMessage =
+    storeSlug && waOrder
+      ? renderWaTemplate(resolveWaTemplates(brand.waTemplates).confirm, orderWaVars(waOrder, ""))
+      : null;
+
+  const defaultMessage = templateMessage
+    ? templateMessage
+    : name
+      ? `Bonjour ${name}, je vous contacte depuis notre boutique concernant votre commande${
+          orderNumber ? ` #${orderNumber}` : ""
+        }. Êtes-vous disponible pour la livraison ?`
+      : undefined;
 
   const waUrl = whatsappLink(phoneE164, defaultMessage);
   const callUrl = telLink(phoneE164);

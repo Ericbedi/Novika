@@ -507,6 +507,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                 phoneE164={order.customerPhone}
                 name={order.customerName}
                 orderNumber={order.orderNumber}
+                storeSlug={storeSlug}
+                waOrder={order}
                 size="lg"
                 className="w-full flex"
               />

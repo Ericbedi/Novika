@@ -73,7 +73,7 @@ export function sanitizeWaTemplates(input: unknown): Partial<WaTemplates> | null
   return out;
 }
 
-interface WaOrderLike {
+export interface WaOrderLike {
   customerName: string;
   orderNumber: string;
   city?: string;
