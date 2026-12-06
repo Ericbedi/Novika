@@ -1,8 +1,7 @@
 "use client";
 
 import { isStatusAllowedForRole, isStatusLockedForRole } from "@/config/order-status-rights";
-import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -251,19 +250,6 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
     showToast(riderId ? `Livreur assigné : ${riderName}` : "Livreur retiré");
   };
 
-  const mountedOnClient = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
-  const openStatusModal = () => {
-    setSelectedNewStatus(order.status);
-    setStatusReason("");
-    setScheduledDateInput("");
-    setFormError(null);
-    setIsStatusModalOpen(true);
-  };
-
   return (
     <div className="space-y-6 pb-20 max-w-[1200px] mx-auto">
       {/* Toast Alert */}
@@ -274,8 +260,8 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         </div>
       )}
 
-      {/* Barre supérieure : Bouton retour & Actions de commande */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Barre supérieure : Bouton retour & Actions de commande (collante sous l'en-tête sur téléphone) */}
+      <div className="sticky top-16 md:top-0 z-30 -mx-4 px-4 py-2 sm:mx-0 sm:px-0 sm:py-0 bg-[#FAF8F5]/95 backdrop-blur-md sm:bg-transparent sm:backdrop-blur-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3">
           <Link
             href={`/app/${storeSlug}/commandes`}
@@ -315,8 +301,13 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
           ) : (
           <button
             type="button"
-            id="order-change-status-btn"
-            onClick={openStatusModal}
+            onClick={() => {
+              setSelectedNewStatus(order.status);
+              setStatusReason("");
+              setScheduledDateInput("");
+              setFormError(null);
+              setIsStatusModalOpen(true);
+            }}
             className="px-3.5 py-2 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-colors shadow-2xs cursor-pointer"
           >
             Changer le statut
@@ -635,26 +626,10 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
         </div>
       </div>
 
-      {/* Accès direct au statut sur téléphone, sans défiler : rendu dans <body> pour rester fixé à l'écran */}
-      {mountedOnClient && !isStatusLockedForRole(activeRole, order.status) &&
-        createPortal(
-          <div className="sm:hidden fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 border-t border-black/[0.08] bg-[#FAF8F5]/95 backdrop-blur-md p-3">
-            <button
-              type="button"
-              id="order-change-status-bottom-btn"
-              onClick={openStatusModal}
-              className="w-full py-3.5 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-base font-bold hover:bg-[#162B1C] transition-colors"
-            >
-              Changer le statut
-            </button>
-          </div>,
-          document.body
-        )}
-
       {/* MODALE : Changer le statut avec motif ou date obligatoire */}
       {isStatusModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-black/[0.1] bg-[#FAF8F5] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl border border-black/[0.1] bg-[#FAF8F5] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-black/[0.06] pb-3">
               <h3 className="text-base font-bold text-[#111111]">Modifier le statut</h3>
               <button
