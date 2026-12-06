@@ -152,7 +152,8 @@ export function StandardOrderForm({
   const [customerName, setCustomerName] = useState("");
   const shopLocale = useShopLocale();
   const [countryCode, setCountryCode] = useState(shopLocale.country);
-  const [phonePrefix, setPhonePrefix] = useState("+228");
+  // L'indicatif part du pays de la boutique (Guinée +224, Congo +242…), et non du Togo
+  const [phonePrefix, setPhonePrefix] = useState(() => getCountryByCode(shopLocale.country)?.dialCode || "+228");
   const [phoneLocal, setPhoneLocal] = useState("");
   const [isWhatsApp, setIsWhatsApp] = useState(true);
   const [showAlternateWhatsApp, setShowAlternateWhatsApp] = useState(false);

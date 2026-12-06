@@ -4,6 +4,7 @@ import { StorefrontData } from "@/server/data/storefront-types";
 import { formatStoreSlugToName, createEmptyStorefront, ResolvedStorefront, setMemoryStore, setMemoryStorefront } from "./storefront-resolver";
 import { saveShopProductsList } from "./products-store";
 import { createPublicClient } from "./supabase/public";
+import { getCountryByCode } from "@/config/countries";
 import { applyHomeConfig } from "./storefront-home-config";
 import { mergeStorefrontExtras } from "./storefront-extras";
 import { cache } from "react";
@@ -48,8 +49,8 @@ async function resolveStorefrontDataAsyncImpl(storeSlug: string): Promise<Resolv
         name: dbShop.name,
         slug: dbShop.slug,
         country: dbShop.country_code || "TG",
-        countryName: dbShop.country_code === "CI" ? "Côte d'Ivoire" : "Togo",
-        flag: dbShop.country_code === "CI" ? "🇨🇮" : "🇹🇬",
+        countryName: getCountryByCode(dbShop.country_code || "TG")?.name || "Togo",
+        flag: String.fromCodePoint(...[...(dbShop.country_code || "TG").toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0))),
         currency: dbShop.primary_currency || "XOF",
         whatsappNumber: "",
         role: "owner",
