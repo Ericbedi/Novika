@@ -598,11 +598,11 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                     const r = teamRiders.find((x) => x.id === e.target.value);
                     handleAssignRider(e.target.value, r?.name || "", r?.phone || "");
                   }}
-                  className="w-full p-2.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
+                  className="w-full p-3 text-base font-bold rounded-xl border border-black/[0.08] bg-white text-[#111111] focus:outline-none"
                 >
-                  <option value="">Sélectionner un livreur</option>
+                  <option value="" className="text-base font-normal">Sélectionner un livreur</option>
                   {teamRiders.filter((r) => r.active).map((r) => (
-                    <option key={r.id} value={r.id}>{r.name}{r.city ? ` (${r.city})` : ""}</option>
+                    <option key={r.id} value={r.id} className="text-base font-bold">{r.name}{r.city ? ` (${r.city})` : ""}</option>
                   ))}
                 </select>
               )}
