@@ -111,8 +111,19 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
       orderWaVars({ ...o, trackingToken: (o as { trackingToken?: string }).trackingToken }, typeof window !== "undefined" ? window.location.origin : "")
     );
 
-  const riderMessage = (o: Order) =>
-    `Livraison ${o.orderNumber}\nClient : ${o.customerName} ${o.customerPhone}\nAdresse : ${[o.deliveryAddress, o.district, o.city].filter(Boolean).join(", ")}\nÀ encaisser : ${money(o.totalAmount)}`;
+  const riderMessage = (o: Order) => {
+    const product = o.items?.[0]?.productName;
+    const address = [o.deliveryAddress, o.district, o.city].filter(Boolean).join(", ");
+    return [
+      `Bonjour, une livraison vous est confiée${product ? ` : ${product}` : ""}.`,
+      `Client : ${o.customerName}${o.customerPhone ? ` (${o.customerPhone})` : ""}`,
+      address ? `Adresse : ${address}` : null,
+      `Montant à encaisser : ${money(o.totalAmount)}`,
+      "Merci et bonne livraison !",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  };
 
   const activeRiders = riders.filter((r) => r.active);
   const base = `/app/${storeSlug}`;
