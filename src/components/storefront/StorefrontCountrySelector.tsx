@@ -24,9 +24,14 @@ export function StorefrontCountrySelector({
 
   const [activeCode, setActiveCode] = useState<string>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem(`novika_dest_country_${storeSlug}`);
-      if (saved && eligibleCountries.some((c) => c.code === saved)) {
-        return saved;
+      // Le stockage peut être refusé (navigation privée, protection du navigateur) : la page doit quand même s'afficher
+      try {
+        const saved = localStorage.getItem(`novika_dest_country_${storeSlug}`);
+        if (saved && eligibleCountries.some((c) => c.code === saved)) {
+          return saved;
+        }
+      } catch {
+        // pays par défaut
       }
     }
     return defaultCountryCode;
@@ -39,7 +44,11 @@ export function StorefrontCountrySelector({
   const handleSelect = (country: AfricanCountryConfig) => {
     setActiveCode(country.code);
     if (typeof window !== "undefined") {
-      localStorage.setItem(`novika_dest_country_${storeSlug}`, country.code);
+      try {
+        localStorage.setItem(`novika_dest_country_${storeSlug}`, country.code);
+      } catch {
+        // choix gardé seulement pour cette page
+      }
     }
     if (onCountryChange) {
       onCountryChange(country);
