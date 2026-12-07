@@ -653,7 +653,7 @@ export function OrderDetailClient({ storeSlug, orderNumber, initialOrder: provid
                   id="status-select"
                   value={selectedNewStatus}
                   onChange={(e) => setSelectedNewStatus(e.target.value as OrderStatus)}
-                  className="w-full p-2.5 text-xs rounded-xl border border-black/[0.08] bg-white text-[#111111] font-semibold focus:outline-none"
+                  className="w-full p-3 text-base rounded-xl border border-black/[0.08] bg-white text-[#111111] font-bold focus:outline-none"
                 >
                   {ORDER_STATUSES.filter((st) => {
                     return isStatusAllowedForRole(activeRole, st) && (!["prepared", "pending_stock"].includes(st) || st === order.status);
