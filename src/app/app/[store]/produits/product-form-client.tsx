@@ -1720,7 +1720,12 @@ export function ProductFormClient({
                   step="1"
                   id="input-product-price"
                   value={salePrice}
-                  onChange={(e) => setSalePrice(Math.round(Number(e.target.value)))}
+                  onChange={(e) => {
+                    const newPrice = Math.round(Number(e.target.value));
+                    setSalePrice(newPrice);
+                    // Le prix de chaque variante suit le prix du produit
+                    setVariants((prev) => prev.map((v) => ({ ...v, price: newPrice })));
+                  }}
                   className="w-full px-4 py-2.5 text-sm font-black rounded-xl border border-[#E6E0D4] bg-[#FAF8F5] text-[#111111] focus:outline-none focus:bg-white"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7A7A7A]">
