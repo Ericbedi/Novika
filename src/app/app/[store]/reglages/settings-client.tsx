@@ -1077,30 +1077,6 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
       {/* 1. ONGLET GÉNÉRAL */}
       {activeTab === "general" && (
         <div className="max-w-3xl space-y-6">
-          {/* Règle Prompt 05-N : Carte de redirection vers l'éditeur de vitrine */}
-          <div className="rounded-[24px] border border-black/[0.08] bg-[#FAF8F5] p-6 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Store className="h-4 w-4 text-[#C2410C]" />
-                  <h2 className="text-xs font-bold text-[#111111]">
-                    Informations de la boutique
-                  </h2>
-                </div>
-                <p className="text-xs text-[#666660] max-w-xl">
-                  Le nom commercial, le logo, la description et le pays principal de la vitrine se gèrent désormais directement dans l&apos;<strong>Éditeur de boutique</strong> avec aperçu en direct de votre vitrine.
-                </p>
-              </div>
-              <Link
-                id="link-goto-storefront-info"
-                href={`/app/${storeSlug}/boutique-en-ligne?tab=info`}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B0B0F] text-[#FAF8F5] text-xs font-bold hover:bg-[#162B1C] transition-all shadow-xs shrink-0 cursor-pointer"
-              >
-                <span>Modifier les informations</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
         </div>
       )}
 
