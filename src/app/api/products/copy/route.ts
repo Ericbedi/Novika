@@ -29,6 +29,19 @@ function convertPrices(c: Record<string, any>, f: number) {
   if (Array.isArray(c.offers)) {
     c.offers = c.offers.map((o: any) => (o && o.discountType === "fixed" ? { ...o, discountValue: scale(o.discountValue, f) } : o));
   }
+  // Formules par quantité affichées sur la vitrine : leurs prix suivent aussi la devise
+  if (Array.isArray(c.quantityOffers)) {
+    c.quantityOffers = c.quantityOffers.map((o: any) =>
+      o ? { ...o, unitPrice: scale(o.unitPrice, f), totalPrice: scale(o.totalPrice, f) } : o
+    );
+  }
+  const groupOffers = c.quantityOfferGroup?.offers;
+  if (Array.isArray(groupOffers)) {
+    c.quantityOfferGroup = {
+      ...c.quantityOfferGroup,
+      offers: groupOffers.map((o: any) => (o && o.discountType === "fixed" ? { ...o, discountValue: scale(o.discountValue, f) } : o)),
+    };
+  }
 }
 
 /**

@@ -1722,9 +1722,21 @@ export function ProductFormClient({
                   value={salePrice}
                   onChange={(e) => {
                     const newPrice = Math.round(Number(e.target.value));
+                    const oldPrice = Number(salePrice) || 0;
                     setSalePrice(newPrice);
                     // Le prix de chaque variante suit le prix du produit
                     setVariants((prev) => prev.map((v) => ({ ...v, price: newPrice })));
+                    // Les formules par quantité gardent leur remise : leurs prix suivent le nouveau prix
+                    if (oldPrice > 0) {
+                      const ratio = newPrice / oldPrice;
+                      setQuantityOffers((prev) =>
+                        prev.map((o) => ({
+                          ...o,
+                          unitPrice: Math.round((Number(o.unitPrice) || 0) * ratio),
+                          totalPrice: Math.round((Number(o.totalPrice) || 0) * ratio),
+                        }))
+                      );
+                    }
                   }}
                   className="w-full px-4 py-2.5 text-sm font-black rounded-xl border border-[#E6E0D4] bg-[#FAF8F5] text-[#111111] focus:outline-none focus:bg-white"
                 />
