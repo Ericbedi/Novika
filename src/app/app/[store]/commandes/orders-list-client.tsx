@@ -506,7 +506,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
               value={order.status}
               onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
               onClick={(e) => e.stopPropagation()}
-              className="opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer text-xs bg-white border border-black/10 rounded px-1 py-0.5 text-[#111111]"
+              className="opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer text-base font-bold bg-white border border-black/10 rounded-lg px-2 py-1.5 text-[#111111]"
               title="Changer rapidement de statut"
             >
               {ORDER_STATUSES.filter((st) => (activeRole !== "closer" || st !== "delivered") && (!HIDDEN_MANUAL_STATUSES.includes(st) || st === order.status)).map((st) => (
