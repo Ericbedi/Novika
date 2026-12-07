@@ -88,11 +88,17 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   >(normalizeSection(initialSection));
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
+  // La section vient de l'URL au chargement, puis du choix de l'utilisateur.
+  // Un rafraîchissement serveur ne doit plus la ramener à « Général » : on ne
+  // réagit qu'à la navigation Précédent / Suivant du navigateur.
   React.useEffect(() => {
-    if (initialSection) {
-      setActiveTab(normalizeSection(initialSection));
-    }
-  }, [initialSection]);
+    const onPopState = () => {
+      const seg = window.location.pathname.split("/reglages/")[1]?.split("/")[0] || "general";
+      setActiveTab(normalizeSection(seg));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   // Profil : identité réelle de la session
   const [currentUserRole, setCurrentUserRole] = useState<UserRole>("owner");
