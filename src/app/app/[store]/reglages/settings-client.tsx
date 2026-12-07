@@ -742,12 +742,10 @@ export function SettingsClient({ storeSlug, initialSection = "general" }: Settin
   const handleSelectTab = (
     tabId: "profile" | "general" | "whatsapp" | "pixels" | "notifications" | "team"
   ) => {
+    // Pas de changement d'adresse ici : Next.js relancerait la navigation et
+    // ramènerait la section sur « Général ». La section reste dans l'état de la page.
     setActiveTab(tabId);
     setIsDropdownOpen(false);
-    if (typeof window !== "undefined") {
-      const slugSegment = tabId === "team" ? "equipe" : tabId;
-      window.history.pushState(null, "", `/app/${storeSlug}/reglages/${slugSegment}`);
-    }
   };
 
   const SECTIONS = [
