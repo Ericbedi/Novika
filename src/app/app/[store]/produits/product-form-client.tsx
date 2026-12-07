@@ -459,6 +459,17 @@ export function ProductFormClient({
       : []
   );
 
+  // Ordre des variantes : déplacer une ligne vers le haut (-1) ou le bas (+1)
+  const moveVariant = (index: number, direction: -1 | 1) => {
+    setVariants((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
   // Modification groupée des variantes
   const [bulkPriceInput, setBulkPriceInput] = useState<number | "">("");
   const [bulkStockInput, setBulkStockInput] = useState<number | "">("");
@@ -2476,6 +2487,7 @@ export function ProductFormClient({
                       <table className="w-full text-left text-xs">
                         <thead className="bg-[#FAF8F5] border-b border-[#E6E0D4] font-bold text-[#111111]">
                           <tr>
+                            <th className="p-3 w-20">Ordre</th>
                             <th className="p-3">Variante</th>
                             <th className="p-3">Prix ({currencyTag})</th>
                             <th className="p-3">Stock</th>
@@ -2486,6 +2498,30 @@ export function ProductFormClient({
                         <tbody className="divide-y divide-[#E6E0D4]">
                           {variants.map((v, idx) => (
                             <tr key={v.id} className="hover:bg-[#FAF8F5]/60 transition-colors">
+                              <td className="p-3">
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => moveVariant(idx, -1)}
+                                    disabled={idx === 0}
+                                    aria-label={`Monter la variante ${v.name}`}
+                                    title="Monter"
+                                    className="h-9 w-9 rounded-lg border border-[#E6E0D4] bg-white flex items-center justify-center text-[#111111] hover:border-[#111111]/40 disabled:opacity-30 disabled:cursor-not-allowed"
+                                  >
+                                    <ChevronUp className="h-4 w-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => moveVariant(idx, 1)}
+                                    disabled={idx === variants.length - 1}
+                                    aria-label={`Descendre la variante ${v.name}`}
+                                    title="Descendre"
+                                    className="h-9 w-9 rounded-lg border border-[#E6E0D4] bg-white flex items-center justify-center text-[#111111] hover:border-[#111111]/40 disabled:opacity-30 disabled:cursor-not-allowed"
+                                  >
+                                    <ChevronDown className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </td>
                               <td className="p-3 font-bold text-[#111111]">{v.name}</td>
                               <td className="p-3">
                                 <input
