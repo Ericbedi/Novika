@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { fetchPublicImage } from "@/lib/safe-fetch-image";
-import { validateSafePublicImageUrl, detectImageMagicBytes, MAX_GIF_FILE_SIZE_BYTES, MAX_MEDIA_FILE_SIZE_BYTES } from "@/lib/media-storage";
+import { validateSafePublicImageUrl, detectImageMagicBytes, MAX_GIF_FILE_SIZE_BYTES } from "@/lib/media-storage";
 
 /** Adresse de nos photos produits : on ne les recopie pas une seconde fois. */
 export function isOwnProductMediaUrl(u: string): boolean {
@@ -23,7 +23,8 @@ export async function mirrorExternalImage(storeSlug: string, url: string): Promi
     const magic = detectImageMagicBytes(buffer);
     if (!magic.valid || !magic.mimeType) return null;
     const isGif = magic.mimeType === "image/gif";
-    if (buffer.length > (isGif ? MAX_GIF_FILE_SIZE_BYTES : MAX_MEDIA_FILE_SIZE_BYTES)) return null;
+    // Photos d'origine souvent lourdes (PNG) : plafond GIF (8 Mo) pour toutes les copies
+    if (buffer.length > MAX_GIF_FILE_SIZE_BYTES) return null;
     const ext = isGif ? "gif" : magic.mimeType === "image/png" ? "png" : magic.mimeType === "image/jpeg" ? "jpg" : "webp";
     const safeSlug = String(storeSlug).replace(/[^a-z0-9-]/gi, "").slice(0, 60) || "boutique";
     const objectPath = `${safeSlug}/med_${Date.now()}_${Math.random().toString(36).slice(2, 9)}.${ext}`;
