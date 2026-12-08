@@ -203,6 +203,13 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                   </div>
                 </div>
 
+                {tab === "reminders" && o.scheduledAt && (
+                  <div className={`text-xs rounded-lg px-3 py-2 font-semibold ${o.status === "unreachable" ? "text-orange-800 bg-orange-50" : "text-violet-800 bg-violet-50"}`}>
+                    {o.status === "unreachable"
+                      ? `📵 Injoignable · à rappeler le ${new Date(o.scheduledAt).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${new Date(o.scheduledAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+                      : `📅 Programmée · livraison le ${new Date(o.scheduledAt).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${new Date(o.scheduledAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`}
+                  </div>
+                )}
                 {o.statusReason && tab === "failed" && (
                   <div className="text-xs text-rose-700 bg-rose-50 rounded-lg px-3 py-2">Motif : {o.statusReason}</div>
                 )}
@@ -243,7 +250,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                       <button type="button" disabled={busy} onClick={() => setStatus(o, "delivered")} className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         <CheckCircle2 className="w-4 h-4" /> Livrée, argent encaissé
                       </button>
-                      <button type="button" disabled={busy} onClick={() => { setScheduling({ order: o, status: "unreachable" }); setSchedDate(new Date(Date.now() + 86400000).toISOString().slice(0, 10)); }} className="h-10 px-4 rounded-xl border border-orange-200 text-orange-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                      <button type="button" disabled={busy} onClick={() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); void run(o, async () => persistOrderStatus(storeSlug, o.orderNumber, "unreachable", undefined, d.toISOString())); }} className="h-10 px-4 rounded-xl border border-orange-200 text-orange-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         Injoignable
                       </button>
                       <button type="button" disabled={busy} onClick={() => { setScheduling({ order: o, status: "scheduled" }); setSchedDate(new Date(Date.now() + 86400000).toISOString().slice(0, 10)); }} className="h-10 px-4 rounded-xl border border-violet-200 text-violet-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
