@@ -2,7 +2,7 @@
 export const STAFF_ROLES = ["closer", "rider", "courier", "agency"] as const;
 
 /** Statuts qu'un livreur peut poser. */
-export const RIDER_ALLOWED_STATUSES = ["shipped", "delivered", "failed", "postponed", "returned", "rejected"];
+export const RIDER_ALLOWED_STATUSES = ["shipped", "delivered", "failed", "postponed", "returned", "rejected", "unreachable", "scheduled"];
 
 export function isStaffRole(role?: string | null): boolean {
   return STAFF_ROLES.includes((role || "").toLowerCase() as (typeof STAFF_ROLES)[number]);
