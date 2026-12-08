@@ -1,3 +1,4 @@
+import { mirrorImageList } from "@/lib/mirror-external-image";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 
@@ -121,6 +122,12 @@ export async function POST(req: NextRequest) {
     c.updatedAt = now;
     return c;
   });
+
+  // Photos hébergées ailleurs (ex. Shopify) : on les recopie dans notre stockage pour qu'elles s'affichent partout
+  for (const c of copies) {
+    c.images = (await mirrorImageList(toStore, c.images)).list;
+    if (Array.isArray(c.mediaItems)) c.mediaItems = (await mirrorImageList(toStore, c.mediaItems)).list;
+  }
 
   const { data: up, error: upErr } = await supabase.rpc("admin_products_upsert_server", { p_secret: secret, p_shop_slug: toStore, p_products: copies });
   if (upErr || !up?.success) return NextResponse.json({ success: false, error: "Enregistrement dans la boutique d'arrivée impossible." }, { status: 500 });
