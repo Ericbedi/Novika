@@ -17,11 +17,17 @@ export async function mirrorExternalImage(storeSlug: string, url: string): Promi
   try {
     if (!/^https?:\/\//.test(url) || isOwnProductMediaUrl(url)) return null;
     if (!validateSafePublicImageUrl(url).safe) return null;
-    const got = await fetchPublicImage(url, { timeoutMs: 8000, maxBytes: MAX_GIF_FILE_SIZE_BYTES });
-    if (!got.ok) return null;
+    const got = await fetchPublicImage(url, { timeoutMs: 15000, maxBytes: MAX_GIF_FILE_SIZE_BYTES });
+    if (!got.ok) {
+      console.warn("[mirror-image] échec téléchargement", url.slice(0, 120), got.error);
+      return null;
+    }
     const buffer = got.buffer;
     const magic = detectImageMagicBytes(buffer);
-    if (!magic.valid || !magic.mimeType) return null;
+    if (!magic.valid || !magic.mimeType) {
+      console.warn("[mirror-image] format non reconnu", url.slice(0, 120), magic.error);
+      return null;
+    }
     const isGif = magic.mimeType === "image/gif";
     // Photos d'origine souvent lourdes (PNG) : plafond GIF (8 Mo) pour toutes les copies
     if (buffer.length > MAX_GIF_FILE_SIZE_BYTES) return null;
@@ -33,7 +39,10 @@ export async function mirrorExternalImage(storeSlug: string, url: string): Promi
     const { error } = await sb.storage
       .from("product-media")
       .upload(objectPath, buffer, { contentType: magic.mimeType, upsert: false, cacheControl: "31536000" });
-    if (error) return null;
+    if (error) {
+      console.warn("[mirror-image] échec envoi", objectPath, error.message);
+      return null;
+    }
     return sb.storage.from("product-media").getPublicUrl(objectPath).data.publicUrl;
   } catch {
     return null;
