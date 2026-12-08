@@ -239,6 +239,12 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                       <button type="button" disabled={busy} onClick={() => setStatus(o, "delivered")} className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         <CheckCircle2 className="w-4 h-4" /> Livrée, argent encaissé
                       </button>
+                      <button type="button" disabled={busy} onClick={() => setStatus(o, "unreachable")} className="h-10 px-4 rounded-xl border border-orange-200 text-orange-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                        Injoignable
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => setStatus(o, "scheduled")} className="h-10 px-4 rounded-xl border border-violet-200 text-violet-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                        Programmée
+                      </button>
                       <button type="button" disabled={busy} onClick={() => { setFailing(o); setReason(FAIL_REASONS[0]); }} className="h-10 px-4 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         <XCircle className="w-4 h-4" /> Échec
                       </button>
