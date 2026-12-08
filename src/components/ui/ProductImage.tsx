@@ -71,11 +71,26 @@ export function ProductImage({
   fallbackLabel,
 }: ProductImageProps) {
   const [hasError, setHasError] = useState(false);
+  // Une seconde tentative (avec un paramètre de cache) avant d'afficher le remplaçant :
+  // les grosses photos échouent parfois au premier essai dans les navigateurs intégrés (Facebook, WhatsApp…)
+  const [retryCount, setRetryCount] = useState(0);
 
   // Réinitialiser l'état d'erreur si la source change
   useEffect(() => {
     setHasError(false);
+    setRetryCount(0);
   }, [src]);
+
+  const handleError = () => {
+    if (retryCount < 1) {
+      setRetryCount((n) => n + 1);
+    } else {
+      setHasError(true);
+    }
+  };
+
+  const effectiveSrc =
+    src && retryCount > 0 ? `${src}${src.includes("?") ? "&" : "?"}retry=${retryCount}` : src;
 
   // Si pas de source ou source vide ou échec de chargement : remplaçant neutre
   if (!src || src.trim() === "" || hasError) {
@@ -101,13 +116,13 @@ export function ProductImage({
     return (
       <div className={`relative overflow-hidden ${aspectClass} ${className}`}>
         <Image
-          src={src}
+          src={effectiveSrc as string}
           alt={alt || "Produit"}
           fill
           sizes={sizes}
           priority={priority}
           className="object-cover object-center"
-          onError={() => setHasError(true)}
+          onError={handleError}
           unoptimized={src.startsWith("http") || src.startsWith("data:")}
         />
       </div>
@@ -116,13 +131,13 @@ export function ProductImage({
 
   return (
     <Image
-      src={src}
+      src={effectiveSrc as string}
       alt={alt || "Produit"}
       width={width || 400}
       height={height || 400}
       priority={priority}
       className={`object-cover object-center ${aspectClass} ${className}`}
-      onError={() => setHasError(true)}
+      onError={handleError}
       unoptimized={src.startsWith("http") || src.startsWith("data:")}
     />
   );
