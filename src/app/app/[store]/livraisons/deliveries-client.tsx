@@ -12,13 +12,14 @@ import { useShopBrand } from "@/lib/use-shop-brand";
 import { orderWaVars, renderWaTemplate, resolveWaTemplates, templateKeyForStatus } from "@/lib/wa-templates";
 import { useMoney } from "@/lib/store-currency";
 
-type Tab = "assign" | "active" | "done" | "failed";
+type Tab = "assign" | "active" | "done" | "reminders" | "failed";
 
 const TABS: { id: Tab; label: string; statuses: string[] }[] = [
-  { id: "assign", label: "À assigner", statuses: ["confirmed", "prepared", "scheduled", "postponed"] },
+  { id: "assign", label: "À assigner", statuses: ["confirmed", "prepared", "postponed"] },
   { id: "active", label: "En cours", statuses: ["shipped"] },
+  { id: "reminders", label: "Rappels", statuses: ["scheduled", "unreachable"] },
   { id: "done", label: "Livrées", statuses: ["delivered"] },
-  { id: "failed", label: "Échecs", statuses: ["failed", "returned", "unreachable", "rejected", "lost_unreachable", "rejected_invalid_number"] },
+  { id: "failed", label: "Échecs", statuses: ["failed", "returned", "rejected", "lost_unreachable", "rejected_invalid_number"] },
 ];
 
 const FAIL_REASONS = ["Client injoignable", "Client absent", "Adresse introuvable", "Client a refusé le colis", "Reporté par le client", "Autre"];
@@ -74,7 +75,7 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
   );
 
   const counts = useMemo(() => {
-    const c: Record<Tab, number> = { assign: 0, active: 0, done: 0, failed: 0 };
+    const c: Record<Tab, number> = { assign: 0, active: 0, done: 0, reminders: 0, failed: 0 };
     (orders || []).forEach((o) => {
       const t = TABS.find((x) => tabStatuses(x.id).includes(o.status));
       if (t) c[t.id]++;
