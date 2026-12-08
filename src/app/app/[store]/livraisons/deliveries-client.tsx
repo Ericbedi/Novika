@@ -39,6 +39,9 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [failing, setFailing] = useState<Order | null>(null);
   const [reason, setReason] = useState(FAIL_REASONS[0]);
+  const [scheduling, setScheduling] = useState<{ order: Order; status: "scheduled" | "unreachable" } | null>(null);
+  const [schedDate, setSchedDate] = useState("");
+  const [schedTime, setSchedTime] = useState("10:00");
 
   const load = useCallback(async () => {
     try {
@@ -239,10 +242,10 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                       <button type="button" disabled={busy} onClick={() => setStatus(o, "delivered")} className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         <CheckCircle2 className="w-4 h-4" /> Livrée, argent encaissé
                       </button>
-                      <button type="button" disabled={busy} onClick={() => setStatus(o, "unreachable")} className="h-10 px-4 rounded-xl border border-orange-200 text-orange-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                      <button type="button" disabled={busy} onClick={() => { setScheduling({ order: o, status: "unreachable" }); setSchedDate(new Date(Date.now() + 86400000).toISOString().slice(0, 10)); }} className="h-10 px-4 rounded-xl border border-orange-200 text-orange-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         Injoignable
                       </button>
-                      <button type="button" disabled={busy} onClick={() => setStatus(o, "scheduled")} className="h-10 px-4 rounded-xl border border-violet-200 text-violet-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                      <button type="button" disabled={busy} onClick={() => { setScheduling({ order: o, status: "scheduled" }); setSchedDate(new Date(Date.now() + 86400000).toISOString().slice(0, 10)); }} className="h-10 px-4 rounded-xl border border-violet-200 text-violet-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
                         Programmée
                       </button>
                       <button type="button" disabled={busy} onClick={() => { setFailing(o); setReason(FAIL_REASONS[0]); }} className="h-10 px-4 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
@@ -259,6 +262,44 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {scheduling && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={() => setScheduling(null)}>
+          <div className="w-full max-w-sm bg-white rounded-[24px] p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-bold">{scheduling.status === "scheduled" ? "Programmer la livraison" : "Je vous reviens"} · {scheduling.order.orderNumber}</h2>
+            <p className="text-sm text-[#333330]">
+              Vous recevrez un rappel sur votre téléphone à l'heure choisie.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs font-semibold space-y-1">
+                Date
+                <input type="date" value={schedDate} onChange={(e) => setSchedDate(e.target.value)} className="w-full h-10 px-2 rounded-lg border border-black/10 bg-white text-sm" />
+              </label>
+              <label className="text-xs font-semibold space-y-1">
+                Heure
+                <input type="time" value={schedTime} onChange={(e) => setSchedTime(e.target.value)} className="w-full h-10 px-2 rounded-lg border border-black/10 bg-white text-sm" />
+              </label>
+            </div>
+            <div className="flex gap-2 justify-end pt-1">
+              <button type="button" onClick={() => setScheduling(null)} className="h-10 px-4 rounded-xl border border-black/10 text-xs font-bold cursor-pointer">Annuler</button>
+              <button
+                type="button"
+                disabled={!schedDate || !schedTime}
+                onClick={() => {
+                  const sc = scheduling;
+                  const when = new Date(`${schedDate}T${schedTime}:00`);
+                  setScheduling(null);
+                  if (!sc) return;
+                  void run(sc.order, async () => persistOrderStatus(storeSlug, sc.order.orderNumber, sc.status, undefined, when.toISOString()));
+                }}
+                className="h-10 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+              >
+                Enregistrer le rappel
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
