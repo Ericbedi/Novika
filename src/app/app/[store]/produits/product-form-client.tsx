@@ -81,7 +81,7 @@ import {
   validateProductImageFile,
   stripExifAndProcessImage,
 } from "@/lib/image-utils";
-import { uploadDataImage, ensureProductImagesRemote } from "@/lib/upload-data-images";
+import { uploadDataImage, uploadDataImageStrict, ensureProductImagesRemote } from "@/lib/upload-data-images";
 import { ProductReceiptContent } from "@/server/data/receipt-types";
 import { DEFAULT_RECEIPT_CONTENT } from "@/lib/receipts-engine";
 import { MOCK_PRODUCTS } from "@/mock-data/products";
@@ -846,11 +846,7 @@ export function ProductFormClient({
         // Envoi immédiat vers le stockage réel (adresse publique) ; à défaut, on garde l'image locale
         // Sans adresse publique, l'image ne peut pas être affichée ailleurs : on ne la garde pas en local
         // (elle serait vidée à la synchronisation et la fiche resterait sans photo).
-        const cleanDataUrl = await uploadDataImage(storeSlug, processedDataUrl, name.trim() || "Produit");
-        if (!cleanDataUrl) {
-          setMediaErrorMessage("L'envoi de la photo a échoué. Vérifiez votre connexion et réessayez.");
-          continue;
-        }
+        const cleanDataUrl = await uploadDataImageStrict(storeSlug, processedDataUrl, name.trim() || "Produit");
         setMediaItems((prev) => [
           ...prev,
           {

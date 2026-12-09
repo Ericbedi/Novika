@@ -82,6 +82,44 @@ export async function ensureProductImagesRemote(
   return { product: { ...product, images, ...(mediaItems ? { mediaItems } : {}) } as Product, changed: true, failed };
 }
 
+/**
+ * Comme uploadDataImage, mais lève une erreur lisible (raison renvoyée par le serveur) au lieu de renvoyer null.
+ * Utilisé à l'ajout d'une photo, pour que l'échec soit visible et qu'aucune image locale ne soit gardée.
+ */
+export async function uploadDataImageStrict(storeSlug: string, dataUrl: string, altText = ""): Promise<string> {
+  let file: File;
+  try {
+    file = await dataUrlToFile(dataUrl, "produit");
+  } catch {
+    throw new Error("Image illisible. Choisissez un autre fichier.");
+  }
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("storeSlug", storeSlug);
+  fd.append("altText", altText);
+  fd.append("contextType", "product");
+  let res: Response;
+  try {
+    res = await fetch("/api/media/upload", { method: "POST", body: fd });
+  } catch {
+    throw new Error("Connexion impossible pendant l'envoi de la photo. Vérifiez le réseau et réessayez.");
+  }
+  let data: any = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* réponse non JSON */
+  }
+  if (!res.ok) {
+    throw new Error(data?.error || `Envoi refusé par le serveur (code ${res.status}). Reconnectez-vous puis réessayez.`);
+  }
+  const url: string | undefined = data?.url || data?.media?.url || data?.file?.url;
+  if (typeof url !== "string" || !/^https?:\/\//.test(url)) {
+    throw new Error("Le serveur n'a pas renvoyé l'adresse de la photo. Réessayez.");
+  }
+  return url;
+}
+
 /** Envoie les images base64 d'une liste de produits (au plus `limit` produits par appel). */
 export async function ensureListImagesRemote(
   storeSlug: string,
