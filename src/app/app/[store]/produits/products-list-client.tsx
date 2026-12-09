@@ -121,6 +121,8 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   const [isClientPreviewOpen, setIsClientPreviewOpen] = useState(false);
 
   // État des produits & commandes
+  const [mirrorBusy, setMirrorBusy] = useState(false);
+  const [mirrorMsg, setMirrorMsg] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>(() => {
     if (typeof window !== "undefined") {
       purgeExpiredTrash(storeSlug, 30);
@@ -1143,6 +1145,41 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
                   </div>
                 )}
               </div>
+            )}
+
+            {/* Recopier les photos encore hébergées chez Shopify dans notre stockage (direction uniquement) */}
+            {activeRole && ["owner", "admin", "manager"].includes(String(activeRole)) && (
+              <button
+                type="button"
+                disabled={mirrorBusy}
+                onClick={async () => {
+                  setMirrorBusy(true);
+                  setMirrorMsg("Recopie des photos en cours…");
+                  try {
+                    const res = await fetch("/api/products/mirror-images", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ storeSlug }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data?.success) {
+                      setMirrorMsg(data?.error || "Recopie impossible.");
+                    } else {
+                      setMirrorMsg(`${data.photosCopied ?? 0} photo(s) recopiée(s). Restantes ailleurs : ${data.productsWithPhotosStillExternal ?? 0} produit(s).`);
+                    }
+                  } catch {
+                    setMirrorMsg("Recopie impossible : vérifiez votre connexion.");
+                  } finally {
+                    setMirrorBusy(false);
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D9D9D2] bg-white text-[#111111] text-xs font-bold hover:bg-[#F7F5F0] transition-colors disabled:opacity-60"
+              >
+                <span>{mirrorBusy ? "Recopie…" : "Recopier les photos"}</span>
+              </button>
+            )}
+            {mirrorMsg && (
+              <p className="w-full text-xs text-[#555550]" role="status">{mirrorMsg}</p>
             )}
 
             {/* Bouton : Ajouter un produit (bouton principal sombre) */}
