@@ -330,7 +330,7 @@ export function findProductInShopRaw(
   isDraft: boolean;
   isUnpublished: boolean;
   isDeleted: boolean;
-  matchedBy: "id" | "slug" | "short_code" | null;
+  matchedBy: "id" | "slug" | "short_code" | "legacy_id" | null;
 } {
   if (!shopSlug || !slugOrId) {
     return { product: null, isDraft: false, isUnpublished: false, isDeleted: false, matchedBy: null };
@@ -339,27 +339,27 @@ export function findProductInShopRaw(
   const products = getShopProductsRaw(shopSlug);
   const target = normalizeProductIdentifier(slugOrId);
 
+  // Priorité aux identifiants uniques (id, legacy_id, short_code) : un slug n'est pas
+  // unique (plusieurs produits peuvent avoir le même), il ne sert qu'en dernier recours.
+  const matchers: Array<[ "id" | "slug" | "short_code" | "legacy_id", (p: any) => string | undefined ]> = [
+    ["id", (p) => p.id],
+    ["legacy_id", (p) => p.legacy_id],
+    ["short_code", (p) => p.shortCode || p.short_code],
+    ["slug", (p) => p.slug],
+  ];
   let matchedBy: "id" | "slug" | "short_code" | "legacy_id" | null = null;
-  const found = products.find((p) => {
-    if (p.id && normalizeProductIdentifier(p.id) === target) {
-      matchedBy = "id";
-      return true;
+  let found: any = undefined;
+  for (const [kind, pick] of matchers) {
+    const hit = products.find((p: any) => {
+      const value = pick(p);
+      return Boolean(value) && normalizeProductIdentifier(String(value)) === target;
+    });
+    if (hit) {
+      found = hit;
+      matchedBy = kind;
+      break;
     }
-    if ((p as any).legacy_id && normalizeProductIdentifier((p as any).legacy_id) === target) {
-      matchedBy = "legacy_id";
-      return true;
-    }
-    if (p.slug && normalizeProductIdentifier(p.slug) === target) {
-      matchedBy = "slug";
-      return true;
-    }
-    const short = p.shortCode || p.short_code;
-    if (short && normalizeProductIdentifier(short) === target) {
-      matchedBy = "short_code";
-      return true;
-    }
-    return false;
-  });
+  }
 
   if (!found) {
     return { product: null, isDraft: false, isUnpublished: false, isDeleted: false, matchedBy: null };

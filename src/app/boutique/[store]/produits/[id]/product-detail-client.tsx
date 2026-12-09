@@ -127,15 +127,13 @@ export function ProductCanonicalDetailPageClient({
         .then((res) => res.json())
         .then((data) => {
           if (data?.products && data.products.length > 0) {
-            const found = data.products.find(
-              (p: Product) =>
-                p.id === productId ||
-                p.slug === productId ||
-                (p.slug && p.slug.startsWith(productId)) ||
-                p.shortCode === productId ||
-                p.short_code === productId ||
-                (p as any).legacy_id === productId
-            );
+            // Identifiants uniques d'abord ; le slug n'est pas unique (plusieurs produits peuvent le partager)
+            const list: Product[] = data.products;
+            const found =
+              list.find((p: Product) => p.id === productId) ||
+              list.find((p: Product) => (p as any).legacy_id === productId) ||
+              list.find((p: Product) => p.shortCode === productId || p.short_code === productId) ||
+              list.find((p: Product) => p.slug === productId);
             if (found) {
               setProductData({
                 product: found,
