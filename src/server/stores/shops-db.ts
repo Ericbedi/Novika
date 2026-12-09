@@ -48,7 +48,8 @@ export async function listSessionShops(supabase: Client, auth: { email: string; 
   if (!secret) return [];
   // Le compte propriétaire voit toujours ses boutiques, même si la session porte un autre rôle.
   if (auth.role === "owner" || isOwnerEmail(auth.email)) return overview(supabase, secret, auth.email, null);
-  if (auth.role === "admin" || auth.role === "manager") {
+  // Membres d'équipe (admin, manager, closeuse, livreur, agence) : seulement les boutiques auxquelles ils ont été invités
+  if (["admin", "manager", "closer", "rider", "courier", "agency"].includes(auth.role)) {
     const m = await teamRpc("team_login_get_server", { p_email: auth.email });
     const slugs: string[] = m?.success && m.active && Array.isArray(m.store_slugs) ? m.store_slugs : [];
     return slugs.length ? overview(supabase, secret, null, slugs) : [];
