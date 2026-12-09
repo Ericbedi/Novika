@@ -67,17 +67,18 @@ export async function sendTestAlert(store: string): Promise<{ ok: boolean; messa
 }
 
 /** Débloque le son, demande l'autorisation des notifications et abonne l'appareil. */
-async function enableAlerts(store: string): Promise<{ granted: boolean; blocked: boolean }> {
+/** Active les alertes : « subscribed » ne vaut vrai que si l'appareil est bien enregistré côté serveur. */
+async function enableAlerts(store: string): Promise<{ granted: boolean; blocked: boolean; subscribed: boolean }> {
   await notificationSound.unlockAudio();
   void notificationSound.testOrderSound();
-  if (typeof Notification === "undefined" || !VAPID) return { granted: true, blocked: false };
+  if (typeof Notification === "undefined" || !VAPID) return { granted: true, blocked: false, subscribed: false };
   let perm = Notification.permission;
   if (perm === "default") perm = await Notification.requestPermission();
   if (perm === "granted") {
-    await subscribePush(store);
-    return { granted: true, blocked: false };
+    const subscribed = await subscribePush(store);
+    return { granted: true, blocked: false, subscribed };
   }
-  return { granted: false, blocked: perm === "denied" };
+  return { granted: false, blocked: perm === "denied", subscribed: false };
 }
 
 /**
@@ -98,9 +99,15 @@ export function OrderAlertsBanner({ store }: { store: string }) {
     const flagged = read(FLAG) === "1";
 
     if (perm === "granted") {
-      void subscribePush(store);
-      write(FLAG, "1");
-      setOn(true);
+      // Ne marque l'appareil comme activé que si l'enregistrement a réussi ; sinon le bandeau reste visible pour réessayer
+      void subscribePush(store).then((ok) => {
+        if (ok) {
+          write(FLAG, "1");
+          setOn(true);
+        } else {
+          setOn(false);
+        }
+      });
     } else if (perm === "denied") {
       setBlocked(read(DISMISS) !== "1");
       setOn(true);
@@ -119,12 +126,14 @@ export function OrderAlertsBanner({ store }: { store: string }) {
     const auto = async () => {
       const r = await enableAlerts(store);
       if (r.blocked) setBlocked(read(DISMISS) !== "1");
-      if (r.granted) {
+      if (r.granted && r.subscribed) {
         write(FLAG, "1");
         setOn(true);
         const t = await sendTestAlert(store);
         setNotice(t);
         if (t.ok) window.setTimeout(() => setNotice(null), 8000);
+      } else if (r.granted) {
+        setNotice({ ok: false, message: "Les alertes n'ont pas pu être enregistrées sur cet appareil. Appuyez sur « Activer » pour réessayer." });
       }
     };
     const needsAuto = perm === "default" || (perm === "unsupported" && !flagged);
@@ -152,12 +161,14 @@ export function OrderAlertsBanner({ store }: { store: string }) {
     const r = await enableAlerts(store);
     setBusy(false);
     if (r.blocked) setBlocked(true);
-    if (r.granted) {
+    if (r.granted && r.subscribed) {
       write(FLAG, "1");
       setOn(true);
       const t = await sendTestAlert(store);
       setNotice(t);
       if (t.ok) window.setTimeout(() => setNotice(null), 8000);
+    } else if (r.granted) {
+      setNotice({ ok: false, message: "Les alertes n'ont pas pu être enregistrées sur cet appareil. Vérifiez votre connexion puis réessayez." });
     }
   };
 
