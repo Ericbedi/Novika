@@ -1,4 +1,15 @@
 {
-  "regions": ["cdg1"],
-  "crons": [{ "path": "/api/cron/daily-report", "schedule": "0 20 * * *" }]
+  "regions": [
+    "cdg1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/daily-report",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/rider-followups",
+      "schedule": "0 12 * * *"
+    }
+  ]
 }
