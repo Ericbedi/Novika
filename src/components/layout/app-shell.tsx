@@ -458,6 +458,18 @@ function AppShellInner({
     await performLogout({ allDevices, reason: "voluntary" });
   };
 
+  // Stockage persistant : le navigateur ne vide plus les données de l'app (session, réglages) quand le téléphone manque de place.
+  // Demandé une fois par appareil ; sans effet si le navigateur refuse.
+  useEffect(() => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.storage?.persist) {
+        navigator.storage.persisted?.().then((already) => {
+          if (!already) navigator.storage.persist().catch(() => {});
+        }).catch(() => {});
+      }
+    } catch {}
+  }, []);
+
   // Écouteurs de synchronisation multi-onglets et cycle de vie PWA (Prompt 06-L)
   useEffect(() => {
     if (typeof window === "undefined") return;
