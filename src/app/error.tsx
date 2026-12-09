@@ -47,11 +47,12 @@ export default function GlobalError({
         localStorage.getItem("novika_user_verified") ||
         localStorage.getItem("afribuilder_user_verified") ||
         "";
-      activeStore = localStorage.getItem("novika_active_store") || "kelio";
+      // Pas de boutique par défaut : un livreur ou closer serait renvoyé vers une boutique qui ne lui appartient pas
+      activeStore = localStorage.getItem("novika_active_store") || "";
 
       if (email || verified === "true") {
         setHasSession(true);
-        setUserSpace(`/app/${activeStore}`);
+        setUserSpace(activeStore ? `/app/${activeStore}` : "/app");
       } else {
         setHasSession(false);
         setUserSpace(ROUTES.login);
