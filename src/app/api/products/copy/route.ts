@@ -1,4 +1,5 @@
 import { mirrorImageList } from "@/lib/mirror-external-image";
+import { shortSlug } from "@/lib/slug";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 
@@ -107,6 +108,15 @@ export async function POST(req: NextRequest) {
     }
     c.trackQuantity = false;
     c.trackStock = false;
+    // Un slug provisoire (« nouveau-produit… ») est remplacé par un slug tiré du titre
+    const currentSlug = String(c.slug || "");
+    if (!currentSlug || /^nouveau-produit/.test(currentSlug)) {
+      const fromTitle = shortSlug(String(c.title || c.name || ""), "");
+      if (fromTitle) {
+        c.slug = fromTitle;
+        c.seo = { ...(c.seo && typeof c.seo === "object" ? c.seo : {}), slug: fromTitle };
+      }
+    }
     c.id = id;
     c.legacy_id = id;
     c.storeId = toStore;

@@ -844,8 +844,13 @@ export function ProductFormClient({
             })
           : await stripExifAndProcessImage(file);
         // Envoi immédiat vers le stockage réel (adresse publique) ; à défaut, on garde l'image locale
-        const cleanDataUrl =
-          (await uploadDataImage(storeSlug, processedDataUrl, name.trim() || "Produit")) || processedDataUrl;
+        // Sans adresse publique, l'image ne peut pas être affichée ailleurs : on ne la garde pas en local
+        // (elle serait vidée à la synchronisation et la fiche resterait sans photo).
+        const cleanDataUrl = await uploadDataImage(storeSlug, processedDataUrl, name.trim() || "Produit");
+        if (!cleanDataUrl) {
+          setMediaErrorMessage("L'envoi de la photo a échoué. Vérifiez votre connexion et réessayez.");
+          continue;
+        }
         setMediaItems((prev) => [
           ...prev,
           {
@@ -1010,7 +1015,10 @@ export function ProductFormClient({
     }
 
     const newId = initialProduct?.id || `prod_${Date.now()}`;
-    const productSlug = seoSlug.trim() ? cleanSlug(seoSlug.trim()) : shortSlug(cleanName);
+    // Un slug provisoire (« nouveau-produit… ») est remplacé par un slug tiré du nom du produit
+    const typedSlug = seoSlug.trim();
+    const productSlug =
+      typedSlug && !/^nouveau-produit/.test(typedSlug) ? cleanSlug(typedSlug) : shortSlug(cleanName);
 
     const sanitizeReport = sanitizeProductDescription(description, { productTitle: cleanName });
     const sanitizedDesc = sanitizeReport.cleanedHtml;
