@@ -36,16 +36,23 @@ export async function POST(req: NextRequest) {
       slugs = Array.from(new Set([store, ...owned.map((s) => s.slug)]));
     }
     let saved = 0;
+    const problems: string[] = [];
     for (const slug of slugs) {
       const { data, error } = await (supabase as any).rpc("push_subscribe_server", {
         p_secret: secret, p_slug: slug, p_email: auth.email, p_role: auth.role,
         p_endpoint: endpoint, p_p256dh: p256dh, p_auth: authKey,
       });
       if (!error && data?.success) saved++;
+      else problems.push(`${slug}: ${String(error?.message || data?.error || "refus").slice(0, 120)}`);
     }
-    if (saved === 0) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
+    if (saved === 0) {
+      return NextResponse.json(
+        { success: false, error: "Enregistrement impossible.", detail: problems.join(" | ") || "aucune boutique" },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ success: true, stores: saved });
-  } catch {
-    return NextResponse.json({ success: false, error: "Erreur interne" }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ success: false, error: "Erreur interne", detail: String((e as Error)?.message || e).slice(0, 120) }, { status: 500 });
   }
 }

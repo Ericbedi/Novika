@@ -14,6 +14,8 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+let lastSubscribeError = "";
+
 async function subscribePush(store: string): Promise<boolean> {
   try {
     if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
@@ -27,8 +29,14 @@ async function subscribePush(store: string): Promise<boolean> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ store, subscription: sub.toJSON() }),
     });
-    return res.ok;
-  } catch {
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      lastSubscribeError = `${data?.error || "Erreur serveur"}${data?.detail ? " (" + data.detail + ")" : ""}`;
+      return false;
+    }
+    return true;
+  } catch (e: unknown) {
+    lastSubscribeError = String((e as Error)?.message || e).slice(0, 120);
     return false;
   }
 }
@@ -133,7 +141,7 @@ export function OrderAlertsBanner({ store }: { store: string }) {
         setNotice(t);
         if (t.ok) window.setTimeout(() => setNotice(null), 8000);
       } else if (r.granted) {
-        setNotice({ ok: false, message: "Les alertes n'ont pas pu être enregistrées sur cet appareil. Appuyez sur « Activer » pour réessayer." });
+        setNotice({ ok: false, message: `Les alertes n'ont pas pu être enregistrées sur cet appareil. ${lastSubscribeError ? "Détail : " + lastSubscribeError : "Appuyez sur « Activer » pour réessayer."}` });
       }
     };
     const needsAuto = perm === "default" || (perm === "unsupported" && !flagged);
@@ -168,7 +176,7 @@ export function OrderAlertsBanner({ store }: { store: string }) {
       setNotice(t);
       if (t.ok) window.setTimeout(() => setNotice(null), 8000);
     } else if (r.granted) {
-      setNotice({ ok: false, message: "Les alertes n'ont pas pu être enregistrées sur cet appareil. Vérifiez votre connexion puis réessayez." });
+      setNotice({ ok: false, message: `Les alertes n'ont pas pu être enregistrées sur cet appareil. ${lastSubscribeError ? "Détail : " + lastSubscribeError : "Vérifiez votre connexion puis réessayez."}` });
     }
   };
 
