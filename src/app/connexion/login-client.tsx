@@ -70,7 +70,28 @@ export function LoginClient() {
         const savedStore = localStorage.getItem("novika_login_store") || undefined;
         const target = sanitizeInternalRedirect(rawRedirect, userRole, savedStore);
         router.replace(target);
+        return;
       }
+      // Pas d'infos locales (app installée réouverte, stockage vidé) mais cookie de session encore valide :
+      // on retrouve la session côté serveur au lieu de redemander e-mail et mot de passe.
+      let cancelled = false;
+      fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data?.success || !data.email) return;
+          try {
+            localStorage.setItem("novika_user_email", String(data.email));
+            localStorage.setItem("novika_user_verified", "true");
+            if (data.role) localStorage.setItem("novika_active_role", String(data.role));
+          } catch {}
+          const rawRedirect = searchParams.get("redirect");
+          const target = sanitizeInternalRedirect(rawRedirect, String(data.role || "owner"), undefined);
+          router.replace(target);
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
     }
   }, [messageKey, router, searchParams]);
 
