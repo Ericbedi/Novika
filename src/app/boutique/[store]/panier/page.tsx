@@ -251,27 +251,6 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
 
           {/* Boutons d'action */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            {rawWaNumber && !waDismissed && (
-            <div className="w-full sm:w-auto flex items-stretch gap-2">
-            <a
-              href={`https://wa.me/${rawWaNumber}?text=${waText}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#25D366] text-white text-xs font-semibold hover:bg-[#20bd5a] transition-all flex items-center justify-center gap-2"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Confirmer sur WhatsApp</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setWaDismissed(true)}
-              aria-label="Fermer"
-              className="px-3 rounded-md border border-black/[0.1] text-[#666660] text-xs font-semibold hover:bg-black/[0.04] transition-colors"
-            >
-              Fermer
-            </button>
-            </div>
-            )}
           </div>
 
           <div className="pt-4">

@@ -711,29 +711,6 @@ export function StandardOrderForm({
           </div>
         </div>
 
-        {/* Confirmation WhatsApp avec la closeuse du pays : fermable si le client préfère attendre l'appel */}
-        {successOrder.whatsAppUrl && !whatsAppDismissed && (
-          <div className="relative">
-            <a
-              href={successOrder.whatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 pl-4 pr-14 text-base font-bold text-[var(--sf-on-primary,#fff)] transition-opacity hover:opacity-90"
-              style={{ backgroundColor: "var(--sf-primary, #0B4A14)" }}
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              <span>{tr("Confirmer sur WhatsApp")}</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setWhatsAppDismissed(true)}
-              aria-label={tr("Fermer, j'attends l'appel")}
-              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--sf-on-primary,#fff)]/90 transition-colors hover:bg-black/10"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
     );
     // Après la commande, le client ne voit QUE la page de remerciement (plein écran, au-dessus de la fiche produit)
