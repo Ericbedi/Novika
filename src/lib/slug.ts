@@ -34,3 +34,15 @@ export function shortSlug(input: string, fallback = "produit"): string {
   const i = cut.lastIndexOf("-");
   return (i > 8 ? cut.slice(0, i) : cut).replace(/-+$/g, "");
 }
+
+/**
+ * Slug d'un produit au format « titre-boutique » (ex. detecteur-de-cameras-mbote-store).
+ * Un slug provisoire (« nouveau-produit… ») ou absent est remplacé ; un slug déjà choisi est gardé.
+ */
+export function productSlugWithShop(slug: string | undefined | null, title: string, shopSlug: string): string {
+  const current = String(slug || "").trim();
+  if (current && !/^nouveau-produit/.test(current)) return current;
+  const base = shortSlug(String(title || ""), "");
+  if (!base || !shopSlug) return current;
+  return `${base}-${shopSlug}`;
+}

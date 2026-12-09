@@ -9,6 +9,8 @@ import { ensureListImagesRemote } from "@/lib/upload-data-images";
 
 type RemoteItem = (Product & { __deleted?: boolean }) | { id: string; __deleted: true; updatedAt?: string };
 
+import { productSlugWithShop } from "@/lib/slug";
+
 const pending = new Map<string, Map<string, unknown>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -37,7 +39,13 @@ export function queueRemoteProducts(shopSlug: string, items: unknown[]): void {
   }
   for (const it of items) {
     const id = (it as { id?: string }).id;
-    if (id) map.set(id, stripHeavy(it));
+    if (id) {
+      // Slug « titre-boutique » avant envoi : une copie locale ancienne ne doit pas réécrire un ancien slug
+      const p = it as Product & { seo?: { slug?: string } };
+      const slug = productSlugWithShop(p.slug, String(p.title || p.name || ""), shopSlug);
+      const fixed = slug !== p.slug ? { ...p, slug, seo: { ...(p.seo || {}), slug } } : it;
+      map.set(id, stripHeavy(fixed));
+    }
   }
   const prev = timers.get(shopSlug);
   if (prev) clearTimeout(prev);

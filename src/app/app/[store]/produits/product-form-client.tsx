@@ -1018,7 +1018,9 @@ export function ProductFormClient({
     // Un slug provisoire (« nouveau-produit… ») est remplacé par un slug tiré du nom du produit
     const typedSlug = seoSlug.trim();
     const productSlug =
-      typedSlug && !/^nouveau-produit/.test(typedSlug) ? cleanSlug(typedSlug) : shortSlug(cleanName);
+      typedSlug && !/^nouveau-produit/.test(typedSlug)
+        ? cleanSlug(typedSlug)
+        : `${shortSlug(cleanName)}-${storeSlug}`;
 
     const sanitizeReport = sanitizeProductDescription(description, { productTitle: cleanName });
     const sanitizedDesc = sanitizeReport.cleanedHtml;
