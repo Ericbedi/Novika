@@ -1,3 +1,5 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+
 /** Montant lisible : « 19 800 FCFA » (XOF et XAF s'écrivent FCFA). */
 export function formatPushAmount(amount: number, currency?: string): string {
   const unit = !currency || currency === "XOF" || currency === "XAF" ? "FCFA" : currency;
@@ -31,8 +33,11 @@ export async function sendPushDetailed(
 ): Promise<PushResult> {
   const out: PushResult = { configured: isPushConfigured(), targets: 0, sent: 0, failed: [] };
   if (!out.configured) return out;
+  // Les fonctions push_* ne sont exécutables que par service_role : on passe toujours par le client admin,
+  // quel que soit le client reçu (anon ou cookie), sinon Postgres refuse avec « permission denied ».
+  const admin: any = await createAdminClient();
   try {
-    const { data, error } = await supabase.rpc("push_targets_server", {
+    const { data, error } = await admin.rpc("push_targets_server", {
       p_secret: secret,
       p_slug: slug,
       p_emails: emails.map((e) => e.toLowerCase()),
@@ -66,7 +71,7 @@ export async function sendPushDetailed(
           const status = typeof e?.statusCode === "number" ? e.statusCode : null;
           if (status === 404 || status === 410) {
             // Abonnement expiré ou désinstallé : on le retire, la personne devra réactiver les alertes
-            await supabase.rpc("push_delete_server", { p_secret: secret, p_endpoint: s.endpoint });
+            await admin.rpc("push_delete_server", { p_secret: secret, p_endpoint: s.endpoint });
           }
           out.failed.push({ status, reason: String(e?.body || e?.message || "").slice(0, 160) });
         }
