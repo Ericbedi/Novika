@@ -63,13 +63,11 @@ export async function POST(req: NextRequest) {
       const { data: rl } = await (a.supabase as any).rpc("riders_list_server", { p_secret: a.secret, p_slug: body.store });
       const rider = ((rl?.riders as any[]) || []).find((r) => String(r.id) === riderId);
       if (rider?.member_email) {
-        // Montant et boutique seulement : pas de nom ni de téléphone du client sur l'écran verrouillé
-        const { data: sh } = await (a.supabase as any).from("shops").select("name").eq("slug", body.store).maybeSingle();
-        const shopName = sh?.name || body.store;
+        // Montant seulement (sans nom de boutique) : pas de nom ni de téléphone du client sur l'écran verrouillé
         const total = Number(cur?.total_amount) || 0;
         await sendOrderPush(a.supabase, a.secret, body.store, rider.member_email, {
           title: `Commande #${String(body.orderNumber)}`,
-          body: `${total > 0 ? formatPushAmount(total, cur?.currency) : "À livrer"} · ${String(shopName).slice(0, 60)}`,
+          body: total > 0 ? formatPushAmount(total, cur?.currency) : "À livrer",
           icon: "/icons/icon-192.png",
           url: `/app/${body.store}/livraisons`,
           tag: `delivery-${String(body.orderNumber)}`,
