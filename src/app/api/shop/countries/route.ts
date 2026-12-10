@@ -40,5 +40,16 @@ export async function POST(req: NextRequest) {
     p_brand: { shippingCountries: Array.from(new Set(list)) },
   });
   if (!data?.success) return NextResponse.json({ success: false, error: "Enregistrement impossible." }, { status: 500 });
+  // La vitrine affiche la liste du formulaire de commande en priorité : on la met à jour avec les mêmes pays
+  const { data: current } = await (a.supabase as any).rpc("shop_brand_public", { p_slug: store });
+  const formConfig = current?.brand?.formConfig;
+  if (formConfig && typeof formConfig === "object") {
+    const { data: synced } = await (a.supabase as any).rpc("shop_set_brand_server", {
+      p_secret: a.secret,
+      p_slug: store,
+      p_brand: { formConfig: { ...formConfig, countries: Array.from(new Set(list)) } },
+    });
+    if (!synced?.success) return NextResponse.json({ success: false, error: "Pays enregistrés, mais le formulaire de commande n'a pas pu être mis à jour." }, { status: 500 });
+  }
   return NextResponse.json({ success: true, enabled: list });
 }

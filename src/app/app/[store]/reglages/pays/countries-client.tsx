@@ -145,6 +145,40 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
     });
   };
 
+  // Ajoute en une fois tous les pays éligibles qui partagent la devise de la boutique (ex. tous les pays XOF)
+  const zoneCodes = useMemo(
+    () => ALL_54_AFRICAN_COUNTRIES.filter((c) => c.currency === storeCurrency && c.platformEligible).map((c) => c.code),
+    [storeCurrency]
+  );
+  const zoneMissing = zoneCodes.filter((code) => !enabledCountryCodes.has(code));
+
+  const handleEnableZone = () => {
+    if (!isOwner) {
+      setFeedbackMessage({ type: "error", text: "Accès refusé : seul l'administrateur propriétaire peut modifier les pays." });
+      return;
+    }
+    if (zoneMissing.length === 0) {
+      setFeedbackMessage({ type: "info", text: `Tous les pays ${storeCurrency} sont déjà activés.` });
+      return;
+    }
+    startTransition(async () => {
+      const nextSet = new Set([...Array.from(enabledCountryCodes), ...zoneCodes]);
+      setEnabledCountryCodes(nextSet);
+      try {
+        const r = await fetch("/api/shop/countries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ store: storeSlug, enabled: Array.from(nextSet) }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d?.success) throw new Error(d?.error || "Enregistrement impossible.");
+        setFeedbackMessage({ type: "success", text: `${zoneMissing.length} pays ${storeCurrency} ajouté${zoneMissing.length > 1 ? "s" : ""} : vous pouvez maintenant vendre dans ces pays.` });
+      } catch (e) {
+        setFeedbackMessage({ type: "error", text: e instanceof Error ? e.message : "Enregistrement impossible." });
+      }
+    });
+  };
+
   return (
     <div className="space-y-6 max-w-[1200px] mx-auto pb-12">
       {/* En-tête avec fil d'Ariane */}
@@ -292,6 +326,19 @@ export function CountriesClient({ storeSlug }: CountriesClientProps) {
             </button>
           )}
         </div>
+
+        {isOwner && (
+          <button
+            type="button"
+            onClick={handleEnableZone}
+            disabled={isPending || zoneMissing.length === 0}
+            className="px-3 py-2 rounded-lg border border-border text-xs font-semibold hover:bg-muted/50 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+          >
+            {zoneMissing.length === 0
+              ? `Pays ${storeCurrency} tous activés`
+              : `Ajouter les ${zoneMissing.length} autres pays ${storeCurrency}`}
+          </button>
+        )}
 
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/40 text-xs font-medium text-muted-foreground shrink-0 self-end sm:self-auto">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
