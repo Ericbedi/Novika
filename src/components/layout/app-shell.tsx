@@ -234,9 +234,8 @@ function AppShellInner({
       }
 
       setStoresList(userStores);
-      if (userStores.length === 0) {
-        router.push("/nouvelle-boutique");
-      }
+      // Aucune boutique : on reste sur l'espace avec l'état zéro (bouton « Créer ma première boutique »),
+      // sans renvoyer automatiquement vers l'assistant de création.
 
       // Source de vérité : la liste des boutiques du compte vient du serveur (toutes les boutiques du propriétaire ou de l'équipe).
       fetch("/api/stores", { credentials: "same-origin" })

@@ -55,8 +55,8 @@ export default function DemarrerAssistantPage() {
         } catch {}
       }
 
-      // Si aucune boutique créée, ouvrir l'assistant de création en 3 étapes
-      router.push("/nouvelle-boutique");
+      // Si aucune boutique créée : espace avec l'état zéro, sans forcer l'assistant de création
+      router.push("/app");
     }
   }, []);
 
