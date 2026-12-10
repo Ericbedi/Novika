@@ -1,5 +1,5 @@
 import { mirrorImageList } from "@/lib/mirror-external-image";
-import { productSlugWithShop } from "@/lib/slug";
+import { copySlugForShop } from "@/lib/slug";
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeShop } from "@/server/auth/shop-access";
 
@@ -108,8 +108,8 @@ export async function POST(req: NextRequest) {
     }
     c.trackQuantity = false;
     c.trackStock = false;
-    // Slug « titre-boutique » : le nom de la boutique d'arrivée, jamais celui de la boutique d'origine
-    const copySlug = productSlugWithShop(c.slug, String(c.title || c.name || ""), toStore);
+    // Slug « titre-boutique » : toujours recalculé avec la boutique d'arrivée, jamais repris de la boutique d'origine
+    const copySlug = copySlugForShop(String(c.title || c.name || ""), toStore) || c.slug;
     if (copySlug) {
       c.slug = copySlug;
       c.seo = { ...(c.seo && typeof c.seo === "object" ? c.seo : {}), slug: copySlug };

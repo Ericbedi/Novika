@@ -46,3 +46,13 @@ export function productSlugWithShop(slug: string | undefined | null, title: stri
   if (!base || !shopSlug) return current;
   return `${base}-${shopSlug}`;
 }
+
+/**
+ * Slug d'une copie : toujours « titre-boutique d'arrivée ».
+ * Le slug de la boutique d'origine n'est jamais repris, car il peut porter le nom d'autres boutiques.
+ */
+export function copySlugForShop(title: string, shopSlug: string): string {
+  const base = shortSlug(String(title || ""), "");
+  if (!base || !shopSlug) return "";
+  return `${base}-${shopSlug}`;
+}
