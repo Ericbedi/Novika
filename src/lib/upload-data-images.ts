@@ -8,10 +8,16 @@ import type { Product } from "@/server/data/types";
 
 export const isDataImage = (u: unknown): u is string => typeof u === "string" && u.startsWith("data:image/");
 
+/** Convertit une image data: (base64) en fichier, sans passer par fetch (qui peut être bloqué). */
 async function dataUrlToFile(dataUrl: string, name: string): Promise<File> {
-  const blob = await (await fetch(dataUrl)).blob();
-  const ext = blob.type === "image/png" ? "png" : blob.type === "image/gif" ? "gif" : blob.type === "image/jpeg" ? "jpg" : "webp";
-  return new File([blob], `${name}.${ext}`, { type: blob.type });
+  const match = /^data:([^;,]+);base64,([\s\S]*)$/.exec(dataUrl);
+  if (!match) throw new Error("Format d'image non reconnu.");
+  const mime = match[1];
+  const binary = atob(match[2].replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const ext = mime === "image/png" ? "png" : mime === "image/gif" ? "gif" : mime === "image/jpeg" ? "jpg" : "webp";
+  return new File([bytes], `${name}.${ext}`, { type: mime });
 }
 
 /** Envoie une image base64 vers le stockage ; renvoie l'adresse publique, ou null en cas d'échec. */
