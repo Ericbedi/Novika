@@ -20,7 +20,7 @@ export const DESCRIPTION_TYPOGRAPHY = [
   "text-[17px] sm:text-[19px] leading-[1.8] text-[#111111] break-words",
   "[&_p]:mb-5 [&_p:last-child]:mb-0",
   // Texte courant aligné à gauche, comme Shopify : pas de justification (mots étirés) ni de centrage forcé par un ancien réglage
-  "[&_p]:!text-left [&_li]:!text-left [&_blockquote]:!text-left",
+  "[&_*]:!text-left",
   // Titre 1 à Titre 6 (le niveau 1 est rendu en <h2 data-title-level='1'> sur la vitrine : un seul <h1> par page pour le référencement)
   "[&_h1]:text-[2rem] sm:[&_h1]:text-[2.6rem] [&_h1]:leading-[1.15] [&_h1]:font-black [&_h1]:tracking-tight [&_h1]:mt-8 [&_h1]:mb-4",
   "[&_h2[data-title-level='1']]:text-[2rem] sm:[&_h2[data-title-level='1']]:text-[2.6rem] [&_h2[data-title-level='1']]:leading-[1.15] [&_h2[data-title-level='1']]:font-black",
@@ -76,8 +76,8 @@ export function ProductDescription({
         "[&_strong]:font-bold [&_strong]:text-[#111111]",
         "[&_em]:italic",
         "[&_u]:underline [&_u]:decoration-1 [&_u]:underline-offset-2",
-        // Centrage de blocs sûrs
-        "[&_[data-align=center]]:text-center [&_[data-align=center]]:mx-auto",
+        // Centrage des blocs : seulement les images (le texte reste aligné à gauche, comme Shopify)
+        "[&_[data-align=center]]:mx-auto",
         // Images centrées, largeur max 100 %, coins arrondis
         "[&_img]:max-w-full [&_img]:h-auto [&_img]:mx-auto [&_img]:block [&_img]:rounded-2xl [&_img]:my-5 [&_img]:shadow-xs",
         // Images de la description affichées entières : pas de recadrage, pas d'arrondi qui masque les bords
