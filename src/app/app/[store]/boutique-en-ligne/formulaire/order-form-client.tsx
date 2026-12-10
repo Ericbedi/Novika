@@ -14,6 +14,9 @@ import {
 } from "@/lib/order-form-config";
 
 const COUNTRIES = getSortedAfricanCountries();
+// Pays éligibles qui partagent la devise de la boutique (ex. tous les pays XOF)
+const zoneCodes = (currency: string) =>
+  COUNTRIES.filter((c) => c.currency === currency && c.platformEligible).map((c) => c.code);
 const ICONS: Record<FormFieldKind, React.ComponentType<{ className?: string }>> = {
   name: Type, phone: Phone, city: MapPin, address: MapPin, text: Type, textarea: AlignLeft, email: Mail, select: List, country: Globe, region: MapIcon,
 };
@@ -116,6 +119,9 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
     }
   }
 
+  const storeCurrency = activeStore?.currency || "XOF";
+  const zoneCodesList = zoneCodes(storeCurrency);
+  const zoneMissing = zoneCodesList.filter((code) => !cfg.countries.includes(code));
   const filtered = useMemo(() => COUNTRIES.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())), [q]);
   const toggleCountry = (code: string) => upd({ countries: cfg.countries.includes(code) ? cfg.countries.filter((x) => x !== code) : [...cfg.countries, code] });
 
@@ -170,6 +176,9 @@ export function OrderFormClient({ storeSlug }: { storeSlug: string }) {
                   </div>
                   <div className="flex gap-2 px-2 pb-2">
                     <button type="button" onClick={() => upd({ countries: COUNTRIES.map((c) => c.code) })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-xs font-black cursor-pointer">+ Tous les pays</button>
+                    {zoneMissing.length > 0 && (
+                      <button type="button" onClick={() => upd({ countries: Array.from(new Set([...cfg.countries, ...zoneCodesList])) })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-xs font-black cursor-pointer">+ Pays {storeCurrency} ({zoneMissing.length})</button>
+                    )}
                     <button type="button" onClick={() => upd({ countries: [] })} className="px-3 py-1.5 rounded-lg border border-black/[0.1] text-xs font-black cursor-pointer">Tout effacer</button>
                   </div>
                   <ul className="max-h-64 overflow-y-auto border-t border-black/[0.06]">
