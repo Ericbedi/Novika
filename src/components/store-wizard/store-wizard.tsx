@@ -371,7 +371,7 @@ export function StoreWizard() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Une erreur est survenue.");
       setPhase("form");
-      if (slug) setStep(3);
+      if (slug) setStep(2);
     }
   };
 
@@ -485,7 +485,7 @@ export function StoreWizard() {
             <>
               <div className="flex items-center justify-between mb-7">
                 <div className="flex items-center gap-1.5" aria-hidden>
-                  {[1, 2, 3].map((n) => (
+                  {[1, 2].map((n) => (
                     <span
                       key={n}
                       className={cn("h-1.5 rounded-full transition-all duration-300", n === step ? "w-6" : "w-1.5")}
@@ -493,7 +493,7 @@ export function StoreWizard() {
                     />
                   ))}
                 </div>
-                <span className="text-xs font-medium text-[#6B6B75]">Étape {step} sur 3</span>
+                <span className="text-xs font-medium text-[#6B6B75]">Étape {step} sur 2</span>
               </div>
 
               {error && (
@@ -606,100 +606,6 @@ export function StoreWizard() {
               {step === 2 && (
                 <div className="space-y-5">
                   <div>
-                    <h1 className="text-[28px] font-bold tracking-tight text-[#0B0B0F]">Votre style</h1>
-                    <p className="text-[15px] text-[#6B6B75] mt-2">Choisissez la couleur de votre boutique et un style de design.</p>
-                  </div>
-
-                  <div>
-                    <span className="block text-sm font-bold text-[#0B0B0F] mb-2">Couleur principale de la boutique</span>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      {WIZARD_COLORS.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          aria-label={`Couleur ${c}`}
-                          onClick={() => setColor(c)}
-                          className="w-9 h-9 rounded-full cursor-pointer transition-transform hover:scale-105"
-                          style={{
-                            background: c,
-                            boxShadow: color.toLowerCase() === c.toLowerCase() ? `0 0 0 3px #fff, 0 0 0 5px ${c}` : undefined,
-                          }}
-                        />
-                      ))}
-                      <label className="w-9 h-9 rounded-full border-2 border-dashed border-[rgba(11,11,15,0.25)] flex items-center justify-center cursor-pointer overflow-hidden relative" title="Couleur personnalisée">
-                        <span className="text-[10px] font-bold text-[#6B6B75]">+</span>
-                        <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="absolute inset-0 opacity-0 cursor-pointer" />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-sm font-bold text-[#0B0B0F] mb-2">Style prédéfini</span>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {WIZARD_STYLES.map((s) => {
-                        const on = s.key === style;
-                        return (
-                          <button
-                            key={s.key}
-                            type="button"
-                            onClick={() => setStyle(s.key)}
-                            className={cn("p-3 rounded-2xl border-2 text-left cursor-pointer transition-colors bg-white hover:bg-[#FAFAFB]", on ? "" : "border-[rgba(11,11,15,0.12)]")}
-                            style={on ? { borderColor: INK, background: "#F4F4F6" } : undefined}
-                          >
-                            <div className={cn("text-sm text-[#0B0B0F]", s.titleClass)}>Titre</div>
-                            <div className="my-1.5 inline-block px-2.5 py-1 text-[10px] font-bold" style={{ background: color, color: brandText, borderRadius: s.radius }}>
-                              Bouton
-                            </div>
-                            <div className="text-xs font-bold text-[#0B0B0F]">{s.label}</div>
-                            <div className="text-[10px] text-[#6B6B75]">{s.hint}</div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-sm font-bold text-[#0B0B0F] mb-1.5">Bannière de la page d'accueil <span className="font-normal text-[#6B6B75]">(facultatif)</span></span>
-                    <input ref={bannerInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { if (e.target.files) pickBanner(e.target.files); e.target.value = ""; }} />
-                    {banner ? (
-                      <div className="relative rounded-2xl overflow-hidden border border-[rgba(11,11,15,0.12)]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={banner.preview} alt="Bannière choisie" className="w-full h-32 object-cover" />
-                        <button type="button" aria-label="Retirer la bannière" onClick={clearBanner} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#0B0B0F]/80 text-white flex items-center justify-center cursor-pointer">
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button type="button" onClick={() => bannerInput.current?.click()} className={cn("w-full h-14 rounded-2xl flex items-center justify-center gap-2 text-sm font-bold text-[#0B0B0F]", dashed)}>
-                        <ImagePlus className="w-5 h-5" /> Importer une bannière
-                      </button>
-                    )}
-                    <p className="text-xs mt-1.5 text-[#6B6B75]">Sans bannière, nous utilisons la photo principale de votre produit. Image large conseillée (JPG, PNG ou WebP).</p>
-                  </div>
-
-                  <div className="rounded-2xl border border-[rgba(11,11,15,0.1)] p-4 bg-[#FAFAFB]">
-                    <div className="text-xs text-[#6B6B75] mb-1.5">Aperçu</div>
-                    <div className={cn("text-lg text-[#0B0B0F]", styleDef.titleClass)}>{name.trim() || "Ma boutique"}</div>
-                    <div className="text-xs text-[#55555F] mb-3">{what.trim() || "Mes produits"}</div>
-                    <span className="inline-block px-4 py-2 text-xs font-bold" style={{ background: color, color: brandText, borderRadius: styleDef.radius }}>
-                      Commander maintenant
-                    </span>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <button type="button" onClick={() => setStep(1)} className={cn("flex-1", ghostBtn)}>
-                      ← Retour
-                    </button>
-                    <button type="button" onClick={() => setStep(3)} className={cn("flex-1 h-12 rounded-xl", primaryDisabled)} style={primaryStyle}>
-                      Continuer →
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div className="space-y-5">
-                  <div>
                     <h1 className="text-[28px] font-bold tracking-tight text-[#0B0B0F]">Votre produit</h1>
                     <p className="text-[15px] text-[#6B6B75] mt-2">Ajoutez des photos et le prix : l'IA rédige le titre et la description.</p>
                   </div>
@@ -778,7 +684,7 @@ export function StoreWizard() {
                   </div>
 
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => setStep(2)} className={cn("flex-1", ghostBtn)}>
+                    <button type="button" onClick={() => setStep(1)} className={cn("flex-1", ghostBtn)}>
                       ← Retour
                     </button>
                     <button
