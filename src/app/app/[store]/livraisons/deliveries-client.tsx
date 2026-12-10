@@ -261,6 +261,11 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                       </button>
                     </>
                   )}
+                  {tab === "reminders" && (
+                    <button type="button" disabled={busy} onClick={() => setStatus(o, "delivered")} className="h-10 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 disabled:opacity-50">
+                      <CheckCircle2 className="w-4 h-4" /> Livrée, argent encaissé
+                    </button>
+                  )}
                   {tab === "failed" && !isRider && (
                     <button type="button" disabled={busy} onClick={() => setStatus(o, "confirmed", "Relancée après échec")} className="h-10 px-4 rounded-xl border border-black/10 text-xs font-bold cursor-pointer disabled:opacity-50">
                       Relancer la livraison
