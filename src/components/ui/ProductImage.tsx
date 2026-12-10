@@ -14,6 +14,7 @@ export interface ProductImageProps {
   priority?: boolean;
   aspectRatio?: "square" | "portrait" | "video" | "auto";
   fallbackLabel?: string;
+  objectFit?: "cover" | "contain";
 }
 
 /**
@@ -69,6 +70,7 @@ export function ProductImage({
   priority = false,
   aspectRatio = "auto",
   fallbackLabel,
+  objectFit = "cover",
 }: ProductImageProps) {
   const [hasError, setHasError] = useState(false);
   // Une seconde tentative (avec un paramètre de cache) avant d'afficher le remplaçant :
@@ -121,7 +123,7 @@ export function ProductImage({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover object-center"
+          className={`${objectFit === "contain" ? "object-contain" : "object-cover"} object-center`}
           onError={handleError}
           unoptimized={src.startsWith("http") || src.startsWith("data:")}
         />

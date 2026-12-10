@@ -349,13 +349,14 @@ export function ProductGallery({
   const isVideo = currentMedia?.type === "video";
   const videoDetails = isVideo && currentMedia?.url ? parseVideoUrl(currentMedia.url) : null;
 
-  // Calcul du ratio d'aspect Tailwind
+  // Calcul du ratio d'aspect Tailwind (bureau), et ratio plus haut sur téléphone pour une image bien visible
   const aspectClass =
     aspectRatio === "4:5"
-      ? "aspect-[4/5]"
+      ? "sm:aspect-[4/5]"
       : aspectRatio === "3:4"
-      ? "aspect-[3/4]"
-      : "aspect-square";
+      ? "sm:aspect-[3/4]"
+      : "sm:aspect-square";
+  const mobileAspectClass = "aspect-[4/5]";
 
   return (
     <div className={cn("space-y-3 w-full max-w-full select-none", className)}>
@@ -373,7 +374,9 @@ export function ProductGallery({
         onMouseEnter={() => enableZoomHover && setIsHoverZoomActive(true)}
         onMouseLeave={() => enableZoomHover && setIsHoverZoomActive(false)}
         className={cn(
-          "relative w-full rounded-md overflow-hidden bg-[#F7F5F0] group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
+          // Sur téléphone : pleine largeur, bord à bord, image entière (sans recadrage)
+          "relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full rounded-none sm:rounded-md overflow-hidden bg-[#F7F5F0] group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
+          mobileAspectClass,
           aspectClass
         )}
       >
@@ -423,7 +426,8 @@ export function ProductGallery({
                   fill
                   priority={selectedIndex === 0}
                   fallbackLabel={productTitle}
-                  className="w-full h-full object-cover"
+                  objectFit="contain"
+                  className="w-full h-full"
                 />
               </div>
             ) : (
@@ -611,7 +615,7 @@ export function ProductGallery({
 
           {/* Zone Centrale de la Lightbox */}
           <div
-            className="relative flex-1 flex items-center justify-center p-4 overflow-hidden touch-none"
+            className="relative flex-1 flex items-center justify-center p-0 sm:p-4 overflow-hidden touch-none"
             onTouchStart={handleLightboxTouchStart}
             onTouchMove={handleLightboxTouchMove}
             onTouchEnd={handleLightboxTouchEnd}
@@ -647,7 +651,7 @@ export function ProductGallery({
                 <img
                   src={currentMedia.url}
                   alt={currentMedia.alt || productTitle}
-                  className="max-w-full max-h-[75vh] object-contain rounded-xl select-none"
+                  className="max-w-full max-h-[100svh] sm:max-h-[75vh] object-contain sm:rounded-xl select-none"
                   draggable={false}
                 />
               </div>
