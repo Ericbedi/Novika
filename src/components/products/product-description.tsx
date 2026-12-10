@@ -80,6 +80,8 @@ export function ProductDescription({
         "[&_[data-align=center]]:text-center [&_[data-align=center]]:mx-auto",
         // Images centrées, largeur max 100 %, coins arrondis
         "[&_img]:max-w-full [&_img]:h-auto [&_img]:mx-auto [&_img]:block [&_img]:rounded-2xl [&_img]:my-5 [&_img]:shadow-xs",
+        // Sur téléphone : images de la description pleine largeur (tailles et arrondis du bureau ignorés)
+        "max-sm:[&_img]:!w-full max-sm:[&_img]:!max-w-none max-sm:[&_img]:!rounded-none max-sm:[&_img]:!my-3",
         // Rognage non destructif des images (data-ratio / data-pos / data-size) — identique sur mobile et ordinateur
         "[&_img[data-ratio]]:w-full [&_img[data-ratio]]:object-cover",
         "[&_img[data-ratio='1-1']]:aspect-square [&_img[data-ratio='4-3']]:aspect-[4/3] [&_img[data-ratio='3-4']]:aspect-[3/4] [&_img[data-ratio='16-9']]:aspect-video",
