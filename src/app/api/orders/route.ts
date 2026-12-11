@@ -338,6 +338,10 @@ export async function PATCH(req: NextRequest) {
         if (isStatusLockedForRole(auth.role, target.status)) {
           return NextResponse.json({ success: false, error: "Commande livrée : le statut est définitif et ne peut plus être modifié." }, { status: 409 });
         }
+        // « Ne répond plus » : réservé à l'administration, les livreurs ne peuvent plus la contacter ni la modifier
+        if ((auth.role === "rider" || auth.role === "courier") && target.status === "no_answer") {
+          return NextResponse.json({ success: false, error: "Commande « Ne répond plus » : réservée à l'administration." }, { status: 403 });
+        }
         if (auth.role === "closer") {
           // Une closeuse ne change que les commandes qui lui sont confiées.
           const ids = await closerIdsForMember(supabase as any, secret, store, { email: auth.email, name: m.name, phone: m.phone });

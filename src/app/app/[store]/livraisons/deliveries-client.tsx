@@ -215,13 +215,13 @@ export function DeliveriesClient({ storeSlug }: { storeSlug: string }) {
                   <div className="text-xs text-rose-700 bg-rose-50 rounded-lg px-3 py-2">Motif : {o.statusReason}</div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2">
+                {!(isRider && tab === "noanswer") && <div className="flex flex-wrap items-center gap-2">
                   <a href={telLink(o.customerPhone)} className="h-9 px-3 rounded-lg border border-black/10 text-xs font-semibold flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Appeler</a>
                   <a href={whatsappLink(o.customerPhone, clientMessage(o))} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><MessageCircle className="w-3.5 h-3.5" /> Client</a>
                   {!isRider && o.assignedRider?.phone && (
                     <a href={whatsappLink(o.assignedRider.phone, riderMessage(o))} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-1.5"><Truck className="w-3.5 h-3.5" /> Envoyer au livreur</a>
                   )}
-                </div>
+                </div>}
 
                 {!isRider && (tab === "assign" || tab === "active") && (
                   <div className="flex items-center gap-2">
