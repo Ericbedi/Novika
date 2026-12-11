@@ -354,14 +354,30 @@ export async function PATCH(req: NextRequest) {
         }
       }
     }
+    // Client injoignable : à la 3e tentative en 2 jours, la commande passe automatiquement dans « Ne répond plus »
+    let finalStatus: string = status;
+    let finalNote: string | null = typeof note === "string" ? note.slice(0, 300) : null;
+    let finalScheduled: string | null = typeof scheduledAt === "string" && !Number.isNaN(Date.parse(scheduledAt)) ? new Date(scheduledAt).toISOString() : null;
+    if (status === "unreachable") {
+      const { data: ev } = await (supabase as any).rpc("order_events_server", { p_secret: secret, p_slug: store, p_order_number: orderNumber });
+      const since = Date.now() - 2 * 24 * 60 * 60 * 1000;
+      const previous = (((ev?.events as any[]) || []) as { status?: string; at?: string }[]).filter(
+        (e) => e.status === "unreachable" && Date.parse(e.at || "") >= since
+      ).length;
+      if (previous >= 2) {
+        finalStatus = "no_answer";
+        finalNote = "3 tentatives sans réponse en 2 jours";
+        finalScheduled = null;
+      }
+    }
     const { data, error } = await (supabase as any).rpc("order_set_status_server", {
       p_secret: secret,
       p_shop_slug: store,
       p_order_number: orderNumber,
-      p_status: status,
-      p_note: typeof note === "string" ? note.slice(0, 300) : null,
+      p_status: finalStatus,
+      p_note: finalNote,
       p_actor: auth.email || auth.role,
-      p_scheduled_at: typeof scheduledAt === "string" && !Number.isNaN(Date.parse(scheduledAt)) ? new Date(scheduledAt).toISOString() : null,
+      p_scheduled_at: finalScheduled,
     });
     if (error || !data?.success) {
       return NextResponse.json({ success: false, error: data?.error || "Mise à jour impossible." }, { status: error ? 500 : 422 });
