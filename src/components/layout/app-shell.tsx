@@ -244,6 +244,12 @@ function AppShellInner({
           const serverStores = Array.isArray(data?.stores) ? (data.stores as Store[]) : [];
           if (serverStores.length === 0) return;
           setStoresList(serverStores);
+          // La boutique affichée doit faire partie des boutiques du compte (liste du serveur).
+          // Sinon (boutique gardée d'une ancienne session sur ce téléphone) : on passe à la première boutique autorisée.
+          const allowed = (slug: string) => serverStores.some((st) => st.slug === slug);
+          setActiveStore((cur) => (allowed(cur.slug) ? cur : serverStores[0]));
+          const pathSlug = window.location.pathname.match(/^\/app\/([^/]+)/)?.[1];
+          if (pathSlug && !allowed(pathSlug)) router.replace(`/app/${serverStores[0].slug}`);
         })
         .catch(() => {});
 
