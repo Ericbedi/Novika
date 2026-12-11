@@ -206,9 +206,11 @@ export async function POST(req: NextRequest) {
     }
     const memberStores = shopRows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, country: r.country_code, currency: r.primary_currency }));
 
+    const signedToken = await signSessionToken({ email: normalizedEmail, role: userRole });
     const response = NextResponse.json({
       success: true,
       user: {
+        sessionToken: signedToken || null,
         id: session.id,
         email: normalizedEmail,
         fullName: dbMember?.name || normalizedEmail.split("@")[0],
@@ -225,7 +227,6 @@ export async function POST(req: NextRequest) {
       createdAt: Date.now(),
     });
 
-    const signedToken = await signSessionToken({ email: normalizedEmail, role: userRole });
     if (signedToken) {
       response.cookies.set(SESSION_COOKIE, signedToken, {
         httpOnly: true,

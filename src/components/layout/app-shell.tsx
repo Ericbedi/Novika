@@ -57,6 +57,7 @@ import { NotificationsPanel } from "./notifications-panel";
 import { CreateStoreModal } from "@/components/app/create-store-modal";
 import { PWAInstallProvider, usePWAInstall } from "@/lib/pwa-install-context";
 import { brandConfig } from "@/config/brand";
+import { restoreSessionFromDevice } from "@/lib/session-restore";
 import { Logo } from "@/components/brand/logo";
 import { notificationSound } from "@/lib/notification-sound";
 import { OrderAlertsBanner } from "@/components/layout/order-alerts-banner";
@@ -238,7 +239,13 @@ function AppShellInner({
       // sans renvoyer automatiquement vers l'assistant de création.
 
       // Source de vérité : la liste des boutiques du compte vient du serveur (toutes les boutiques du propriétaire ou de l'équipe).
-      fetch("/api/stores", { credentials: "same-origin" })
+      (async () => {
+        let r = await fetch("/api/stores", { credentials: "same-origin" });
+        if (r.status === 401 && (await restoreSessionFromDevice())) {
+          r = await fetch("/api/stores", { credentials: "same-origin" });
+        }
+        return r;
+      })()
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           const serverStores = Array.isArray(data?.stores) ? (data.stores as Store[]) : [];
@@ -250,6 +257,8 @@ function AppShellInner({
           setActiveStore((cur) => (allowed(cur.slug) ? cur : serverStores[0]));
           const pathSlug = window.location.pathname.match(/^\/app\/([^/]+)/)?.[1];
           if (pathSlug && !allowed(pathSlug)) router.replace(`/app/${serverStores[0].slug}`);
+          // Ouverture de l'application sans boutique dans l'adresse : aller directement à la première boutique du compte
+          if (window.location.pathname === "/app") router.replace(`/app/${serverStores[0].slug}`);
         })
         .catch(() => {});
 

@@ -8,6 +8,7 @@ import { Eye, EyeOff, AlertTriangle, CheckCircle2, RefreshCw } from "lucide-reac
 import { Logo } from "@/components/brand/logo";
 import { getAuthMessage } from "@/content";
 import { sanitizeInternalRedirect } from "@/config/spaces";
+import { restoreSessionFromDevice } from "@/lib/session-restore";
 
 export function LoginClient() {
   const router = useRouter();
@@ -69,14 +70,24 @@ export function LoginClient() {
         const rawRedirect = searchParams.get("redirect");
         const savedStore = localStorage.getItem("novika_login_store") || undefined;
         const target = sanitizeInternalRedirect(rawRedirect, userRole, savedStore);
-        router.replace(target);
+        // Rétablir d'abord le cookie de session (app installée), sinon le serveur renverrait vers la connexion
+        const go = () => router.replace(target);
+        void restoreSessionFromDevice().then(go, go);
         return;
       }
       // Pas d'infos locales (app installée réouverte, stockage vidé) mais cookie de session encore valide :
       // on retrouve la session côté serveur au lieu de redemander e-mail et mot de passe.
       let cancelled = false;
       fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
-        .then((res) => (res.ok ? res.json() : null))
+        .then(async (res) => {
+          if (res.ok) return res.json();
+          // Cookie disparu sur l'appareil : on rétablit la session avec la preuve gardée
+          if (await restoreSessionFromDevice()) {
+            const again = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+            return again.ok ? again.json() : null;
+          }
+          return null;
+        })
         .then((data) => {
           if (cancelled || !data?.success || !data.email) return;
           try {
@@ -215,6 +226,9 @@ export function LoginClient() {
   };
 
   const handleSuccessLogin = (user: any) => {
+    if (user.sessionToken) {
+      try { localStorage.setItem("novika_session_token", String(user.sessionToken)); } catch {}
+    }
     localStorage.setItem("novika_user_email", user.email);
     localStorage.setItem("novika_active_role", user.role);
     localStorage.setItem("novika_user_verified", "true");
