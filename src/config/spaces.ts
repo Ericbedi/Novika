@@ -136,7 +136,8 @@ export function isApiAllowedForRole(pathname: string, method: string, role?: str
   if (always.some(under)) return true;
   // Appels publics de la vitrine (visites, paniers) qui peuvent partir du même navigateur
   if (m === "POST" && (under("/api/live") || under("/api/carts"))) return true;
-  const readOnly = ["/api/shop-brand", "/api/shop-home", "/api/theme", "/api/pages", "/api/shop", "/api/products", "/api/riders", "/api/closers", "/api/delivery-rates", "/api/corridors"];
+  // /api/stores : liste des seules boutiques du compte connecté (filtrée côté serveur), lecture seule
+  const readOnly = ["/api/shop-brand", "/api/shop-home", "/api/theme", "/api/pages", "/api/shop", "/api/products", "/api/riders", "/api/closers", "/api/delivery-rates", "/api/corridors", "/api/stores"];
   if ((m === "GET" || m === "HEAD") && readOnly.some(under)) return true;
   if ((r === "closer" || r === "agency") && under("/api/customers")) return true;
   // Remises : l'agence consulte et enregistre pour ses livreurs ; la suppression reste à la direction
