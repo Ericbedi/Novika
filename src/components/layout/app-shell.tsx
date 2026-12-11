@@ -118,6 +118,8 @@ function AppShellInner({
   initialStoreSlug?: string;
 }) {
   const [storesList, setStoresList] = useState<Store[]>(MOCK_STORES);
+  // Vrai une fois la liste du serveur reçue : l'état « Aucune boutique » ne s'affiche qu'à ce moment-là
+  const [storesReady, setStoresReady] = useState(false);
   const [activeStore, setActiveStore] = useState<Store>(() => {
     const found = MOCK_STORES.find((s) => s.slug === initialStoreSlug);
     return found || MOCK_STORES[0] || DEFAULT_EMPTY_STORE;
@@ -260,7 +262,8 @@ function AppShellInner({
           // Ouverture de l'application sans boutique dans l'adresse : aller directement à la première boutique du compte
           if (window.location.pathname === "/app") router.replace(`/app/${serverStores[0].slug}`);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setStoresReady(true));
 
       const savedRole = (localStorage.getItem("novika_active_role") || localStorage.getItem("afribuilder_active_role")) as UserRole | null;
       const urlRole = searchParams?.get("role") as UserRole | null;
@@ -1069,7 +1072,9 @@ function AppShellInner({
 
             {activeStore?.slug && <OrderAlertsBanner store={activeStore.slug} />}
 
-            {storesList.length === 0 ? (
+            {storesList.length === 0 && !storesReady ? (
+              <div className="min-h-[60vh]" aria-busy="true" />
+            ) : storesList.length === 0 ? (
               <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-5">
                 <div className="w-16 h-16 rounded-3xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center shadow-xs">
                   <StoreIcon className="h-8 w-8" />
