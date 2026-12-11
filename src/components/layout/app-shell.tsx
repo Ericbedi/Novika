@@ -251,6 +251,14 @@ function AppShellInner({
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           const serverStores = Array.isArray(data?.stores) ? (data.stores as Store[]) : [];
+          // Copie locale : à la prochaine ouverture, la liste s'affiche tout de suite (la mise à jour suit)
+          if (customStoresKey && data) {
+            try {
+              localStorage.setItem(customStoresKey, JSON.stringify(serverStores));
+            } catch {
+              /* stockage indisponible : on affiche simplement la liste du serveur */
+            }
+          }
           if (serverStores.length === 0) return;
           setStoresList(serverStores);
           // La boutique affichée doit faire partie des boutiques du compte (liste du serveur).
