@@ -17,9 +17,9 @@ type Tab = "assign" | "active" | "done" | "reminders" | "noanswer" | "failed";
 const TABS: { id: Tab; label: string; statuses: string[] }[] = [
   { id: "assign", label: "À assigner", statuses: ["confirmed", "prepared", "postponed"] },
   { id: "active", label: "En cours", statuses: ["shipped"] },
+  { id: "done", label: "Livrées", statuses: ["delivered"] },
   { id: "reminders", label: "Rappels", statuses: ["scheduled", "unreachable"] },
   { id: "noanswer", label: "Ne répond plus", statuses: ["no_answer"] },
-  { id: "done", label: "Livrées", statuses: ["delivered"] },
   { id: "failed", label: "Échecs", statuses: ["failed", "returned", "rejected", "lost_unreachable", "rejected_invalid_number"] },
 ];
 
