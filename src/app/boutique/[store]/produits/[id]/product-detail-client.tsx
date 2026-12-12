@@ -115,6 +115,25 @@ export function ProductCanonicalDetailPageClient({
   });
   const [isLoaded, setIsLoaded] = useState(Boolean(initialRaw?.product));
   const [isAdminUser, setIsAdminUser] = useState(false);
+  // Blocs de la fiche : l'instantané local ne les contient pas, on les lit depuis l'API produit.
+  const [apiPageBlocks, setApiPageBlocks] = useState<unknown>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/products?store=${encodeURIComponent(storeSlug)}&id=${encodeURIComponent(productId)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        const list: any[] = Array.isArray(data?.products) ? data.products : [];
+        const found = list.find(
+          (p: any) => p.id === productId || p.slug === productId || p.shortCode === productId || p.short_code === productId
+        );
+        if (!cancelled && found?.pageBlocks) setApiPageBlocks(found.pageBlocks);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [storeSlug, productId]);
 
   useEffect(() => {
     const raw = initialRaw?.product ? initialRaw : findProductInShopRaw(storeSlug, productId);
@@ -618,7 +637,7 @@ export function ProductCanonicalDetailPageClient({
       />
 
       <NovikaProductPage
-        product={product}
+        product={(apiPageBlocks ? { ...product, pageBlocks: apiPageBlocks } : product) as any}
         settings={MOCK_ORDER_FORM_SETTINGS}
         quantityOffers={productOffers}
         reviews={productReviews}
