@@ -35,7 +35,6 @@ import { StickyMobileCta } from "./StickyMobileCta";
 import { StandardOrderForm } from "@/components/storefront/standard-order-form";
 import { VariantPicker } from "@/components/storefront/product/variant-picker";
 import { ProductDescription } from "@/components/products/product-description";
-import { ProductBlocks, normalizeBlocks } from "@/components/storefront/product/ProductBlocks";
 import { useCurrencyLabel, useMoney } from "@/lib/store-currency";
 import { ProductPageTemplateType } from "@/lib/theme-engine/types";
 import { cn } from "@/lib/utils";
@@ -206,7 +205,6 @@ export function NovikaProductPage({
 
   // Avis réels de commandes livrées
   const deliveredReviews = reviews.filter((r) => r.verifiedPurchase);
-  const pageBlocks = normalizeBlocks((product as any).pageBlocks);
   // Aucune note inventée : la ligne d'avis n'apparaît qu'avec de vrais avis de clients livrés
   const averageRating =
     deliveredReviews.length > 0
@@ -541,11 +539,8 @@ export function NovikaProductPage({
             </section>
           )}
 
-          {/* Blocs de fiche enregistrés par la boutique : remplacent la description et la FAQ d'origine */}
-          {pageBlocks.length > 0 && <ProductBlocks blocks={pageBlocks} />}
-
           {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
-          {!pageBlocks.length && Boolean(product.description) && (
+          {Boolean(product.description) && (
             <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
               <ProductDescription
                 html={product.description || ""}
@@ -558,7 +553,7 @@ export function NovikaProductPage({
       </div>
 
       {/* Sections complémentaires pour le modèle "Page de vente longue" (Prompt 12-b Part C) */}
-      {!pageBlocks.length && activeTemplate === "long_form" && (
+      {activeTemplate === "long_form" && (
         <div className="pt-10 border-t border-black/[0.08]">
           {/* FAQ Accordion */}
           <Reveal className="p-6 sm:p-8 rounded-lg bg-white border border-black/[0.08] space-y-4">
