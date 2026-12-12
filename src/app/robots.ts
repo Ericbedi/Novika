@@ -7,6 +7,23 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: `${baseUrl}/sitemap.xml`,
     rules: [
       {
+        // Robots d'espionnage et de collecte de boutiques : pas d'accès aux pages de vitrine.
+        // Les robots qui respectent robots.txt s'arrêtent ici ; les autres ne sont pas bloqués par ce fichier.
+        userAgent: [
+          "AhrefsBot",
+          "SemrushBot",
+          "MJ12bot",
+          "DotBot",
+          "PetalBot",
+          "BLEXBot",
+          "DataForSeoBot",
+          "Bytespider",
+          "serpstatbot",
+          "Barkrowler",
+        ],
+        disallow: ["/"],
+      },
+      {
         userAgent: "*",
         allow: ["/boutique/", "/produits/", "/products/", "/$"],
         disallow: [
