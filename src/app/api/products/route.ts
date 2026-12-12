@@ -44,6 +44,15 @@ export async function GET(req: NextRequest) {
           .select("product_id, media_url, position, media_type")
           .in("product_id", ids)
           .order("position", { ascending: true });
+        // Blocs de la fiche (éditeur produit) : lus directement dans la table des produits
+        const { data: blockRows } = await (supabase as any)
+          .from("products")
+          .select("id, page_blocks")
+          .in("id", ids);
+        const blocksByProduct = new Map<string, unknown[]>();
+        for (const b of (blockRows || []) as any[]) {
+          if (Array.isArray(b.page_blocks) && b.page_blocks.length) blocksByProduct.set(b.id, b.page_blocks);
+        }
         const imagesByProduct = new Map<string, string[]>();
         for (const m of (mediaRows || []) as any[]) {
           if (m.media_type && m.media_type !== "image") continue;
@@ -65,6 +74,7 @@ export async function GET(req: NextRequest) {
           shortCode: r.short_code || r.slug?.slice(0, 6) || "prod01",
           short_code: r.short_code || r.slug?.slice(0, 6) || "prod01",
           description: r.description || "",
+          pageBlocks: blocksByProduct.get(r.product_id) || null,
           category: r.category || "Santé & Bien-être",
           collection: r.category || "Santé & Bien-être",
           images: imagesByProduct.get(r.product_id)?.length ? imagesByProduct.get(r.product_id)! : [r.image_url || "/products/serum-eclat.png"],
