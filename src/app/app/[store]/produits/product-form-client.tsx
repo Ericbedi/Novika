@@ -104,6 +104,7 @@ import { softDeleteProduct, getShopProductsRaw, saveShopProductsList } from "@/l
 import { RichDescriptionEditor } from "@/components/products/rich-description-editor";
 import { sanitizeProductDescription } from "@/lib/server-html-sanitizer";
 import { DescriptionComparisonModal } from "@/components/products/description-comparison-modal";
+import { ProductBlocksEditor } from "@/components/products/product-blocks-editor";
 import { metaPixelsStore, ShopPixel } from "@/lib/meta-pixels";
 import { useMoney } from "@/lib/store-currency";
 
@@ -1322,6 +1323,13 @@ export function ProductFormClient({
               onOpenAiGenerator={() => {
                 router.push(`/app/${storeSlug}/produits/nouveau-ia`);
               }}
+            />
+
+            <ProductBlocksEditor
+              storeSlug={storeSlug}
+              productSlug={initialProduct?.slug || initialProduct?.seo?.slug || ""}
+              initialBlocks={(initialProduct as any)?.pageBlocks}
+              description={description}
             />
           </div>
 
