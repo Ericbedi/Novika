@@ -2512,6 +2512,7 @@ export function ProductFormClient({
                           <tr>
                             <th className="p-3 w-20">Ordre</th>
                             <th className="p-3">Variante</th>
+                            <th className="p-3">Photo</th>
                             <th className="p-3">Prix ({currencyTag})</th>
                             <th className="p-3">Stock</th>
                             <th className="p-3">SKU</th>
@@ -2546,6 +2547,29 @@ export function ProductFormClient({
                                 </div>
                               </td>
                               <td className="p-3 font-bold text-[#111111]">{v.name}</td>
+                              <td className="p-3">
+                                <div className="flex flex-wrap gap-1.5 max-w-[220px]">
+                                  {mediaItems.map((m) => (
+                                    <button
+                                      key={m.id}
+                                      type="button"
+                                      aria-label={`Associer cette photo à la variante ${v.name}`}
+                                      onClick={() =>
+                                        setVariants((prev) => prev.map((item, i) => (i === idx ? { ...item, image: m.url } : item)))
+                                      }
+                                      className={`h-10 w-10 rounded-lg overflow-hidden border-2 ${
+                                        v.image === m.url ? "border-[#0B4A14]" : "border-[#E6E0D4]"
+                                      }`}
+                                    >
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img src={m.url} alt="" className="h-full w-full object-cover" />
+                                    </button>
+                                  ))}
+                                  {mediaItems.length === 0 && (
+                                    <span className="text-[#7A7A7A]">Ajoutez d'abord des photos du produit.</span>
+                                  )}
+                                </div>
+                              </td>
                               <td className="p-3">
                                 <input
                                   type="number"

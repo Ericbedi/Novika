@@ -44,9 +44,18 @@ export function getVariantOptionGroups(variants: ProductVariant[]): VariantOptio
   return Array.from(groups, ([name, values]) => ({ name, values }));
 }
 
+/** Photo d'une valeur d'option (ex. « Orange ») : celle de la première variante qui la porte et a une photo. */
+function imageForValue(variants: ProductVariant[], groupName: string, value: string): string | undefined {
+  const match = variants.find(
+    (v) => v.image && variantOptions(v).some((o) => o.optionName === groupName && o.value === value),
+  );
+  return match?.image;
+}
+
 /**
- * Sélecteur de variantes façon Shopify : un groupe de boutons par option (Couleur, Taille…).
- * Un produit = une seule page ; la combinaison choisie désigne la variante commandée.
+ * Sélecteur de variantes façon Shopify : un groupe par option (Couleur, Taille…).
+ * Si les valeurs d'une option ont des photos (ex. couleurs), elles s'affichent en vignettes avec leur nom ;
+ * sinon, boutons texte. Un produit = une seule page ; la combinaison choisie désigne la variante commandée.
  */
 export function VariantPicker({
   variants,
@@ -77,32 +86,89 @@ export function VariantPicker({
 
   return (
     <div className="space-y-4">
-      {groups.map((g) => (
-        <div key={g.name} className="space-y-2">
-          <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">{g.name === "Variante" ? "Choisir" : g.name}</p>
-          <div className="flex flex-wrap gap-2">
-            {g.values.map((val) => {
-              const active = selectedMap.get(g.name) === val;
-              return (
-                <button
-                  key={val}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => choose(g.name, val)}
-                  className={cn(
-                    "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border px-4 text-base transition-colors",
-                    active
-                      ? "border-[var(--sf-primary,#0B4A14)] bg-[var(--sf-soft,#E9F4EC)] text-[var(--sf-ink,#0A1F10)]"
-                      : "border-[var(--sf-line,#B9D6BE)] bg-white text-[var(--sf-ink,#12301A)] hover:border-[var(--sf-primary,#0B4A14)]",
-                  )}
-                >
-                  {val}
-                </button>
-              );
-            })}
+      {groups.map((g) => {
+        const withImages = g.values.some((val) => imageForValue(variants, g.name, val));
+        const active = (val: string) => selectedMap.get(g.name) === val;
+
+        if (withImages) {
+          return (
+            <div key={g.name} className="space-y-2">
+              <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">
+                {g.name === "Variante" ? "Choisir" : g.name} :{" "}
+                <span className="font-normal">{selectedMap.get(g.name) || ""}</span>
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {g.values.map((val) => {
+                  const img = imageForValue(variants, g.name, val);
+                  const isActive = active(val);
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => choose(g.name, val)}
+                      className="flex w-[84px] cursor-pointer flex-col items-center gap-1.5 sm:w-[96px]"
+                    >
+                      <span
+                        className={cn(
+                          "block aspect-square w-full overflow-hidden rounded-xl border-2 bg-white transition-colors",
+                          isActive
+                            ? "border-[var(--sf-primary,#0B4A14)]"
+                            : "border-[var(--sf-line,#B9D6BE)] hover:border-[var(--sf-primary,#0B4A14)]",
+                        )}
+                      >
+                        {img ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={img} alt={val} loading="lazy" className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center text-xs text-[var(--sf-ink,#12301A)]">
+                            {val}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          "text-sm text-[var(--sf-ink,#12301A)]",
+                          isActive ? "font-bold" : "font-medium",
+                        )}
+                      >
+                        {val}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div key={g.name} className="space-y-2">
+            <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">{g.name === "Variante" ? "Choisir" : g.name}</p>
+            <div className="flex flex-wrap gap-2">
+              {g.values.map((val) => {
+                const isActive = active(val);
+                return (
+                  <button
+                    key={val}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => choose(g.name, val)}
+                    className={cn(
+                      "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border px-4 text-base transition-colors",
+                      isActive
+                        ? "border-[var(--sf-primary,#0B4A14)] bg-[var(--sf-soft,#E9F4EC)] text-[var(--sf-ink,#0A1F10)]"
+                        : "border-[var(--sf-line,#B9D6BE)] bg-white text-[var(--sf-ink,#12301A)] hover:border-[var(--sf-primary,#0B4A14)]",
+                    )}
+                  >
+                    {val}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
