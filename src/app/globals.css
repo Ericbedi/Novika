@@ -625,3 +625,7 @@ h3 { font-weight: 700; letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) {
   .sf-card-in, .sf-check-bounce, .sf-glow { animation: none; }
 }
+
+/* Défilement horizontal sans barre visible (tableaux de l'admin) */
+.nv-no-scrollbar { scrollbar-width: none; }
+.nv-no-scrollbar::-webkit-scrollbar { display: none; }

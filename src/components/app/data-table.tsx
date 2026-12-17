@@ -59,7 +59,7 @@ export function DataTable<T>({
     <div className={cn("w-full space-y-4", className)}>
       {/* VUE DESKTOP */}
       <div className="hidden md:block overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-2xs">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto nv-no-scrollbar">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-black/[0.06] bg-[#F3EFE6]/70 text-xs font-bold text-[#666660]">
               <tr>
