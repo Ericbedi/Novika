@@ -408,10 +408,10 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
 
   const tabs = [
     { key: "pending" as const, label: "À traiter", count: counts.pending },
+    { key: "no_answer" as const, label: "Sans réponse", count: counts.no_answer },
     { key: "scheduled" as const, label: "Programmées", count: counts.scheduled },
     { key: "postponed" as const, label: "Reportées", count: counts.postponed },
     { key: "unreachable" as const, label: "Injoignables", count: counts.unreachable },
-    { key: "no_answer" as const, label: "Sans réponse", count: counts.no_answer },
     { key: "pending_stock" as const, label: "En attente de stock", count: counts.pending_stock },
     { key: "variant_unavailable" as const, label: "Variante non disponible", count: counts.variant_unavailable },
     { key: "duplicate" as const, label: "Doubles commandes", count: counts.duplicate },
