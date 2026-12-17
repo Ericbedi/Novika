@@ -232,7 +232,7 @@ export function StorefrontHomeClient({
                   }
                 : {}),
             }}
-            className={`relative group mx-auto px-4 sm:px-6 text-center space-y-6 ${
+            className={`sf-hero relative group mx-auto px-4 sm:px-6 text-center space-y-6 ${
               heroBgUrl
                 ? "w-[calc(100%-2rem)] max-w-[1200px] rounded-3xl py-16 sm:py-28 [&_h1]:!text-white [&_p]:!text-white/90"
                 : "max-w-4xl pt-12 sm:pt-20 pb-4"

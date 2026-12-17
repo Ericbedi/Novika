@@ -183,6 +183,7 @@ export function StorefrontLayoutClient({
     <StoreCurrencyProvider currency={store.currency}>
     <div
       className="sf-root min-h-screen flex flex-col text-[#111111] antialiased selection:bg-emerald-100 overflow-x-clip"
+      data-store-theme={libraryTheme.id}
       style={{
         backgroundColor:
           (studioDraft.draft.config ?? homeConfig).colors?.background || libraryTheme.background || storefront.activeTheme?.colors?.background || "#FFFFFF",
@@ -199,7 +200,10 @@ export function StorefrontLayoutClient({
         ),
       }}
     >
-      <style>{`.sf-root h1,.sf-root h2,.sf-root h3{font-family:var(--sf-heading-font)}`}</style>
+      <style>{`.sf-root h1,.sf-root h2,.sf-root h3{font-family:var(--sf-heading-font)}
+.sf-root[data-store-theme="galerie"] .sf-hero{width:100%!important;max-width:none!important;border-radius:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;min-height:min(78vh,720px);justify-content:flex-end!important;text-align:left!important;align-items:flex-start!important}
+.sf-root[data-store-theme="galerie"] .sf-hero>div{max-width:640px;padding:0 0 3.5rem!important}
+.sf-root[data-store-theme="galerie"] .sf-hero h1{font-weight:400!important;letter-spacing:-0.01em}`}</style>
       {/* Réglage d'indexation « Visible sur Google » (Prompt 21-b) : noindex par défaut */}
       {storefront.seo?.visibleOnGoogle ? (
         <meta name="robots" content="index, follow" />
