@@ -2594,26 +2594,45 @@ export function ProductFormClient({
                               </td>
                               <td className="p-3">
                                 <div className="flex flex-wrap gap-1.5 max-w-[220px]">
-                                  {mediaItems.map((m) => (
-                                    <button
-                                      key={m.id}
-                                      type="button"
-                                      aria-label={`Associer cette photo à la variante ${v.name}`}
-                                      onClick={() =>
-                                        setVariants((prev) => prev.map((item, i) => (i === idx ? { ...item, image: m.url } : item)))
-                                      }
-                                      className={`h-10 w-10 rounded-lg overflow-hidden border-2 ${
-                                        v.image === m.url ? "border-[#0B4A14]" : "border-[#E6E0D4]"
-                                      }`}
-                                    >
-                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                      <img src={m.url} alt="" className="h-full w-full object-cover" />
-                                    </button>
-                                  ))}
+                                  {mediaItems.map((m) => {
+                                    const isChosen = v.image === m.url;
+                                    return (
+                                      <button
+                                        key={m.id}
+                                        type="button"
+                                        aria-pressed={isChosen}
+                                        aria-label={`Associer cette photo à la variante ${v.name}`}
+                                        title={isChosen ? "Cliquer pour retirer la photo" : "Choisir cette photo pour cette variante"}
+                                        onClick={() =>
+                                          setVariants((prev) =>
+                                            prev.map((item, i) =>
+                                              i === idx ? { ...item, image: isChosen ? undefined : m.url } : item
+                                            )
+                                          )
+                                        }
+                                        className={`relative h-12 w-12 rounded-lg overflow-hidden border-2 transition-all ${
+                                          isChosen
+                                            ? "border-[#0B4A14] ring-2 ring-[#0B4A14]/40 scale-105"
+                                            : "border-[#E6E0D4] opacity-70 hover:opacity-100"
+                                        }`}
+                                      >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img src={m.url} alt="" className="h-full w-full object-cover" />
+                                        {isChosen && (
+                                          <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0B4A14] text-[10px] font-bold text-white">
+                                            ✓
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
                                   {mediaItems.length === 0 && (
                                     <span className="text-[#7A7A7A]">Ajoutez d'abord des photos du produit.</span>
                                   )}
                                 </div>
+                                {mediaItems.length > 0 && (
+                                  <p className="mt-1 text-[10px] text-[#7A7A7A]">1 photo par variante · cliquez à nouveau pour retirer</p>
+                                )}
                               </td>
                               <td className="p-3">
                                 <input
