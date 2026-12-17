@@ -495,17 +495,6 @@ export function NovikaProductPage({
             )}
           </div>
 
-          {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
-          {Boolean(product.description) && (
-            <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
-              <ProductDescription
-                html={product.description || ""}
-                productTitle={product.title || product.name}
-                isStorefront={true}
-              />
-            </Reveal>
-          )}
-
           {/* Formulaire de commande intégré à la page */}
           <div id="cod-order-form" className="pt-2">
               <StandardOrderForm
@@ -558,6 +547,16 @@ export function NovikaProductPage({
             </section>
           )}
 
+          {/* Description nettoyée et caractéristiques (Prompt 17-F, Composant unique ProductDescription) */}
+          {Boolean(product.description) && (
+            <Reveal className="pt-6 border-t border-black/[0.08] space-y-3">
+              <ProductDescription
+                html={product.description || ""}
+                productTitle={product.title || product.name}
+                isStorefront={true}
+              />
+            </Reveal>
+          )}
         </div>
       </div>
 
