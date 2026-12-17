@@ -175,7 +175,7 @@ export function ImagePicker({
                 Sélectionner une image
               </h3>
               <p className="text-[11px] text-[#7A7A7A]">
-                Formats autorisés : JPG, PNG, WebP, GIF (Max 5 Mo). Pas de SVG.
+                Formats autorisés : JPG, PNG, WebP, GIF (Max 20 Mo). Pas de SVG.
               </p>
             </div>
           </div>
