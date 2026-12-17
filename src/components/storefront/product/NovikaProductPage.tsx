@@ -115,6 +115,12 @@ function formulaTint(idx: number): { bg: string; accent: string } {
   };
 }
 
+
+/** Une variante « Standard » seule ne porte pas de prix : on prend le prix du produit. */
+function hasRealVariants(product: { variants?: { name?: string }[] }) {
+  return (product.variants || []).some((v) => v.name && v.name !== "Standard");
+}
+
 export function NovikaProductPage({
   product,
   quantityOffers = [],
@@ -150,7 +156,8 @@ export function NovikaProductPage({
 
   const handleAddToCart = () => {
     const activeVar = (product.variants || []).find((v) => v.id === selectedVariantId);
-    const unitPrice = activeVar?.price || product.price || product.salePrice || 0;
+    const realVariant = hasRealVariants(product) ? activeVar : undefined;
+    const unitPrice = realVariant?.price || product.price || product.salePrice || 0;
     const title = product.title || product.name || "Produit";
     const image = product.images?.[0] || "";
 
@@ -181,7 +188,8 @@ export function NovikaProductPage({
 
   // Prix catalogue réel et prix de comparaison réel
   const activeVariant = (product.variants || []).find((v) => v.id === selectedVariantId);
-  const basePrice = activeVariant?.price || product.price || product.salePrice || 0;
+  const basePrice =
+    (hasRealVariants(product) ? activeVariant?.price : undefined) || product.price || product.salePrice || 0;
   const compareAtPrice = product.compareAtPrice || 0;
 
   // Calcul du prix selon le pack d'offres
