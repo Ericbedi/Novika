@@ -17,6 +17,8 @@ interface PhoneActionsProps {
   waOrder?: WaOrderLike;
   size?: "sm" | "md" | "lg";
   showNumber?: boolean;
+  /** Texte copié par le bouton copier (par défaut : le numéro seul) */
+  copyText?: string;
   className?: string;
 }
 
@@ -28,6 +30,7 @@ export function PhoneActions({
   waOrder,
   size = "md",
   showNumber = false,
+  copyText,
   className,
 }: PhoneActionsProps) {
   const [copied, setCopied] = useState(false);
@@ -53,7 +56,7 @@ export function PhoneActions({
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(phoneE164);
+      await navigator.clipboard.writeText(copyText ?? phoneE164);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -105,8 +108,8 @@ export function PhoneActions({
 
       <button
         type="button"
-        title={copied ? "Copié" : "Copier le numéro"}
-        aria-label={copied ? "Numéro copié" : "Copier le numéro"}
+        title={copied ? "Copié" : copyText ? "Copier la commande" : "Copier le numéro"}
+        aria-label={copied ? "Copié" : copyText ? "Copier les informations de la commande" : "Copier le numéro"}
         onClick={handleCopy}
         className={cn(base, "border border-[color:var(--nv-line)] bg-white text-[#55555F] hover:border-[#0B0B0F]/40 hover:text-[#0B0B0F]", size === "lg" && "w-11 shrink-0 px-0", buttonSizeClasses[size])}
       >

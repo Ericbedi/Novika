@@ -66,6 +66,30 @@ type TabStatus = "all" | OrderStatus | "rejected_cancelled" | "loyal";
 
 /** Client fidèle : à partir de ce nombre total de commandes (même numéro de téléphone) */
 const LOYAL_MIN_ORDERS = 10;
+/** Toutes les informations utiles d'une commande, en texte, pour le bouton copier */
+const orderCopyText = (o: Order) =>
+  [
+    `Commande ${o.orderNumber}`,
+    `Date : ${new Date(o.createdAt).toLocaleString("fr-FR")}`,
+    `Client : ${o.customerName}`,
+    `Téléphone : ${o.customerPhone}`,
+    `Pays : ${o.country || "-"}`,
+    `Ville : ${o.city || "-"}${o.district ? ` (${o.district})` : ""}`,
+    `Adresse : ${o.deliveryAddress || "-"}`,
+    ...o.items.map(
+      (i) => `Produit : ${i.productName}${i.variant ? ` (${i.variant})` : ""} × ${i.quantity}`,
+    ),
+    `Sous-total : ${o.subtotal} ${o.currency || ""}`.trim(),
+    `Livraison : ${o.shippingFee} ${o.currency || ""}`.trim(),
+    `Total : ${o.totalAmount} ${o.currency || ""}`.trim(),
+    `Statut : ${o.status}`,
+    o.assignedCloser ? `Closeuse : ${o.assignedCloser.name}` : null,
+    o.assignedRider ? `Livreur : ${o.assignedRider.name}` : null,
+    o.notes ? `Notes : ${o.notes}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
 const phoneKey = (o: Order) => String(o.customerPhone || "").replace(/\D/g, "");
 
 /** Badge « Client fidèle » affiché à côté du nom */
@@ -557,6 +581,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
             storeSlug={storeSlug}
             waOrder={order}
             size="sm"
+            copyText={orderCopyText(order)}
           />
           <Link
             href={`/app/${storeSlug}/commandes/${order.orderNumber}`}
@@ -628,6 +653,7 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
             storeSlug={storeSlug}
             waOrder={order}
             size="lg"
+            copyText={orderCopyText(order)}
             className="w-full flex"
           />
         </div>
