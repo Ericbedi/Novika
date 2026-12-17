@@ -64,7 +64,7 @@ export function DataTable<T>({
             <thead className="border-b border-black/[0.06] bg-[#F3EFE6]/70 text-xs font-bold text-[#666660]">
               <tr>
                 {columns.map((col) => (
-                  <th key={col.key} className={cn("px-2.5 py-3 whitespace-nowrap", col.className)}>
+                  <th key={col.key} className={cn("px-2.5 py-3", col.className)}>
                     {col.header}
                   </th>
                 ))}
