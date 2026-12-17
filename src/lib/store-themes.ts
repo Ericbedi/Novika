@@ -10,6 +10,10 @@ export interface StoreTheme {
   /** Aperçu dans la bibliothèque. */
   preview: { bg: string; accent: string; ink: string };
   vars: Record<string, string>;
+  /** Fond de la vitrine, sauf si la boutique a choisi sa propre couleur de fond. */
+  background?: string;
+  /** Police des titres, sauf si la boutique a choisi la sienne. */
+  headingFont?: string;
 }
 
 export const STORE_THEMES: StoreTheme[] = [
@@ -71,6 +75,23 @@ export const STORE_THEMES: StoreTheme[] = [
       "--sf-ink": "#0B1F17",
       "--sf-radius": "18px",
       "--sf-accent": "#7EE0B6",
+    },
+  },
+  {
+    id: "galerie",
+    name: "Galerie",
+    description: "Fond crème, titres en serif, bordures nettes. Une vitrine de mode classique.",
+    preview: { bg: "#FBF8F3", accent: "#D9CBB4", ink: "#1A1714" },
+    background: "#FBF8F3",
+    headingFont: "Playfair Display",
+    vars: {
+      "--sf-theme-bg": "#FBF8F3",
+      "--sf-soft": "#F2EDE4",
+      "--sf-soft2": "#F9F6F0",
+      "--sf-line": "#D9CFC0",
+      "--sf-ink": "#1A1714",
+      "--sf-radius": "0px",
+      "--sf-accent": "#D9CBB4",
     },
   },
 ];

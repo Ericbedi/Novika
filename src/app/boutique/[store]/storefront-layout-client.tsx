@@ -1,7 +1,7 @@
 "use client";
 
 import { storefrontPaletteVars, readableOn } from "@/lib/storefront-palette";
-import { storeThemeVars } from "@/lib/store-themes";
+import { storeThemeVars, getStoreTheme } from "@/lib/store-themes";
 import React, { useState, use, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -105,6 +105,7 @@ export function StorefrontLayoutClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studioDraft.active, hasStudioDraft, homeConfig]);
   void brandIntro;
+  const libraryTheme = getStoreTheme((studioDraft.draft.config ?? homeConfig).theme);
 
   // Bandeau déroulant identique pour toutes les boutiques : l'annonce de la boutique (si elle l'a activée)
   // puis les engagements propres à la vente à la livraison. Aucun avis client n'est inventé : seuls
@@ -183,13 +184,18 @@ export function StorefrontLayoutClient({
     <div
       className="sf-root min-h-screen flex flex-col text-[#111111] antialiased selection:bg-emerald-100 overflow-x-clip"
       style={{
-        backgroundColor: storefront.activeTheme?.colors?.background || "#FFFFFF",
+        backgroundColor:
+          (studioDraft.draft.config ?? homeConfig).colors?.background || libraryTheme.background || storefront.activeTheme?.colors?.background || "#FFFFFF",
         color: storefront.activeTheme?.colors?.text || "#111111",
         fontFamily: storefrontFontStack(storefront.activeTheme?.typography?.fontFamily),
         ...storefrontPaletteVars((studioDraft.draft.config ?? homeConfig).colors?.primary),
         ...storeThemeVars((studioDraft.draft.config ?? homeConfig).theme),
         ["--sf-heading-font" as string]: storefrontFontStack(
-          storefront.activeTheme?.typography?.headingFont || storefront.activeTheme?.typography?.fontFamily,
+          storefront.activeTheme?.typography?.headingFont ||
+            (libraryTheme.headingFont && !(studioDraft.draft.config ?? homeConfig).typography?.headingFont
+              ? libraryTheme.headingFont
+              : undefined) ||
+            storefront.activeTheme?.typography?.fontFamily,
         ),
       }}
     >
