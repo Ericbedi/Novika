@@ -44,12 +44,25 @@ export function getVariantOptionGroups(variants: ProductVariant[]): VariantOptio
   return Array.from(groups, ([name, values]) => ({ name, values }));
 }
 
-/** Photo d'une valeur d'option (ex. « Orange ») : celle de la première variante qui la porte et a une photo. */
-function imageForValue(variants: ProductVariant[], groupName: string, value: string): string | undefined {
-  const match = variants.find(
+/**
+ * Photo d'une valeur d'option (ex. « iPhone 18 Pro ») : on privilégie la variante qui porte
+ * cette valeur ET les choix actuels des autres niveaux (ex. couleur « Bleu Titane »),
+ * pour que la photo suive la sélection ; sinon une variante quelconque ayant une photo.
+ */
+function imageForValue(
+  variants: ProductVariant[],
+  groupName: string,
+  value: string,
+  context: Map<string, string>,
+): string | undefined {
+  const withValue = variants.filter(
     (v) => v.image && variantOptions(v).some((o) => o.optionName === groupName && o.value === value),
   );
-  return match?.image;
+  const preferred = withValue.find((v) => {
+    const m = new Map(variantOptions(v).map((o) => [o.optionName, o.value]));
+    return Array.from(context.entries()).every(([name, val]) => m.get(name) === val);
+  });
+  return (preferred || withValue[0])?.image;
 }
 
 /**
@@ -74,6 +87,13 @@ export function VariantPicker({
 
   // Un seul groupe « Variante » avec une seule valeur : rien à choisir
   if (groups.length === 0 || (groups.length === 1 && groups[0].values.length < 2)) return null;
+
+  /** Choix actuels des autres niveaux que celui-ci */
+  const otherSelection = (name: string) => {
+    const m = new Map(selectedMap);
+    m.delete(name);
+    return m;
+  };
 
   const optionsOf = (v: ProductVariant) => new Map(variantOptions(v).map((o) => [o.optionName, o.value]));
 
@@ -105,7 +125,8 @@ export function VariantPicker({
   return (
     <div className="space-y-4">
       {groups.map((g, gi) => {
-        const withImages = g.values.some((val) => imageForValue(variants, g.name, val));
+        const ctx = otherSelection(g.name);
+        const withImages = g.values.some((val) => imageForValue(variants, g.name, val, ctx));
         const active = (val: string) => selectedMap.get(g.name) === val;
         const title = g.name === "Variante" ? "Choisir" : g.name;
 
@@ -117,7 +138,7 @@ export function VariantPicker({
               </p>
               <div className="flex flex-wrap gap-3">
                 {g.values.map((val) => {
-                  const img = imageForValue(variants, g.name, val);
+                  const img = imageForValue(variants, g.name, val, ctx);
                   const isActive = active(val);
                   const enabled = isEnabled(gi, val);
                   return (
