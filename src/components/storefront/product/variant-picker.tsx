@@ -53,9 +53,11 @@ function imageForValue(variants: ProductVariant[], groupName: string, value: str
 }
 
 /**
- * Sélecteur de variantes façon Shopify : un groupe par option (Couleur, Taille…).
- * Si les valeurs d'une option ont des photos (ex. couleurs), elles s'affichent en vignettes avec leur nom ;
- * sinon, boutons texte. Un produit = une seule page ; la combinaison choisie désigne la variante commandée.
+ * Sélecteur de variantes façon Shopify, en niveaux : série → modèle → couleur.
+ * - Un niveau ne propose que les valeurs compatibles avec les niveaux précédents ; les autres sont grisées.
+ * - Choisir un niveau parent remet les niveaux suivants sur la première option compatible.
+ * - Une option dont les valeurs ont des photos (couleurs) s'affiche en vignettes ; sinon en boutons texte.
+ * Un produit = une seule page ; la combinaison choisie désigne la variante commandée.
  */
 export function VariantPicker({
   variants,
@@ -73,41 +75,59 @@ export function VariantPicker({
   // Un seul groupe « Variante » avec une seule valeur : rien à choisir
   if (groups.length === 0 || (groups.length === 1 && groups[0].values.length < 2)) return null;
 
-  const choose = (groupName: string, value: string) => {
-    const wanted = new Map(selectedMap);
-    wanted.set(groupName, value);
-    const exact = variants.find((v) =>
-      variantOptions(v).every((o) => wanted.get(o.optionName) === o.value),
-    );
-    const fallback = variants.find((v) => variantOptions(v).some((o) => o.optionName === groupName && o.value === value));
-    const next = exact || fallback;
-    if (next) onChange(next.id);
+  const optionsOf = (v: ProductVariant) => new Map(variantOptions(v).map((o) => [o.optionName, o.value]));
+
+  /** Une valeur de l'option n°gi est-elle possible avec les choix des niveaux précédents ? */
+  const isEnabled = (gi: number, value: string) =>
+    variants.some((v) => {
+      const m = optionsOf(v);
+      if (m.get(groups[gi].name) !== value) return false;
+      return groups.slice(0, gi).every((pg) => m.get(pg.name) === selectedMap.get(pg.name));
+    });
+
+  const choose = (gi: number, value: string) => {
+    // Variantes qui respectent les niveaux jusqu'à celui-ci
+    const candidates = variants.filter((v) => {
+      const m = optionsOf(v);
+      if (m.get(groups[gi].name) !== value) return false;
+      return groups.slice(0, gi).every((pg) => m.get(pg.name) === selectedMap.get(pg.name) || !selectedMap.has(pg.name));
+    });
+    if (candidates.length === 0) return;
+    // Garder les niveaux suivants déjà choisis si c'est possible, sinon le premier compatible
+    const later = groups.slice(gi + 1);
+    const keep = candidates.find((v) => {
+      const m = optionsOf(v);
+      return later.every((g) => !selectedMap.has(g.name) || m.get(g.name) === selectedMap.get(g.name));
+    });
+    onChange((keep || candidates[0]).id);
   };
 
   return (
     <div className="space-y-4">
-      {groups.map((g) => {
+      {groups.map((g, gi) => {
         const withImages = g.values.some((val) => imageForValue(variants, g.name, val));
         const active = (val: string) => selectedMap.get(g.name) === val;
+        const title = g.name === "Variante" ? "Choisir" : g.name;
 
         if (withImages) {
           return (
             <div key={g.name} className="space-y-2">
               <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">
-                {g.name === "Variante" ? "Choisir" : g.name} :{" "}
-                <span className="font-normal">{selectedMap.get(g.name) || ""}</span>
+                {title} : <span className="font-normal">{selectedMap.get(g.name) || ""}</span>
               </p>
               <div className="flex flex-wrap gap-3">
                 {g.values.map((val) => {
                   const img = imageForValue(variants, g.name, val);
                   const isActive = active(val);
+                  const enabled = isEnabled(gi, val);
                   return (
                     <button
                       key={val}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => choose(g.name, val)}
-                      className="flex w-[84px] cursor-pointer flex-col items-center gap-1.5 sm:w-[96px]"
+                      disabled={!enabled}
+                      onClick={() => choose(gi, val)}
+                      className="flex w-[84px] cursor-pointer flex-col items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-35 sm:w-[96px]"
                     >
                       <span
                         className={cn(
@@ -126,12 +146,7 @@ export function VariantPicker({
                           </span>
                         )}
                       </span>
-                      <span
-                        className={cn(
-                          "text-sm text-[var(--sf-ink,#12301A)]",
-                          isActive ? "font-bold" : "font-medium",
-                        )}
-                      >
+                      <span className={cn("text-sm text-[var(--sf-ink,#12301A)]", isActive ? "font-bold" : "font-medium")}>
                         {val}
                       </span>
                     </button>
@@ -144,18 +159,20 @@ export function VariantPicker({
 
         return (
           <div key={g.name} className="space-y-2">
-            <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">{g.name === "Variante" ? "Choisir" : g.name}</p>
+            <p className="text-sm font-semibold text-[var(--sf-ink,#0A1F10)]">{title}</p>
             <div className="flex flex-wrap gap-2">
               {g.values.map((val) => {
                 const isActive = active(val);
+                const enabled = isEnabled(gi, val);
                 return (
                   <button
                     key={val}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => choose(g.name, val)}
+                    disabled={!enabled}
+                    onClick={() => choose(gi, val)}
                     className={cn(
-                      "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border px-4 text-base transition-colors",
+                      "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border px-4 text-base transition-colors disabled:cursor-not-allowed disabled:opacity-35",
                       isActive
                         ? "border-[var(--sf-primary,#0B4A14)] bg-[var(--sf-soft,#E9F4EC)] text-[var(--sf-ink,#0A1F10)]"
                         : "border-[var(--sf-line,#B9D6BE)] bg-white text-[var(--sf-ink,#12301A)] hover:border-[var(--sf-primary,#0B4A14)]",

@@ -476,7 +476,17 @@ export function ProductFormClient({
   const [showBulkEditModal, setShowBulkEditModal] = useState(false);
 
   // Générateur automatique de variantes cartésiennes quand options changent
-  const generateVariantsFromOptions = (options: ProductOption[]) => {
+  /**
+   * Génère les variantes à partir des options.
+   * - addedValue : une valeur vient d'être ajoutée → on crée seulement les combinaisons qui la contiennent.
+   * - prune : une valeur a été retirée → on garde les variantes encore valides, rien n'est recréé.
+   * - sinon : régénération complète (ex. option retirée), en gardant les variantes qui existent déjà.
+   * Une variante supprimée à la main ne revient donc pas sans raison.
+   */
+  const generateVariantsFromOptions = (
+    options: ProductOption[],
+    opts?: { added?: { optionName: string; value: string }; prune?: boolean },
+  ) => {
     if (options.length === 0) {
       setVariants([]);
       return;
@@ -496,41 +506,63 @@ export function ProductFormClient({
       );
     };
 
-    const combinations = cartesian(validOptions.map((o) => o.values)).slice(0, 100);
+    const allCombos = cartesian(validOptions.map((o) => o.values));
 
-    const generated: ProductVariant[] = combinations.map((comb, idx) => {
+    const makeVariant = (comb: string[], idx: number): ProductVariant => {
       const varName = comb.join(" / ");
-      const existing = variants.find((v) => v.name === varName);
-      return (
-        existing || {
-          id: `var-${Date.now()}-${idx}`,
-          name: varName,
-          title: varName,
-          price: salePrice,
-          costPrice: costPrice,
-          stock: 10,
-          sku: `${sku || "VAR"}-${comb.map((c) => c.substring(0, 3).toUpperCase()).join("-")}`,
-          barcode: "",
-          image: mediaItems[0]?.url || "",
-          optionValues: validOptions.map((opt, optIdx) => ({
-            optionName: opt.name,
-            value: comb[optIdx],
-          })),
-        }
-      );
+      return {
+        id: `var-${Date.now()}-${idx}`,
+        name: varName,
+        title: varName,
+        price: salePrice,
+        costPrice: costPrice,
+        stock: 10,
+        sku: `${sku || "VAR"}-${comb.map((c) => c.substring(0, 3).toUpperCase()).join("-")}`,
+        barcode: "",
+        image: mediaItems[0]?.url || "",
+        optionValues: validOptions.map((opt, optIdx) => ({
+          optionName: opt.name,
+          value: comb[optIdx],
+        })),
+      };
+    };
+
+    // Variantes encore valides avec les options actuelles (on garde leurs modifications)
+    const stillValid = variants.filter((v) =>
+      (v.optionValues || []).every((ov) =>
+        validOptions.some((o) => o.name === ov.optionName && o.values.includes(ov.value)),
+      ),
+    );
+
+    if (opts?.prune) {
+      setVariants(stillValid);
+      return;
+    }
+
+    if (opts?.added && variants.length > 0) {
+      const existingNames = new Set(stillValid.map((v) => v.name));
+      const { optionName, value } = opts.added;
+      const fresh = allCombos
+        .map((comb, idx) => ({ comb, idx }))
+        .filter(({ comb }) => comb.some((c, i) => validOptions[i].name === optionName && c === value))
+        .filter(({ comb }) => !existingNames.has(comb.join(" / ")))
+        .map(({ comb, idx }) => makeVariant(comb, idx));
+      setVariants([...stillValid, ...fresh]);
+      return;
+    }
+
+    const generated: ProductVariant[] = allCombos.map((comb, idx) => {
+      const varName = comb.join(" / ");
+      return variants.find((v) => v.name === varName) || makeVariant(comb, idx);
     });
 
     setVariants(generated);
   };
 
   const handleAddOption = () => {
-    if (productOptions.length >= 3) {
-      alert("Vous pouvez ajouter un maximum de 3 options de variantes.");
-      return;
-    }
     const newOpt: ProductOption = {
       id: `opt-${Date.now()}`,
-      name: productOptions.length === 0 ? "Taille" : productOptions.length === 1 ? "Couleur" : "Matière",
+      name: ["Taille", "Couleur", "Matière"][productOptions.length] || `Option ${productOptions.length + 1}`,
       values: [],
     };
     const next = [...productOptions, newOpt];
@@ -558,7 +590,8 @@ export function ProductFormClient({
     });
     setProductOptions(next);
     setNewOptionValueInputs((prev) => ({ ...prev, [optId]: "" }));
-    generateVariantsFromOptions(next);
+    const addedOpt = productOptions.find((o) => o.id === optId);
+    generateVariantsFromOptions(next, addedOpt ? { added: { optionName: addedOpt.name, value: clean } } : undefined);
   };
 
   const handleRemoveOptionValue = (optId: string, valToRemove: string) => {
@@ -569,7 +602,7 @@ export function ProductFormClient({
       return opt;
     });
     setProductOptions(next);
-    generateVariantsFromOptions(next);
+    generateVariantsFromOptions(next, { prune: true });
   };
 
   const handleBulkApply = () => {
@@ -2476,7 +2509,7 @@ export function ProductFormClient({
                     </div>
                   ))}
 
-                  {productOptions.length < 3 && (
+                  {(
                     <button
                       type="button"
                       id="btn-add-variant-option"
@@ -2546,7 +2579,19 @@ export function ProductFormClient({
                                   </button>
                                 </div>
                               </td>
-                              <td className="p-3 font-bold text-[#111111]">{v.name}</td>
+                              <td className="p-3">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-[#111111]">{v.name}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setVariants((prev) => prev.filter((_, i) => i !== idx))}
+                                    aria-label={`Supprimer la variante ${v.name}`}
+                                    className="text-[11px] font-bold text-red-600 hover:underline"
+                                  >
+                                    Supprimer
+                                  </button>
+                                </div>
+                              </td>
                               <td className="p-3">
                                 <div className="flex flex-wrap gap-1.5 max-w-[220px]">
                                   {mediaItems.map((m) => (
