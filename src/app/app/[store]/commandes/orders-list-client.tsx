@@ -407,17 +407,17 @@ export function OrdersListClient({ storeSlug }: OrdersListClientProps) {
   };
 
   const tabs = [
+    { key: "all" as const, label: "Toutes", count: counts.all },
     { key: "pending" as const, label: "À traiter", count: counts.pending },
-    { key: "no_answer" as const, label: "Sans réponse", count: counts.no_answer },
+    { key: "delivered" as const, label: "Livrées", count: counts.delivered },
     { key: "scheduled" as const, label: "Programmées", count: counts.scheduled },
+    { key: "no_answer" as const, label: "Sans réponse", count: counts.no_answer },
     { key: "postponed" as const, label: "Reportées", count: counts.postponed },
     { key: "unreachable" as const, label: "Injoignables", count: counts.unreachable },
     { key: "pending_stock" as const, label: "En attente de stock", count: counts.pending_stock },
     { key: "variant_unavailable" as const, label: "Variante non disponible", count: counts.variant_unavailable },
     { key: "duplicate" as const, label: "Doubles commandes", count: counts.duplicate },
     { key: "loyal" as const, label: "Clients fidèles", count: counts.loyal },
-    { key: "all" as const, label: "Toutes", count: counts.all },
-    { key: "delivered" as const, label: "Livrées", count: counts.delivered },
     { key: "rejected_cancelled" as const, label: "Rejetées ou annulées", count: counts.rejected_cancelled },
   ];
 
