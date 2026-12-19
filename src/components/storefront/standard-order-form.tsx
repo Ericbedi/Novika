@@ -334,14 +334,15 @@ export function StandardOrderForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseTotal]);
 
-  // Mise à jour de l'indicatif lors du changement de pays (Prompt 05-P)
+  // Le pays du formulaire doit toujours faire partie des pays où la boutique livre.
+  // Sinon (pays d'origine de la boutique non livré, réglages chargés après l'affichage), on prend le premier pays proposé
+  // : son indicatif et son numéro WhatsApp de contact s'appliquent alors à la commande.
   useEffect(() => {
-    if (fc && fc.countries.length && !fc.countries.includes(countryCode)) {
-      const first = ALL_COUNTRIES_LIST_FULL.find((c) => fc.countries.includes(c.code));
-      if (first) handleCountryChange(first.code);
+    if (ALL_COUNTRIES_LIST.length && !ALL_COUNTRIES_LIST.some((c) => c.code === countryCode)) {
+      handleCountryChange(ALL_COUNTRIES_LIST[0].code);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shopBrand.formConfig]);
+  }, [shopBrand.formConfig, shopBrand.shippingCountries, countryCode]);
 
   const handleCountryChange = (cCode: string) => {
     setCountryCode(cCode);
