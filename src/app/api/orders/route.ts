@@ -12,6 +12,7 @@ import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
 import { allowRequest, clientIp, TOO_MANY } from "@/server/rate-limit";
 import { sendCapiEvent } from "@/server/meta/capi";
+import { getEnabledShippingCountries } from "@/server/shop/shipping-countries";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,23 @@ export async function POST(req: NextRequest) {
     }
     // Contrôle IP (Robtex) : informatif, jamais bloquant, 1,5 s maximum
     const { data: shopRow } = await supabase.from("shops").select("country_code").eq("slug", storeSlug).maybeSingle();
+    // Pays : une commande ne se passe que dans un pays où la boutique livre, et depuis ce pays
+    // (pays détecté par l'hébergeur : x-vercel-ip-country). Sans détection, seule la liste de livraison compte.
+    const enabledCountries = await getEnabledShippingCountries(supabase, storeSlug);
+    const orderTargetCountry = orderCountry || String(shopRow?.country_code || "").toUpperCase() || undefined;
+    if (orderTargetCountry && enabledCountries.length && !enabledCountries.includes(orderTargetCountry)) {
+      return NextResponse.json(
+        { success: false, error: "Cette boutique ne livre pas dans ce pays.", code: "COUNTRY_NOT_SERVED" },
+        { status: 422 }
+      );
+    }
+    const visitorCountry = String(req.headers.get("x-vercel-ip-country") || "").toUpperCase();
+    if (/^[A-Z]{2}$/.test(visitorCountry) && orderTargetCountry && visitorCountry !== orderTargetCountry) {
+      return NextResponse.json(
+        { success: false, error: "Vous ne pouvez commander que dans le pays où vous vous trouvez.", code: "COUNTRY_MISMATCH" },
+        { status: 422 }
+      );
+    }
     const ipInfo = await assessOrderIp(
       req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip"),
       shopRow?.country_code ?? undefined

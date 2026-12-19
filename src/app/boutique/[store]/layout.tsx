@@ -5,6 +5,8 @@ import { getHomeConfig } from "@/server/storefront/home-config";
 import { StorefrontLayoutClient } from "./storefront-layout-client";
 import { ShopLocaleProvider, DEFAULT_SHOP_LOCALE, type ShopLocale } from "@/lib/shop-locale";
 import { getCountryByCode } from "@/config/countries";
+import { headers } from "next/headers";
+import { VisitorCountryProvider } from "@/lib/visitor-country";
 
 /** Pays, devise et ville réels de la boutique, lus dans la base. */
 async function loadShopLocale(slug: string): Promise<ShopLocale> {
@@ -58,11 +60,16 @@ export default async function StorefrontLayout({
   const storeSlug = store.replace(/[^a-z0-9-]/gi, "").slice(0, 60);
   const initialHomeConfig = await getHomeConfig(storeSlug);
   const locale = await loadShopLocale(storeSlug);
+  const h = await headers();
+  const raw = String(h.get("x-vercel-ip-country") || "").toUpperCase();
+  const visitorCountry = /^[A-Z]{2}$/.test(raw) ? raw : null;
   return (
     <ShopLocaleProvider value={locale}>
-      <StorefrontLayoutClient storeSlug={storeSlug} initialHomeConfig={initialHomeConfig}>
-        {children}
-      </StorefrontLayoutClient>
+      <VisitorCountryProvider value={visitorCountry}>
+        <StorefrontLayoutClient storeSlug={storeSlug} initialHomeConfig={initialHomeConfig}>
+          {children}
+        </StorefrontLayoutClient>
+      </VisitorCountryProvider>
     </ShopLocaleProvider>
   );
 }

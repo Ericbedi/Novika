@@ -1,6 +1,7 @@
 "use client";
 
 import { useShopBrand } from "@/lib/use-shop-brand";
+import { useVisitorCountry } from "@/lib/visitor-country";
 import { makeTr, normalizeLang } from "@/lib/storefront-i18n";
 import React, { useState, useId, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -337,12 +338,17 @@ export function StandardOrderForm({
   // Le pays du formulaire doit toujours faire partie des pays où la boutique livre.
   // Sinon (pays d'origine de la boutique non livré, réglages chargés après l'affichage), on prend le premier pays proposé
   // : son indicatif et son numéro WhatsApp de contact s'appliquent alors à la commande.
+  // Pays du visiteur (détecté automatiquement) : si la boutique livre chez lui, la commande se fait dans ce pays uniquement.
+  const visitorCode = useVisitorCountry();
+  const visitorServed = !!visitorCode && ALL_COUNTRIES_LIST.some((c) => c.code === visitorCode);
+  const visitorBlocked = !!visitorCode && !visitorServed;
   useEffect(() => {
-    if (ALL_COUNTRIES_LIST.length && !ALL_COUNTRIES_LIST.some((c) => c.code === countryCode)) {
-      handleCountryChange(ALL_COUNTRIES_LIST[0].code);
-    }
+    let target: string | null = null;
+    if (visitorServed && visitorCode) target = visitorCode;
+    else if (ALL_COUNTRIES_LIST.length && !ALL_COUNTRIES_LIST.some((c) => c.code === countryCode)) target = ALL_COUNTRIES_LIST[0].code;
+    if (target && target !== countryCode) handleCountryChange(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shopBrand.formConfig, shopBrand.shippingCountries, countryCode]);
+  }, [shopBrand.formConfig, shopBrand.shippingCountries, countryCode, visitorCode, visitorServed]);
 
   const handleCountryChange = (cCode: string) => {
     setCountryCode(cCode);
@@ -957,7 +963,8 @@ export function StandardOrderForm({
               <select
                 value={countryCode}
                 onChange={(e) => handleCountryChange(e.target.value)}
-                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                disabled={visitorServed}
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer disabled:cursor-default"
                 aria-label={tr("Sélectionner le pays")}
               >
                 {ALL_COUNTRIES_LIST.map((c) => (
@@ -982,6 +989,14 @@ export function StandardOrderForm({
           </div>
 
           {/* Règle Prompt 05-P #3 : Si pays désactivé pour la boutique */}
+          {visitorBlocked && (
+            <div className="p-3 mt-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-sm text-rose-950 flex items-start gap-2" role="alert">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>
+                Cette boutique ne livre pas en {getCountryByCode(visitorCode || "")?.name || visitorCode} : la commande n'est pas possible depuis ce pays.
+              </span>
+            </div>
+          )}
           {!shopEnabledCountries.some((c) => c.code === countryCode) && (
             <div className="p-3 mt-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-sm text-amber-950 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1088,6 +1103,7 @@ export function StandardOrderForm({
                 <select
                   required={f.required}
                   value={val}
+                  disabled={f.kind === "country" && visitorServed}
                   onChange={(e) => {
                     set(e.target.value);
                     // Le pays choisi ici commande aussi l'indicatif téléphonique et le pays de la commande
@@ -1226,7 +1242,7 @@ export function StandardOrderForm({
         {/* Bouton Principal de commande */}
         <button
           type="submit"
-          disabled={isSubmitting || isNotServed || effectiveOutOfStock}
+          disabled={isSubmitting || isNotServed || effectiveOutOfStock || visitorBlocked}
           style={{
             order: 930,
             // La couleur principale de la boutique prime sur la couleur du bouton du modèle de formulaire
