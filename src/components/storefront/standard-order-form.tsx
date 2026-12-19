@@ -355,6 +355,14 @@ export function StandardOrderForm({
     }
   };
 
+  // Le champ « Pays » du formulaire suit toujours le pays retenu (indicatif et commande identiques)
+  useEffect(() => {
+    const countryField = extraFields.find((f) => f.kind === "country");
+    const name = getCountryByCode(countryCode)?.name;
+    if (countryField && name) setExtras((x) => (x[countryField.id] === name ? x : { ...x, [countryField.id]: name }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countryCode]);
+
   const fullPhoneE164 = `${phonePrefix}${phoneLocal.replace(/\D/g, "")}`;
 
   // Panier abandonné : le numéro saisi est mémorisé (sans bloquer le client) pour relance WhatsApp
@@ -1077,7 +1085,19 @@ export function StandardOrderForm({
               {f.kind === "textarea" ? (
                 <textarea rows={2} required={f.required} value={val} onChange={(e) => set(e.target.value)} placeholder={f.placeholder || tr("Informations complémentaires")} className={`${common} min-h-[64px] py-3`} />
               ) : f.kind === "select" || f.kind === "country" ? (
-                <select required={f.required} value={val} onChange={(e) => set(e.target.value)} className={`${common} min-h-[44px]`}>
+                <select
+                  required={f.required}
+                  value={val}
+                  onChange={(e) => {
+                    set(e.target.value);
+                    // Le pays choisi ici commande aussi l'indicatif téléphonique et le pays de la commande
+                    if (f.kind === "country") {
+                      const picked = ALL_COUNTRIES_LIST.find((c) => c.name === e.target.value);
+                      if (picked) handleCountryChange(picked.code);
+                    }
+                  }}
+                  className={`${common} min-h-[44px]`}
+                >
                   <option value="">{f.placeholder || "Choisissez…"}</option>
                   {(f.kind === "country" ? ALL_COUNTRIES_LIST.map((c) => c.name) : f.options || []).map((o) => (
                     <option key={o} value={o}>{o}</option>
