@@ -32,10 +32,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, assigned: data.assigned, total: data.total });
   }
   const c = body.closer || {};
+  // Une closeuse est toujours enregistrée dans le pays de la boutique (pas de pays choisi à la main)
+  const { data: shopRow } = await (a.supabase as any).from("shops").select("country_code").eq("slug", body.store).maybeSingle();
+  const shopCountry = String(shopRow?.country_code || "").toUpperCase() || null;
   const { data, error } = await (a.supabase as any).rpc("closer_save_server", {
     p_secret: a.secret,
     p_slug: body.store,
-    p_closer: { id: c.id, name: c.name, phone: c.phone, country: c.country, commission: Math.round(Number(c.commission) || 0), active: c.active, ...(c.member_email !== undefined ? { member_email: c.member_email } : {}) },
+    p_closer: { id: c.id, name: c.name, phone: c.phone, country: shopCountry ?? c.country, commission: Math.round(Number(c.commission) || 0), active: c.active, ...(c.member_email !== undefined ? { member_email: c.member_email } : {}) },
   });
   if (error || !data?.success) return NextResponse.json({ success: false, error: data?.error || "Enregistrement impossible." }, { status: error ? 500 : 422 });
   return NextResponse.json({ success: true, id: data.id });
