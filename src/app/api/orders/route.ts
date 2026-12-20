@@ -204,35 +204,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Doublon automatique (même client, mêmes produits, 24 h) — jamais bloquant
-    try {
-      await (supabase as any).rpc("order_flag_duplicate_server", {
-        p_secret: secret,
-        p_slug: storeSlug,
-        p_order_number: data.order_number || orderNumber,
-      });
-    } catch {
-      // ignoré : la commande reste enregistrée
-    }
-
-    // API Conversions de Meta (pixels réglés « à la commande ») — jamais bloquant
-    if (orderMeta.consent) {
-      await sendCapiEvent(storeSlug, "on_order", {
-        orderNumber: data.order_number || orderNumber,
-        total: Number(data.total_amount) || Number(subtotal) || 0,
-        phone: String(customerPhone),
-        name: String(customerName),
-        city: String(city),
-        country: orderCountry || shopRow?.country_code || undefined,
-        currency: getCountryByCode(String(orderCountry || shopRow?.country_code || ""))?.currency,
-        productIds: [String(targetProductId)],
-        quantity: orderQty,
-        paymentMode: (orderMeta as any).paymentMode,
-        meta: orderMeta as any,
-      }).catch(() => 0);
-    }
-
-    // Dispatch automatique vers la closeuse active la moins chargée (de préférence du même pays) — jamais bloquant
+    // Attribution de la closeuse puis notification push, dès que la commande est enregistrée (avant les appels externes) — jamais bloquant
     let closerWhatsapp: string | null = null;
     let closerEmail: string | null = null;
     try {
@@ -265,6 +237,34 @@ export async function POST(req: NextRequest) {
         tag: `order-${data.order_number || orderNumber}`,
         icon: "/icons/icon-192.png",
       });
+    }
+
+    // Doublon automatique (même client, mêmes produits, 24 h) — jamais bloquant
+    try {
+      await (supabase as any).rpc("order_flag_duplicate_server", {
+        p_secret: secret,
+        p_slug: storeSlug,
+        p_order_number: data.order_number || orderNumber,
+      });
+    } catch {
+      // ignoré : la commande reste enregistrée
+    }
+
+    // API Conversions de Meta (pixels réglés « à la commande ») — jamais bloquant
+    if (orderMeta.consent) {
+      await sendCapiEvent(storeSlug, "on_order", {
+        orderNumber: data.order_number || orderNumber,
+        total: Number(data.total_amount) || Number(subtotal) || 0,
+        phone: String(customerPhone),
+        name: String(customerName),
+        city: String(city),
+        country: orderCountry || shopRow?.country_code || undefined,
+        currency: getCountryByCode(String(orderCountry || shopRow?.country_code || ""))?.currency,
+        productIds: [String(targetProductId)],
+        quantity: orderQty,
+        paymentMode: (orderMeta as any).paymentMode,
+        meta: orderMeta as any,
+      }).catch(() => 0);
     }
 
     // Alerte au propriétaire (Telegram / e-mail si configurés) — jamais bloquante
