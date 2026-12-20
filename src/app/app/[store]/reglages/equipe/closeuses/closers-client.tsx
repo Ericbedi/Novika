@@ -6,6 +6,7 @@ import { Loader2, MessageCircle, Pencil, Plus, Trash2, Users } from "lucide-reac
 import { whatsappLink } from "@/lib/phone";
 import type { CloserRow } from "@/lib/orders-api";
 import { useMoney } from "@/lib/store-currency";
+import { getCountryByCode } from "@/config/countries";
 
 interface Draft {
   id?: string;
@@ -32,7 +33,8 @@ function range(p: string) {
   return { from: iso(new Date(now.getTime() - (Number(p) - 1) * 86400000)), to };
 }
 
-export function ClosersClient({ storeSlug }: { storeSlug: string }) {
+export function ClosersClient({ storeSlug, shopCountry }: { storeSlug: string; shopCountry: string | null }) {
+  const countryCodeForDraft = shopCountry || "TG";
   const money = useMoney();
   const [closers, setClosers] = useState<CloserRow[] | null>(null);
   const [period, setPeriod] = useState("30");
@@ -118,7 +120,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
         <button type="button" onClick={() => void dispatch()} disabled={busy} className="h-10 px-4 rounded-xl border border-black/10 bg-white text-xs font-bold cursor-pointer disabled:opacity-50">
           Répartir les commandes en attente
         </button>
-        <button type="button" onClick={() => setDraft({ ...EMPTY })} className="h-10 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+        <button type="button" onClick={() => setDraft({ ...EMPTY, country: countryCodeForDraft })} className="h-10 px-4 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
           <Plus className="w-4 h-4" /> Ajouter
         </button>
         </div>
@@ -141,12 +143,9 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
           <div className="grid sm:grid-cols-2 gap-3">
             <input className={input} placeholder="Nom *" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
             <input className={input} placeholder="N° WhatsApp (+22890…) — affiché aux clients de son pays" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} inputMode="tel" />
-            <select className={input} value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value })}>
-              <option value="TG">Togo</option>
-              <option value="CI">Côte d'Ivoire</option>
-              <option value="SN">Sénégal</option>
-              <option value="BJ">Bénin</option>
-            </select>
+            <div className={`${input} flex items-center text-[#555]`} title="Une closeuse suit toujours le pays de la boutique">
+              Pays : {getCountryByCode(countryCodeForDraft)?.name || countryCodeForDraft}
+            </div>
             <select className={input} value={draft.member_email} onChange={(e) => setDraft({ ...draft, member_email: e.target.value })} aria-label="Compte de connexion">
               <option value="">Compte de connexion : non lié</option>
               {accounts.map((a) => (
@@ -187,7 +186,7 @@ export function ClosersClient({ storeSlug }: { storeSlug: string }) {
                       {c.phone && (
                         <a href={whatsappLink(c.phone, `Bonjour ${c.name},`)} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label="WhatsApp"><MessageCircle className="w-4 h-4" /></a>
                       )}
-                      <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: c.id, name: c.name, phone: c.phone || "", country: c.country || "TG", commission: String(c.commission), member_email: c.member_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer"><Pencil className="w-4 h-4" /></button>
+                      <button type="button" aria-label="Modifier" onClick={() => setDraft({ id: c.id, name: c.name, phone: c.phone || "", country: countryCodeForDraft, commission: String(c.commission), member_email: c.member_email || "" })} className="p-2 rounded-lg hover:bg-[#F4F4F0] cursor-pointer"><Pencil className="w-4 h-4" /></button>
                       <button type="button" aria-label="Supprimer" onClick={() => remove(c)} className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </div>
