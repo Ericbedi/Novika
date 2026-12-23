@@ -1,5 +1,6 @@
 "use client";
 
+import { stripTypedDial } from "@/lib/phone-dial";
 import React, { useState } from "react";
 import {
   X,
@@ -465,7 +466,7 @@ export function CreateStoreModal({
                   <input
                     type="tel"
                     value={whatsappLocal}
-                    onChange={(e) => setWhatsappLocal(e.target.value)}
+                    onChange={(e) => setWhatsappLocal(stripTypedDial(e.target.value, currentCountry.dialCode))}
                     placeholder="Ex: 90 12 34 56"
                     className="flex-1 px-3.5 py-2.5 text-xs rounded-xl border border-black/10 bg-white text-[#111111] placeholder:text-[#888880] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/30 font-mono"
                   />

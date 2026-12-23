@@ -1,5 +1,6 @@
 "use client";
 
+import { stripTypedDial } from "@/lib/phone-dial";
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
 import {
@@ -535,7 +536,7 @@ export default function CartAndCodCheckoutPage({ params }: PageProps) {
                     data-testid="input-customer-phone"
                     placeholder="Ex : 90 12 34 56"
                     value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    onChange={(e) => setCustomerPhone(stripTypedDial(e.target.value, activeCountry.dialCode))}
                     className="flex-1 px-3.5 py-2.5 rounded-md border border-black/15 bg-white text-xs font-medium text-[#121212] focus:outline-hidden focus:border-[var(--sf-primary,#C2410C)] focus:ring-1 focus:ring-[#C2410C]"
                   />
                 </div>

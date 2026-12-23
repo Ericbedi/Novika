@@ -1,5 +1,6 @@
 "use client";
 
+import { stripTypedDial } from "@/lib/phone-dial";
 import { useShopBrand } from "@/lib/use-shop-brand";
 import { useVisitorCountry } from "@/lib/visitor-country";
 import { makeTr, normalizeLang } from "@/lib/storefront-i18n";
@@ -982,7 +983,7 @@ export function StandardOrderForm({
               required
               autoComplete="tel"
               value={phoneLocal}
-              onChange={(e) => setPhoneLocal(e.target.value)}
+              onChange={(e) => setPhoneLocal(stripTypedDial(e.target.value, phonePrefix))}
               placeholder={fPhone?.placeholder || "Ex. : 90 12 34 56"}
               className="flex-1 min-w-0 h-[52px] px-4 text-base text-[var(--sf-ink,#0A0A0A)] placeholder:text-[var(--sf-ink,#0A0A0A)]/45 focus:outline-none bg-transparent"
             />

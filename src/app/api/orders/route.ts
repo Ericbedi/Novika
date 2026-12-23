@@ -7,6 +7,7 @@ import { isStaffRole, isStatusAllowedForRole, isStatusLockedForRole } from "@/co
 import { assessOrderIp } from "@/server/robtex/client";
 import { formatPushAmount, sendOrderPush } from "@/server/notify/web-push";
 import { getCountryByCode } from "@/config/countries";
+import { fixDoubledDial } from "@/lib/phone-dial";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp-number";
 import { notifyNewOrder } from "@/server/notify/new-order";
 import { isEmail, orderConfirmationEmail, sendShopEmail } from "@/server/email/shop-mail";
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
     const {
       orderNumber,
       customerName,
-      customerPhone,
+      customerPhone: rawCustomerPhone,
       city,
       deliveryAddress,
       subtotal,
@@ -97,9 +98,9 @@ export async function POST(req: NextRequest) {
     }
     // Tailles maximales : aucune donnée démesurée dans la base ni dans les alertes
     if (
-      [orderNumber, customerName, customerPhone, city, storeSlug].some((v) => v != null && typeof v !== "string" && typeof v !== "number") ||
+      [orderNumber, customerName, rawCustomerPhone, city, storeSlug].some((v) => v != null && typeof v !== "string" && typeof v !== "number") ||
       String(customerName ?? "").length > 80 ||
-      String(customerPhone ?? "").length > 25 ||
+      String(rawCustomerPhone ?? "").length > 25 ||
       String(city ?? "").length > 80 ||
       String(deliveryAddress ?? "").length > 500 ||
       String(customerEmail ?? "").length > 120 ||
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json({ success: false, error: "Données invalides." }, { status: 400 });
     }
-    if (!orderNumber || !customerName || !customerPhone || !city || !storeSlug) {
+    if (!orderNumber || !customerName || !rawCustomerPhone || !city || !storeSlug) {
       return NextResponse.json(
         { success: false, error: "Champs obligatoires manquants (nom, téléphone, ville)." },
         { status: 400 }
@@ -115,6 +116,9 @@ export async function POST(req: NextRequest) {
     }
 
     const targetProductId = productId || (Array.isArray(items) && items[0]?.id) || null;
+    // Un seul indicatif pays dans le numéro (le client le retapait parfois après le préfixe affiché)
+    const customerPhone = fixDoubledDial(String(rawCustomerPhone), getCountryByCode(orderCountry)?.dialCode);
+
     if (!targetProductId) {
       return NextResponse.json({ success: false, error: "Produit manquant." }, { status: 400 });
     }
