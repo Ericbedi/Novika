@@ -1,6 +1,6 @@
 "use client";
 
-import { stripTypedDial } from "@/lib/phone-dial";
+import { cleanLocalPhone } from "@/lib/phone-dial";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -279,7 +279,7 @@ export default function AccessRequestPage() {
                     type="tel"
                     required
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(stripTypedDial(e.target.value.replace(/[^0-9\s]/g, ""), phonePrefix))}
+                    onChange={(e) => setPhoneNumber(cleanLocalPhone(e.target.value.replace(/[^0-9\s]/g, ""), phonePrefix))}
                     placeholder="90 12 34 56"
                     className="flex-1 h-10 px-3 rounded-xl border border-black/[0.1] bg-[#FAF8F5] text-xs font-medium focus:bg-white focus:outline-hidden focus:border-black"
                   />

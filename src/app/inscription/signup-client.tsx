@@ -1,6 +1,6 @@
 "use client";
 
-import { stripTypedDial } from "@/lib/phone-dial";
+import { cleanLocalPhone } from "@/lib/phone-dial";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -297,7 +297,7 @@ export function SignupClient() {
                     type="tel"
                     required
                     value={phoneLocal}
-                    onChange={(e) => setPhoneLocal(stripTypedDial(e.target.value, phonePrefix))}
+                    onChange={(e) => setPhoneLocal(cleanLocalPhone(e.target.value, phonePrefix))}
                     placeholder="90 12 34 56"
                     className="w-full px-3 py-2.5 text-xs rounded-r-xl border border-black/[0.1] bg-white text-[#111111] font-mono focus:outline-none focus:ring-2 focus:ring-black/[0.12]"
                   />
