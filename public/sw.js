@@ -102,3 +102,27 @@ self.addEventListener("message", (event) => {
     );
   }
 });
+
+// Le navigateur renouvelle parfois l'abonnement push. Sans ce gestionnaire, l'ancien endpoint est refusé
+// (410), supprimé côté serveur, et les alertes ne reviennent qu'à l'ouverture de l'application.
+// Ici le service worker enregistre le nouvel abonnement en arrière-plan.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const oldEndpoint = event.oldSubscription && event.oldSubscription.endpoint;
+      let subscription = event.newSubscription;
+      if (!subscription) {
+        const key = event.oldSubscription && event.oldSubscription.options && event.oldSubscription.options.applicationServerKey;
+        if (!key) return;
+        subscription = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      }
+      if (!oldEndpoint) return;
+      await fetch(self.location.origin + "/api/push/renew", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldEndpoint, subscription: subscription.toJSON() }),
+        credentials: "omit",
+      });
+    })()
+  );
+});
