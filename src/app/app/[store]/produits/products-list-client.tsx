@@ -101,6 +101,9 @@ interface ProductsListClientProps {
   storeSlug: string;
 }
 
+/** Mettre à true pour réafficher : Afficher en tant que client, Importer, Synchroniser, Tout publier, Exporter, Plus d'actions, Recopier les photos */
+const SHOW_PRODUCT_TOOLBAR_ACTIONS = false;
+
 export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
   const money = useMoney();
   const { activeRole } = useApp();
@@ -975,6 +978,9 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Actions secondaires masquées (interrupteur SHOW_PRODUCT_TOOLBAR_ACTIONS) */}
+            {SHOW_PRODUCT_TOOLBAR_ACTIONS && (
+              <>
             {/* Bouton : Afficher en tant que client (Prompt 17-M : sélecteur d'appareil iPhone 15 Pro Max par défaut) */}
             <button
               type="button"
@@ -1180,6 +1186,8 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
             )}
             {mirrorMsg && (
               <p className="w-full text-xs text-[#555550]" role="status">{mirrorMsg}</p>
+            )}
+              </>
             )}
 
             {/* Bouton : Ajouter un produit (bouton principal sombre) */}
