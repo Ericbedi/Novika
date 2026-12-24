@@ -1,5 +1,6 @@
 "use client";
 
+import { buildShopifyProductsCsv } from "@/lib/shopify-csv-export";
 import { CopyToShopModal } from "@/components/products/copy-to-shop-modal";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -703,45 +704,8 @@ export function ProductsListClient({ storeSlug }: ProductsListClientProps) {
       return;
     }
 
-    const headers = [
-      "ID",
-      "Nom",
-      "Slug",
-      "Statut",
-      "Prix Vente (FCFA)",
-      "Prix Revient (FCFA)",
-      "Stock",
-      "Suivi Stock",
-      "Catégorie",
-      "Type",
-      "Collection",
-      "Fournisseur",
-      "SKU",
-      "Balises",
-      "Offres",
-    ];
-
-    const rows = targetProducts.map((p) => [
-      sanitizeCellForCsv(p.id),
-      sanitizeCellForCsv(p.name || p.title || ""),
-      sanitizeCellForCsv(p.slug || ""),
-      sanitizeCellForCsv(p.productStatus || "active"),
-      sanitizeCellForCsv(p.salePrice ?? p.price ?? 0),
-      sanitizeCellForCsv(canSeeFinancials ? p.costPrice ?? 0 : "Masqué"),
-      sanitizeCellForCsv(p.trackQuantity === false ? "Non suivi" : p.availableStock ?? p.stock ?? 0),
-      sanitizeCellForCsv(p.trackQuantity === false ? "NON" : "OUI"),
-      sanitizeCellForCsv(p.category || ""),
-      sanitizeCellForCsv(p.productType || p.type || "Standard"),
-      sanitizeCellForCsv(p.collection || ""),
-      sanitizeCellForCsv(p.supplierName || ""),
-      sanitizeCellForCsv(p.sku || ""),
-      sanitizeCellForCsv((p.tags || []).join("; ")),
-      sanitizeCellForCsv(p.quantityOffers ? `${p.quantityOffers.length} offre(s)` : "0"),
-    ]);
-
-    const csvContent =
-      "\uFEFF" +
-      [headers.join(";"), ...rows.map((row) => row.join(";"))].join("\n");
+    // Format CSV Shopify : lisible par Shopify et par les applications de catalogue
+    const csvContent = buildShopifyProductsCsv(targetProducts, { includeCost: canSeeFinancials });
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
