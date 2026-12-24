@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { fetchPublicImage } from "@/lib/safe-fetch-image";
 import { validateSafePublicImageUrl, detectImageMagicBytes, MAX_GIF_FILE_SIZE_BYTES } from "@/lib/media-storage";
+import { optimizeImageForStorage } from "@/lib/optimize-image";
 
 /** Adresse de nos photos produits : on ne les recopie pas une seconde fois. */
 export function isOwnProductMediaUrl(u: string): boolean {
@@ -28,17 +29,18 @@ export async function mirrorExternalImage(storeSlug: string, url: string): Promi
       console.warn("[mirror-image] format non reconnu", url.slice(0, 120), magic.error);
       return null;
     }
-    const isGif = magic.mimeType === "image/gif";
     // Photos d'origine souvent lourdes (PNG) : plafond GIF (8 Mo) pour toutes les copies
     if (buffer.length > MAX_GIF_FILE_SIZE_BYTES) return null;
-    const ext = isGif ? "gif" : magic.mimeType === "image/png" ? "png" : magic.mimeType === "image/jpeg" ? "jpg" : "webp";
+    // Copie allégée (1600 px max, WebP) pour limiter la bande passante ; GIF intacts
+    const optimized = await optimizeImageForStorage(buffer, magic.mimeType);
+    const ext = optimized.extension;
     const safeSlug = String(storeSlug).replace(/[^a-z0-9-]/gi, "").slice(0, 60) || "boutique";
     const objectPath = `${safeSlug}/med_${Date.now()}_${Math.random().toString(36).slice(2, 9)}.${ext}`;
     const { url: sbUrl, anonKey } = getSupabaseEnv();
     const sb: SupabaseClient = createClient(sbUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await sb.storage
       .from("product-media")
-      .upload(objectPath, buffer, { contentType: magic.mimeType, upsert: false, cacheControl: "31536000" });
+      .upload(objectPath, optimized.buffer, { contentType: optimized.mimeType, upsert: false, cacheControl: "31536000" });
     if (error) {
       console.warn("[mirror-image] échec envoi", objectPath, error.message);
       return null;

@@ -11,6 +11,7 @@ import {
   MAX_GIF_FILE_SIZE_BYTES,
   StoredMediaItem,
 } from "@/lib/media-storage";
+import { optimizeImageForStorage } from "@/lib/optimize-image";
 
 export async function POST(req: NextRequest) {
   try {
@@ -72,8 +73,10 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Copie dans notre stockage interne avec conservation de l'extension .gif
+    // Photo allégée (1600 px max, WebP) pour limiter la bande passante ; GIF intacts
+    const optimized = await optimizeImageForStorage(buffer, magicCheck.mimeType);
     const mediaId = `med_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    const extension = isGif ? "gif" : magicCheck.mimeType === "image/png" ? "png" : magicCheck.mimeType === "image/jpeg" ? "jpg" : "webp";
+    const extension = optimized.extension;
     const fileName = `${mediaId}.${extension}`;
     const safeSlug = String(storeSlug).replace(/[^a-z0-9-]/gi, "").slice(0, 60) || "boutique";
     const { url: sbUrl, anonKey } = getSupabaseEnv();
@@ -81,7 +84,7 @@ export async function POST(req: NextRequest) {
     const objectPath = `${safeSlug}/${fileName}`;
     const { error: uploadError } = await sb.storage
       .from("product-media")
-      .upload(objectPath, buffer, { contentType: magicCheck.mimeType, upsert: false, cacheControl: "31536000" });
+      .upload(objectPath, optimized.buffer, { contentType: optimized.mimeType, upsert: false, cacheControl: "31536000" });
     if (uploadError) {
       return NextResponse.json({ error: "Échec de l'enregistrement de l'image. Réessayez." }, { status: 502 });
     }
@@ -92,8 +95,8 @@ export async function POST(req: NextRequest) {
       storeSlug,
       url: storageUrl,
       originalName: url.split("/").pop() || (isGif ? "animation.gif" : "image-importee.webp"),
-      mimeType: magicCheck.mimeType,
-      sizeBytes: buffer.length,
+      mimeType: optimized.mimeType,
+      sizeBytes: optimized.buffer.length,
       altText: altText.trim() || "Image importée",
       usageCount: 1,
       usedIn: [{ type: contextType as any, id: `ctx_${Date.now()}`, title: "Lien importé" }],
